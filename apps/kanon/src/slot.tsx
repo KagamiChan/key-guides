@@ -6,11 +6,27 @@ export function Slot({ locale }: { locale: keyof typeof LANG_KEY }) {
   const opts = { locale }
   const [active, show] = useState(false)
   const [result, set] = useState('')
+  const [retry, setRetry] = useState<File>()
   async function inspect(file: File) {
+    setRetry(undefined)
     set(m.ui_loading({}, opts))
+    let decoder
     try {
-      const { parseKanonDat, parseKanonInfo } = await import('@key-guides/kanon/slot')
-      const bytes = new Uint8Array(await file.slice(0, 131072).arrayBuffer())
+      decoder = await import('@key-guides/kanon/slot')
+    } catch {
+      set(m.ui_slot_unavailable({}, opts))
+      setRetry(file)
+      return
+    }
+    let bytes
+    try {
+      bytes = new Uint8Array(await file.slice(0, 131072).arrayBuffer())
+    } catch {
+      set(m.ui_slot_read({}, opts))
+      return
+    }
+    try {
+      const { parseKanonDat, parseKanonInfo } = decoder
       if (file.name.toLowerCase().endsWith('.dat')) {
         const { format, expanded } = parseKanonDat(bytes)
         set(format + localeSeparator(locale) + m.ui_slot_bytes({ bytes: expanded }, opts))
@@ -33,6 +49,7 @@ export function Slot({ locale }: { locale: keyof typeof LANG_KEY }) {
           locale={locale}
           title={m.ui_slot({}, opts)}
           close={() => {
+            setRetry(undefined)
             show(false)
             set('')
           }}
@@ -45,11 +62,17 @@ export function Slot({ locale }: { locale: keyof typeof LANG_KEY }) {
               accept=".info,.dat"
               onChange={(e) => {
                 const file = e.target.files?.[0]
+                e.target.value = ''
                 if (file) void inspect(file)
               }}
             />
           </label>
           <p role="status">{result}</p>
+          {retry && (
+            <button className="kg-button" onClick={() => void inspect(retry)}>
+              {m.ui_retry({}, opts)}
+            </button>
+          )}
         </Modal>
       )}
     </>

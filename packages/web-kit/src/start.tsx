@@ -1,15 +1,15 @@
 import { HeadContent, Scripts, notFound, Outlet, useRouterState } from '@tanstack/react-router'
-import { LANG_KEY, DEFAULT_LANG, languageFromPath, type Lang } from '@key-guides/core'
+import { LANG_KEY, localeSeparator, DEFAULT_LANG, languageFromPath, type Lang } from '@key-guides/core'
 import { useEffect, type ReactNode } from 'react'
-import { loadUi } from './i18n.ts'
+import { loadUi, m } from './i18n.ts'
 import { assetSource, browserSource, manifest, site } from './site.ts'
 import { pageHead, type Site } from './seo.ts'
 
 export async function loadPage(site: Site, path: string) {
   const locale = languageFromPath(path)
   const page = locale && site.pages.find((p) => '/' + LANG_KEY[locale] + p.path === path)
+  await loadUi(locale ?? DEFAULT_LANG)
   if (!locale || !page) throw notFound()
-  await loadUi(locale)
   return { locale, page }
 }
 export async function loadGuide({ location }: { location: { pathname: string; searchStr: string } }) {
@@ -26,6 +26,27 @@ export async function loadGuide({ location }: { location: { pathname: string; se
 export type GuideData = Awaited<ReturnType<typeof loadGuide>>
 export function guideHead({ loaderData }: { loaderData?: GuideData }) {
   return loaderData ? pageHead(site, loaderData.page, loaderData.locale) : {}
+}
+
+export function MissingPage() {
+  const locale = useRouterState({ select: (s) => languageFromPath(s.location.pathname) ?? DEFAULT_LANG })
+  const home = '/' + LANG_KEY[locale] + '/'
+  return (
+    <main className="mx-auto max-w-2xl space-y-5 p-6">
+      <h1 className="text-2xl">
+        404{localeSeparator(locale)}
+        {m.ui_not_found({}, { locale })}
+      </h1>
+      <a className="kg-button inline-block" href={home}>
+        {m.ui_home({}, { locale })}
+      </a>
+      {manifest.calendar.length > 0 && (
+        <a className="kg-button inline-block" href={home + '#calendar'}>
+          {m.ui_calendar({}, { locale })}
+        </a>
+      )}
+    </main>
+  )
 }
 
 export function ThemeHead() {

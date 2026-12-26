@@ -34,7 +34,10 @@ export function SiteShell({
   return (
     <div data-motif={motif} className="min-h-dvh">
       <header className="kg-surface border-b">
-        <nav className="mx-auto flex max-w-screen-2xl flex-wrap items-center gap-2 p-3 sm:px-6">
+        <nav
+          aria-label={m.ui_site({}, { locale })}
+          className="mx-auto flex max-w-screen-2xl flex-wrap items-center gap-2 p-3 sm:px-6"
+        >
           <a className="mr-auto text-2xl font-light tracking-[.18em]" href={'/' + key + '/'}>
             {manifest.game}
           </a>
@@ -53,7 +56,9 @@ export function SiteShell({
             aria-label={m.ui_language({}, { locale })}
             value={locale}
             onChange={(e) => {
-              location.href = '/' + LANG_KEY[e.target.value as Lang] + path + location.hash
+              const url = new URL(location.href)
+              url.pathname = '/' + LANG_KEY[e.target.value as Lang] + path
+              location.href = url.href
             }}
           >
             {LANGS.map((lang) => (

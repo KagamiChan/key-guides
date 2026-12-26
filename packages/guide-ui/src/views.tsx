@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { continuationWidth, type SectionArtifact } from '@key-guides/core'
 import { m } from '@key-guides/web-kit/i18n'
+import { menuDate } from './model.ts'
 import { FlowchartNodeCard, NodeDetailPanel, type Navigation } from './nodes.tsx'
 type View = Navigation & { section: SectionArtifact }
 export function FlowchartView({
@@ -10,7 +11,7 @@ export function FlowchartView({
   traversed,
   current,
   locate,
-}: View & { traversed?: ReadonlySet<string>; current?: string; locate?: { id: string } }) {
+}: View & { traversed?: ReadonlySet<string>; current?: string; locate?: { id: string; focus: boolean } }) {
   const [scale, zoom] = useState(1)
   const viewport = useRef<HTMLDivElement>(null)
   const drag = useRef<{ x: number; y: number } | null>(null)
@@ -28,18 +29,36 @@ export function FlowchartView({
     ) + 48
   const height = Math.max(...cards.map((c) => c.y + c.height)) + 48
   const opts = { locale: guide.locale }
-  function center(id: string) {
+  const [following, follow] = useState(true)
+  const [selected, highlight] = useState<string>()
+  function center(id: string, focus = false) {
     const el = viewport.current
     const card = byId.get(id)
     if (!el || !card) return
+    if (focus) {
+      const button = document.getElementById(id)?.querySelector('button')
+      button?.focus({ preventScroll: true })
+      el.scrollIntoView({ block: 'nearest' })
+    }
     el.scrollTo({
       left: (card.x + 24 + card.width / 2) * scale - el.clientWidth / 2,
       top: (card.y + 24 + card.height / 2) * scale - el.clientHeight / 2,
     })
   }
   useEffect(() => {
-    if (locate) center(locate.id)
-  }, [locate, scale])
+    if (following && current) center(current)
+    highlight(undefined)
+  }, [current])
+  useEffect(() => {
+    if (!locate) return
+    highlight(locate.id)
+    follow(true)
+    center(locate.id, locate.focus)
+  }, [locate])
+  useEffect(() => {
+    if (selected) center(selected)
+    else if (following && current) center(current)
+  }, [scale])
   return (
     <div>
       <div className="mb-2 flex flex-wrap items-center gap-2 tabular-nums">
@@ -64,7 +83,14 @@ export function FlowchartView({
         </button>
         {visible.some((v) => v.conditional) && <small>┄ {m.ui_conditional({}, opts)}</small>}
         {current && byId.has(current) && (
-          <button className="kg-button" onClick={() => center(current)}>
+          <button
+            className={following ? 'kg-button' : 'kg-button font-bold ring-2'}
+            onClick={() => {
+              highlight(undefined)
+              follow(true)
+              center(current, true)
+            }}
+          >
             {m.ui_locate({}, opts)} {guide.label(current)}
           </button>
         )}
@@ -75,13 +101,21 @@ export function FlowchartView({
         role="region"
         aria-label={m.ui_chart({}, opts)}
         className="kg-map h-[65dvh] overflow-auto rounded-xl border lg:h-[75dvh]"
+        onWheel={() => follow(false)}
+        onTouchMove={() => follow(false)}
+        onKeyDown={(e) => {
+          if (/^(Arrow|Page|Home|End)/.test(e.key)) follow(false)
+        }}
         onPointerDown={(e) => {
           if (e.pointerType !== 'mouse' || e.button !== 0 || (e.target as Element).closest('button,a')) return
           e.currentTarget.setPointerCapture(e.pointerId)
           drag.current = { x: e.clientX + e.currentTarget.scrollLeft, y: e.clientY + e.currentTarget.scrollTop }
         }}
         onPointerMove={(e) => {
-          if (drag.current) e.currentTarget.scrollTo(drag.current.x - e.clientX, drag.current.y - e.clientY)
+          if (drag.current) {
+            follow(false)
+            e.currentTarget.scrollTo(drag.current.x - e.clientX, drag.current.y - e.clientY)
+          }
         }}
         onLostPointerCapture={() => {
           drag.current = null
@@ -117,7 +151,7 @@ export function FlowchartView({
                   guide={guide}
                   node={guide.nodes.get(c.id)!}
                   open={open}
-                  selected={c.id === current || c.id === locate?.id}
+                  selected={c.id === (selected ?? current)}
                 />
                 {links.get(c.id)?.map(({ edge, conditional }, i) => (
                   <a
@@ -145,9 +179,27 @@ export function ChapterReadingView({
   pin,
   setPin,
 }: View & { pin: string; setPin: (id: string) => void }) {
-  const label = m.ui_pin({}, { locale: guide.locale })
+  const opts = { locale: guide.locale }
+  const label = m.ui_pin({}, opts)
+  const days = Map.groupBy(
+    section.nodes.filter((n) => n.kind === 'menu'),
+    (n) => menuDate(guide, n),
+  )
   return (
     <div className="mx-auto max-w-2xl divide-y">
+      {days.size > 1 && (
+        <nav className="flex flex-wrap gap-2 pb-3" aria-label={m.ui_jump({}, opts)}>
+          {[...days].map(([day, menus]) => (
+            <button
+              key={day}
+              className="kg-chip"
+              onClick={() => document.getElementById(menus[0].id)?.scrollIntoView()}
+            >
+              {day}
+            </button>
+          ))}
+        </nav>
+      )}
       {pin && guide.nodes.has(pin) && (
         <button className="kg-chip" onClick={() => document.getElementById(pin)?.scrollIntoView()}>
           {label}

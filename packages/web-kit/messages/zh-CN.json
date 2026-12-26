@@ -105,5 +105,22 @@
   "ui_not_carried": "没听过",
   "ui_marker_gap": "已验证脚本标记。对应的 Steam 成就和路线尚未确定。",
   "ui_possible_some": "只有部分相符的历史能到达这个目标。",
-  "ui_saved_runs": "选择要恢复的历史记录"
+  "ui_saved_runs": "选择要恢复的历史记录",
+  "ui_site": "站点导航",
+  "ui_not_found": "找不到此页面",
+  "ui_slot_unavailable": "无法加载存档读取工具，请联网后重试。",
+  "ui_slot_read": "无法读取文件，请重新选择。",
+  "ui_achievement": "成就 {number}",
+  "ui_start_at": "本次流程从这里开始",
+  "ui_this_tab": "当前标签页",
+  "ui_latest": "最新记录",
+  "ui_answers": "已记录选择 · {count}",
+  "ui_unsure": "不确定时可以暂不选择。",
+  "ui_observed_pick": "我看到了 {scene}",
+  "ui_shared_path": "示例中的共同前段",
+  "ui_branch_path": "共同选择之后",
+  "ui_unknown_check": "游戏自动判定，具体剧情含义尚未确认。",
+  "ui_jump": "跳转到日期",
+  "ui_query": "菜单编号、提示语或选项",
+  "ui_viewing": "当前查看的是「{chapter}」。"
 }

@@ -1,2 +1,26 @@
-import { workerSuite } from '@key-guides/e2e'
+import { expect } from '@playwright/test'
+import { test, workerSuite } from '@key-guides/e2e'
 workerSuite('AIR', 'dream')
+
+test('long sheet histories reset new pages and restore an expanded example on Back', async ({ page }) => {
+  await page.goto('/en/guide/misuzu#seen241%2B131190')
+  const dialog = page.getByRole('dialog')
+  const title = dialog.locator('article h2')
+  await expect(title).toContainText('#85')
+  const example = dialog.locator('article details').last()
+  await example.locator('summary').click()
+  const link = example.getByRole('link').last()
+  await link.focus()
+  const scroll = () => title.evaluate((el) => el.closest('article')!.parentElement!.parentElement!.scrollTop)
+  const before = await scroll()
+  expect(before).toBeGreaterThan(0)
+  await link.press('Enter')
+  await expect(title).toBeFocused()
+  await expect(title).toBeInViewport()
+  expect(await scroll()).toBe(0)
+  await dialog.getByRole('button', { name: /Back/ }).click()
+  await expect(link).toBeFocused()
+  expect(await scroll()).toBe(before)
+  await dialog.getByRole('button', { name: /Forward/ }).click()
+  await expect(title).toBeInViewport()
+})

@@ -131,12 +131,14 @@ export function workerSuite(game: string, section: string) {
     await page.goto('/en/about')
     const title = await page.title()
     await page.waitForFunction(async () => !!(await caches.match(location.href)))
+    await page.evaluate(() => localStorage.setItem('theme', 'dark'))
     await context.setOffline(true)
     await page.reload()
     await expect(page).toHaveTitle(title)
     await expect(page.locator('header button[aria-pressed]')).toHaveCount(1)
     await page.goto('/en/staff')
     await expect(page).toHaveTitle(game + ' · Offline')
+    await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark')
   })
   interactions(path)
 }
@@ -149,6 +151,79 @@ async function ready(page: Page, path: string) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 }
 function interactions(path: string) {
+  test('keyboard companion and save picker handoff', async ({ page }) => {
+    await ready(page, path)
+    const trigger = page.getByRole('button', { name: 'My Guide' })
+    const panel = page.getByRole('complementary')
+    const gate = Promise.withResolvers<void>()
+    await page.route('**/planner.json', async (route) => {
+      await gate.promise
+      await route.continue()
+    })
+    await trigger.press('Enter')
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true')
+    gate.resolve()
+    await expect(panel.getByRole('combobox', { name: 'Start here' })).toBeFocused()
+    const save = panel.getByRole('button', { name: 'Save points' })
+    await save.press('Enter')
+    await page.getByRole('dialog').getByRole('link').first().press('Enter')
+    await expect(page.getByRole('dialog', { name: 'Details' })).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(save).toBeFocused()
+    await panel.getByRole('button', { name: 'Achievements' }).click()
+    const names = await page
+      .getByRole('dialog')
+      .getByRole('checkbox')
+      .evaluateAll((items) => items.map((item) => item.closest('label')?.textContent))
+    expect(new Set(names).size).toBe(names.length)
+  })
+
+  test('search focus stays below the title in both directions after wrapping and paging', async ({ page }) => {
+    await ready(page, path)
+    await page.keyboard.press('Control+k')
+    const dialog = page.getByRole('dialog')
+    await expect(dialog.getByRole('textbox')).toBeFocused()
+    const more = dialog.getByRole('button', { name: 'Show more' })
+    await expect(more).toBeVisible()
+    for (const count of [40, 80]) {
+      await dialog.getByRole('button', { name: 'Close' }).press('Shift+Tab')
+      await expect(more).toBeFocused()
+      for (let i = 0; i < 16; i++) {
+        await page.keyboard.press('Shift+Tab')
+        const link = dialog.locator('a:focus')
+        await expect(link).toBeInViewport({ ratio: 0.99 })
+        expect(
+          await link.evaluate(
+            (el) =>
+              el.getBoundingClientRect().top >=
+              el.closest('[role=dialog]')!.querySelector('h2')!.parentElement!.getBoundingClientRect().bottom,
+          ),
+        ).toBe(true)
+      }
+      await page.keyboard.press('Tab')
+      await expect(dialog.locator('a:focus')).toBeInViewport({ ratio: 0.99 })
+      if (count === 40) {
+        await more.click()
+        await expect(dialog.getByRole('link')).toHaveCount(80)
+      }
+    }
+  })
+
+  test('Locate follows a choice to the next menu', async ({ page }) => {
+    await ready(page, path)
+    const chart = page.getByRole('region', { name: 'Flowchart' })
+    const dialog = page.getByRole('dialog')
+    const menus = chart.locator('[data-kind=menu]')
+    await menus.first().press('Enter')
+    await dialog.getByRole('link').first().press('Enter')
+    await dialog.getByRole('link', { name: '#2', exact: true }).press('Enter')
+    await dialog.getByRole('button', { name: 'Locate' }).press('Enter')
+    const target = menus.nth(1)
+    await expect(target).toBeFocused()
+    await expect(target).toHaveAttribute('aria-current', 'step')
+    await expect(target).toBeInViewport({ ratio: 1 })
+    await expect(chart.locator('[aria-current=step]')).toHaveCount(1)
+  })
   test('references, history and repeated Locate', async ({ page }) => {
     await ready(page, path)
     const chart = page.getByRole('region', { name: 'Flowchart' })
@@ -194,6 +269,8 @@ function interactions(path: string) {
     expect(urls.some((u) => u.endsWith('/search.json'))).toBe(true)
     await hit.click()
     await expect(page.getByRole('dialog', { name: 'Details' })).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('button', { name: 'Search menus or prompts' })).toBeFocused()
     const url = path + '?view=reading&node=' + href!.split('#')[1]
     await ready(page, url)
     await expect(page.getByRole('dialog', { name: 'Details' })).toBeVisible()
@@ -201,10 +278,23 @@ function interactions(path: string) {
     await expect(page.getByRole('tab', { name: 'Read' })).toHaveAttribute('aria-selected', 'true')
     const pin = page.getByRole('button', { name: 'Reading bookmark', exact: true }).first()
     await pin.click()
-    await ready(page, path + '?view=reading')
+    await page.reload()
+    await expect(page.getByRole('dialog', { name: 'Details' })).toBeVisible()
+    await page.keyboard.press('Escape')
     await expect(pin).toHaveAttribute('aria-pressed', 'true')
     await page.getByRole('tab', { name: 'Flowchart' }).click()
     await expect(page.getByRole('region')).toBeVisible()
+    await page.getByRole('tab', { name: 'Read' }).click()
+    await page.getByLabel('Language').selectOption('ja')
+    await expect(page).toHaveURL(
+      (u) =>
+        u.pathname === path.replace('/en/', '/ja/') &&
+        u.searchParams.get('view') === 'reading' &&
+        u.searchParams.get('node') === decodeURIComponent(href!.split('#')[1]),
+    )
+    await expect(page.getByRole('dialog').locator('article h2')).toContainText('#1')
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('tab').last()).toHaveAttribute('aria-selected', 'true')
   })
   test('goal, next step, undo and cross-tab persistence', async ({ page, context }) => {
     const peer = await context.newPage()

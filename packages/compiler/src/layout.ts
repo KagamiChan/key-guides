@@ -46,6 +46,21 @@ export function layout(
     }
   }
   if (queue.length !== nodes.length) throw Error('Cyclic section')
+  // Place automatic checks immediately before the first dependent branch.
+  // Checks with no local consumer stay together at the end of the section.
+  const lastRank = Math.max(...ranks.values())
+  for (const node of queue.toReversed()) {
+    if (node.kind !== 'condition' && node.kind !== 'condition_branch') continue
+    ranks.set(node.id, Math.min(lastRank, ...outgoing.get(node.id)!.map((e) => ranks.get(e.to)! - 1)))
+  }
+  for (const node of queue) {
+    if (node.kind === 'condition_branch') ranks.set(node.id, ranks.get(node.condition)! + 1)
+  }
+  queue.sort(
+    (a, b) =>
+      ranks.get(a.id)! - ranks.get(b.id)! ||
+      Number(a.kind.startsWith('condition')) - Number(b.kind.startsWith('condition')),
+  )
   const widths: number[] = [],
     levels: number[] = []
   const continuations = Map.groupBy(links, (e) => e.from)

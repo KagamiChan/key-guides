@@ -117,8 +117,11 @@ test('the AIR and Kanon counterexamples reject unsafe picks and false impossibil
   expect(skips('seen166+86984', 0)).toHaveLength(0)
   expect(skips('seen166+86984', 1)).toHaveLength(1)
   const save = guide().nodes.get('seen110+173686')!
-  const lines = semanticBlocks(guide(), save).flatMap((b) => b.lines)
-  expect(lines.flat().some((t) => typeof t !== 'string' && t.id?.includes(':') && !t.id.startsWith(save.id))).toBe(true)
+  const blocks = semanticBlocks(guide(), save)
+  const lines = blocks.flatMap((b) => b.lines)
+  expect(
+    blocks.flatMap((b) => b.examples ?? []).some((e) => e.steps.some((t) => t.id && !t.id.startsWith(save.id))),
+  ).toBe(true)
   expect(new Set(lines.map((line) => JSON.stringify(line))).size).toBe(lines.length)
   expect(JSON.stringify(lines)).not.toMatch(/R1200[12]|Histories \d/)
 })

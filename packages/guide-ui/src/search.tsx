@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { m } from '@key-guides/web-kit/i18n'
 import type { SearchArtifact, GuideNode } from '@key-guides/core'
-import { kindLabel, type Guide } from './model.ts'
+import { Prompt } from './nodes.tsx'
+import { promptLine, kindLabel, type Guide } from './model.ts'
 import { Modal } from './sheet.tsx'
 
 export async function searchIndex(g: Guide, source: SearchArtifact) {
@@ -28,12 +29,18 @@ export async function searchIndex(g: Guide, source: SearchArtifact) {
 export function SearchSpotlight({
   guide,
   load,
+  section,
+  onResult,
   close,
 }: {
   guide: Guide
   load: () => Promise<SearchArtifact>
+  section: string
+  onResult: (id: string) => void
   close: () => void
 }) {
+  const pending = useRef<string | undefined>(undefined)
+  const input = useRef<HTMLInputElement>(null)
   const [limit, more] = useState(40)
   const [query, type] = useState('')
   const [kind, filter] = useState<GuideNode['kind']>()
@@ -57,13 +64,24 @@ export function SearchSpotlight({
   }, [load, guide])
   const hits = search?.(query, kind) ?? []
   return (
-    <Modal {...opts} title={m.ui_search({}, opts)} close={close}>
-      <input
-        className="kg-button w-full"
-        aria-label={m.ui_search({}, opts)}
-        value={query}
-        onChange={(e) => type(e.target.value)}
-      />
+    <Modal
+      {...opts}
+      title={m.ui_search({}, opts)}
+      close={close}
+      initialFocus={input}
+      afterClose={() => {
+        if (pending.current) onResult(pending.current)
+      }}
+    >
+      <label className="block font-medium">
+        {m.ui_query({}, opts)}
+        <input
+          ref={input}
+          className="mt-2 block w-full rounded-lg border-2 border-(--accent) px-3 py-2"
+          value={query}
+          onChange={(e) => type(e.target.value)}
+        />
+      </label>
       <div className="flex flex-wrap gap-1">
         {([undefined, 'menu', 'option', 'condition', 'condition_branch', 'ending', 'event'] as const).map((k) => (
           <button className="kg-button" key={k ?? 'all'} aria-pressed={k === kind} onClick={() => filter(k)}>
@@ -79,13 +97,32 @@ export function SearchSpotlight({
             : m.ui_loading({}, opts)}
       </p>
       {hits.slice(0, limit).map((hit) => (
-        <a key={hit.id} className="block border-t pt-2" href={guide.href({ ...hit, label: hit.text })} onClick={close}>
+        <a
+          key={hit.id}
+          className="block border-t pt-2"
+          href={guide.href({ ...hit, label: hit.text })}
+          onClick={(event) => {
+            if (hit.section !== section || event.metaKey || event.altKey || event.ctrlKey || event.shiftKey) return
+            event.preventDefault()
+            pending.current = hit.id
+            close()
+          }}
+        >
           <small>
             {guide.titles.get(hit.section)}
             {guide.sep}
             {kindLabel(hit.kind, guide.locale)}
           </small>
-          <span className="block">{hit.text}</span>
+          <span className="block">
+            {hit.kind === 'menu'
+              ? hit.text.split(guide.sep).map((part, i) => (
+                  <span key={i}>
+                    {i > 0 && guide.sep}
+                    <Prompt parts={promptLine(part, guide.sep)} />
+                  </span>
+                ))
+              : hit.text}
+          </span>
         </a>
       ))}
       {hits.length > limit && (

@@ -24,7 +24,11 @@ export function ChapterMarkdown(g: Guide, sectionId: string, origin: string) {
   const lines = ['# ' + escape(g.titles.get(sectionId)!)]
   for (const node of section.nodes) {
     lines.push('## ' + escape(nodeTitle(g, node)))
-    for (const block of semanticBlocks(g, node)) for (const line of block.lines) lines.push(line.map(inline).join(''))
+    for (const block of semanticBlocks(g, node)) {
+      for (const line of block.lines) lines.push(line.map(inline).join(''))
+      for (const { title, starts, steps } of block.examples ?? [])
+        lines.push([escape(title + g.sep + starts), ...steps.map(inline)].join(' → '))
+    }
   }
   return lines.join('\n\n') + '\n'
 }

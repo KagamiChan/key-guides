@@ -31,23 +31,28 @@ function Directory({ locale, page }: GuideData) {
       <button className="kg-button" aria-pressed={spoilers} onClick={() => reveal(!spoilers)}>
         {m.ui_show_spoilers({}, opts)}
       </button>
-      {manifest.achievements.map((a) => {
-        const label = g.hidden.has(a.apiKey) ? m.ui_hidden({}, opts) : a.title[g.key]
+      {manifest.achievements.map((a, i) => {
+        const label = g.achievement(i)
         return <p key={a.apiKey}>{label + g.sep + m.ui_unverified({}, opts)}</p>
       })}
     </>
   )
 }
-function Calendar({ locale }: { locale: Lang }) {
+function Calendar({ locale, day }: { locale: Lang; day?: string }) {
   const key = LANG_KEY[locale]
   return (
-    <nav>
-      <h2>{m.ui_calendar({}, { locale })}</h2>
+    <nav aria-labelledby="calendar">
+      <h2 id="calendar">{m.ui_calendar({}, { locale })}</h2>
       <div className="mt-4 flex flex-wrap gap-2">
         {site.pages
           .filter((p) => p.day)
           .map((p) => (
-            <a className="kg-chip" key={p.path} href={'/' + key + p.path}>
+            <a
+              className="kg-chip"
+              aria-current={p.day === day ? 'page' : undefined}
+              key={p.path}
+              href={'/' + key + p.path}
+            >
               {p.label[key]}
             </a>
           ))}
@@ -89,7 +94,7 @@ export function GuidePage({
           <EditorialShell title={page.label[key]}>
             {Body ? <Body /> : <Directory {...data} />}
             {index && (
-              <nav className="flex flex-wrap gap-3">
+              <nav aria-label={m.ui_navigation({}, { locale })} className="flex flex-wrap gap-3">
                 {manifest.sections.map((s) => (
                   <a key={s.id} className="kg-button" href={'/' + key + '/guide/' + s.id}>
                     {s.label[key]}
@@ -97,7 +102,7 @@ export function GuidePage({
                 ))}
               </nav>
             )}
-            {manifest.calendar.length > 0 && (index || page.day) && <Calendar locale={locale} />}
+            {manifest.calendar.length > 0 && (index || page.day) && <Calendar locale={locale} day={page.day} />}
           </EditorialShell>
         </>
       )}

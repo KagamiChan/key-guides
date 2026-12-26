@@ -106,5 +106,22 @@
   "ui_not_carried": "Not heard",
   "ui_marker_gap": "The script marker is verified. Its Steam achievement and route are unknown.",
   "ui_possible_some": "This goal is possible only for some matching histories.",
-  "ui_saved_runs": "Choose a previous run"
+  "ui_saved_runs": "Choose a previous run",
+  "ui_site": "Site navigation",
+  "ui_not_found": "Page not found",
+  "ui_slot_unavailable": "Save reader unavailable. Reconnect and retry.",
+  "ui_slot_read": "Could not read the file. Select it again.",
+  "ui_achievement": "Achievement {number}",
+  "ui_start_at": "This run starts at",
+  "ui_this_tab": "This tab",
+  "ui_latest": "Latest history",
+  "ui_answers": "Choices recorded · {count}",
+  "ui_unsure": "If unsure, leave this question open.",
+  "ui_observed_pick": "I saw {scene}",
+  "ui_shared_path": "Shared opening choices",
+  "ui_branch_path": "After the shared choices",
+  "ui_unknown_check": "Automatic check. Its meaning in the story is unknown.",
+  "ui_jump": "Jump to a date",
+  "ui_query": "Menu number, prompt or choice",
+  "ui_viewing": "You’re viewing {chapter}."
 }

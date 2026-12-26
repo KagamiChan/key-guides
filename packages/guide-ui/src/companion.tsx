@@ -1,19 +1,58 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { m } from '@key-guides/web-kit/i18n'
-import { rootTitle } from './model.ts'
-import { ReferenceToken, type Navigation } from './nodes.tsx'
+import { nodeTitle, promptLine, rootTitle, type Guide } from './model.ts'
+import { Prompt, ReferenceToken, type Navigation } from './nodes.tsx'
 import { Modal } from './sheet.tsx'
 import { forward, type PickStep } from '@key-guides/core'
-import { chapterGoals, planRun, type ProgressStore } from './progress.ts'
+import { chapterGoals, planRun, type History, type ProgressStore } from './progress.ts'
+
+function historySummary(g: Guide, history: History) {
+  const opts = { locale: g.locale }
+  if (history.kind === 'unknown') return m.ui_unknown({}, opts)
+  const prior = history.kind === 'inferred' ? history.prior : []
+  const last = history.picks.at(-1)?.[0] ?? (history.kind === 'inferred' ? history.join : undefined)
+  return [
+    m[`ui_${history.kind}`]({}, opts),
+    rootTitle(g, history.root),
+    ...(last && g.nodes.has(last) ? [g.titles.get(g.manifest.owners[last]), g.label(last)] : []),
+    m.ui_answers({ count: history.picks.length + prior.length }, opts),
+  ].join(g.sep)
+}
+
+function SavePoints({ guide: g, goal, open }: Navigation & { goal: string }) {
+  const p = g.planner!
+  const opts = { locale: g.locale }
+  const saves = p.saves.map(({ menu, rows }) => {
+    const effects = new Set(rows.map((i) => p.guidance.nodes[i].effect!))
+    const relevant =
+      !!goal && g.applicable(menu, rows).some((i) => p.guidance.nodes[i].choices.some((c) => c.excludes.includes(goal)))
+    const link = g.link(menu)
+    const label = [
+      g.titles.get(link.section),
+      nodeTitle(g, g.nodes.get(menu)!),
+      [...effects].map((effect) => m[`ui_${effect}`]({}, opts)).join(' / '),
+    ].join(g.sep)
+    return { menu, relevant, token: { ...link, label } }
+  })
+  return saves
+    .sort((a, b) => Number(b.relevant) - Number(a.relevant))
+    .map(({ menu, token }) => (
+      <p key={menu}>
+        <ReferenceToken guide={g} token={token} open={open} />
+      </p>
+    ))
+}
 
 export function CompanionPanel({
   guide: g,
+  section,
   store,
   run,
   join,
   open,
-}: Navigation & { store: ProgressStore; run: ReturnType<typeof planRun>; join?: string }) {
+}: Navigation & { section?: string; store: ProgressStore; run: ReturnType<typeof planRun>; join?: string }) {
   const [dialog, show] = useState<'save_points' | 'achievements'>()
+  const pending = useRef<string | undefined>(undefined)
   const [root, choose] = useState(0)
   const p = g.planner!
   const { history, goal, checklist, update } = store
@@ -29,18 +68,15 @@ export function CompanionPanel({
     [join, root, p, history.kind],
   )
   const exits = [...g.nodes.values()].filter((n) => n.kind === 'ending')
-  const goals = chapterGoals(p, history.kind === 'unknown' ? root : history.root)
-  const earlier = run.earlier && g.nodes.get(run.earlier)
-  const reference = (id: string) => (
-    <ReferenceToken
-      guide={g}
-      token={g.link(id)}
-      open={(next) => {
-        show(undefined)
-        open?.(next)
-      }}
-    />
+  const start = history.kind === 'unknown' ? root : history.root
+  const first = p.graph.roots[start] && p.graph.rows[p.graph.roots[start].row].site
+  const goals = chapterGoals(p, start)
+  const groups = Map.groupBy(
+    exits.filter((n) => goals.has(n.id)),
+    (n) => manifest.owners[n.id],
   )
+  const earlier = run.earlier && g.nodes.get(run.earlier)
+  const reference = (id: string) => <ReferenceToken guide={g} token={g.link(id)} open={open} />
   return (
     <aside className="kg-surface space-y-4 rounded-xl border p-4">
       <h2 className="text-xl font-semibold">{m.ui_my_guide({}, opts)}</h2>
@@ -52,6 +88,12 @@ export function CompanionPanel({
       {store.conflict && (
         <div role="alert">
           <p>{m.ui_conflict({}, opts)}</p>
+          <p>
+            <strong>{m.ui_this_tab({}, opts)}</strong> {historySummary(g, history)}
+          </p>
+          <p>
+            <strong>{m.ui_latest({}, opts)}</strong> {historySummary(g, store.conflict)}
+          </p>
           <button className="kg-button" onClick={() => update(history, true)}>
             {m.ui_keep_mine({}, opts)}
           </button>
@@ -96,6 +138,20 @@ export function CompanionPanel({
                 </option>
               ))}
             </select>
+            <p className="break-words">{rootTitle(g, root)}</p>
+            {first && (
+              <p>
+                {section &&
+                  section !== manifest.owners[first] &&
+                  m.ui_viewing({ chapter: g.titles.get(section)! }, opts) + ' '}
+                {m.ui_start_at({}, opts)}{' '}
+                <a className="kg-chip" href={g.href(g.link(first))}>
+                  {g.titles.get(manifest.owners[first])}
+                  {g.sep}
+                  {g.label(first)}
+                </a>
+              </p>
+            )}
             <button className="kg-button" onClick={() => update({ kind: 'confirmed', root, picks: [] })}>
               {m.ui_start_run({}, opts)}
             </button>
@@ -168,7 +224,10 @@ export function CompanionPanel({
             {current ? (
               <>
                 <p>
-                  {current.terminal ? m.ui_ending({}, opts) : m.ui_next({}, opts)} {reference(current.site)}
+                  {current.terminal ? m.ui_ending({}, opts) : m.ui_next({}, opts)}{' '}
+                  {g.titles.get(manifest.owners[current.site])}
+                  {g.sep}
+                  {reference(current.site)}
                 </p>
                 {run.partial && <p role="status">{m.ui_possible_some({}, opts)}</p>}
                 {run.unreachable && (
@@ -220,11 +279,41 @@ export function CompanionPanel({
             ) : run.sites && history.kind === 'inferred' ? (
               <div>
                 {m.ui_observed({}, opts)}
-                {run.sites.map((site) => (
-                  <button className="kg-button" key={site} onClick={() => update({ ...history, observed: site })}>
-                    {g.link(site).label}
-                  </button>
-                ))}
+                <p className="text-sm">{m.ui_unsure({}, opts)}</p>
+                {run.sites.map((site) => {
+                  const node = g.nodes.get(site)!
+                  return (
+                    <section className="mt-3 space-y-2 rounded-lg border p-3" key={site}>
+                      <h3 className="font-semibold">
+                        {g.titles.get(manifest.owners[site])}
+                        {g.sep}
+                        {nodeTitle(g, node)}
+                      </h3>
+                      {node.details.map(
+                        (d, i) =>
+                          d.source === 'derived' &&
+                          d.fact.kind === 'prompt' && (
+                            <p key={i}>
+                              <Prompt parts={promptLine(d.fact.text[g.key], g.sep)} />
+                            </p>
+                          ),
+                      )}
+                      {node.kind === 'menu' && (
+                        <ul className="list-inside list-disc">
+                          {node.options.map((id) => (
+                            <li key={id}>{g.label(id)}</li>
+                          ))}
+                        </ul>
+                      )}
+                      <button className="kg-button" onClick={() => open?.(site)}>
+                        {m.ui_detail({}, opts)}
+                      </button>
+                      <button className="kg-button" onClick={() => update({ ...history, observed: site })}>
+                        {m.ui_observed_pick({ scene: g.label(site) }, opts)}
+                      </button>
+                    </section>
+                  )
+                })}
               </div>
             ) : (
               <p role="alert">{m.ui_invalid_history({}, opts)}</p>
@@ -254,13 +343,17 @@ export function CompanionPanel({
           onChange={(e) => store.setGoal(e.target.value)}
         >
           <option value="">{m.ui_choose_goal({}, opts)}</option>
-          {exits
-            .filter((n) => goals.has(n.id))
-            .map((n) => (
-              <option key={n.id} value={n.id}>
-                {g.label(n.id)}
-              </option>
-            ))}
+          {[...groups].map(([section, endings]) => (
+            <optgroup key={section} label={g.titles.get(section)}>
+              {endings.map((n) => (
+                <option key={n.id} value={n.id}>
+                  {g.titles.get(section)}
+                  {g.sep}
+                  {g.label(n.id)}
+                </option>
+              ))}
+            </optgroup>
+          ))}
         </select>
       </fieldset>
       <details>
@@ -286,24 +379,40 @@ export function CompanionPanel({
         ))}
       </div>
       {dialog && (
-        <Modal title={m[`ui_${dialog}`]({}, opts)} locale={locale} close={() => show(undefined)}>
-          {dialog === 'save_points'
-            ? p.saves.map((s) => <p key={s.menu}>{reference(s.menu)}</p>)
-            : manifest.achievements.map((a) => (
-                <div key={a.apiKey} className="flex gap-3">
-                  <input
-                    type="checkbox"
-                    aria-label={g.hidden.has(a.apiKey) ? m.ui_hidden({}, opts) : a.title[g.key]}
-                    checked={checklist.has(a.apiKey)}
-                    onChange={(e) => store.check(a.apiKey, e.target.checked)}
-                  />
-                  <span>
-                    {g.hidden.has(a.apiKey) ? m.ui_hidden({}, opts) : a.title[g.key]}
-                    {g.sep}
-                    {m.ui_unverified({}, opts)}
-                  </span>
-                </div>
-              ))}
+        <Modal
+          title={m[`ui_${dialog}`]({}, opts)}
+          locale={locale}
+          close={() => show(undefined)}
+          afterClose={() => {
+            if (pending.current) open?.(pending.current)
+            pending.current = undefined
+          }}
+        >
+          {dialog === 'save_points' ? (
+            <SavePoints
+              guide={g}
+              goal={goals.has(goal) ? goal : ''}
+              open={(id) => {
+                pending.current = id
+                show(undefined)
+              }}
+            />
+          ) : (
+            manifest.achievements.map((a, i) => (
+              <label key={a.apiKey} className="flex min-h-10 cursor-pointer items-center gap-3">
+                <input
+                  type="checkbox"
+                  checked={checklist.has(a.apiKey)}
+                  onChange={(e) => store.check(a.apiKey, e.target.checked)}
+                />
+                <span>
+                  {g.achievement(i)}
+                  {g.sep}
+                  {m.ui_unverified({}, opts)}
+                </span>
+              </label>
+            ))
+          )}
         </Modal>
       )}
     </aside>

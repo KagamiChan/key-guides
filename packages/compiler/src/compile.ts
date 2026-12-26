@@ -235,7 +235,17 @@ function project({ config, facts, nodes: physical, menus, handoff }: Source): Pu
       return false
     })
     const positions = layout(local, within, undefined, links)
-    const sorted = positions.cards.map((card) => nodes.get(card.id)!)
+    // Keep each question or check next to its alternatives in reading and export.
+    const branches = Map.groupBy(
+      local.filter((n) => n.kind === 'condition_branch'),
+      (n) => n.condition,
+    )
+    const sorted = positions.cards.flatMap(({ id }) => {
+      const node = nodes.get(id)!
+      if (node.kind === 'option' || node.kind === 'condition_branch') return []
+      if (node.kind === 'condition') return [node, ...(branches.get(id) ?? [])]
+      return node.kind === 'menu' ? [node, ...node.options.map((option) => nodes.get(option)!)] : [node]
+    })
     return sectionArtifact.parse({ id, nodes: sorted, ...positions, links })
   })
   function searchText(node: GuideNode) {

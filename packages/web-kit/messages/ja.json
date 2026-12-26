@@ -105,5 +105,22 @@
   "ui_not_carried": "聞いていない",
   "ui_marker_gap": "スクリプトマーカーは検証済みです。対応する Steam 実績とルートは未確認です。",
   "ui_possible_some": "一致する履歴のうち、一部でのみ目標に到達できます。",
-  "ui_saved_runs": "復元する履歴を選ぶ"
+  "ui_saved_runs": "復元する履歴を選ぶ",
+  "ui_site": "サイト内メニュー",
+  "ui_not_found": "ページが見つかりません",
+  "ui_slot_unavailable": "読み込みツールを利用できません。接続後に再試行してください。",
+  "ui_slot_read": "ファイルを読み込めません。もう一度選択してください。",
+  "ui_achievement": "実績 {number}",
+  "ui_start_at": "このプレイの開始地点",
+  "ui_this_tab": "このタブ",
+  "ui_latest": "最新の履歴",
+  "ui_answers": "記録した選択肢・{count}",
+  "ui_unsure": "わからない場合は保留にできます。",
+  "ui_observed_pick": "{scene} が表示された",
+  "ui_shared_path": "例に共通する序盤の選択肢",
+  "ui_branch_path": "共通の選択肢の後",
+  "ui_unknown_check": "自動判定です。物語上の意味は未確認です。",
+  "ui_jump": "日付に移動",
+  "ui_query": "メニュー番号・直前の台詞・選択肢",
+  "ui_viewing": "現在の表示は「{chapter}」です。"
 }

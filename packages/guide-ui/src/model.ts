@@ -131,6 +131,14 @@ export function createGuide(
     nodes,
     sep,
     hidden,
+    achievement(index: number) {
+      const a = manifest.achievements[index]
+      return (
+        m.ui_achievement({ number: index + 1 }, { locale }) +
+        sep +
+        (hidden.has(a.apiKey) ? m.ui_hidden({}, { locale }) : a.title[key])
+      )
+    },
     titles,
     label,
     link,
@@ -161,50 +169,65 @@ function carryLabel(g: Guide, history: number) {
   )
 }
 
-// A witness illustrates one compatible prefix. It never implies necessity.
-function example(g: Guide, rows: number[]): Line {
+export type Example = { title: string; starts: string; steps: Link[] }
+
+// Consequences and destinations can share a witness. Give the same
+// prefix and start scope one letter throughout the node.
+function example(g: Guide, rows: number[], examples: Example[]) {
   const opts = { locale: g.locale }
-  const label = m.ui_conditional({}, opts)
-  if (!g.planner) return [label]
-  const roots = g.planner.graph.roots.flatMap((_, i) =>
-    g.scope && g.scope.root !== i ? [] : rows.some((row) => g.tree(i).has(row)) ? [i] : [],
+  const roots =
+    g.planner?.graph.roots.flatMap((_, i) =>
+      g.scope && g.scope.root !== i ? [] : rows.some((row) => g.tree(i).has(row)) ? [i] : [],
+    ) ?? []
+  const tree = roots.length ? g.tree(roots[0]) : undefined
+  const path = tree?.pathTo(rows.find((row) => tree.has(row))!) ?? []
+  const starts = roots.map((i) => rootTitle(g, i)).join(' / ')
+  const steps = path.map(([site, pick]) => g.link(site + ':' + pick))
+  const prior = examples.findIndex(
+    (e) =>
+      e.starts === starts && steps.length === e.steps.length && steps.every((step, i) => step.id === e.steps[i].id),
   )
-  if (!roots.length) return [label]
-  const tree = g.tree(roots[0])
-  const path = tree.pathTo(rows.find((row) => tree.has(row))!)!
-  return [
-    label + g.sep + roots.map((i) => rootTitle(g, i)).join(' / ') + g.sep + m.ui_path({}, opts),
-    ...path.flatMap(([site, pick]) => [' → ', g.link(site + ':' + pick)]),
-  ]
+  const key = String.fromCharCode(65 + (prior < 0 ? examples.length : prior))
+  if (prior < 0)
+    examples.push({
+      title: [key, m.ui_conditional({}, opts), ...(tree ? [m.ui_path({}, opts)] : [])].join(g.sep),
+      starts,
+      steps,
+    })
+  return key
 }
-function byHistory(g: Guide, menu: string, rows: number[], render: (row: number) => Line[]): Line[] {
+
+function byHistory(
+  g: Guide,
+  menu: string,
+  rows: number[],
+  examples: Example[],
+  render: (row: number) => Line[],
+): Line[] {
   const applicable = g.applicable(menu, rows)
   const groups = [...Map.groupBy(applicable, (i) => JSON.stringify(render(i))).values()]
   if (!groups.length) return []
   if (groups.length === 1 && g.scope?.rows.length === 1 && g.scope.rows[0] === applicable[0])
     return render(applicable[0])
 
-  // Keep each complete outcome profile identifiable even when several
-  // profiles share one consequence. Letters refer to examples on this node.
-  const facts = new Map<string, { line: Line; examples: string[] }>()
-  const paths = groups.map((group, i) => {
-    const key = String.fromCharCode(65 + i)
+  const facts = new Map<string, { line: Line; keys: string[] }>()
+  for (const group of groups) {
+    const key = example(g, group, examples)
     for (const line of render(group[0])) {
       const id = JSON.stringify(line)
-      if (!facts.has(id)) facts.set(id, { line, examples: [] })
-      facts.get(id)!.examples.push(key)
+      if (!facts.has(id)) facts.set(id, { line, keys: [] })
+      facts.get(id)!.keys.push(key)
     }
-    return [...(groups.length > 1 ? [key + g.sep] : []), ...example(g, group)]
-  })
-  return [
-    ...paths,
-    ...[...facts.values()].map(({ line, examples }) =>
-      examples.length === groups.length ? line : [examples.join(' / ') + g.sep, ...line],
-    ),
-  ]
+  }
+  return [...facts.values()].map(({ line, keys }) => [keys.join(' / ') + g.sep, ...line])
 }
 
-function details(g: Guide, n: GuideNode, d: Detail): Line[] {
+export function promptLine(text: string, sep: string) {
+  const speaker = /^@([^@]+)@/.exec(text)
+  return speaker ? [speaker[1], sep, text.slice(speaker[0].length)] : [text]
+}
+
+function details(g: Guide, n: GuideNode, d: Detail, examples: Example[]): Line[] {
   const { locale, planner: p, link, sep } = g
   const opts = { locale }
   const links = (ids: string[]) => ids.flatMap((id, i) => (i ? [sep, link(id)] : [link(id)]))
@@ -212,7 +235,7 @@ function details(g: Guide, n: GuideNode, d: Detail): Line[] {
   const f = d.fact
   switch (f.kind) {
     case 'prompt':
-      return [[f.text[g.key]]]
+      return [promptLine(f.text[g.key], sep)]
     case 'unreachable':
       return [[m.ui_unreachable({}, opts)]]
     case 'score':
@@ -230,7 +253,7 @@ function details(g: Guide, n: GuideNode, d: Detail): Line[] {
     case 'fork': {
       if (!p || n.kind !== 'menu') return []
       const rows = p.saves.find((s) => s.menu === n.id)!.rows
-      return byHistory(g, n.id, rows, (i) => {
+      return byHistory(g, n.id, rows, examples, (i) => {
         const { choices, effect } = saveGuidance(p, n, i)
         return [
           [m.ui_save_points({}, opts) + sep + m[`ui_${effect}`]({}, opts)],
@@ -245,7 +268,7 @@ function details(g: Guide, n: GuideNode, d: Detail): Line[] {
     }
     case 'choice_effect': {
       if (!p || n.kind !== 'option' || d.scope.kind !== 'rows') return []
-      return byHistory(g, n.menu, d.scope.rows, (i) => {
+      return byHistory(g, n.menu, d.scope.rows, examples, (i) => {
         const { excludes, commitsTo } = p.guidance.nodes[i].choices[n.index]
         return [
           [m.ui_excludes({}, opts) + sep, ...links(excludes)],
@@ -272,11 +295,12 @@ export function semanticBlocks(g: Guide, node: GuideNode) {
   function add(label: string, ids: string[]) {
     if (ids.length) lines.push([label + sep, ...ids.flatMap((id, i) => (i ? [sep, link(id)] : [link(id)]))])
   }
-  const blocks: { detail: Detail; lines: Line[]; roots?: number[] }[] = []
+  const blocks: { detail?: Detail; lines: Line[]; roots?: number[]; examples?: Example[] }[] = []
+  const examples: Example[] = []
   const scoped = new Map<string, number[]>()
   for (const d of projectNodeSemantics(node)) {
     if (d.scope.kind === 'roots' && g.scope && !d.scope.roots.includes(g.scope.root)) continue
-    const parts = details(g, node, d)
+    const parts = details(g, node, d, examples)
     if (!parts.length) continue
     if (d.scope.kind !== 'roots' || g.scope || d.source !== 'derived' || d.fact.kind !== 'skip') {
       blocks.push({ detail: d, lines: parts })
@@ -304,17 +328,22 @@ export function semanticBlocks(g: Guide, node: GuideNode) {
   const targets = destinations.map((e) => e.to)
   switch (node.kind) {
     case 'menu':
-      if (!blocks.some((b) => b.detail.source === 'derived' && b.detail.fact.kind === 'fork'))
+      if (!blocks.some((b) => b.detail?.source === 'derived' && b.detail.fact.kind === 'fork'))
         add(kindLabel('option', locale), node.options)
       break
     case 'option':
       add(m.ui_from_menu({}, { locale }), [node.menu])
       if (destinations.length > 1) {
-        for (const edge of destinations)
-          lines.push([...example(g, g.applicable(node.menu, edge.rows!)), ' → ', link(edge.to)])
+        for (const edge of destinations) {
+          const key = g.planner
+            ? example(g, g.applicable(node.menu, edge.rows!), examples)
+            : m.ui_conditional({}, { locale })
+          lines.push([key + sep + m.ui_next({}, { locale }) + sep, link(edge.to)])
+        }
       } else add(m.ui_next({}, { locale }), targets)
       break
     case 'condition':
+      lines.push([m.ui_unknown_check({}, { locale })])
       add(kindLabel('condition_branch', locale), targets)
       break
     case 'condition_branch':
@@ -328,17 +357,20 @@ export function semanticBlocks(g: Guide, node: GuideNode) {
       add(kindLabel('ending', locale), [node.exit])
       break
   }
-  return [...blocks, { detail: undefined, lines, roots: undefined }]
+  blocks.push({ lines })
+  if (examples.length) blocks.findLast((b) => b.lines.length)!.examples = examples
+  return blocks
+}
+export function menuDate(g: Guide, n: Extract<GuideNode, { kind: 'menu' }>) {
+  if (!n.date.month) return m.ui_unknown_month({ day: n.date.day }, { locale: g.locale })
+  return new Intl.DateTimeFormat(g.locale, {
+    timeZone: 'UTC',
+    month: 'short',
+    day: 'numeric',
+  }).format(Date.UTC(2000, n.date.month - 1, n.date.day))
 }
 export function nodeTitle(g: Guide, n: GuideNode) {
-  const date =
-    n.kind === 'menu'
-      ? new Intl.DateTimeFormat(g.locale, {
-          timeZone: 'UTC',
-          month: n.date.month ? 'short' : undefined,
-          day: 'numeric',
-        }).format(Date.UTC(2000, (n.date.month ?? 1) - 1, n.date.day))
-      : undefined
+  const date = n.kind === 'menu' ? menuDate(g, n) : undefined
   const kind = kindLabel(n.kind, g.locale)
   return [g.hidden.has(n.id) || g.label(n.id).startsWith(kind) ? undefined : kind, date, g.label(n.id)]
     .filter(Boolean)

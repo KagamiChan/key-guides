@@ -45,7 +45,7 @@ test('real chart labels and navigable detail blocks cover all six node kinds', (
     for (const d of node.details)
       if (d.source === 'derived' && d.fact.kind === 'prompt') {
         expect(card.textContent).not.toContain(d.fact.text.en)
-        expect(detail.textContent).toContain(d.fact.text.en)
+        expect(detail.textContent).toContain(d.fact.text.en.replace(/^@([^@]+)@/, '$1' + g.sep))
       }
   }
 })

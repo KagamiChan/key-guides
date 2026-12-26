@@ -60,6 +60,12 @@ body,
     @apply inline-block px-2 py-0.5 leading-5;
     background: color-mix(in srgb, var(--accent) 7%, var(--surface));
   }
+  .kg-chip[aria-current='page'] {
+    font-weight: 700;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--surface);
+  }
   .kg-button:hover,
   .kg-chip:hover,
   .kg-button[aria-pressed='true'],
