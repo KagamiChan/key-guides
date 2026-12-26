@@ -1,0 +1,27 @@
+{
+  "name": "key-guides",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.20.0",
+  "scripts": {
+    "lint": "oxlint packages games scripts tests",
+    "format": "oxfmt packages games scripts tests",
+    "typecheck": "tsc -p tsconfig.base.json",
+    "test": "node scripts/certify.ts --if-missing && vitest run --pool=threads",
+    "certify": "node scripts/certify.ts",
+    "compile": "node scripts/certify.ts --if-missing && node scripts/compile.ts",
+    "check": "pnpm lint && pnpm format --check && pnpm typecheck && pnpm test"
+  },
+  "devDependencies": {
+    "@key-guides/core": "workspace:*",
+    "@key-guides/compiler": "workspace:*",
+    "@key-guides/air": "workspace:*",
+    "@key-guides/kanon": "workspace:*",
+    "@types/node": "catalog:",
+    "oxc-parser": "catalog:",
+    "oxlint": "catalog:",
+    "oxfmt": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

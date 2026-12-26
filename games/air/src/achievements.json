@@ -1,0 +1,212 @@
+[
+  {
+    "apiKey": "ACHIEVEMENT_000",
+    "hidden": false,
+    "title": {
+      "zh": "完美收集",
+      "en": "Completion",
+      "ja": "コンプリート"
+    },
+    "description": {
+      "zh": "获得所有成就",
+      "en": "Acquired all achievements.",
+      "ja": "全ての実績を獲得した"
+    }
+  },
+  {
+    "apiKey": "ACHIEVEMENT_001",
+    "hidden": true,
+    "title": {
+      "zh": "重新出发",
+      "en": "Re-Departure",
+      "ja": "再出発"
+    },
+    "description": {
+      "zh": "在观铃的目送下离开了小镇",
+      "en": "Misuzu saw me off as I left the town.",
+      "ja": "観鈴に見送られて町を出た"
+    }
+  },
+  {
+    "apiKey": "ACHIEVEMENT_002",
+    "hidden": true,
+    "title": {
+      "zh": "达成失败",
+      "en": "Failed",
+      "ja": "不達"
+    },
+    "description": {
+      "zh": "和观铃告别后离开了小镇",
+      "en": "Left the town after breaking up with Misuzu.",
+      "ja": "観鈴と別れて町を出た"
+    }
+  },
+  {
+    "apiKey": "ACHIEVEMENT_003",
+    "hidden": true,
+    "title": {
+      "zh": "起点",
+      "en": "Outset",
+      "ja": "振出"
+    },
+    "description": {
+      "zh": "留下观铃离开了小镇",
+      "en": "Left Misuzu and the town behind.",
+      "ja": "観鈴を残して町を出た"
+    }
+  },
+  {
+    "apiKey": "ACHIEVEMENT_004",
+    "hidden": true,
+    "title": {
+      "zh": "黎明",
+      "en": "Daybreak",
+      "ja": "夜明け"
+    },
+    "description": {
+      "zh": "完成DREAM篇观铃剧情",
+      "en": "Cleared Misuzu's DREAM scenario.",
+      "ja": "DREAM編観鈴シナリオをクリアした"
+    }
+  },
+  {
+    "apiKey": "ACHIEVEMENT_005",
+    "hidden": true,
+    "title": {
+      "zh": "决别",
+      "en": "Parting",
+      "ja": "決別"
+    },
+    "description": {
+      "zh": "下定决心与佳乃断绝关系后离开了小镇",
+      "en": "Decided not to get involved with Kano and left the town.",
+      "ja": "佳乃に関わらないと決めて町を出た"
+    }
+  },
+  {
+    "apiKey": "ACHIEVEMENT_006",
+    "hidden": true,
+    "title": {
+      "zh": "决心",
+      "en": "Resolve",
+      "ja": "決意"
+    },
+    "description": {
+      "zh": "为寻找佳乃而离开了小镇",
+      "en": "Left the town to look for Kano.",
+      "ja": "佳乃を探しに町を出た"
+    }
+  },
+  {
+    "apiKey": "ACHIEVEMENT_007",
+    "hidden": true,
+    "title": {
+      "zh": "魔法",
+      "en": "Magic",
+      "ja": "魔法"
+    },
+    "description": {
+      "zh": "完成DREAM篇佳乃剧情",
+      "en": "Cleared Kano's DREAM scenario.",
+      "ja": "DREAM編佳乃シナリオをクリアした"
+    }
+  },
+  {
+    "apiKey": "ACHIEVEMENT_008",
+    "hidden": true,
+    "title": {
+      "zh": "梦现",
+      "en": "Dreams and Reality",
+      "ja": "夢現"
+    },
+    "description": {
+      "zh": "和美凪一起走出了小镇",
+      "en": "Left the town with Minagi.",
+      "ja": "美凪と一緒に町を出た"
+    }
+  },
+  {
+    "apiKey": "ACHIEVEMENT_009",
+    "hidden": true,
+    "title": {
+      "zh": "约定",
+      "en": "A Promise",
+      "ja": "約束"
+    },
+    "description": {
+      "zh": "完成DREAM篇美凪剧情",
+      "en": "Cleared Minagi's DREAM scenario.",
+      "ja": "DREAM編美凪シナリオをクリアした"
+    }
+  },
+  {
+    "apiKey": "ACHIEVEMENT_010",
+    "hidden": true,
+    "title": {
+      "zh": "空梦",
+      "en": "Dream of the Sky",
+      "ja": "空夢"
+    },
+    "description": {
+      "zh": "完成SUMMER篇",
+      "en": "Cleared the SUMMER arc.",
+      "ja": "SUMMER編をクリアした"
+    }
+  },
+  {
+    "apiKey": "ACHIEVEMENT_011",
+    "hidden": true,
+    "title": {
+      "zh": "启程",
+      "en": "Departure",
+      "ja": "旅立"
+    },
+    "description": {
+      "zh": "完成AIR篇",
+      "en": "Cleared the AIR arc.",
+      "ja": "AIR編をクリアした"
+    }
+  },
+  {
+    "apiKey": "ACHIEVEMENT_012",
+    "hidden": true,
+    "title": {
+      "zh": "初空之章",
+      "en": "First Sky Chapter",
+      "ja": "初空"
+    },
+    "description": {
+      "zh": "阅读完初空之章",
+      "en": "Finished reading the First Sky Chapter.",
+      "ja": "初空の章を読み終えた"
+    }
+  },
+  {
+    "apiKey": "ACHIEVEMENT_013",
+    "hidden": false,
+    "title": {
+      "zh": "插图",
+      "en": "GALLERY",
+      "ja": "画像鑑賞をコンプリート"
+    },
+    "description": {
+      "zh": "完美收集所有插图",
+      "en": "Complete the gallery.",
+      "ja": "画像鑑賞をコンプリートした"
+    }
+  },
+  {
+    "apiKey": "ACHIEVEMENT_014",
+    "hidden": false,
+    "title": {
+      "zh": "音乐",
+      "en": "MUSIC",
+      "ja": "音楽鑑賞コンプリート"
+    },
+    "description": {
+      "zh": "完美收集所有音乐",
+      "en": "Complete the soundtrack.",
+      "ja": "音楽鑑賞をコンプリートした"
+    }
+  }
+]

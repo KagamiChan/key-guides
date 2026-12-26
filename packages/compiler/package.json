@@ -1,0 +1,12 @@
+{
+  "name": "@key-guides/compiler",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@key-guides/core": "workspace:*",
+    "zod": "catalog:"
+  }
+}

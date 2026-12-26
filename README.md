@@ -78,6 +78,45 @@ precludes subsequent entrance. The gate analysis includes all potential
 return addresses, so it may omit a cause when callers cannot be distinguished.
 `unreachable` and `missingGuardArms` refer to the complete entry model.
 
+## Guide compiler
+
+Use Node.js 24 or later and the pnpm version in `package.json`. From the
+repository root, with the Lean and Python prerequisites above installed, run
+
+```sh
+pnpm install --frozen-lockfile
+pnpm check
+pnpm compile
+```
+
+Tests and compilation generate `formal/certified-facts.json` on first use.
+After changing the extractor or verifier, run `pnpm certify` to regenerate it.
+Each game pins the SHA-256 of the UTF-8 `JSON.stringify` serialization of
+`[build, graph, menus, vm, factsForGame]` in producer key order. Review any
+change to the evidence before updating that pin. Generated publications and
+certificates stay out of Git.
+
+`pnpm compile [output-directory]` prints the immutable directory for each
+game under `out/publications` by default. Each directory is named for the
+SHA-256 of the serialized manifest without its hash, ordered sections,
+planner and search documents as one JSON array. Existing files must match
+byte for byte. Load the manifest first and fetch only the selected section.
+The planner and search index are independent, lazy resources.
+
+The manifest maps physical node IDs to their owning section. Option IDs
+append a zero-based pick to the menu site. Follow edge row scopes and
+cross-section links using the current planner row. Combining every edge at
+a physical menu can mix incompatible histories. A `requires` edge identifies
+a necessary guard outcome. It does not guarantee entrance. Save advice
+compares child futures at one occurrence. The AIR handoff supplies a history
+for a subsequent entry, without asserting a title-screen unlock.
+
+Achievement titles, descriptions and visibility come from the Steam metadata
+snapshot. The compiler links numeric API keys to certified exit markers.
+Completion remains unverified and gallery and music are external to this
+model. The local Kanon slot reader validates the observed metadata and
+compressed block length without inferring gameplay progress.
+
 ## Memorial Edition
 
 The [headless RealLive player](tools/reallive/README.md) reads a separate

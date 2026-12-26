@@ -1,0 +1,198 @@
+[
+  {
+    "apiKey": "ACHIEVEMENT_000",
+    "hidden": false,
+    "title": {
+      "zh": "完美收集",
+      "en": "Completion",
+      "ja": "コンプリート"
+    },
+    "description": {
+      "zh": "获得所有成就",
+      "en": "Acquired all achievements.",
+      "ja": "全ての実績を獲得した"
+    }
+  },
+  {
+    "apiKey": "ACHIEVEMENT_001",
+    "hidden": true,
+    "title": {
+      "zh": "日常",
+      "en": "Daily Life",
+      "ja": "日常"
+    },
+    "description": {
+      "zh": "与名雪一起眺望雪痕犹存的城市",
+      "en": "Gaze at the town covered in pockets of snow with Nayuki.",
+      "ja": "名雪と雪の残る街並みを眺めた"
+    }
+  },
+  {
+    "apiKey": "ACHIEVEMENT_002",
+    "hidden": true,
+    "title": {
+      "zh": "冰消雪释",
+      "en": "Melting Snow",
+      "ja": "雪解け"
+    },
+    "description": {
+      "zh": "在没有亚由的日子里迎来新的季节",
+      "en": "Part with Ayu and welcome the new season.",
+      "ja": "あゆと離れて新しい季節を迎えた"
+    }
+  },
+  {
+    "apiKey": "ACHIEVEMENT_003",
+    "hidden": true,
+    "title": {
+      "zh": "约定",
+      "en": "A Promise",
+      "ja": "約束"
+    },
+    "description": {
+      "zh": "完成亚由的剧情",
+      "en": "Complete Ayu's scenario.",
+      "ja": "あゆシナリオをクリアした"
+    }
+  },
+  {
+    "apiKey": "ACHIEVEMENT_004",
+    "hidden": true,
+    "title": {
+      "zh": "闹钟",
+      "en": "Alarm Clock",
+      "ja": "目覚まし"
+    },
+    "description": {
+      "zh": "完成名雪的剧情",
+      "en": "Complete Nayuki's scenario.",
+      "ja": "名雪シナリオをクリアした"
+    }
+  },
+  {
+    "apiKey": "ACHIEVEMENT_005",
+    "hidden": true,
+    "title": {
+      "zh": "决定",
+      "en": "Determination",
+      "ja": "決心"
+    },
+    "description": {
+      "zh": "一直等候着真琴的归来",
+      "en": "Keep waiting for Makoto to come home.",
+      "ja": "真琴の帰りを待ち続けた"
+    }
+  },
+  {
+    "apiKey": "ACHIEVEMENT_006",
+    "hidden": true,
+    "title": {
+      "zh": "铃铛声",
+      "en": "Tinkling Bell",
+      "ja": "鈴の音"
+    },
+    "description": {
+      "zh": "完成真琴的剧情",
+      "en": "Complete Makoto's scenario.",
+      "ja": "真琴シナリオをクリアした"
+    }
+  },
+  {
+    "apiKey": "ACHIEVEMENT_007",
+    "hidden": true,
+    "title": {
+      "zh": "伤痕",
+      "en": "Scars",
+      "ja": "傷跡"
+    },
+    "description": {
+      "zh": "祈祷自己与栞的日常能够再度焕发生机",
+      "en": "Wish for time with Shiori to start moving again.",
+      "ja": "栞との時間が再び動き始めることを願った"
+    }
+  },
+  {
+    "apiKey": "ACHIEVEMENT_008",
+    "hidden": true,
+    "title": {
+      "zh": "奇迹",
+      "en": "A Miracle",
+      "ja": "奇跡"
+    },
+    "description": {
+      "zh": "完成栞的剧情",
+      "en": "Complete Shiori's scenario.",
+      "ja": "栞シナリオをクリアした"
+    }
+  },
+  {
+    "apiKey": "ACHIEVEMENT_009",
+    "hidden": true,
+    "title": {
+      "zh": "梦幻",
+      "en": "Reverie",
+      "ja": "幻想"
+    },
+    "description": {
+      "zh": "在美梦中与舞共度欢乐时光",
+      "en": "Dream of enjoyable times with Mai.",
+      "ja": "舞と楽しく過ごす夢を見た"
+    }
+  },
+  {
+    "apiKey": "ACHIEVEMENT_010",
+    "hidden": true,
+    "title": {
+      "zh": "旅途",
+      "en": "Journey",
+      "ja": "旅路"
+    },
+    "description": {
+      "zh": "完成舞的剧情",
+      "en": "Complete Mai's scenario.",
+      "ja": "舞シナリオをクリアした"
+    }
+  },
+  {
+    "apiKey": "ACHIEVEMENT_011",
+    "hidden": true,
+    "title": {
+      "zh": "目标",
+      "en": "A Goal",
+      "ja": "目標"
+    },
+    "description": {
+      "zh": "完成佐祐理的剧情",
+      "en": "Complete Sayuri's scenario.",
+      "ja": "佐祐理シナリオをクリアした"
+    }
+  },
+  {
+    "apiKey": "ACHIEVEMENT_012",
+    "hidden": false,
+    "title": {
+      "zh": "插图",
+      "en": "GALLERY",
+      "ja": "画像鑑賞コンプリート"
+    },
+    "description": {
+      "zh": "完美收集所有插图",
+      "en": "Complete the gallery.",
+      "ja": "画像鑑賞をコンプリートした"
+    }
+  },
+  {
+    "apiKey": "ACHIEVEMENT_013",
+    "hidden": false,
+    "title": {
+      "zh": "音乐",
+      "en": "MUSIC",
+      "ja": "音楽鑑賞コンプリート"
+    },
+    "description": {
+      "zh": "完美收集所有音乐",
+      "en": "Complete the soundtrack.",
+      "ja": "音楽鑑賞をコンプリートした"
+    }
+  }
+]

@@ -1,0 +1,72 @@
+import { z } from 'zod'
+import { localized } from './language.ts'
+import { id, index, segments } from './references.ts'
+import { skipCause } from './skip-causes.ts'
+
+const priority = z.enum(['summary', 'path', 'rule', 'hint', 'caution'])
+const dimensions = {
+  ownership: z.enum(['menu', 'option', 'path', 'condition']),
+  purpose: z.enum(['prerequisite', 'outcome', 'advice', 'warning', 'background']),
+  scope: z.discriminatedUnion('kind', [
+    z.strictObject({ kind: z.literal('all') }),
+    z.strictObject({ kind: z.literal('root'), root: index }),
+    z.strictObject({ kind: z.literal('rows'), rows: z.array(index).min(1) }),
+  ]),
+  priority,
+}
+const detail = z.discriminatedUnion('source', [
+  z.strictObject({
+    ...dimensions,
+    source: z.literal('derived'),
+    fact: z.discriminatedUnion('kind', [
+      z.strictObject({ kind: z.literal('skip'), rule: skipCause }),
+      z.strictObject({ kind: z.literal('fork') }),
+      z.strictObject({ kind: z.literal('guidance') }),
+      z.strictObject({ kind: z.literal('choice_effect') }),
+      z.strictObject({ kind: z.literal('marker'), key: id }),
+      z.strictObject({ kind: z.literal('score'), delta: z.int() }),
+      z.strictObject({ kind: z.literal('prompt'), text: localized }),
+      z.strictObject({ kind: z.literal('unreachable') }),
+    ]),
+  }),
+  z.strictObject({
+    ...dimensions,
+    source: z.literal('editorial'),
+    purpose: z.literal('background'),
+    content: z.strictObject({ zh: segments, en: segments, ja: segments }),
+  }),
+])
+export type Detail = z.infer<typeof detail>
+export const date = z.strictObject({ day: z.int().min(1).max(31), month: z.int().min(1).max(12).optional() })
+export const predicate = z.strictObject({
+  left: z.strictObject({ register: index }),
+  op: z.enum(['==', '!=', '<=']),
+  right: z.int(),
+})
+const base = { id, label: localized, details: z.array(detail) }
+export const nodeSchema = z.discriminatedUnion('kind', [
+  z.strictObject({ ...base, kind: z.literal('menu'), date, options: z.array(id).min(1) }),
+  z.strictObject({ ...base, kind: z.literal('option'), menu: id, index }),
+  z.strictObject({ ...base, kind: z.literal('condition'), predicate }),
+  z.strictObject({ ...base, kind: z.literal('condition_branch'), condition: id, pass: z.boolean() }),
+  z.strictObject({ ...base, kind: z.literal('ending'), marker: index.nullable() }),
+  z.strictObject({ ...base, kind: z.literal('event'), exit: id }),
+])
+export type GuideNode = z.infer<typeof nodeSchema>
+
+export function projectNodeSemantics(node: GuideNode) {
+  const automatic = node.kind === 'condition' || node.kind === 'condition_branch'
+  function rank(d: Detail) {
+    if (automatic && d.purpose === 'prerequisite') return -1
+    return priority.options.indexOf(d.priority)
+  }
+  const seen = new Set<string>()
+  return node.details
+    .filter((d) => {
+      const key = JSON.stringify([d.scope, d.source === 'derived' ? d.fact : d.content])
+      if (seen.has(key)) return false
+      seen.add(key)
+      return true
+    })
+    .sort((a, b) => rank(a) - rank(b))
+}

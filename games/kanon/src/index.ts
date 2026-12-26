@@ -1,0 +1,56 @@
+import type { GamePolicy } from '@key-guides/compiler'
+import achievements from './achievements.json' with { type: 'json' }
+
+export const kanon = {
+  game: 'Kanon',
+  evidenceHash: '6bc3276f3ba9081079c3f480bae174c801b7b1006fca53b17603d19268a8f454',
+  sections: [
+    {
+      id: 'common',
+      chapter: 'Common',
+      label: { zh: '共通篇', en: 'Common', ja: '共通編' },
+      scenes: [
+        'seen050',
+        'seen080',
+        'seen090',
+        'seen110',
+        'seen120',
+        'seen130',
+        'seen140',
+        'seen160',
+        'seen166',
+        'seen180',
+        'seen259',
+      ],
+    },
+    { id: 'makoto', chapter: 'Makoto', scenes: ['seen236'] },
+    { id: 'mai', chapter: 'Mai', scenes: ['seen198', 'seen248', 'seen288'] },
+    { id: 'nayuki', chapter: 'Nayuki', scenes: ['seen401'] },
+    { id: 'ayu', chapter: 'Ayu', scenes: ['seen410', 'seen411', 'seen412'] },
+    { id: 'shiori', chapter: 'Shiori', scenes: ['seen420', 'seen422', 'seen424'] },
+  ],
+  routes: [
+    { id: 'ayu', label: { zh: '亚由', en: 'Ayu', ja: 'あゆ' }, markers: [2, 3] },
+    { id: 'nayuki', label: { zh: '名雪', en: 'Nayuki', ja: '名雪' }, markers: [4] },
+    { id: 'makoto', label: { zh: '真琴', en: 'Makoto', ja: '真琴' }, markers: [5, 6] },
+    { id: 'shiori', label: { zh: '栞', en: 'Shiori', ja: '栞' }, markers: [7, 8] },
+    { id: 'mai', label: { zh: '舞', en: 'Mai', ja: '舞' }, markers: [9, 10] },
+    { id: 'sayuri', label: { zh: '佐祐理', en: 'Sayuri', ja: '佐祐理' }, markers: [11] },
+  ],
+  clearBits: { 12001: 1, 12002: 2 },
+  scoreRegister: 6005,
+  calendar: Array.from({ length: 24 }, (_, i) => '01-' + String(i + 7).padStart(2, '0')),
+  achievements,
+  saves: [
+    'seen110+173686',
+    'seen140+171428',
+    'seen160+116530',
+    'seen180+183238',
+    'seen236+165626',
+    'seen248+107036',
+    'seen288+128970',
+    'seen288+225202',
+    'seen412+107102',
+    'seen422+170446',
+  ],
+} satisfies GamePolicy

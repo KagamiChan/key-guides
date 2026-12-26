@@ -1,0 +1,11 @@
+{
+  "name": "@key-guides/air",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@key-guides/compiler": "workspace:*"
+  }
+}

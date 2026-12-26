@@ -1,0 +1,16 @@
+packages:
+  - packages/*
+  - games/*
+
+catalogMode: strict
+catalog:
+  '@types/node': ^26.6.12
+  minisearch: ^7.3.0
+  oxc-parser: ^0.163.0
+  oxfmt: ^0.83.0
+  oxlint: ^1.98.0
+  typescript: ^7.1.2
+  vitest: ^5.1.2
+  zod: ^4.6.7
+minimumReleaseAgeExclude:
+  - minisearch@7.3.0
