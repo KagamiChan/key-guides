@@ -1,22 +1,20 @@
-import { measureCard, type GuideNode, type MeasureCard, type SectionArtifact } from '@key-guides/core'
+import {
+  continuationWidth,
+  measureCard,
+  type GuideNode,
+  type MeasureCard,
+  type SectionArtifact,
+} from '@key-guides/core'
 
-export type Edge = Omit<SectionArtifact['edges'][number], 'track'>
-// A hidden join is a pass-through with one successor. Preserve incoming
-// source order and port identity even when multiple joins form a chain.
-export function restoreJoins(edges: Edge[], joins: ReadonlyMap<string, string>) {
-  return edges.map((edge) => {
-    let to = edge.to
-    const seen = new Set<string>()
-    while (joins.has(to)) {
-      if (seen.has(to)) throw Error('Join cycle')
-      seen.add(to)
-      to = joins.get(to)!
-    }
-    return { ...edge, to }
-  })
-}
+export type Edge = Omit<SectionArtifact['edges'][number], 'points'>
+type Point = [number, number]
 
-export function layout(nodes: GuideNode[], edges: Edge[], measure: MeasureCard = measureCard) {
+export function layout(
+  nodes: GuideNode[],
+  edges: Edge[],
+  measure: MeasureCard = measureCard,
+  links: SectionArtifact['links'] = [],
+) {
   const byId = new Map(nodes.map((n) => [n.id, n]))
   if (byId.size !== nodes.length) throw Error('Duplicate node owner')
   const incoming = new Map(nodes.map((n) => [n.id, 0]))
@@ -48,27 +46,51 @@ export function layout(nodes: GuideNode[], edges: Edge[], measure: MeasureCard =
     }
   }
   if (queue.length !== nodes.length) throw Error('Cyclic section')
-  const ends: number[] = []
-  const routed = edges.map((edge) => ({ ...edge, track: 0 }))
-  for (const edge of routed.toSorted((a, b) => ranks.get(a.from)! - ranks.get(b.from)!)) {
-    const start = ranks.get(edge.from)!
-    let track = ends.findIndex((end) => end < start)
-    if (track < 0) track = ends.length
-    ends[track] = ranks.get(edge.to)!
-    edge.track = track
-  }
   const widths: number[] = [],
     levels: number[] = []
+  const continuations = Map.groupBy(links, (e) => e.from)
   const cards = queue.map((node) => {
     const rank = ranks.get(node.id)!
     const { width, height } = measure(node)
     const x = widths[rank] ?? 0
-    widths[rank] = x + width + 32
+    widths[rank] = x + width + 32 + (continuations.get(node.id)?.length ?? 0) * continuationWidth
     levels[rank] = Math.max(levels[rank] ?? 0, height)
     return { id: node.id, x, y: 0, width, height, rank }
   })
+  const byCard = new Map(cards.map((c) => [c.id, c]))
+  const gutters = levels.map(() => 0)
+  const ends: number[] = []
+  const outer = Math.max(...widths)
+  const paths = new Map<Edge, Point[]>()
   const offsets = [0]
-  for (const height of levels) offsets.push(offsets.at(-1)! + height + 48)
-  for (const card of cards) card.y = offsets[card.rank]
-  return { cards, edges: routed }
+  // Reserve a distinct horizontal lane at each bend. Long runs share a
+  // vertical lane only after the previous approach has left its last gap.
+  const routes = edges
+    .toSorted((a, b) => ranks.get(a.from)! - ranks.get(b.from)!)
+    .map((edge) => {
+      const a = byCard.get(edge.from)!,
+        b = byCard.get(edge.to)!
+      const start = gutters[a.rank]++
+      if (b.rank === a.rank + 1) return { edge, a, b, start }
+      let track = ends.findIndex((end) => end <= a.rank)
+      if (track < 0) track = ends.length
+      ends[track] = b.rank
+      return { edge, a, b, start, finish: gutters[b.rank - 1]++, x: outer + track * 8 }
+    })
+  for (const [rank, height] of levels.entries()) offsets.push(offsets[rank] + height + 32 + 8 * gutters[rank])
+  for (const c of cards) c.y = offsets[c.rank]
+  const lane = (rank: number, index: number) => offsets[rank] + levels[rank] + 16 + index * 8
+  for (const { edge, a, b, start, finish, x } of routes) {
+    const left = a.x + a.width / 2 - 3,
+      right = b.x + b.width / 2 + 3
+    const y = lane(a.rank, start)
+    const points: Point[] = [
+      [left, a.y + a.height],
+      [left, y],
+    ]
+    if (x !== undefined && finish !== undefined) points.push([x, y], [x, lane(b.rank - 1, finish)])
+    points.push([right, points.at(-1)![1]], [right, b.y])
+    paths.set(edge, points)
+  }
+  return { cards, edges: edges.map((e) => ({ ...e, points: paths.get(e)! })) }
 }

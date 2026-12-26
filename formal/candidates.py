@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import air_graph as air
 import kanon_graph as kanon
 from extract_source import graph
-from steam_model import BUILDS, filtered_counts, EXIT
+from steam_model import BUILDS, filtered_counts
 
 
 def site(loc):
@@ -28,11 +28,7 @@ def check_source(game, build, vm, flow, menus):
     if build["schema"] != 1 or build["counts"] != counts:
         raise ValueError("Build inventory mismatch")
     filtered_counts(vm)
-    exits = {(s, p): flow["nodes"][site((s, p))]["exitId"]
-             for s, p, op, *_ in vm["program"] if op == EXIT}
-    if not all(type(n) is int and 0 <= n < 65536 for n in exits.values()):
-        raise ValueError("Invalid exit operand")
-    if graph(vm, exits) != flow:
+    if graph(vm) != flow:
         raise ValueError("Graph differs from retained instructions")
     anchors = {key: {lang: [sha256(opt[lang].encode()).hexdigest()
                             for opt in menu["options"]] for lang in ("en", "ja", "zh")}

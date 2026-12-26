@@ -44,7 +44,8 @@ def verify (vm nodes : Json) (source : Array Row) (g : Graph) :
   let mut menus := 0
   let mut owned := 0
   let live := Guard.index (g.rows.toList.map (·.site))
-  for r in source do
+  let program ← (← vm.getObjVal? "program").getArr?
+  for r in source, raw in program do
     let id := r.loc.key
     match r.op with
     | .menu _ width =>
@@ -54,12 +55,14 @@ def verify (vm nodes : Json) (source : Array Row) (g : Graph) :
       else absent := absent.push id
     | .returnmenu =>
       let node ← nodes.getObjVal? id
+      let exitId ← raw.getArrVal? 3 >>= Json.getNat?
+      unless (← node.getObjVal? "exitId") == toJson exitId do throw s!"Exit operand mismatch {id}"
       let marker : Option Nat ← fromJson? (node.getObjValD "marker")
       unless marker == markerAt markers r.loc && live.contains id do throw s!"Exit mismatch {id}"
       if marker.isSome then owned := owned + 1
       exits := exits.push id
       info := info.push <| Json.mkObj [("site",toJson id),("marker",toJson marker),
-        ("exitId",← node.getObjVal? "exitId")]
+        ("exitId",toJson exitId)]
     | _ => pure ()
   let closure ← vm.getObjVal? "with_carry"
   let known := (← (← closure.getObjVal? "exits").getObj?).fold (fun a k _ => k :: a) []

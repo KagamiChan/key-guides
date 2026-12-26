@@ -28,6 +28,15 @@
     "@types/react-dom": "catalog:",
     "jsdom": "catalog:",
     "@key-guides/air": "workspace:*",
-    "@key-guides/compiler": "workspace:*"
+    "@key-guides/compiler": "workspace:*",
+    "@storybook/react-vite": "catalog:",
+    "storybook": "catalog:",
+    "@tailwindcss/vite": "catalog:",
+    "vite": "catalog:",
+    "@key-guides/kanon": "workspace:*"
+  },
+  "scripts": {
+    "storybook": "node .storybook/examples.ts && storybook dev -p 6006",
+    "storybook:build": "node .storybook/examples.ts && storybook build -o out/storybook"
   }
 }

@@ -17,9 +17,9 @@ class SteamModelTests(unittest.TestCase):
     def test_model_regression(self):
         for game, expected, digest in (
             ("Kanon", (81163, 163, 330, 11, 163, 330),
-             "f99d014954449c6da7276bb5891d91a6d5395361903d920f913617e2dee90c61"),
+             "588b7df8e884d4fd9ffecbb5f78409e1beed36b7f3b18ab73ed83d6eb46e6a0f"),
             ("AIR", (155021, 124, 266, 15, 123, 264),
-             "2ffb022231a9cf4e9dcd3b9593b9a81fb81a0496f1d3feb563b67aeb55f77d3c"),
+             "4a99735b9fd0ab7e92dee61c8e30357ab237d005207d781c5417312f5964207a"),
         ):
             with self.subTest(game=game):
                 data = (MODELS / game / "vm.json").read_bytes()

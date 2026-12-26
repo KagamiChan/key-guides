@@ -1,7 +1,6 @@
 import { test, expect } from 'vitest'
 import {
   evaluate,
-  explainsSkip,
   explainSkip,
   localize,
   parseSelectTemplate,
@@ -23,10 +22,7 @@ test('a negated requirement needs evidence and bypasses remain root-scoped', () 
     bypasses: [{ picked: { site: 'x', index: 1 } }],
   }
   expect(evaluate(rule.when, { picks: new Map([['a', 0]]) })).toBeUndefined()
-  expect(explainsSkip(rule, { root: 1, picks: new Map([['a', 1]]) })).toBe(true)
-  const picks = new Map([['x', 1]])
-  expect(explainsSkip(rule, { picks })).toBe(false)
-  expect(explainsSkip(rule, { root: 1, picks })).toBe(true)
+  expect(evaluate(rule.when, { picks: new Map([['a', 1]]) })).toBe(true)
   const links = explainSkip(rule, (ref) => ({ ref, section: 's', label: localize(() => ref.id) }), 'en')
   expect(links.when.filter((s) => typeof s !== 'string').map((t) => t.ref)).toEqual([
     { kind: 'choice', id: 'a', index: 0 },
@@ -58,7 +54,7 @@ test('rules keep their reading position, while automatic checks precede results'
     priority: 'rule',
     fact: { kind: 'skip', rule: { target: 'a', when: { clear: 1 }, bypasses: [] } },
   }
-  const path: Detail = { ...rule, priority: 'path', purpose: 'outcome', fact: { kind: 'marker', key: 'm' } }
+  const path: Detail = { ...rule, priority: 'path', purpose: 'outcome', fact: { kind: 'marker' } }
   const score: Detail = { ...path, priority: 'rule', fact: { kind: 'score', delta: 1 } }
   const base = { id: 'a', label: localize(() => 'a'), details: [path, rule, score, path] }
   const gate: GuideNode = { ...base, kind: 'condition_branch', condition: 'b', pass: true }

@@ -22,7 +22,6 @@ export const skipCause = z.strictObject({ target: id, root: index.optional(), wh
 export type SkipCause = z.infer<typeof skipCause>
 
 export type Evidence = {
-  root?: number
   picks?: ReadonlyMap<string, number>
   observations?: ReadonlyMap<string, boolean>
   carry?: number
@@ -51,10 +50,4 @@ export function evaluate(expr: Cause, state: Evidence): Truth {
   if ('carried' in expr) return state.carry === undefined ? undefined : state.carry === expr.carried
   if ('score' in expr) return state.score === undefined ? undefined : state.score >= expr.score.minimum
   return state.clears?.get(expr.clear)
-}
-
-// A bypass is sufficient immediately. Absence alone cannot prove a negated test.
-export function explainsSkip(rule: SkipCause, state: Evidence) {
-  if (rule.root !== undefined && rule.root !== state.root) return false
-  return rule.bypasses.some((b) => evaluate(b, state) === true) || evaluate(rule.when, state) === true
 }

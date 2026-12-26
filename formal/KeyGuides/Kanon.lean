@@ -5,9 +5,11 @@ namespace KeyGuides.Kanon
 def initial (history : Nat) : Store :=
   (({} : Store).write 12001 (history % 2)).write 12002 (history / 2)
 
+def clearExits := #["seen401+340446","seen288+385918"]
+
 def completion (h : Nat) (id : String) : Reduction.Formula :=
-  .fork 0 none (Reduction.flag 12001 (if id == "seen401+340446" then 1 else h % 2))
-    (Reduction.flag 12002 (if id == "seen288+385918" then 1 else h / 2))
+  .fork 0 none (Reduction.flag 12001 (if id == clearExits[0]! then 1 else h % 2))
+    (Reduction.flag 12002 (if id == clearExits[1]! then 1 else h / 2))
 
 def scoreEdges (rows : Reduction.Rows) (scores : Array Int) (i : Nat) (gains : Array Int) : Bool :=
   match rows[i]?, scores[i]? with

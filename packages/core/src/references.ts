@@ -39,7 +39,7 @@ export function parseSelectTemplate(
   input: ReferencedTemplate,
   resolve: (ref: GuideRef) => ReferenceToken,
   sectionLabel: (id: string, lang: LangKey) => string,
-  choices: readonly string[],
+  choices: readonly Record<LangKey, string>[],
 ) {
   const { refs, text } = referencedTemplate.parse(input)
   const selectRefs = refs.map(resolve)
@@ -57,7 +57,15 @@ export function parseSelectTemplate(
         result.push(links[i])
       } else {
         if (/[{}]|[#＃]\s*\d|之前选择\s*[【[]/u.test(part)) throw Error('Invalid literal or placeholder')
-        if (choices.some((label) => part.includes(label))) throw Error('Copied choice label')
+        if (
+          /\d{1,2}月\s*\d{1,2}日|\b(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2}\b|\b\d{1,2}\/\d{1,2}\b/iu.test(
+            part,
+          )
+        )
+          throw Error('Use a menu reference for gameplay dates')
+        const quotes = [...part.matchAll(/["“「『【]([^"”」』】]+)["”」』】]/gu)].map((m) => m[1])
+        if (choices.some((label) => part.trim() === label[lang] || quotes.includes(label[lang])))
+          throw Error('Copied choice label')
         result.push(part)
       }
     }

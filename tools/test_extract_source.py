@@ -3,6 +3,11 @@ from collections import Counter
 import json
 import unittest
 
+from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "formal"))
+from candidates import check_source
 from extract_source import SOURCE, graph
 from pak_search import EXIT, TEST
 from steam_model import dispatches
@@ -42,24 +47,27 @@ class SourceTests(unittest.TestCase):
                         self.assertEqual(len({o["target"] for o in options}), 1)
                     for option in options:
                         self.assertIn(option["target"], nodes, site)
-                exits = {}
                 for scene, pc, op, arg, _ in model["program"]:
                     site = f"{scene}+{pc}"
                     if op == TEST and arg[0] != (6001 if game == "AIR" else 6004):
                         self.assertEqual(nodes[site]["predicate"],
                                          dict(left=dict(register=arg[0]), op=arg[1], right=arg[2]))
                     if op == EXIT:
-                        exits[scene, pc] = nodes[site]["exitId"]
-                self.assertEqual(graph(model, exits), flow)
+                        self.assertEqual(nodes[site]["exitId"], arg)
+                check_source(game, build, model, flow, menus)
+                exit_site = "seen163+10550" if game == "AIR" else "seen236+228286"
+                nodes[exit_site]["exitId"] = 42
+                with self.assertRaisesRegex(ValueError, "Graph differs"):
+                    check_source(game, build, model, flow, menus)
 
     def test_guard_polarity_and_score(self):
         model = dict(game="Kanon", markers=[], program=[
             ["seen050", 0, TEST, [12001, "==", 1, 40], 10],
             ["seen050", 10, 0x103, [6005, 2], 20],
-            ["seen050", 20, EXIT, None, 30],
-            ["seen050", 40, EXIT, None, 50],
+            ["seen050", 20, EXIT, 1, 30],
+            ["seen050", 40, EXIT, 2, 50],
         ])
-        nodes = graph(model, {("seen050", 20): 1, ("seen050", 40): 2})["nodes"]
+        nodes = graph(model)["nodes"]
         self.assertEqual(nodes["seen050+0"]["yes"], "seen050+10")
         self.assertEqual(nodes["seen050+0"]["no"], "seen050+40")
         self.assertEqual(nodes["seen050+10"]["value"], 2)

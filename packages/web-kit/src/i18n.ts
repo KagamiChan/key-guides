@@ -19,6 +19,7 @@ const uiLoaders: Record<Lang, () => Promise<UiCatalog>> = {
 const catalogs = new Map<Lang, UiCatalog>()
 export async function loadUi(locale: Lang) {
   if (!catalogs.has(locale)) catalogs.set(locale, await uiLoaders[locale]())
+  return catalogs.get(locale)!
 }
 type Messages = { [K in keyof UiCatalog]: (input: Parameters<UiCatalog[K]>[0], options: { locale: Lang }) => string }
 export const m = new Proxy({} as Messages, {

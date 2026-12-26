@@ -22,6 +22,17 @@ async function bundleWorker() {
   return output[0].code
 }
 
+export function precacheManifest(publicRoot: string) {
+  let total = 0
+  const manifest = ['/offline.html', '/favicon.svg', '/favicon.ico'].map((url) => {
+    const content = readFileSync(path.join(publicRoot, url))
+    total += content.length
+    return { url, revision: createHash('sha256').update(content).digest('hex') }
+  })
+  if (total >= 200_000) throw Error('Offline shell exceeds 200 KB')
+  return manifest
+}
+
 let ready: Promise<void> | undefined
 export function guideOffline(name = 'Key Guides'): Plugin {
   return {
@@ -30,18 +41,7 @@ export function guideOffline(name = 'Key Guides'): Plugin {
     applyToEnvironment: (environment) => environment.name === 'client',
     async generateBundle() {
       const publicRoot = this.environment.config.publicDir
-      let total = 0
-      const manifest = ['/offline.html', '/favicon.svg', '/favicon.ico'].map((url) => ({
-        url,
-        revision: createHash('sha256').update(content(url)).digest('hex'),
-      }))
-      function content(url: string) {
-        const bytes = readFileSync(path.join(publicRoot, url))
-        total += bytes.length
-        return bytes
-      }
-      if (total >= 200_000) throw Error('Offline shell exceeds 200 KB')
-
+      const manifest = precacheManifest(publicRoot)
       ready ??= initWasm(readFileSync(new URL('./node_modules/@resvg/resvg-wasm/index_bg.wasm', import.meta.url)))
       await ready
       const svg = readFileSync(path.join(publicRoot, 'favicon.svg')).toString('base64')

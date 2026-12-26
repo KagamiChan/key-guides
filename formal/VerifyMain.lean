@@ -54,6 +54,7 @@ def verify (strict : Bool) (game : String) : IO Json := do
   unless Terminals.exact exits seen.exits.toList.toArray do throw (IO.userError "Missing exit")
   IO.println s!"{count} witnessed arms, {missing.size} excluded, {exits.size} exits, unreachable menus {absent}"
   return Json.mkObj [("build",build),("plannerGraph",toJson g),("guidance",guide),
+    ("clearExits",toJson (if air then #[] else Kanon.clearExits)),
     ("missingGuardArms",toJson missing),("terminals",markers),
     ("skipCauses",.arr skips),("unreachable",toJson absent)]
 

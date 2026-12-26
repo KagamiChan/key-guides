@@ -12,17 +12,6 @@ export const plannerGraph = z.strictObject({
 export type PlannerGraph = z.infer<typeof plannerGraph>
 export const handoff = z.strictObject({ source: id, scene: id })
 export type Handoff = z.infer<typeof handoff>
-export type Progress = {
-  checklist: ReadonlySet<string>
-  history: { kind: 'confirmed' | 'inferred'; root: number; picks: PickStep[] } | { kind: 'unknown' }
-}
-
-export function resume(graph: PlannerGraph, progress: Progress, carry?: Handoff) {
-  const { history } = progress
-  if (history.kind === 'unknown') return history
-  return { kind: history.kind, ...replay(graph, history.root, history.picks, carry) }
-}
-
 export function replay(graph: PlannerGraph, root: number, picks: readonly PickStep[], carry?: Handoff) {
   let row = graph.roots[root]?.row
   if (row === undefined) throw Error('Unknown root')
@@ -38,10 +27,4 @@ export function replay(graph: PlannerGraph, root: number, picks: readonly PickSt
       : undefined
   if (nextRoot === -1) throw Error('Missing handoff')
   return { row, site: current.site, score: graph.scores[row], terminal: !current.children.length, nextRoot }
-}
-
-export function possibleRoots(graph: PlannerGraph, scene: string, knownBits: ReadonlyMap<number, boolean>) {
-  return graph.roots.flatMap((r, i) =>
-    r.scene === scene && [...knownBits].every(([mask, set]) => Boolean(r.history & mask) === set) ? [i] : [],
-  )
 }

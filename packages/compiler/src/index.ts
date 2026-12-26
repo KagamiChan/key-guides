@@ -5,7 +5,7 @@ import type { GamePolicy } from './source.ts'
 
 export { compile }
 export type { GamePolicy }
-export { layout, restoreJoins } from './layout.ts'
+export { layout } from './layout.ts'
 
 export function emitPublication(outDir: string, policy: GamePolicy, root = process.cwd()) {
   const { manifest, sections, planner, search } = compile(policy, root)

@@ -54,7 +54,7 @@ export function compile(policy: GamePolicy, root = process.cwd()): Publication {
 }
 
 function project({ config, facts, nodes: physical, menus, handoff }: Source): Publication {
-  const { sections, routes, calendar, game, clearBits, scoreRegister } = config
+  const { sections, routes, game } = config
   const { plannerGraph: graph, guidance, terminals } = facts
   unique(
     sections.map((s) => s.id),
@@ -94,16 +94,10 @@ function project({ config, facts, nodes: physical, menus, handoff }: Source): Pu
     if (!rows?.length || rows.some((i) => !guidance.nodes[i].effect)) throw Error('Invalid save fork ' + menu)
     return { menu, rows }
   })
-  const planner = plannerArtifact.parse({ graph, guidance, handoff, clearBits, scoreRegister, saves })
-  const markers = new Map(terminals.flatMap((t) => (t.marker === null ? [] : [[t.marker, t.site] as const])))
-  for (const r of routes) if (r.markers.some((m) => !markers.has(m))) throw Error('Missing route marker ' + r.id)
-  const achievements = config.achievements.map((a) => {
-    const marker = Number(a.apiKey.slice('ACHIEVEMENT_'.length))
-    const exit = markers.get(marker)
-    return exit
-      ? { ...a, status: 'marked' as const, exit }
-      : { ...a, status: marker === 0 ? ('unverified' as const) : ('external' as const) }
-  })
+  const planner = plannerArtifact.parse({ graph, guidance, handoff, clearExits: facts.clearExits, saves })
+  // Neither a numeric suffix nor a shared scene witnesses an API call or route.
+  for (const route of routes) if (!chapters.has(route.id)) throw Error('Missing route section')
+  const achievements = config.achievements.map((a) => ({ ...a, status: 'unverified' as const }))
   const ordered = [...occurrences.keys(), ...facts.unreachable].filter((site) => menus[site])
   // Use script order within a scene, independent of planner row allocation.
   const sceneOrder = sections.flatMap((s) => s.scenes)
@@ -141,18 +135,23 @@ function project({ config, facts, nodes: physical, menus, handoff }: Source): Pu
     })
   }
   for (const [i, { site, marker }] of terminals.entries()) {
-    const award = achievements.find((a) => a.status === 'marked' && a.exit === site)
     const ending = add(site, {
       id: site,
       kind: 'ending',
       marker,
-      label: award?.title ?? { zh: '结局 ' + (i + 1), en: 'Ending ' + (i + 1), ja: 'エンディング ' + (i + 1) },
+      label: { zh: '结局 ' + (i + 1), en: 'Ending ' + (i + 1), ja: 'エンディング ' + (i + 1) },
       details: [],
     })
     detail(ending, { kind: 'guidance' }, 'advice', 'hint')
-    if (award) {
-      const event = add(site, { id: award.apiKey, kind: 'event', label: award.title, exit: site, details: [] })
-      detail(event, { kind: 'marker', key: award.apiKey }, 'outcome', 'path')
+    if (marker !== null) {
+      const event = add(site, {
+        id: 'marker:' + marker,
+        kind: 'event',
+        label: { zh: '脚本标记 ' + marker, en: 'Script marker ' + marker, ja: 'スクリプトマーカー ' + marker },
+        exit: site,
+        details: [],
+      })
+      detail(event, { kind: 'marker' }, 'outcome', 'path')
       edges.push({ from: site, to: event.id, kind: 'marker', port: 0 })
     }
   }
@@ -175,8 +174,10 @@ function project({ config, facts, nodes: physical, menus, handoff }: Source): Pu
       edges.push({ from: site, to: id, kind: 'flow', port: Number(pass) })
     }
   }
-  for (const rule of facts.skipCauses) {
-    const { target, root } = rule
+  const bodies = Map.groupBy(facts.skipCauses, ({ target, when, bypasses }) => JSON.stringify([target, when, bypasses]))
+  for (const group of bodies.values()) {
+    const { root, ...rule } = group[0]
+    const { target } = rule
     if (physical[target].kind === 'gate') condition(target)
     if (root === undefined) {
       const bypass = rule.bypasses[0]
@@ -190,7 +191,7 @@ function project({ config, facts, nodes: physical, menus, handoff }: Source): Pu
       { kind: 'skip', rule },
       'prerequisite',
       'rule',
-      root === undefined ? { kind: 'all' } : { kind: 'root', root },
+      root === undefined ? { kind: 'all' } : { kind: 'roots', roots: group.map((r) => r.root!) },
     )
   }
 
@@ -198,11 +199,15 @@ function project({ config, facts, nodes: physical, menus, handoff }: Source): Pu
     if (ref.kind === 'section' && chapters.has(ref.id)) return { ref, section: ref.id, label: chapters.get(ref.id)! }
     if (ref.kind === 'route') {
       const route = routes.find((r) => r.id === ref.id)
-      if (route) return { ref, section: owners.get(markers.get(route.markers[0])!)!, label: route.label }
+      if (route) return { ref, section: route.id, label: route.label }
     }
     return nodeReference(ref, nodes, (id) => owners.get(id)!)
   }
-  const choices = Object.values(menus).flatMap((m) => m.options.flatMap((o) => Object.values(o)))
+  const choices = Object.values(menus).flatMap((m) => m.options)
+  unique(
+    (config.notes ?? []).map((n) => JSON.stringify(n)),
+    'note',
+  )
   for (const { owner, section, template } of config.notes ?? []) {
     if (!chapters.has(section)) throw Error('Unknown section ' + section)
     const binding = resolve(owner)
@@ -229,7 +234,7 @@ function project({ config, facts, nodes: physical, menus, handoff }: Source): Pu
       links.push({ from: edge.from, to: edge.to, section, rows: edge.rows ?? [] })
       return false
     })
-    const positions = layout(local, within)
+    const positions = layout(local, within, undefined, links)
     const sorted = positions.cards.map((card) => nodes.get(card.id)!)
     return sectionArtifact.parse({ id, nodes: sorted, ...positions, links })
   })
@@ -260,6 +265,14 @@ function project({ config, facts, nodes: physical, menus, handoff }: Source): Pu
       })),
     ),
   })
+  const days = Map.groupBy(config.calendar ? ordered : [], (site) => {
+    const { month, day } = menus[site].date
+    const pad = (n: number) => String(n).padStart(2, '0')
+    return (month ? pad(month) : 'unknown') + '-' + pad(day)
+  })
+  const calendar = [...days.keys()]
+    .sort()
+    .map((day) => ({ day, menus: days.get(day)!.map((id) => ({ id, label: nodes.get(id)!.label })) }))
   const summary = {
     game,
     build: facts.build.build,
@@ -267,6 +280,7 @@ function project({ config, facts, nodes: physical, menus, handoff }: Source): Pu
     routes,
     calendar,
     achievements,
+    exits: terminals.map((t) => t.site),
     owners: Object.fromEntries(owners),
   }
   const hash = digest([summary, artifacts, planner, search])

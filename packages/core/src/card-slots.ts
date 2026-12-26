@@ -1,5 +1,6 @@
 import type { GuideNode } from './node-schema.ts'
 
+export const continuationWidth = 160
 export type CardSize = { width: number; height: number }
 export type MeasureCard = (node: GuideNode) => CardSize
 // Only the title slot wraps. Detail content never participates in chart geometry.

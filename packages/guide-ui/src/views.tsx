@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import type { SectionArtifact } from '@key-guides/core'
+import { continuationWidth, type SectionArtifact } from '@key-guides/core'
 import { m } from '@key-guides/web-kit/i18n'
 import { FlowchartNodeCard, NodeDetailPanel, type Navigation } from './nodes.tsx'
 type View = Navigation & { section: SectionArtifact }
@@ -14,9 +14,18 @@ export function FlowchartView({
   const [scale, zoom] = useState(1)
   const viewport = useRef<HTMLDivElement>(null)
   const drag = useRef<{ x: number; y: number } | null>(null)
-  const { cards, edges } = section
+  const { cards } = section
+  const visible = guide.edges(section)
+  const links = Map.groupBy(
+    visible.filter(({ edge }) => 'section' in edge),
+    ({ edge }) => edge.from,
+  )
   const byId = new Map(cards.map((c) => [c.id, c]))
-  const width = Math.max(...cards.map((c) => c.x + c.width)) + 48
+  const width =
+    Math.max(
+      ...cards.map((c) => c.x + c.width + (links.get(c.id)?.length ?? 0) * continuationWidth),
+      ...section.edges.flatMap((e) => e.points.map(([x]) => x)),
+    ) + 48
   const height = Math.max(...cards.map((c) => c.y + c.height)) + 48
   const opts = { locale: guide.locale }
   function center(id: string) {
@@ -33,7 +42,7 @@ export function FlowchartView({
   }, [locate, scale])
   return (
     <div>
-      <div className="mb-2 flex items-center gap-2 tabular-nums">
+      <div className="mb-2 flex flex-wrap items-center gap-2 tabular-nums">
         <button
           className="kg-button"
           aria-label={m.ui_zoom_out({}, opts)}
@@ -53,6 +62,7 @@ export function FlowchartView({
         >
           +
         </button>
+        {visible.some((v) => v.conditional) && <small>┄ {m.ui_conditional({}, opts)}</small>}
         {current && byId.has(current) && (
           <button className="kg-button" onClick={() => center(current)}>
             {m.ui_locate({}, opts)} {guide.label(current)}
@@ -66,7 +76,7 @@ export function FlowchartView({
         aria-label={m.ui_chart({}, opts)}
         className="kg-map h-[65dvh] overflow-auto rounded-xl border lg:h-[75dvh]"
         onPointerDown={(e) => {
-          if (e.pointerType !== 'mouse' || e.button !== 0 || (e.target as Element).closest('button')) return
+          if (e.pointerType !== 'mouse' || e.button !== 0 || (e.target as Element).closest('button,a')) return
           e.currentTarget.setPointerCapture(e.pointerId)
           drag.current = { x: e.clientX + e.currentTarget.scrollLeft, y: e.clientY + e.currentTarget.scrollTop }
         }}
@@ -80,26 +90,26 @@ export function FlowchartView({
         <div className="overflow-clip" style={{ width: width * scale, height: height * scale }}>
           <div className="relative origin-top-left" style={{ width, height, transform: 'scale(' + scale + ')' }}>
             <svg width={width} height={height} className="absolute" aria-hidden>
-              {edges.map(({ from, to, track, kind }, i) => {
-                const a = byId.get(from)!,
-                  b = byId.get(to)!
-                const x = a.x + 24 + a.width / 2,
-                  y = a.y + 24 + a.height,
-                  end = b.x + 24 + b.width / 2
-                const mid = y + 10 + (track % 8) * 4
-                const active = traversed?.has(from + '>' + to)
-                const detour = b.rank > a.rank + 1 ? ' H' + (width - 10 - (track % 10)) + ' V' + (b.y + 12) : ''
-                return (
-                  <path
-                    key={i}
-                    d={'M' + x + ' ' + y + ' V' + mid + detour + ' H' + end + ' V' + (b.y + 24)}
-                    fill="none"
-                    stroke={active ? 'var(--accent)' : 'var(--wire)'}
-                    strokeWidth={active ? 4 : 1.5}
-                    strokeDasharray={kind === 'requires' ? '5 3' : undefined}
-                  />
-                )
-              })}
+              <g transform="translate(24 24)">
+                {visible.map(({ edge, conditional }) => {
+                  if (!('points' in edge)) return null
+                  const { from, to, points, kind } = edge
+                  const active = traversed?.has(from + '>' + to)
+                  return (
+                    <polyline
+                      key={from + '>' + to}
+                      data-from={from}
+                      data-to={to}
+                      data-conditional={conditional}
+                      points={points.map((point) => point.join(',')).join(' ')}
+                      fill="none"
+                      stroke={active ? 'var(--accent)' : 'var(--wire)'}
+                      strokeWidth={active ? 4 : 1.5}
+                      strokeDasharray={conditional ? '2 5' : kind === 'requires' ? '5 3' : undefined}
+                    />
+                  )
+                })}
+              </g>
             </svg>
             {cards.map((c) => (
               <div key={c.id} id={c.id} className="absolute" style={{ left: c.x + 24, top: c.y + 24 }}>
@@ -109,6 +119,17 @@ export function FlowchartView({
                   open={open}
                   selected={c.id === current || c.id === locate?.id}
                 />
+                {links.get(c.id)?.map(({ edge, conditional }, i) => (
+                  <a
+                    key={edge.to}
+                    className="kg-chip absolute top-0 w-36"
+                    style={{ left: c.width + 8 + i * continuationWidth }}
+                    href={guide.href(guide.link(edge.to))}
+                  >
+                    {conditional && m.ui_conditional({}, opts)} → {guide.titles.get(guide.manifest.owners[edge.to])}
+                    {guide.nodes.has(edge.to) && guide.sep + guide.label(edge.to)}
+                  </a>
+                ))}
               </div>
             ))}
           </div>

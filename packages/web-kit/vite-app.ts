@@ -1,14 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 export * from './src/vite.ts'
-import {
-  LANGS,
-  languageFromPrefix,
-  localize,
-  publicationManifest,
-  sectionArtifact,
-  type Localized,
-} from '@key-guides/core'
+import { LANGS, languageFromPrefix, localize, publicationManifest, type Localized } from '@key-guides/core'
 import { guideSite, type Page } from './src/pages.ts'
 import type { GuideSite } from './src/site.ts'
 import { loadUi, m } from './src/i18n.ts'
@@ -34,18 +27,19 @@ export async function guideApp(directory: string, motif: GuideSite['motif'], ori
     ),
   }))
   editorial.push({ path: '/achievements', label: label('achievements'), description: label('achievements') })
-  const days: GuideSite['days'] = {}
-  for (const day of manifest.calendar) {
-    const [month, date] = day.split('-').map(Number)
-    days[day] = []
+  for (const { day } of manifest.calendar) {
+    const [month, dayNumber] = day.split('-')
+    const date = Number(dayNumber)
     editorial.push({
       day,
-      path: '/guide/day/' + date,
+      path: '/guide/day/' + day,
       description: label('calendar'),
       label: localize((key) =>
-        new Intl.DateTimeFormat(key, { month: 'long', day: 'numeric', timeZone: 'UTC' }).format(
-          Date.UTC(2000, month - 1, date),
-        ),
+        month === 'unknown'
+          ? m.ui_unknown_month({ day: date }, { locale: languageFromPrefix(key)! })
+          : new Intl.DateTimeFormat(key, { month: 'long', day: 'numeric', timeZone: 'UTC' }).format(
+              Date.UTC(2000, Number(month) - 1, date),
+            ),
       ),
     })
   }
@@ -53,15 +47,9 @@ export async function guideApp(directory: string, motif: GuideSite['motif'], ori
   for (const section of manifest.sections) {
     const file = 'sections/' + section.id
     files.push(file)
-    if (!manifest.calendar.length) continue
-    for (const n of sectionArtifact.parse(JSON.parse(read(file).toString())).nodes) {
-      if (n.kind !== 'menu' || !n.date) continue
-      const day = [n.date.month, n.date.day].map((n) => String(n).padStart(2, '0')).join('-')
-      days[day]?.push({ id: n.id, label: n.label })
-    }
   }
   const site = guideSite(origin, manifest, editorial, label('home'))
-  const binding: GuideSite = { site, manifest, motif, days }
+  const binding: GuideSite = { site, manifest, motif }
   const base = '/publication/' + manifest.hash + '/'
   return {
     define: { __GUIDE_SITE__: JSON.stringify(binding) },

@@ -49,7 +49,9 @@ def decodeRow (j : Lean.Json) : Except String Row := do
       let k ← key.getNat?
       pure (.set k (.bin .add (.read k) (.lit (← delta.getInt?))))
     | 256, .arr #[dst, src] => pure (.set (← dst.getNat?) (.read (← src.getNat?)))
-    | 793, .null => pure .returnmenu
+    | 793, _ =>
+      unless (← arg.getNat?) < 65536 do throw "Invalid exit operand"
+      pure .returnmenu
     | 25, .null => pure .stop
     | _, _ => throw s!"Unsupported record {code} at {scene}+{pc}"
   return ⟨⟨scene, pc⟩, op, after⟩

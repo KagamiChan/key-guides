@@ -103,11 +103,13 @@ body,
   [data-status='required'] {
     outline: 3px solid var(--accent);
   }
-  [data-status='optional'] {
+  [data-status='optional'],
+  [data-status='viable'] {
     border-color: var(--accent);
     color: var(--accent);
   }
   [data-status='trap'],
+  [data-status='risk'],
   [data-purpose='warning'] {
     color: var(--warn);
     outline: 2px dashed var(--warn);

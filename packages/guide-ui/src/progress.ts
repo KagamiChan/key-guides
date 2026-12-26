@@ -4,24 +4,32 @@ import {
   pick,
   index,
   replay,
-  backward,
   forward,
-  type Progress,
+  type PublicationManifest,
   type PlannerArtifact,
   type PickStep,
 } from '@key-guides/core'
 import { z } from 'zod'
 import type { Status } from './model.ts'
-type History = Progress['history']
 const historySchema = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('unknown') }),
-  z.strictObject({ kind: z.enum(['confirmed', 'inferred']), root: index, picks: z.array(pick) }),
+  z.strictObject({ kind: z.literal('confirmed'), root: index, picks: z.array(pick) }),
+  z.strictObject({
+    kind: z.literal('inferred'),
+    root: index,
+    join: z.string().optional(),
+    observed: z.string().optional(),
+    prior: z.array(pick).default([]),
+    picks: z.array(pick),
+  }),
 ])
+export type History = z.infer<typeof historySchema>
 type State = {
   history: History
   goal: string
   checklist: ReadonlySet<string>
   pin: string
+  imports: History[]
   conflict?: History
   error: boolean
   ready: boolean
@@ -31,6 +39,7 @@ const initial: State = {
   goal: '',
   checklist: new Set(),
   pin: '',
+  imports: [],
   error: false,
   ready: false,
 }
@@ -40,15 +49,40 @@ function parse(value: string | null): History {
 function same(a: History, b: History) {
   return JSON.stringify(a) === JSON.stringify(b)
 }
+// Older versions had no timestamp. Never silently choose between conflicting runs.
+function migrate(base: string, prefix: string, hash: string) {
+  const legacy = new Map<string, Set<string>>()
+  for (const key of Object.keys(localStorage)) {
+    if (!key.startsWith(base)) continue
+    const suffix = key.slice(base.length)
+    const match = /^([a-f0-9]{64}):(history|goal|pin:.+|check:.+)$/.exec(suffix)
+    if (!match) continue
+    const name = match[2]
+    if (!legacy.has(name)) legacy.set(name, new Set())
+    legacy.get(name)!.add(localStorage.getItem(key)!)
+  }
+  for (const [name, values] of legacy) {
+    if (localStorage.getItem(prefix + name) !== null) continue
+    const exact = localStorage.getItem(base + hash + ':' + name)
+    if (exact !== null || values.size === 1) localStorage.setItem(prefix + name, exact ?? [...values][0])
+    else if (name === 'history') localStorage.setItem(prefix + 'imports', JSON.stringify([...values]))
+  }
+  localStorage.setItem(prefix + 'migrated', '1')
+}
+
 // Independent keys keep changes to unrelated checklist items and pins commutative.
-export function useProgress(game: string, hash: string, section: string) {
+export function useProgress(manifest: PublicationManifest, section: string) {
   const [store] = useState(() => atom(initial))
   const [state, set] = useAtom(store)
-  const prefix = 'key-guides:' + game + ':' + hash + ':'
+  const base = 'key-guides:' + manifest.game + ':'
+  const prefix = base + 'v1:'
+  const validPin = (id: string) => (manifest.owners[id] === section ? id : '')
+  const validGoal = (id: string) => (manifest.exits.includes(id) ? id : '')
   const pinKey = 'pin:' + section
   useEffect(() => {
     function read() {
       try {
+        if (!localStorage.getItem(prefix + 'migrated')) migrate(base, prefix, manifest.hash)
         const checked = prefix + 'check:'
         const checklist = new Set(
           Object.keys(localStorage)
@@ -56,13 +90,18 @@ export function useProgress(game: string, hash: string, section: string) {
             .map((k) => k.slice(checked.length)),
         )
         const history = parse(localStorage.getItem(prefix + 'history'))
+        const imports = z
+          .array(z.string())
+          .parse(JSON.parse(localStorage.getItem(prefix + 'imports') ?? '[]'))
+          .map(parse)
         set((s) => ({
           ...s,
           ready: true,
+          imports,
           history,
           checklist,
-          goal: localStorage.getItem(prefix + 'goal') ?? '',
-          pin: localStorage.getItem(prefix + pinKey) ?? '',
+          goal: validGoal(localStorage.getItem(prefix + 'goal') ?? ''),
+          pin: validPin(localStorage.getItem(prefix + pinKey) ?? ''),
         }))
       } catch {
         set((s) => ({ ...s, ready: true, error: true }))
@@ -78,7 +117,8 @@ export function useProgress(game: string, hash: string, section: string) {
       const key = event.key.slice(prefix.length)
       try {
         const value = localStorage.getItem(event.key)
-        if (key === 'history') {
+        if (key === 'imports') set((s) => ({ ...s, imports: [] }))
+        else if (key === 'history') {
           const incoming = parse(value),
             previous = parse(event.oldValue)
           set((s) =>
@@ -88,8 +128,8 @@ export function useProgress(game: string, hash: string, section: string) {
                 ? { ...s, history: incoming }
                 : { ...s, conflict: incoming },
           )
-        } else if (key === pinKey) set((s) => ({ ...s, pin: value ?? '' }))
-        else if (key === 'goal') set((s) => ({ ...s, goal: value ?? '' }))
+        } else if (key === pinKey) set((s) => ({ ...s, pin: validPin(value ?? '') }))
+        else if (key === 'goal') set((s) => ({ ...s, goal: validGoal(value ?? '') }))
         else if (key.startsWith('check:'))
           set((s) => ({ ...s, checklist: toggle(s.checklist, key.slice(6), value === '1') }))
       } catch {
@@ -98,7 +138,7 @@ export function useProgress(game: string, hash: string, section: string) {
     }
     window.addEventListener('storage', sync)
     return () => window.removeEventListener('storage', sync)
-  }, [prefix, pinKey, set])
+  }, [manifest, prefix, pinKey, set])
   function write(key: string, value: string) {
     try {
       if (value) localStorage.setItem(prefix + key, value)
@@ -119,8 +159,10 @@ export function useProgress(game: string, hash: string, section: string) {
         set((s) => ({ ...s, error: true }))
       }
     }
+    next = historySchema.parse(next)
     write('history', JSON.stringify(next))
-    set((s) => ({ ...s, history: next, conflict: undefined }))
+    if (state.imports.length) write('imports', '')
+    set((s) => ({ ...s, history: next, imports: [], conflict: undefined }))
   }
   return {
     ...state,
@@ -146,29 +188,111 @@ function toggle(set: ReadonlySet<string>, id: string, checked: boolean) {
   return next
 }
 export type ProgressStore = ReturnType<typeof useProgress>
-export function planRun(p: PlannerArtifact, history: History, goal: string) {
+// Goals share an entry scene, even if a particular clear history excludes one.
+export function chapterGoals(p: PlannerArtifact, root: number) {
+  const scene = p.graph.roots[root]?.scene
+  return new Set(p.graph.roots.filter((r) => r.scene === scene).flatMap((r) => p.guidance.nodes[r.row].reachable.exits))
+}
+
+type Run = {
+  status: Map<string, Status>
+  traversed: Set<string>
+  invalid?: boolean
+  repair?: History
+  scope?: { root: number; rows: number[]; picks: PickStep[] }
+  sites?: string[]
+  partial?: boolean
+  unreachable?: boolean
+  plan?: PlannerArtifact['guidance']['plans'][number]
+  sample?: PickStep[]
+  earlier?: string
+  current?: { site: string; terminal: boolean; nextRoot?: number }
+}
+export function planRun(p: PlannerArtifact, history: History, goal: string): Run {
   const status = new Map<string, Status>()
   const traversed = new Set<string>()
-  if (history.kind === 'unknown') return { status, traversed }
-  try {
-    const current = replay(p.graph, history.root, history.picks, p.handoff)
-    let row = p.graph.roots[history.root].row
-    for (const [id, index] of history.picks) {
-      const option = id + ':' + index
-      row = p.graph.rows[row].children[index]
-      traversed.add(id + '>' + option)
-      traversed.add(option + '>' + p.graph.rows[row].site)
-    }
-    const solver = goal ? backward(p.graph, goal) : undefined
-    if (solver)
-      p.graph.rows[row].children.forEach((_, i) => status.set(current.site + ':' + i, solver.classify(row, i)))
-    return { current, status, traversed, plan: solver?.plan(row) }
-  } catch {
-    return { status, traversed, invalid: true }
+  const empty = { status, traversed }
+  if (history.kind === 'unknown') return empty
+  const { root, picks } = history
+  const { graph, guidance } = p
+  if (!graph.roots[root]) return { ...empty, invalid: true }
+  const prior = history.kind === 'inferred' ? history.prior : []
+  let start = graph.roots[root].row
+  for (const [site, i] of prior) {
+    if (graph.rows[start].site !== site || graph.rows[start].children[i] === undefined)
+      return { ...empty, invalid: true }
+    start = graph.rows[start].children[i]
   }
-}
-export function inferPath(p: PlannerArtifact, root: number, menu: string): PickStep[] | undefined {
-  const tree = forward(p.graph, p.graph.roots[root].row)
-  const row = tree.queue.find((i) => p.graph.rows[i].site === menu)
-  if (row !== undefined) return tree.pathTo(row)
+  // Old inferred histories stored a guessed prefix. Retain only its destination.
+  if (history.kind === 'inferred' && !history.join) {
+    try {
+      const { site } = replay(graph, root, picks)
+      return { ...empty, repair: { ...history, join: site, picks: [] as PickStep[] } }
+    } catch {
+      return { ...empty, invalid: true }
+    }
+  }
+  const tree = history.kind === 'inferred' ? forward(graph, start) : undefined
+  const candidates =
+    tree && history.kind === 'inferred' ? tree.queue.filter((i) => graph.rows[i].site === history.join) : [start]
+  if (!candidates.length) return { ...empty, invalid: true }
+  let positions = candidates.map((row) => ({ origin: row, row }))
+  for (const [j, [site, i]] of picks.entries()) {
+    positions = positions
+      .filter(({ row }) => graph.rows[row].site === site && graph.rows[row].children[i] !== undefined)
+      .map(({ origin, row }) => ({ origin, row: graph.rows[row].children[i] }))
+    if (!positions.length)
+      return {
+        ...empty,
+        repair:
+          history.kind === 'inferred'
+            ? { ...history, observed: undefined, picks: picks.slice(0, j) }
+            : { ...history, picks: picks.slice(0, j) },
+      }
+    const option = site + ':' + i
+    traversed.add(site + '>' + option)
+    const destinations = new Set(positions.map(({ row }) => graph.rows[row].site))
+    if (destinations.size === 1) traversed.add(option + '>' + graph.rows[positions[0].row].site)
+  }
+  if (history.kind === 'inferred' && history.observed) {
+    positions = positions.filter(({ row }) => graph.rows[row].site === history.observed)
+    if (!positions.length) return { ...empty, invalid: true }
+  }
+  const rows = [...new Set(positions.map((x) => x.row))]
+  const sites = [...new Set(rows.map((i) => graph.rows[i].site))]
+  const sample = [...prior, ...(tree?.pathTo(positions[0].origin) ?? []), ...picks]
+  const current = replay(graph, root, sample, p.handoff)
+  const nextRoot = history.kind === 'confirmed' ? current.nextRoot : undefined
+  const scope = { root, rows, picks: [...prior, ...picks] }
+  const active = chapterGoals(p, root).has(goal)
+  const viable = active ? rows.filter((i) => guidance.nodes[i].reachable.exits.includes(goal)) : []
+  const unreachable = active && !viable.length
+  const plan =
+    history.kind === 'confirmed' && !picks.length
+      ? guidance.targets
+          .filter((t) => t.root === root)
+          .map((t) => guidance.plans[t.plan])
+          .find((plan) => plan.exit === goal)
+      : undefined
+  if (sites.length === 1 && viable.length) {
+    graph.rows[rows[0]].children.forEach((_, i) => {
+      const losses = viable.filter((row) => guidance.nodes[row].choices[i].excludes.includes(goal)).length
+      const id = current.site + ':' + i
+      if (losses) status.set(id, losses === viable.length ? 'trap' : 'risk')
+      else if (plan?.witness[0]?.[1] === i)
+        status.set(id, plan.required.some(([s, j]) => s === current.site && j === i) ? 'required' : 'optional')
+      else status.set(id, 'viable')
+    })
+  }
+  return {
+    ...empty,
+    scope,
+    sites,
+    partial: viable.length > 0 && viable.length < rows.length,
+    unreachable,
+    plan,
+    sample,
+    earlier: graph.rows[start].site,
+    current: sites.length === 1 ? { site: current.site, terminal: current.terminal, nextRoot } : undefined,
+  }
 }

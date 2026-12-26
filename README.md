@@ -69,7 +69,10 @@ exclusions and binary fork effect at that occurrence. A carry fork changes
 the set of possible AIR handoff histories while keeping the same exits.
 `guidance.targets` links roots to shared shortest plans and their required
 and optional choices. `terminals` binds marker numbers to physical exits.
-The raw exit operand comes from the graph alone.
+The extractor retains each raw 16-bit exit operand in the VM. Both graph
+regeneration and the Lean export compare it with the physical exit.
+The operand has no effect on the one-step title return. The ordered
+`clearExits` list identifies the endings used by Kanon's clear-bit checks.
 
 `skipCauses` contains sufficient reasons for a skip. Evaluate `when` over
 the completed prefix before the target, within its root if specified.
@@ -113,10 +116,38 @@ compares child futures at one occurrence. The AIR handoff supplies a history
 for a subsequent entry, without asserting a title-screen unlock.
 
 Achievement titles, descriptions and visibility come from the Steam metadata
-snapshot. The compiler links numeric API keys to certified exit markers.
-Completion remains unverified and gallery and music are external to this
-model. The local Kanon slot reader validates the observed metadata and
-compressed block length without inferring gameplay progress.
+snapshot, pinned independently by each game's `catalogHash`. The only
+verified trigger relation is the script marker and its physical exit.
+There is no independent witness linking these triggers to Steam API calls
+or named routes. Event nodes retain the markers and report the gap.
+All catalog entries remain unverified, including gallery and music.
+Route labels identify editorial sections only. A missing marker provides
+no evidence of an external trigger. The local Kanon slot reader validates
+the observed metadata and compressed block length without inferring
+gameplay progress.
+
+The companion groups goals by chapter entry scene. Intermediate advice uses
+certified exit sets and exclusions across all compatible occurrences.
+Shortest paths and mandatory choices apply only at verified plan starts.
+A mid-run join keeps every matching occurrence until prior answers or
+later observations distinguish them. A sample prefix needs confirmation.
+The stable per-game v1 storage namespace prefers the current legacy hash,
+merges unambiguous keys and lets the player resolve conflicting histories. An incompatible suffix requires review before
+the player can restore the valid prefix.
+
+Run the offline publication audit and shared component workbench after
+generating catalogs and certifying the games.
+
+```sh
+node scripts/audit-publications.ts
+pnpm --filter @key-guides/guide-ui storybook
+pnpm --filter @key-guides/guide-ui storybook:build
+```
+
+The audit checks the final wire geometry and node inventory and reports
+editorial label overlaps for human review. Template validation checks
+structured references and common literal mistakes. It cannot determine
+whether arbitrary prose makes a gameplay claim.
 
 ## Worker applications
 

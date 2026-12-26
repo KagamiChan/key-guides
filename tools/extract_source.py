@@ -5,19 +5,17 @@ from collections import Counter, defaultdict
 from hashlib import sha256
 import json
 from pathlib import Path
-from struct import unpack_from
 
 import air_graph
 import kanon_graph
 import steam_anchors
 from pak_search import ADD, CALL, COPY, EXIT, JUMPS, MENU, RETURN, SET, SUB, TEST, TRANSFER
 from steam_model import BUILDS, compile_model, dispatches
-from steam_records import decode, scenes
 
 SOURCE = Path(__file__).resolve().parents[1] / "data" / "source"
 
 
-def graph(model, exit_ids):
+def graph(model):
     """Resolve jumps and validated selection dispatches, keeping register effects explicit."""
     game = model["game"]
     code = {(s, pc): (op, arg, after) for s, pc, op, arg, after in model["program"]}
@@ -76,7 +74,9 @@ def graph(model, exit_ids):
             predicate = dict(op=cmp, left=dict(register=reg), right=value)
             node = dict(kind="gate", predicate=predicate, yes=target(scene, after), no=target(scene, jump))
         elif op == EXIT:
-            node = dict(kind="exit", exitId=exit_ids[scene, pc])
+            if type(arg) is not int or not 0 <= arg < 65536:
+                raise ValueError("Invalid exit operand")
+            node = dict(kind="exit", exitId=arg)
             if (scene, pc) in markers:
                 node["marker"] = markers[scene, pc]
         elif op == CALL:
@@ -100,9 +100,7 @@ def extract(game, data):
     if sha256(data).hexdigest() != digest:
         raise ValueError(f"Expected {game} build {build} SCRIPT.PAK SHA-256 {digest}")
     model = compile_model(data)
-    exit_ids = {(s, pc): unpack_from("<H", raw, 6)[0] for s, chunk in scenes(data)
-                for pc, (op, raw, _) in decode(chunk).items() if op == EXIT}
-    flow = graph(model, exit_ids)
+    flow = graph(model)
     menus = steam_anchors.extract(data, model)
     counts = Counter(node["kind"] for node in flow["nodes"].values())
     summary = dict(scenes=len(model["entries"]), menus=len(menus),

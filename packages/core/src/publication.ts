@@ -6,7 +6,7 @@ import { plannerGraph, pick, handoff } from './planner/replay.ts'
 
 export const sectionId = z.string().regex(/^[a-z0-9-]+$/)
 export const hash = z.string().regex(/^[a-f0-9]{64}$/)
-export const route = z.strictObject({ id: sectionId, label: localized, markers: z.array(index).min(1) })
+export const route = z.strictObject({ id: sectionId, label: localized })
 export const achievement = z.strictObject({
   apiKey: z.string().regex(/^ACHIEVEMENT_\d{3}$/),
   hidden: z.boolean(),
@@ -19,13 +19,14 @@ export const publicationManifest = z.strictObject({
   hash,
   sections: z.array(z.strictObject({ id: sectionId, chapter: id, label: localized })).min(1),
   routes: z.array(route),
-  calendar: z.array(id),
-  achievements: z.array(
-    z.discriminatedUnion('status', [
-      achievement.extend({ status: z.literal('marked'), exit: id }),
-      achievement.extend({ status: z.enum(['external', 'unverified']) }),
-    ]),
+  calendar: z.array(
+    z.strictObject({
+      day: z.string().regex(/^(?:0[1-9]|1[0-2]|unknown)-(?:0[1-9]|[12]\d|3[01])$/),
+      menus: z.array(z.strictObject({ id, label: localized })).min(1),
+    }),
   ),
+  achievements: z.array(achievement.extend({ status: z.literal('unverified') })),
+  exits: z.array(id),
   owners: z.record(id, sectionId),
 })
 export type PublicationManifest = z.infer<typeof publicationManifest>
@@ -40,7 +41,7 @@ export const sectionArtifact = z.strictObject({
       to: id,
       port: index,
       kind: z.enum(['flow', 'requires', 'marker']),
-      track: index,
+      points: z.array(z.tuple([z.number().nonnegative(), z.number().nonnegative()])).min(2),
       rows: z.array(index).optional(),
     }),
   ),
@@ -64,8 +65,7 @@ export const plannerArtifact = z.strictObject({
   graph: plannerGraph,
   guidance,
   handoff: handoff.optional(),
-  clearBits: z.record(id, index),
-  scoreRegister: index.optional(),
+  clearExits: z.array(id),
   saves: z.array(z.strictObject({ menu: id, rows: z.array(index).min(1) })),
 })
 export type PlannerArtifact = z.infer<typeof plannerArtifact>

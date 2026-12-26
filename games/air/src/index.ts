@@ -3,7 +3,8 @@ import achievements from './achievements.json' with { type: 'json' }
 
 export const air = {
   game: 'AIR',
-  evidenceHash: '773501ebb3e2cbbb297438c97ae1b70d1c1d1739feeb7b3171843c79ce8c05bd',
+  evidenceHash: '6294bfdf2861fafbc25da43571d99535ce333167d2e6ba4ac75397e8852a5d0a',
+  catalogHash: '11e75c172f45f7db5b7b8087e3906472563f8b268b9781a2d858ab7d4995b403',
   sections: [
     {
       id: 'dream',
@@ -18,12 +19,12 @@ export const air = {
     { id: 'extra', chapter: 'First Sky', label: { zh: '初空', en: 'First Sky', ja: '初空' }, scenes: ['seen800'] },
   ],
   routes: [
-    { id: 'misuzu', label: { zh: '观铃', en: 'Misuzu', ja: '観鈴' }, markers: [2, 3, 4] },
-    { id: 'kano', label: { zh: '佳乃', en: 'Kano', ja: '佳乃' }, markers: [5, 6, 7] },
-    { id: 'minagi', label: { zh: '美凪', en: 'Minagi', ja: '美凪' }, markers: [8, 9] },
+    { id: 'misuzu', label: { zh: '观铃', en: 'Misuzu', ja: '観鈴' } },
+    { id: 'kano', label: { zh: '佳乃', en: 'Kano', ja: '佳乃' } },
+    { id: 'minagi', label: { zh: '美凪', en: 'Minagi', ja: '美凪' } },
   ],
   clearBits: {},
-  calendar: [],
+  calendar: false,
   achievements,
   saves: [
     'seen190+183028',

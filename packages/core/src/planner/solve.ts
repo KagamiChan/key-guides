@@ -27,6 +27,7 @@ export function forward(graph: PlannerGraph, start: number) {
   }
   return {
     queue,
+    has: (row: number) => row === start || parents.has(row),
     pathTo(end: number) {
       if (end !== start && !parents.has(end)) return undefined
       const path: PickStep[] = []
@@ -79,22 +80,5 @@ export function backward(graph: PlannerGraph, goal: string, order = topologicalO
     const must = ([site, j]: PickStep) => Boolean(required[start] & bit(site, j))
     return { exit: goal, witness, required: witness.filter(must), optional: witness.filter((p) => !must(p)) }
   }
-  function classify(row: number, pick: number) {
-    const { site, children } = rows[row]
-    if (children[pick] === undefined) throw Error('Invalid choice')
-    if (!Number.isFinite(distance[row]) || !distance[row]) return 'unreachable'
-    if (distance[children[pick]] === Infinity) return 'trap'
-    return required[row] & bit(site, pick) ? 'required' : 'optional'
-  }
-  return { distance, plan, classify }
-}
-
-// Compare only histories at the same physical question, never a checklist.
-export function routeWarning(graph: PlannerGraph, rows: number[], pick: number, exits: string[]) {
-  if (!rows.length || new Set(rows.map((i) => graph.rows[i].site)).size !== 1) throw Error('Ambiguous question')
-  const solutions = exits.map((goal) => backward(graph, goal))
-  const viable = rows.filter((i) => solutions.some((s) => Number.isFinite(s.distance[i])))
-  if (!viable.length) return 'unreachable'
-  const lost = viable.filter((i) => solutions.every((s) => ['trap', 'unreachable'].includes(s.classify(i, pick))))
-  return lost.length === viable.length ? 'loss' : lost.length ? 'risk' : 'safe'
+  return { distance, plan }
 }

@@ -146,7 +146,9 @@ def read(data):
             elif op in SKIP:
                 skipped[hex(op)] += 1
                 continue
-            elif op not in (RETURN, 0x119, 0x19, EXIT):
+            elif op == EXIT:
+                arg = unpack_from("<H", raw, 6)[0]
+            elif op not in (RETURN, 0x119, 0x19):
                 raise ValueError(f"Unknown opcode {op:#x} at {scene}+{pc}")
             code[scene, pc] = op, arg, after
 

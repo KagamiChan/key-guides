@@ -16,11 +16,13 @@ import {
   type Detail,
   type ReferenceToken,
   type GuideRef,
-  type backward,
+  forward,
+  type PickStep,
+  evaluate,
 } from '@key-guides/core'
 import { m, skipExplanation } from '@key-guides/web-kit/i18n'
 
-export type Status = ReturnType<ReturnType<typeof backward>['classify']>
+export type Status = 'required' | 'optional' | 'trap' | 'risk' | 'viable'
 export type Link = { id?: string; section: string; label: string; status?: Status }
 export type Line = (string | Link)[]
 export const kindLabel = (kind: GuideNode['kind'], locale: Lang) => m[`ui_${kind}`]({}, { locale })
@@ -31,7 +33,10 @@ export function hiddenIds(manifest: PublicationManifest, spoilers: boolean) {
       if (!a.hidden) continue
       const number = Number(a.apiKey.slice('ACHIEVEMENT_'.length))
       hidden.set(a.apiKey, number)
-      if (a.status === 'marked') hidden.set(a.exit, number)
+    }
+  if (!spoilers)
+    for (const id of Object.keys(manifest.owners)) {
+      if (id.startsWith('marker:')) hidden.set(id, Number(id.slice(7)))
     }
   return hidden
 }
@@ -43,7 +48,7 @@ export function createGuide(
   spoilers = false,
   planner?: PlannerArtifact,
   status: ReadonlyMap<string, Status> = new Map(),
-  row?: number,
+  scope?: { root: number; rows: number[]; picks: PickStep[] },
 ) {
   const key = LANG_KEY[locale]
   const nodes = new Map(sections.flatMap((s) => s.nodes.map((n) => [n.id, n] as const)))
@@ -55,7 +60,7 @@ export function createGuide(
     const node = nodes.get(id)!
     const number = hidden.get(id)
     if (number === undefined) return node.label[key]
-    return (node.kind === 'event' ? m.ui_hidden_event : m.ui_hidden_ending)({ number }, { locale })
+    return m.ui_hidden_event({ number }, { locale })
   }
   function link(id: string): Link {
     const node = nodes.get(id)
@@ -66,14 +71,7 @@ export function createGuide(
     return { id, section, label: title, status: status.get(id) }
   }
   function token(t: ReferenceToken): Link {
-    if (t.ref.kind === 'section') return { section: t.section, label: t.label[key] }
-    if (t.ref.kind === 'route') {
-      const route = manifest.routes.find((r) => r.id === t.ref.id)!
-      const exit = sections
-        .find((s) => s.id === t.section)
-        ?.nodes.find((n) => n.kind === 'ending' && n.marker === route.markers[0])
-      return { id: exit?.id, section: t.section, label: t.label[key] }
-    }
+    if (t.ref.kind === 'section' || t.ref.kind === 'route') return { section: t.section, label: t.label[key] }
     const id = referenceId(t.ref)
     return {
       id,
@@ -94,6 +92,30 @@ export function createGuide(
   function href(item: Link) {
     return '/' + key + '/guide/' + item.section + (item.id ? '#' + encodeURIComponent(item.id) : '')
   }
+  const trees = new Map<number, ReturnType<typeof forward>>()
+  function tree(root: number) {
+    if (!trees.has(root)) trees.set(root, forward(planner!.graph, planner!.graph.roots[root].row))
+    return trees.get(root)!
+  }
+  function applicable(menu: string, rows: number[]) {
+    if (!scope || !planner) return rows
+    const here = scope.rows.filter((i) => planner.graph.rows[i].site === menu)
+    if (here.length) return rows.filter((i) => here.includes(i))
+    return rows.filter((i) => tree(scope.root).has(i))
+  }
+  const projected = new Map<SectionArtifact, ReturnType<typeof projectEdges>>()
+  function edges(section: SectionArtifact) {
+    if (!projected.has(section)) projected.set(section, projectEdges(section))
+    return projected.get(section)!
+  }
+  function projectEdges(section: SectionArtifact) {
+    const visible = [...section.edges, ...section.links].filter((e) => {
+      const n = nodes.get(e.from)
+      return !e.rows?.length || n?.kind !== 'option' || applicable(n.menu, e.rows).length
+    })
+    const bySource = Map.groupBy(visible, (e) => e.from)
+    return visible.map((edge) => ({ edge, conditional: !!edge.rows?.length && bySource.get(edge.from)!.length > 1 }))
+  }
   return {
     manifest,
     sections,
@@ -102,7 +124,10 @@ export function createGuide(
     spoilers,
     planner,
     status,
-    row,
+    scope,
+    tree,
+    applicable,
+    edges,
     nodes,
     sep,
     hidden,
@@ -123,27 +148,42 @@ export function rootTitle(g: Guide, root: number) {
   if (!p || !p.graph.roots[root]) return title
   const start = p.graph.roots[root]
   const section = g.manifest.owners[p.graph.rows[start.row].site]
-  const bits = Object.entries(p.clearBits).map(([r, mask]) => 'R' + r + ' = ' + Number(Boolean(start.history & mask)))
-  return [
-    title,
-    g.titles.get(section),
-    ...(bits.length ? bits : [m.ui_carry({}, { locale }) + ' ' + start.history]),
-  ].join(g.sep)
+  const bits = p.clearExits.map(
+    (id, i) => (start.history & (1 << i) ? m.ui_cleared : m.ui_uncleared)({}, { locale }) + ' ' + g.label(id),
+  )
+  if (start.scene === p.handoff?.scene) bits.push(carryLabel(g, start.history))
+  return [g.titles.get(section), ...bits].join(g.sep)
 }
 
-function historyLabel(rows: number[], locale: Lang) {
-  const ids = rows.toSorted((a, b) => a - b)
-  const ranges: string[] = []
-  for (let i = 0; i < ids.length; i++) {
-    const start = ids[i]
-    while (ids[i + 1] === ids[i] + 1) i++
-    ranges.push(start === ids[i] ? String(start) : start + '–' + ids[i])
-  }
-  return m.ui_history_label({ rows: ranges.join(', ') }, { locale })
+function carryLabel(g: Guide, history: number) {
+  return (
+    m.ui_carry({}, { locale: g.locale }) + g.sep + (history ? m.ui_carried : m.ui_not_carried)({}, { locale: g.locale })
+  )
 }
-function byHistory(rows: number[], render: (row: number) => Line[], locale: Lang): Line[] {
-  const groups = Map.groupBy(rows, (i) => JSON.stringify(render(i)))
-  return [...groups.values()].flatMap((group) => [[historyLabel(group, locale)], ...render(group[0])])
+
+// A witness illustrates one compatible prefix. It never implies necessity.
+function example(g: Guide, rows: number[]): Line {
+  const opts = { locale: g.locale }
+  const label = m.ui_conditional({}, opts)
+  if (!g.planner) return [label]
+  const roots = g.planner.graph.roots.flatMap((_, i) =>
+    g.scope && g.scope.root !== i ? [] : rows.some((row) => g.tree(i).has(row)) ? [i] : [],
+  )
+  if (!roots.length) return [label]
+  const tree = g.tree(roots[0])
+  const path = tree.pathTo(rows.find((row) => tree.has(row))!)!
+  return [
+    label + g.sep + roots.map((i) => rootTitle(g, i)).join(' / ') + g.sep + m.ui_path({}, opts),
+    ...path.flatMap(([site, pick]) => [' → ', g.link(site + ':' + pick)]),
+  ]
+}
+function byHistory(g: Guide, menu: string, rows: number[], render: (row: number) => Line[]): Line[] {
+  const applicable = g.applicable(menu, rows)
+  const groups = Map.groupBy(applicable, (i) => JSON.stringify(render(i)))
+  return [...groups.values()].flatMap((group) => [
+    ...(group.length === 1 && g.scope?.rows.length === 1 && g.scope.rows[0] === group[0] ? [] : [example(g, group)]),
+    ...render(group[0]),
+  ])
 }
 function details(g: Guide, n: GuideNode, d: Detail): Line[] {
   const { locale, planner: p, link, sep } = g
@@ -151,8 +191,6 @@ function details(g: Guide, n: GuideNode, d: Detail): Line[] {
   const links = (ids: string[]) => ids.flatMap((id, i) => (i ? [sep, link(id)] : [link(id)]))
   if (d.source === 'editorial') return [g.segments(d.content[g.key])]
   const f = d.fact
-  const atMenu =
-    p && g.row !== undefined && p.graph.rows[g.row].site === (n.kind === 'option' ? n.menu : n.id) ? g.row : undefined
   switch (f.kind) {
     case 'prompt':
       return [[f.text[g.key]]]
@@ -160,45 +198,41 @@ function details(g: Guide, n: GuideNode, d: Detail): Line[] {
       return [[m.ui_unreachable({}, opts)]]
     case 'score':
       return [[m.ui_score({}, opts) + sep + (f.delta > 0 ? '+' : '') + f.delta]]
-    case 'skip':
+    case 'skip': {
+      if (g.scope) {
+        const evidence = { picks: new Map(g.scope.picks) }
+        if (evaluate(f.rule.when, evidence) === false && f.rule.bypasses.every((b) => evaluate(b, evidence) === false))
+          return []
+      }
       return skipExplanation(f.rule, g.resolve, locale).map(g.segments)
-    case 'marker': {
-      const award = g.manifest.achievements.find((a) => a.apiKey === f.key)!
-      return g.hidden.has(n.id) ? [] : [[award.description[g.key]]]
     }
+    case 'marker':
+      return [[m.ui_marker_gap({}, opts)]]
     case 'fork': {
       if (!p || n.kind !== 'menu') return []
       const rows = p.saves.find((s) => s.menu === n.id)!.rows
-      return byHistory(
-        atMenu === undefined ? rows : [atMenu],
-        (i) => {
-          const { choices, effect } = saveGuidance(p, n, i)
-          return [
-            [m.ui_save_points({}, opts) + sep + m[`ui_${effect}`]({}, opts)],
-            ...choices.map(({ option, outcomes }) => [
-              link(option),
-              ' → ',
-              ...links(outcomes.exits),
-              ...(outcomes.carry.length ? [sep + m.ui_carry({}, opts) + ' ' + outcomes.carry.join(', ')] : []),
-            ]),
-          ]
-        },
-        locale,
-      )
+      return byHistory(g, n.id, rows, (i) => {
+        const { choices, effect } = saveGuidance(p, n, i)
+        return [
+          [m.ui_save_points({}, opts) + sep + m[`ui_${effect}`]({}, opts)],
+          ...choices.map(({ option, outcomes }) => [
+            link(option),
+            ' → ',
+            ...links(outcomes.exits),
+            ...(outcomes.carry.length ? [sep + outcomes.carry.map((h) => carryLabel(g, h)).join(' / ')] : []),
+          ]),
+        ]
+      })
     }
     case 'choice_effect': {
       if (!p || n.kind !== 'option' || d.scope.kind !== 'rows') return []
-      return byHistory(
-        d.scope.rows.filter((r) => atMenu === undefined || r === atMenu),
-        (i) => {
-          const { excludes, commitsTo } = p.guidance.nodes[i].choices[n.index]
-          return [
-            [m.ui_excludes({}, opts) + sep, ...links(excludes)],
-            ...(commitsTo ? [[m.ui_commits({}, opts) + sep, link(commitsTo)]] : []),
-          ]
-        },
-        locale,
-      )
+      return byHistory(g, n.menu, d.scope.rows, (i) => {
+        const { excludes, commitsTo } = p.guidance.nodes[i].choices[n.index]
+        return [
+          [m.ui_excludes({}, opts) + sep, ...links(excludes)],
+          ...(commitsTo ? [[m.ui_commits({}, opts) + sep, link(commitsTo)]] : []),
+        ]
+      })
     }
     case 'guidance':
       return p
@@ -222,18 +256,14 @@ export function semanticBlocks(g: Guide, node: GuideNode) {
   const blocks = projectNodeSemantics(node).flatMap((d) => {
     const parts = details(g, node, d)
     if (!parts.length) return []
-    if (d.scope.kind === 'root') parts[0].unshift(rootTitle(g, d.scope.root) + sep)
+    if (d.scope.kind === 'roots') {
+      if (g.scope && !d.scope.roots.includes(g.scope.root)) return []
+      if (!g.scope && d.scope.roots.length !== g.planner?.graph.roots.length)
+        parts[0].unshift(d.scope.roots.map((i) => rootTitle(g, i)).join(' / ') + sep)
+    }
     return [{ detail: d, lines: parts }]
   })
-  const destinations = [...section.edges, ...section.links].filter(
-    (e) =>
-      e.from === node.id &&
-      (!e.rows?.length ||
-        g.row === undefined ||
-        node.kind !== 'option' ||
-        g.planner?.graph.rows[g.row].site !== node.menu ||
-        e.rows.includes(g.row)),
-  )
+  const destinations = g.edges(section).flatMap(({ edge }) => (edge.from === node.id ? [edge] : []))
   const targets = destinations.map((e) => e.to)
   switch (node.kind) {
     case 'menu':
@@ -243,7 +273,8 @@ export function semanticBlocks(g: Guide, node: GuideNode) {
     case 'option':
       add(m.ui_from_menu({}, { locale }), [node.menu])
       if (destinations.length > 1) {
-        for (const edge of destinations) lines.push([historyLabel(edge.rows!, locale), ' → ', link(edge.to)])
+        for (const edge of destinations)
+          lines.push([...example(g, g.applicable(node.menu, edge.rows!)), ' → ', link(edge.to)])
       } else add(m.ui_next({}, { locale }), targets)
       break
     case 'condition':
@@ -254,7 +285,7 @@ export function semanticBlocks(g: Guide, node: GuideNode) {
       add(m.ui_required_by({}, { locale }), targets)
       break
     case 'ending':
-      add(m.ui_achievements({}, { locale }), targets)
+      add(kindLabel('event', locale), targets)
       break
     case 'event':
       add(kindLabel('ending', locale), [node.exit])

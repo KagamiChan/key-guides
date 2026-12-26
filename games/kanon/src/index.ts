@@ -3,7 +3,8 @@ import achievements from './achievements.json' with { type: 'json' }
 
 export const kanon = {
   game: 'Kanon',
-  evidenceHash: '6bc3276f3ba9081079c3f480bae174c801b7b1006fca53b17603d19268a8f454',
+  evidenceHash: 'dca69ac40bed5f5f0e0efc58c1fc79d9bf26e7ace7f0920641ced0ce43d2f619',
+  catalogHash: 'a8be893a24d30c0f90528719aed7b2ba78a62a0e33b35164fbd3138c42f637ef',
   sections: [
     {
       id: 'common',
@@ -30,16 +31,14 @@ export const kanon = {
     { id: 'shiori', chapter: 'Shiori', scenes: ['seen420', 'seen422', 'seen424'] },
   ],
   routes: [
-    { id: 'ayu', label: { zh: '亚由', en: 'Ayu', ja: 'あゆ' }, markers: [2, 3] },
-    { id: 'nayuki', label: { zh: '名雪', en: 'Nayuki', ja: '名雪' }, markers: [4] },
-    { id: 'makoto', label: { zh: '真琴', en: 'Makoto', ja: '真琴' }, markers: [5, 6] },
-    { id: 'shiori', label: { zh: '栞', en: 'Shiori', ja: '栞' }, markers: [7, 8] },
-    { id: 'mai', label: { zh: '舞', en: 'Mai', ja: '舞' }, markers: [9, 10] },
-    { id: 'sayuri', label: { zh: '佐祐理', en: 'Sayuri', ja: '佐祐理' }, markers: [11] },
+    { id: 'ayu', label: { zh: '亚由', en: 'Ayu', ja: 'あゆ' } },
+    { id: 'nayuki', label: { zh: '名雪', en: 'Nayuki', ja: '名雪' } },
+    { id: 'makoto', label: { zh: '真琴', en: 'Makoto', ja: '真琴' } },
+    { id: 'shiori', label: { zh: '栞', en: 'Shiori', ja: '栞' } },
+    { id: 'mai', label: { zh: '舞', en: 'Mai', ja: '舞' } },
   ],
   clearBits: { 12001: 1, 12002: 2 },
-  scoreRegister: 6005,
-  calendar: Array.from({ length: 24 }, (_, i) => '01-' + String(i + 7).padStart(2, '0')),
+  calendar: true,
   achievements,
   saves: [
     'seen110+173686',

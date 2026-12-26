@@ -21,3 +21,4 @@ playwright-report/
 /witnesses.json
 
 packages/web-kit/src/paraglide/
+packages/guide-ui/.storybook/storybook.lock

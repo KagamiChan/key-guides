@@ -9,7 +9,7 @@ const dimensions = {
   purpose: z.enum(['prerequisite', 'outcome', 'advice', 'warning', 'background']),
   scope: z.discriminatedUnion('kind', [
     z.strictObject({ kind: z.literal('all') }),
-    z.strictObject({ kind: z.literal('root'), root: index }),
+    z.strictObject({ kind: z.literal('roots'), roots: z.array(index).min(1) }),
     z.strictObject({ kind: z.literal('rows'), rows: z.array(index).min(1) }),
   ]),
   priority,
@@ -23,7 +23,7 @@ const detail = z.discriminatedUnion('source', [
       z.strictObject({ kind: z.literal('fork') }),
       z.strictObject({ kind: z.literal('guidance') }),
       z.strictObject({ kind: z.literal('choice_effect') }),
-      z.strictObject({ kind: z.literal('marker'), key: id }),
+      z.strictObject({ kind: z.literal('marker') }),
       z.strictObject({ kind: z.literal('score'), delta: z.int() }),
       z.strictObject({ kind: z.literal('prompt'), text: localized }),
       z.strictObject({ kind: z.literal('unreachable') }),

@@ -14,6 +14,7 @@ import {
   CommentSegments,
   createGuide,
   FlowchartNodeCard,
+  FlowchartView,
   NodeDetailPanel,
   SideSheet,
   planRun,
@@ -34,12 +35,10 @@ function render(element: React.ReactNode) {
   container.innerHTML = renderToString(element)
   return container
 }
-test('real chart geometry, labels and navigable detail blocks cover all six node kinds', () => {
+test('real chart labels and navigable detail blocks cover all six node kinds', () => {
   for (const kind of ['menu', 'option', 'condition', 'condition_branch', 'event', 'ending'] as const) {
     const node = nodes.find((n) => n.kind === kind)!
     const card = render(<FlowchartNodeCard node={node} guide={g} />).querySelector('button')!
-    const layout = sections.flatMap((s) => s.cards).find((c) => c.id === node.id)!
-    expect([card.style.width, card.style.height]).toEqual([layout.width + 'px', layout.height + 'px'])
     expect(card.textContent).toContain(node.label.en)
     const detail = render(<NodeDetailPanel node={node} guide={g} />)
     expect(detail.querySelector('a')?.getAttribute('href')).toMatch(/^\/en\/guide\//)
@@ -64,8 +63,8 @@ test('skip chips, save outcomes and scoped guidance survive Markdown serializati
   const advice = render(<NodeDetailPanel node={fork} guide={g} />).querySelector('[data-purpose=advice]')
   expect(advice?.querySelectorAll('a').length).toBeGreaterThan(1)
   const hidden = createGuide(manifest, sections, 'en', false, planner)
-  const award = manifest.achievements.find((a) => a.status === 'marked' && a.hidden)!
-  expect(ChapterMarkdown(hidden, manifest.owners[award.apiKey], 'https://guide.test')).not.toContain(award.title.en)
+  const award = nodes.find((n) => n.kind === 'event')!
+  expect(ChapterMarkdown(hidden, manifest.owners[award.id], 'https://guide.test')).not.toContain(award.label.en)
 })
 test('ambiguous inline chips preserve section identity and zero-based picks', () => {
   const refs: ReferenceToken[] = sections.slice(0, 2).map((s) => ({
@@ -107,12 +106,12 @@ test('sheet history moves back, forward and branches, then restores keyboard foc
   opener.remove()
 })
 test('client hydration, independent checklist merges and conflicting histories', async () => {
-  const key = 'key-guides:AIR:' + manifest.hash + ':'
+  const key = 'key-guides:AIR:v1:'
   const saved = JSON.stringify({ kind: 'confirmed', root: 0, picks: [] })
   localStorage.setItem(key + 'history', saved)
   let store: ProgressStore
   function Progress() {
-    store = useProgress('AIR', manifest.hash, 'dream')
+    store = useProgress(manifest, 'dream')
     return <p>{store.history.kind}</p>
   }
   const div = render(<Progress />)
@@ -168,11 +167,48 @@ test('only the destination for the active menu occurrence appears in detail', ()
   const edges = sections.flatMap((s) => [...s.edges, ...s.links])
   const option = nodes.find((n) => n.kind === 'option' && edges.filter((e) => e.from === n.id).length > 1)!
   const [first, other] = edges.filter((e) => e.from === option.id)
-  const scoped = createGuide(manifest, sections, 'en', true, planner, new Map(), first.rows![0])
+  const scoped = createGuide(manifest, sections, 'en', true, planner, new Map(), {
+    root: 0,
+    rows: [first.rows![0]],
+    picks: [],
+  })
   const links = semanticBlocks(scoped, option)
     .at(-1)!
     .lines.flat()
     .flatMap((t) => (typeof t === 'string' ? [] : [t.id]))
   expect(links).toContain(first.to)
   expect(links).not.toContain(other.to)
+})
+
+test('chart and reading share conditional successors and cross-section navigation', () => {
+  const section = sections.find((s) => s.id === 'dream')!
+  const from = 'seen170+96962:2'
+  const chart = (guide: ReturnType<typeof createGuide>) => render(<FlowchartView section={section} guide={guide} />)
+  const all = chart(g)
+  expect(all.querySelectorAll('[data-from="' + from + '"][data-conditional=true]')).toHaveLength(2)
+  const cross = section.links.find((e) => e.from === 'seen230+317108:1')!
+  expect(all.querySelector('a[href="' + g.href(g.link(cross.to)) + '"]')).toBeTruthy()
+  for (const [row, to] of [
+    [555, 'seen170+136824'],
+    [558, 'seen170+112668'],
+  ] as const) {
+    const guide = createGuide(manifest, sections, 'en', true, planner, new Map(), { root: 0, rows: [row], picks: [] })
+    const paths = chart(guide).querySelectorAll('[data-from="' + from + '"]')
+    expect([...paths].map((p) => p.getAttribute('data-to'))).toEqual([to])
+    const lines = semanticBlocks(guide, guide.nodes.get(from)!).at(-1)!.lines
+    expect(
+      lines
+        .flat()
+        .filter((t) => typeof t !== 'string')
+        .map((t) => t.id),
+    ).toEqual(['seen170+96962', to])
+  }
+})
+test('binary gate failures are shown once, with no implied observation', () => {
+  const node = g.nodes.get('seen170+175592')!
+  const gate = semanticBlocks(g, node).find(
+    (b) => b.detail?.purpose === 'prerequisite' && b.detail.scope.kind === 'all',
+  )!
+  expect(gate.lines).toHaveLength(1)
+  expect(gate.lines[0].filter((t) => typeof t !== 'string')).toHaveLength(1)
 })

@@ -33,7 +33,6 @@ function disableGfmAutolinks(this: { data(): unknown }) {
   }
 }
 
-export { guideParaglide } from '../vite-paraglide-plugin.ts'
 export { guideOffline } from '../vite-offline-plugin.ts'
 export { socialCards } from '../vite-social-plugin.ts'
 export { ibmPlexFontDisplaySwap } from '../vite-font-plugin.ts'

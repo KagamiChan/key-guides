@@ -30,8 +30,8 @@ const policySchema = z.strictObject({
     .min(1),
   routes: z.array(route),
   clearBits: z.record(id, index),
-  scoreRegister: index.optional(),
-  calendar: z.array(id),
+  catalogHash: hash,
+  calendar: z.boolean(),
   achievements: z.array(achievement),
   saves: z.array(id),
   notes: z.array(z.strictObject({ section: sectionId, owner: guideRef, template: referencedTemplate })).optional(),
@@ -51,6 +51,7 @@ const factsSchema = z.strictObject({
   guidance,
   missingGuardArms: z.array(id),
   unreachable: z.array(id),
+  clearExits: z.array(id),
   terminals: z.array(z.strictObject({ site: id, marker: index.nullable(), exitId: index })),
   skipCauses: z.array(skipCause),
 })
@@ -108,6 +109,7 @@ export function readInputs(root: string, game: string) {
 
 export function load(policy: GamePolicy, inputs: ReturnType<typeof readInputs>) {
   const config = policySchema.parse(policy)
+  if (digest(config.achievements) !== config.catalogHash) throw Error('Steam catalog mismatch')
   const facts = factsSchema.parse(inputs.facts)
   const meta = build.parse(inputs.build)
   const vm = vmSchema.parse(inputs.vm)
@@ -165,7 +167,18 @@ export function load(policy: GamePolicy, inputs: ReturnType<typeof readInputs>) 
     )
   )
     throw Error('Unreachable inventory mismatch')
-  if (scores.length !== (config.scoreRegister === undefined ? 0 : rows.length)) throw Error('Score inventory mismatch')
+  if (
+    scores.length !==
+    (Object.values(nodes).some((n) => n.options?.some((o) => o.score !== undefined)) ? rows.length : 0)
+  )
+    throw Error('Score inventory mismatch')
+  if (
+    facts.clearExits.length !== Object.keys(config.clearBits).length ||
+    facts.clearExits.some(
+      (site, i) => nodes[site]?.kind !== 'exit' || !Object.values(config.clearBits).includes(1 << i),
+    )
+  )
+    throw Error('Clear history mismatch')
   for (const [i, { site, children }] of rows.entries()) {
     if (children.length ? menus[site]?.options.length !== children.length : nodes[site]?.kind !== 'exit')
       throw Error('Row mismatch ' + site)
@@ -179,7 +192,16 @@ export function load(policy: GamePolicy, inputs: ReturnType<typeof readInputs>) 
     if (root === undefined) {
       const required = 'any' in needs && needs.any.children[0]
       const bypass = bypasses[0]
-      if (!required || !('observed' in required) || !bypass || !('observed' in bypass)) throw Error('Invalid guard cut')
+      if (
+        !('any' in needs) ||
+        needs.any.children.length !== 1 ||
+        bypasses.length !== 1 ||
+        !required ||
+        !('observed' in required) ||
+        !bypass ||
+        !('observed' in bypass)
+      )
+        throw Error('Invalid guard cut')
       const { site, pass } = required.observed
       const gate = nodes[site]
       let next = pass ? gate?.yes : gate?.no

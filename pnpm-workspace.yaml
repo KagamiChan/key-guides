@@ -32,6 +32,8 @@ catalog:
   serwist: ^9.6.0
   subset-font: ^2.10.0
   tailwindcss: ^4.3.5
+  '@storybook/react-vite': ^11.0.7
+  storybook: ^11.0.7
   vite: ^8.4.4
   jsdom: ^29.0.0
   '@types/jsdom': ^28.0.0

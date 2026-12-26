@@ -1,5 +1,5 @@
 import { test as base, expect, type Page } from '@playwright/test'
-import { readFileSync, readdirSync } from 'node:fs'
+import { readdirSync } from 'node:fs'
 
 export const test = base.extend<{ monitor: void }>({
   monitor: [
@@ -69,7 +69,7 @@ export function workerSuite(game: string, section: string) {
       png(await card.body(), 1200, 630)
     }
   })
-  test('one immutable publication, install icons and bounded precache @server', async ({ request }) => {
+  test('immutable delivery and install icons @server', async ({ request }) => {
     const hashes = readdirSync('dist/client/publication')
     expect(hashes).toEqual([expect.stringMatching(/^[a-f0-9]{64}$/)])
     const manifest = await request.get('/publication/' + hashes[0] + '/manifest.json')
@@ -81,11 +81,6 @@ export function workerSuite(game: string, section: string) {
       const size = parseInt(icon.sizes)
       png(await (await request.get(icon.src)).body(), size, size)
     }
-    const sw = readFileSync('dist/client/sw.js', 'utf8')
-    const entries: { url: string }[] = JSON.parse(sw.match(/__SW_MANIFEST\s*=\s*(\[.*?\]);/)![1])
-    expect(entries.map((e) => e.url).sort()).toEqual(['/favicon.ico', '/favicon.svg', '/offline.html'])
-    expect(entries.reduce((sum, e) => sum + readFileSync('dist/client' + e.url).length, 0)).toBeLessThan(200000)
-    expect(sw).not.toContain('.woff2')
   })
   test.describe('server rendering', () => {
     test.use({ javaScriptEnabled: false })
@@ -159,6 +154,15 @@ function interactions(path: string) {
     const chart = page.getByRole('region', { name: 'Flowchart' })
     const menu = chart.locator('[data-kind=menu]').first()
     const dialog = page.getByRole('dialog')
+    expect(
+      await chart
+        .locator('[data-kind]')
+        .evaluateAll((cards) =>
+          cards
+            .filter((c) => c.scrollHeight > c.clientHeight || c.scrollWidth > c.clientWidth)
+            .map((c) => c.parentElement?.id),
+        ),
+    ).toEqual([])
     await menu.click()
     const heading = dialog.getByRole('heading').last()
     const title = await heading.innerText()

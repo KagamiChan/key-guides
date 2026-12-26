@@ -3,7 +3,8 @@ import { m } from '@key-guides/web-kit/i18n'
 import { rootTitle } from './model.ts'
 import { ReferenceToken, type Navigation } from './nodes.tsx'
 import { Modal } from './sheet.tsx'
-import { inferPath, type planRun, type ProgressStore } from './progress.ts'
+import { forward, type PickStep } from '@key-guides/core'
+import { chapterGoals, planRun, type ProgressStore } from './progress.ts'
 
 export function CompanionPanel({
   guide: g,
@@ -19,12 +20,17 @@ export function CompanionPanel({
   const { locale, manifest } = g
   const opts = { locale }
   const { current, plan } = run
-  const choices = current ? p.graph.rows[current.row].children : []
+  const choices = current && !current.terminal ? g.nodes.get(current.site) : undefined
   const inferred = useMemo(
-    () => (join && history.kind === 'unknown' ? inferPath(p, root, join) : undefined),
+    () =>
+      join &&
+      history.kind === 'unknown' &&
+      forward(p.graph, p.graph.roots[root].row).queue.some((i) => p.graph.rows[i].site === join),
     [join, root, p, history.kind],
   )
   const exits = [...g.nodes.values()].filter((n) => n.kind === 'ending')
+  const goals = chapterGoals(p, history.kind === 'unknown' ? root : history.root)
+  const earlier = run.earlier && g.nodes.get(run.earlier)
   const reference = (id: string) => (
     <ReferenceToken
       guide={g}
@@ -57,6 +63,27 @@ export function CompanionPanel({
       <fieldset disabled={!store.ready || !!store.conflict} className="space-y-3">
         {history.kind === 'unknown' ? (
           <>
+            {store.imports.length > 0 && (
+              <details>
+                <summary>{m.ui_saved_runs({}, opts)}</summary>
+                {store.imports.map(
+                  (saved, i) =>
+                    saved.kind !== 'unknown' && (
+                      <details key={i}>
+                        <summary>
+                          {rootTitle(g, saved.root)} ({saved.picks.length})
+                        </summary>
+                        {saved.picks.map(
+                          ([id, j], k) => g.nodes.has(id + ':' + j) && <p key={k}>{reference(id + ':' + j)}</p>,
+                        )}
+                        <button className="kg-button" onClick={() => update(saved)}>
+                          {m.ui_resume_prefix({}, opts)}
+                        </button>
+                      </details>
+                    ),
+                )}
+              </details>
+            )}
             <select
               className="kg-button w-full"
               aria-label={m.ui_start_run({}, opts)}
@@ -73,7 +100,10 @@ export function CompanionPanel({
               {m.ui_start_run({}, opts)}
             </button>
             {inferred && (
-              <button className="kg-button" onClick={() => update({ kind: 'inferred', root, picks: inferred })}>
+              <button
+                className="kg-button"
+                onClick={() => update({ kind: 'inferred', root, join, prior: [], picks: [] })}
+              >
                 {m.ui_join({}, opts)}
               </button>
             )}
@@ -90,51 +120,125 @@ export function CompanionPanel({
                 ))}
               </details>
             )}
-            {current && history.kind === 'inferred' && (
-              <button className="kg-button" onClick={() => update({ ...history, kind: 'confirmed' })}>
-                {m.ui_confirm({}, opts)}
-              </button>
+            {history.kind === 'inferred' && run.sample && (
+              <>
+                {earlier && earlier.kind === 'menu' && earlier.id !== history.join && (
+                  <details>
+                    <summary>{m.ui_earlier({}, opts)}</summary>
+                    {reference(earlier.id)}
+                    {earlier.options.map((id, i) => {
+                      const next = { ...history, prior: [...history.prior, [earlier.id, i] as PickStep] }
+                      return (
+                        <button
+                          key={id}
+                          className="kg-button w-full"
+                          disabled={!planRun(p, next, '').scope}
+                          onClick={() => update(next)}
+                        >
+                          {g.label(id)}
+                        </button>
+                      )
+                    })}
+                  </details>
+                )}
+                {history.prior.length > 0 && (
+                  <button
+                    className="kg-button"
+                    onClick={() => update({ ...history, prior: history.prior.slice(0, -1) })}
+                  >
+                    {m.ui_undo_earlier({}, opts)}
+                  </button>
+                )}
+                {current && (
+                  <details>
+                    <summary>{m.ui_path({}, opts)}</summary>
+                    {run.sample.map(([site, pick], i) => (
+                      <p key={i}>{reference(site + ':' + pick)}</p>
+                    ))}
+                    <button
+                      className="kg-button"
+                      onClick={() => update({ kind: 'confirmed', root: history.root, picks: run.sample! })}
+                    >
+                      {m.ui_confirm({}, opts)}
+                    </button>
+                  </details>
+                )}
+              </>
             )}
             {current ? (
               <>
                 <p>
                   {current.terminal ? m.ui_ending({}, opts) : m.ui_next({}, opts)} {reference(current.site)}
                 </p>
-                {goal && g.nodes.has(goal) && !plan && (
+                {run.partial && <p role="status">{m.ui_possible_some({}, opts)}</p>}
+                {run.unreachable && (
                   <p role="alert">
                     {m.ui_unreachable({}, opts)} {reference(goal)}
                   </p>
                 )}
-                {choices.map((_, i) => {
-                  const id = current.site + ':' + i
-                  const status = g.status.get(id)
-                  return (
-                    <button
-                      className="kg-button w-full text-left"
-                      key={id}
-                      data-status={status}
-                      onClick={() => update({ ...history, picks: [...history.picks, [current.site, i]] })}
-                    >
-                      {plan?.witness[0]?.[1] === i ? '→ ' : ''}
-                      {g.label(id)}
-                      {status && g.sep + m[`ui_${status}`]({}, opts)}
-                    </button>
-                  )
-                })}
+                {choices &&
+                  choices.kind === 'menu' &&
+                  choices.options.map((_, i) => {
+                    const id = current.site + ':' + i
+                    const status = g.status.get(id)
+                    return (
+                      <button
+                        className="kg-button w-full text-left"
+                        key={id}
+                        data-status={status}
+                        onClick={() => {
+                          const picks: PickStep[] = [...history.picks, [current.site, i]]
+                          update(
+                            history.kind === 'inferred'
+                              ? { ...history, observed: undefined, picks }
+                              : { ...history, picks },
+                          )
+                        }}
+                      >
+                        {plan?.witness[0]?.[1] === i ? '→ ' : ''}
+                        {g.label(id)}
+                        {status && g.sep + m[`ui_${status}`]({}, opts)}
+                      </button>
+                    )
+                  })}
                 {current.nextRoot !== undefined && (
                   <button
                     className="kg-button"
-                    onClick={() => update({ kind: history.kind, root: current.nextRoot!, picks: [] })}
+                    onClick={() => update({ kind: 'confirmed', root: current.nextRoot!, picks: [] })}
                   >
-                    {m.ui_continue_run({}, opts)}
+                    {m.ui_continue_run({}, opts)} {rootTitle(g, current.nextRoot)}
                   </button>
                 )}
               </>
+            ) : run.repair ? (
+              <div role="alert">
+                <p>{m.ui_repair({}, opts)}</p>
+                <button className="kg-button" onClick={() => update(run.repair!)}>
+                  {m.ui_resume_prefix({}, opts)}
+                </button>
+              </div>
+            ) : run.sites && history.kind === 'inferred' ? (
+              <div>
+                {m.ui_observed({}, opts)}
+                {run.sites.map((site) => (
+                  <button className="kg-button" key={site} onClick={() => update({ ...history, observed: site })}>
+                    {g.link(site).label}
+                  </button>
+                ))}
+              </div>
             ) : (
-              <p role="alert">{m.ui_failure({}, opts)}</p>
+              <p role="alert">{m.ui_invalid_history({}, opts)}</p>
             )}
             {history.picks.length > 0 && (
-              <button className="kg-button" onClick={() => update({ ...history, picks: history.picks.slice(0, -1) })}>
+              <button
+                className="kg-button"
+                onClick={() => {
+                  const picks = history.picks.slice(0, -1)
+                  update(
+                    history.kind === 'inferred' ? { ...history, observed: undefined, picks } : { ...history, picks },
+                  )
+                }}
+              >
                 {m.ui_undo({}, opts)}
               </button>
             )}
@@ -145,20 +249,18 @@ export function CompanionPanel({
         )}
         <select
           className="kg-button w-full"
-          value={goal}
+          value={goals.has(goal) ? goal : ''}
           aria-label={m.ui_choose_goal({}, opts)}
           onChange={(e) => store.setGoal(e.target.value)}
         >
           <option value="">{m.ui_choose_goal({}, opts)}</option>
-          {exits.map((n) => {
-            const route = manifest.routes.find((r) => n.marker !== null && r.markers.includes(n.marker))
-            return (
+          {exits
+            .filter((n) => goals.has(n.id))
+            .map((n) => (
               <option key={n.id} value={n.id}>
-                {route ? route.label[g.key] + g.sep : ''}
                 {g.label(n.id)}
               </option>
-            )
-          })}
+            ))}
         </select>
       </fieldset>
       <details>
@@ -195,15 +297,11 @@ export function CompanionPanel({
                     checked={checklist.has(a.apiKey)}
                     onChange={(e) => store.check(a.apiKey, e.target.checked)}
                   />
-                  {a.status === 'marked' ? (
-                    reference(a.apiKey)
-                  ) : (
-                    <span>
-                      {g.hidden.has(a.apiKey) ? m.ui_hidden({}, opts) : a.title[g.key]}
-                      {g.sep}
-                      {m[`ui_${a.status}`]({}, opts)}
-                    </span>
-                  )}
+                  <span>
+                    {g.hidden.has(a.apiKey) ? m.ui_hidden({}, opts) : a.title[g.key]}
+                    {g.sep}
+                    {m.ui_unverified({}, opts)}
+                  </span>
                 </div>
               ))}
         </Modal>

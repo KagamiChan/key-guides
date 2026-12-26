@@ -32,26 +32,22 @@ function ChapterView({ manifest, sections, locale, source, reading, node }: Chap
   const [located, locate] = useState<{ id: string }>()
   const [join, setJoin] = useState<string>()
   const [tab, select] = useState(reading ? 'read' : 'chart')
-  const store = useProgress(manifest.game, manifest.hash, section.id)
+  const store = useProgress(manifest, section.id)
   const opts = { locale }
   const run = useMemo(() => full && planRun(full.planner, store.history, store.goal), [full, store.history, store.goal])
   const guide = useMemo(
-    () =>
-      createGuide(
-        manifest,
-        full?.sections ?? sections,
-        locale,
-        spoilers,
-        full?.planner,
-        run?.status,
-        run?.current?.row,
-      ),
+    () => createGuide(manifest, full?.sections ?? sections, locale, spoilers, full?.planner, run?.status, run?.scope),
     [manifest, sections, locale, spoilers, full, run],
   )
   const [requested, requirePlan] = useState(false)
   function visit(id: string) {
     const n = guide.nodes.get(id)!
-    if (n.details.some((d) => d.source === 'derived' && ['fork', 'guidance', 'choice_effect'].includes(d.fact.kind)))
+    if (
+      n.kind === 'option' ||
+      n.details.some(
+        (d) => d.scope.kind === 'roots' || (d.source === 'derived' && ['fork', 'guidance'].includes(d.fact.kind)),
+      )
+    )
       requirePlan(true)
   }
   function open(id: string) {

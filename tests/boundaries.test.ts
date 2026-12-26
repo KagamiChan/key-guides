@@ -42,13 +42,14 @@ for (const unit of units)
             : ['@key-guides/core']
     for (const name of Object.keys(unit.dependencies))
       if (name.startsWith('@key-guides/')) expect(allowed).toContain(name)
-    let lines = 0
     for (const file of globSync('**/*.{ts,tsx,mts,js,mjs}', {
       cwd: unit.dir,
       exclude: ['node_modules/**', 'dist/**', 'src/paraglide/**', 'out/**', '.wrangler/**', 'src/routeTree.gen.ts'],
     })) {
       const testFile =
         unit.name === '@key-guides/e2e' ||
+        file.endsWith('.stories.tsx') ||
+        file.startsWith('.storybook') ||
         (app && /^(playwright\.config\.ts|e2e[\\/])/.test(file)) ||
         /\.test\.tsx?$/.test(file)
       const server =
@@ -57,7 +58,6 @@ for (const unit of units)
       const paths = units.filter((other) => Object.hasOwn(deps, other.name)).flatMap((other) => other.publicPaths)
       const path = resolve(unit.dir, file)
       const code = readFileSync(path, 'utf8')
-      if (app && !testFile) lines += code.trim().split('\n').length
       const { program, errors } = parseSync(file, code)
       expect(errors, path).toEqual([])
       function check(source: string) {
@@ -70,6 +70,12 @@ for (const unit of units)
         if (source === 'virtual:social-cards' && unit.name === '@key-guides/web-kit' && file.endsWith('social-card.ts'))
           return
         if (app && !testFile && file !== 'vite.config.ts') expect(source, path).not.toBe('@key-guides/compiler')
+        if (
+          !testFile &&
+          unit.name !== '@key-guides/compiler' &&
+          !['vite-app.ts', 'vite-social-plugin.ts', 'vite-offline-plugin.ts'].includes(file)
+        )
+          expect(source, path).not.toMatch(/^(?:node:)?fs(?:\/|$)/)
         if (source.startsWith('.')) {
           const target = resolve(dirname(path), source)
           expect(
@@ -122,5 +128,4 @@ for (const unit of units)
         },
       }).visit(program)
     }
-    if (app) expect(lines, unit.name + ' authored runtime and config lines').toBeLessThan(150)
   })

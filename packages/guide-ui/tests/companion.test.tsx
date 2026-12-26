@@ -1,0 +1,193 @@
+// @vitest-environment jsdom
+import { act } from 'react'
+import { createRoot } from 'react-dom/client'
+import { beforeAll, beforeEach, expect, test, vi } from 'vitest'
+import { air } from '@key-guides/air'
+import { kanon } from '@key-guides/kanon'
+import { compile } from '@key-guides/compiler'
+import { forward, type PlannerArtifact, type PublicationManifest } from '@key-guides/core'
+import { loadUi, m } from '@key-guides/web-kit/i18n'
+import {
+  CompanionPanel,
+  chapterGoals,
+  createGuide,
+  planRun,
+  semanticBlocks,
+  useProgress,
+  type ProgressStore,
+} from '../src/index.ts'
+
+const { planner, sections, manifest } = compile(air)
+const opts = { locale: 'en' } as const
+beforeAll(async () => {
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
+  await loadUi('en')
+})
+beforeEach(() => localStorage.clear())
+
+test('a same-site diamond stays ambiguous until earlier picks are checked, confirmed and undone', async () => {
+  const first = 'seen170+28458',
+    join = 'seen170+49474'
+  const [goal, lost] = manifest.exits
+  const rows = [
+    { site: first, children: [1, 2] },
+    { site: join, children: [3, 4] },
+    { site: join, children: [4, 3] },
+    { site: goal, children: [] },
+    { site: lost, children: [] },
+  ]
+  const exits = [[goal, lost], [goal, lost], [goal, lost], [goal], [lost]]
+  const p: PlannerArtifact = {
+    ...planner,
+    graph: { ...planner.graph, rows, roots: [{ scene: 'start', row: 0, entry: 0, history: 0 }] },
+    guidance: {
+      plans: [],
+      targets: [],
+      nodes: rows.map((r, i) => ({
+        reachable: { exits: exits[i], carry: [] },
+        choices: r.children.map((j) => ({ excludes: exits[i].filter((e) => !exits[j].includes(e)), commitsTo: null })),
+      })),
+    },
+  }
+  const div = document.createElement('div')
+  const root = createRoot(div)
+  let store: ProgressStore
+  function Panel() {
+    store = useProgress(manifest, 'dream')
+    const run = planRun(p, store.history, goal)
+    const guide = createGuide(manifest, sections, 'en', true, p, run.status, run.scope)
+    return <CompanionPanel guide={guide} run={run} store={store} join={join} />
+  }
+  await act(async () => root.render(<Panel />))
+  const click = async (label: string) =>
+    act(async () => {
+      ;[...div.querySelectorAll('button')].find((b) => b.textContent === label)!.click()
+    })
+  await click(m.ui_join({}, opts))
+  expect(div.querySelectorAll('button[data-status=risk]')).toHaveLength(2)
+  expect(div.querySelector('button[data-status]')!.textContent).not.toContain('→')
+  expect(div.querySelector('[role=alert]')).toBeNull()
+  const label = createGuide(manifest, sections, 'en').label
+  await click(label(first + ':1'))
+  expect(div.querySelector('button[data-status=trap]')?.textContent).toContain(label(join + ':0'))
+  expect(div.querySelector('button[data-status=viable]')?.textContent).toContain(label(join + ':1'))
+  await click(m.ui_confirm({}, opts))
+  expect(store!.history).toEqual({ kind: 'confirmed', root: 0, picks: [[first, 1]] })
+  await click(m.ui_undo({}, opts))
+  expect(store!.history).toMatchObject({ kind: 'confirmed', picks: [] })
+  await act(async () => root.unmount())
+})
+
+test('the AIR and Kanon counterexamples reject unsafe picks and false impossibility', () => {
+  const k = compile(kanon)
+  for (const [p, join, goal] of [
+    [planner, 'seen241+131190', 'seen241+354840'],
+    [k.planner, 'seen050+121510', 'seen412+300626'],
+    [k.planner, 'seen090+267412', 'seen412+300626'],
+  ] as const) {
+    const run = planRun(p, { kind: 'inferred', join, root: 0, prior: [], picks: [] }, goal)
+    expect(run.scope!.rows.length).toBeGreaterThan(1)
+    expect(run.unreachable).toBe(false)
+    expect(run.plan).toBeUndefined()
+    if (!join.startsWith('seen090')) expect(run.status.get(join + ':0')).toBe('risk')
+    else expect(run.partial).toBe(true)
+  }
+  const guide = (root?: number) =>
+    createGuide(
+      k.manifest,
+      k.sections,
+      'en',
+      true,
+      k.planner,
+      new Map(),
+      root === undefined ? undefined : { root, rows: [root], picks: [] },
+    )
+  function skips(id: string, root?: number) {
+    const g = guide(root)
+    return semanticBlocks(g, g.nodes.get(id)!).filter((b) => b.detail?.purpose === 'prerequisite')
+  }
+  expect(skips('seen050+66504')).toHaveLength(1)
+  expect(skips('seen166+86984', 0)).toHaveLength(0)
+  expect(skips('seen166+86984', 1)).toHaveLength(1)
+  const save = guide().nodes.get('seen110+173686')!
+  const lines = semanticBlocks(guide(), save).flatMap((b) => b.lines)
+  expect(lines.flat().some((t) => typeof t !== 'string' && t.id?.includes(':') && !t.id.startsWith(save.id))).toBe(true)
+  expect(JSON.stringify(lines)).not.toMatch(/R1200[12]|Histories \d/)
+})
+
+test('each carry class is a conditional start with its own chapter goals', () => {
+  const { graph, handoff } = planner
+  const tree = forward(graph, graph.roots[0].row)
+  const later = 'seen420+355798'
+  for (const heard of [false, true]) {
+    const row = tree.queue.find((i) => graph.rows[i].site === handoff!.source && graph.heard.includes(i) === heard)!
+    const history = { kind: 'confirmed' as const, root: 0, picks: tree.pathTo(row)! }
+    const run = planRun(planner, history, later)
+    expect(chapterGoals(planner, 0).has(later)).toBe(false)
+    expect(run.unreachable).toBe(false)
+    const next = run.current!.nextRoot!
+    expect(graph.roots[next].history).toBe(Number(heard))
+    expect(chapterGoals(planner, next).has(later)).toBe(true)
+    expect(planRun(planner, history, 'seen241+354840').unreachable).toBe(true)
+  }
+})
+
+test('legacy progress survives translation changes and a removed answer retains only the valid prefix', async () => {
+  const key = 'key-guides:AIR:' + manifest.hash + ':'
+  const picks = planner.guidance.plans[planner.guidance.targets.find((t) => t.root === 0)!.plan].witness.slice(0, 2)
+  const pin = picks[0][0],
+    section = manifest.owners[pin]
+  const goal = manifest.exits[0]
+  localStorage.setItem(key + 'history', JSON.stringify({ kind: 'confirmed', root: 0, picks }))
+  localStorage.setItem(key + 'goal', goal)
+  localStorage.setItem(key + 'pin:' + section, pin)
+  localStorage.setItem(key + 'check:' + goal, '1')
+  let store: ProgressStore
+  function Progress({ data }: { data: PublicationManifest }) {
+    store = useProgress(data, section)
+    return null
+  }
+  const root = createRoot(document.createElement('div'))
+  const data = structuredClone(manifest)
+  data.hash = 'a'.repeat(64)
+  data.sections[0].label.en = 'New heading'
+  await act(async () => root.render(<Progress data={data} />))
+  expect(store!.history).toMatchObject({ picks })
+  expect(store!.goal).toBe(goal)
+  expect(store!.pin).toBe(pin)
+  expect(store!.checklist.has(goal)).toBe(true)
+  const updated = structuredClone(planner)
+  const row = updated.graph.rows[updated.graph.roots[0].row].children[picks[0][1]]
+  updated.graph.rows[row].children.length = picks[1][1]
+  expect(planRun(updated, store!.history, goal).repair).toEqual({
+    kind: 'confirmed',
+    root: 0,
+    picks: picks.slice(0, 1),
+  })
+  const removed = { ...data, hash: 'b'.repeat(64), exits: [], owners: {} }
+  await act(async () => root.render(<Progress data={removed} />))
+  expect(store!.pin).toBe('')
+  expect(store!.goal).toBe('')
+  await act(async () => root.unmount())
+})
+
+test('conflicting legacy histories require a deliberate selection', async () => {
+  const histories = [0, 1].map((root) => ({ kind: 'confirmed', root, picks: [] }))
+  histories.forEach((h, i) =>
+    localStorage.setItem('key-guides:AIR:' + String(i).repeat(64) + ':history', JSON.stringify(h)),
+  )
+  let store: ProgressStore
+  function Progress() {
+    store = useProgress(manifest, 'dream')
+    return null
+  }
+  const root = createRoot(document.createElement('div'))
+  await act(async () => root.render(<Progress />))
+  expect(store!.history.kind).toBe('unknown')
+  expect(store!.imports).toHaveLength(2)
+  const selected = store!.imports[1]
+  await act(async () => store.update(selected))
+  expect(store!.imports).toHaveLength(0)
+  expect(store!.history).toEqual(selected)
+  await act(async () => root.unmount())
+})

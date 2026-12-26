@@ -32,6 +32,18 @@ export function explainSkip<T>(rule: SkipCause, resolve: (ref: GuideRef) => T, l
     if ('clear' in c) return ['R' + c.clear + ' = 1']
     return [words.score + ' ≥ ' + c.score.minimum]
   }
+  const child = 'not' in rule.when && rule.when.not.child
+  const arm = child && 'any' in child && child.any.children.length === 1 && child.any.children[0]
+  const opposite = rule.bypasses[0]
+  if (
+    arm &&
+    'observed' in arm &&
+    rule.bypasses.length === 1 &&
+    'observed' in opposite &&
+    opposite.observed.site === arm.observed.site &&
+    opposite.observed.pass !== arm.observed.pass
+  )
+    return { root: rule.root, target: rule.target, when: expression(opposite), bypasses: [] }
   return { root: rule.root, target: rule.target, when: expression(rule.when), bypasses: rule.bypasses.map(expression) }
 }
 

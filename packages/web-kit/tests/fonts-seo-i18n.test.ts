@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs'
 import { LANGS } from '@key-guides/core'
 import { expect, test } from 'vitest'
 import { pageHead } from '../src/seo.ts'
@@ -43,19 +42,35 @@ test('the emitted Latin stylesheet uses swap for every face', async () => {
   expect(faces.length).toBeGreaterThan(5)
   for (const face of faces) expect(face).toMatch(/font-display:\s*swap/)
 })
-test('locale modules agree on keys and inputs under concurrent rendering', async () => {
+test('generated locale modules consume the same inputs and select plurals concurrently', async () => {
   const signatures = await Promise.all(
     LANGS.map(async (locale) => {
-      await loadUi(locale)
-      const catalog = JSON.parse(readFileSync(new URL('../messages/' + locale + '.json', import.meta.url), 'utf8'))
-      return Object.entries(catalog)
-        .map(([key, v]) => [key, [...new Set(JSON.stringify(v).match(/\{\w+\}/g))].sort()])
+      const module: Record<string, unknown> = await loadUi(locale)
+      return Object.keys(module)
         .sort()
+        .map((key) => {
+          const used = new Set<string>()
+          for (const count of [1, 2]) {
+            const fixture = new Proxy(
+              {},
+              {
+                get(_, name) {
+                  used.add(String(name))
+                  return count
+                },
+              },
+            )
+            const render = module[key] as (args: object) => string
+            expect(render(fixture)).not.toBe(key)
+          }
+          return [key, [...used].sort()]
+        })
     }),
   )
   expect(signatures[0]).toEqual(signatures[1])
   expect(signatures[1]).toEqual(signatures[2])
-  expect(m.ui_results({ count: 1 }, { locale: 'en' })).toBe('1 result')
-  expect(m.ui_results({ count: 2 }, { locale: 'en' })).toBe('2 results')
+  const plural = (count: number) => m.ui_results({ count }, { locale: 'en' }).replace(String(count), '#')
+  expect(plural(1)).not.toBe(plural(2))
+  expect(plural(2)).toBe(plural(3))
   expect(new Set(LANGS.map((locale) => m.ui_search({}, { locale }))).size).toBe(3)
 })

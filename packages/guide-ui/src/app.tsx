@@ -1,7 +1,7 @@
 import { useState, type ComponentType, type ReactNode } from 'react'
 import { LANG_KEY, type Lang } from '@key-guides/core'
 import { m } from '@key-guides/web-kit/i18n'
-import { browserSource, site, manifest, motif, days } from '@key-guides/web-kit/site'
+import { browserSource, site, manifest, motif } from '@key-guides/web-kit/site'
 import type { GuideData } from '@key-guides/web-kit/start'
 import { SiteShell, EditorialShell } from './shell.tsx'
 import { Walkthrough } from './walkthrough.tsx'
@@ -13,8 +13,8 @@ function Directory({ locale, page }: GuideData) {
   const g = createGuide(manifest, [], locale, spoilers)
   const opts = { locale }
   if (page.day) {
-    const menus = days[page.day]
-    return menus.length ? (
+    const { menus } = manifest.calendar.find((entry) => entry.day === page.day)!
+    return (
       <div className="flex flex-wrap gap-2">
         {menus.map(({ id, label }) => (
           <ReferenceToken
@@ -24,8 +24,6 @@ function Directory({ locale, page }: GuideData) {
           />
         ))}
       </div>
-    ) : (
-      <p>{m.ui_empty_day({}, opts)}</p>
     )
   }
   return (
@@ -35,15 +33,7 @@ function Directory({ locale, page }: GuideData) {
       </button>
       {manifest.achievements.map((a) => {
         const label = g.hidden.has(a.apiKey) ? m.ui_hidden({}, opts) : a.title[g.key]
-        return (
-          <p key={a.apiKey}>
-            {a.status === 'marked' ? (
-              <ReferenceToken guide={g} token={{ ...g.link(a.apiKey), label }} />
-            ) : (
-              label + g.sep + m[`ui_${a.status}`]({}, opts)
-            )}
-          </p>
-        )
+        return <p key={a.apiKey}>{label + g.sep + m.ui_unverified({}, opts)}</p>
       })}
     </>
   )
