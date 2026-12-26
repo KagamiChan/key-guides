@@ -1,0 +1,1561 @@
+[
+  {
+    "id": "gate/jan17-entry",
+    "symptom": [
+      "周日没检查分数就遇到了亚由",
+      "Sunday brought Ayu without a score check",
+      "得点判定なしで日曜にあゆと会った"
+    ],
+    "cause": [
+      "16日出现过与栞再约的 #77 或夜里向舞道别的 #80，就会跳过15分检查。两题都没出现才看雪中是否追问寻物和分数。",
+      "Reaching #77 with Shiori or #80 with Mai on the 16th bypasses the 15-point check. Otherwise, your score and whether you asked Ayu about her search in the snow matter.",
+      "16日に栞との次の約束 #77 か夜の校舎で舞と別れる前の #80 が出ると15点の判定を飛ばす。どちらもない時だけ雪の日に探し物を尋ねたかと得点を見る。"
+    ],
+    "refs": [
+      {
+        "menu": "seen160+116530",
+        "label": [
+          "与栞的下次约定",
+          "The next date with Shiori",
+          "栞との次の約束"
+        ]
+      },
+      {
+        "menu": "seen160+192752",
+        "label": [
+          "在夜晚的学校向舞道别",
+          "Saying goodnight to Mai at school",
+          "夜の校舎で舞と別れる前に"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "gate/jan18-entry",
+    "symptom": [
+      "18日没能继续陪舞",
+      "Mai’s story didn’t continue on the 18th",
+      "18日に舞と過ごせない"
+    ],
+    "cause": [
+      "14日须决定陪舞。否则先看是否与栞再约，没约就接到名雪的购物邀请。",
+      "Decide to stay with Mai on the 14th. Otherwise another date leads to Shiori, or you get Nayuki’s invitation if no date was made.",
+      "14日に舞のそばにいると決める。そうしなければ栞との次の約束が優先され、それもなければ名雪に誘われる。"
+    ],
+    "refs": [
+      {
+        "menu": "seen140+171428",
+        "pick": 0,
+        "label": [
+          "陪舞在一起",
+          "I'll stay with Mai",
+          "舞と一緒にいる"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "gate/seen080+84664/1",
+    "symptom": [
+      "8日没有收不收鲷鱼烧的选择",
+      "No taiyaki choice on the 8th",
+      "8日にたい焼きを受け取るか選べない"
+    ],
+    "cause": [
+      "7日收下，8日就自动吃，不再出现选择。7日先谢绝再于8日收下，两天合计仍得1分。",
+      "Accept on the 7th and you eat automatically on the 8th. Declining on the 7th and accepting on the 8th earns the same single point.",
+      "7日に受け取ると8日は選択なしで食べる。7日に断って8日に受け取っても二日で同じ1点だ。"
+    ],
+    "refs": [
+      {
+        "menu": "seen050+162444",
+        "pick": 1,
+        "label": [
+          "谢绝",
+          "Refrain",
+          "遠慮しておく"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "gate/seen090+173082/0",
+    "symptom": [
+      "亚由没来帮忙整理",
+      "Ayu didn’t help unpack",
+      "あゆが片付けに来ない"
+    ],
+    "cause": [
+      "7日和名雪一起整理就没有剩下的工作了。改请她带路，10日再请亚由帮忙。",
+      "Unpacking with Nayuki on the 7th leaves no work. Ask her for a tour so Ayu can help on the 10th.",
+      "7日に名雪と片付けると仕事が残らない。案内を頼めば10日にあゆに手伝ってもらえる。"
+    ],
+    "refs": [
+      {
+        "menu": "seen050+40286",
+        "pick": 0,
+        "label": [
+          "可以带我在街上到处逛逛吗？",
+          "Could you show me around town?",
+          "街を案内してくれないか？"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "gate/seen120+116064/0",
+    "symptom": [
+      "名雪没再提社团",
+      "No follow-up about the club",
+      "入部の話が続かない"
+    ],
+    "cause": [
+      "8日让名雪带路，对招募留点余地。12日放学后还要去商店街。",
+      "Follow Nayuki on the 8th and leave the invitation open. Visit the shops after school on the 12th.",
+      "8日に名雪に案内を頼んで入部を考えておくと答え、12日の放課後に商店街へ寄る。"
+    ],
+    "refs": [
+      {
+        "menu": "seen080+84664",
+        "pick": 0,
+        "label": [
+          "同意让她送",
+          "Ask her to do so",
+          "送ってもらう"
+        ]
+      },
+      {
+        "menu": "seen080+93430",
+        "pick": 1,
+        "label": [
+          "可以考虑一下",
+          "I'll think about it",
+          "考えてもいい"
+        ]
+      },
+      {
+        "menu": "seen120+116064",
+        "pick": 0,
+        "label": [
+          "去商店街逛逛再回",
+          "I'll stop at the shopping district before heading home",
+          "商店街に寄って帰る"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "gate/seen120+123378/0",
+    "symptom": [
+      "托真琴买东西后没再遇到亚由",
+      "No Ayu after the request to Makoto",
+      "真琴に頼み事をした後にあゆと会えない"
+    ],
+    "cause": [
+      "12日绕路只能保证能托真琴买东西。11日先陪亚由逛店才有第二次寻物。",
+      "The detour on the 12th only guarantees the chance to ask Makoto for something. For a second search, help Ayu in the shops on the 11th.",
+      "12日の寄り道だけでは真琴への頼み事まで。二度目の探し物には11日にあゆと店を回る必要がある。"
+    ],
+    "refs": [
+      {
+        "menu": "seen110+119078",
+        "pick": 0,
+        "label": [
+          "陪她一起找",
+          "Join her in her search",
+          "探し物につき合ってやる"
+        ]
+      },
+      {
+        "menu": "seen120+116064",
+        "pick": 0,
+        "label": [
+          "去商店街逛逛再回",
+          "I'll stop at the shopping district before heading home",
+          "商店街に寄って帰る"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "gate/seen120+18118/0",
+    "symptom": [
+      "午休没见到舞",
+      "Mai wasn’t there at lunch",
+      "昼休みに舞に会えない"
+    ],
+    "cause": [
+      "11日晚回校取笔记本才会遇见舞。这一步优先于栞的中庭场景。",
+      "Return for the notebook on the night of the 11th to meet Mai. This takes priority over Shiori’s courtyard scene.",
+      "11日の夜にノートを取りに戻ると舞に会える。栞の中庭よりこちらが優先される。"
+    ],
+    "refs": [
+      {
+        "menu": "seen110+173686",
+        "pick": 0,
+        "label": [
+          "去学校取笔记本吗",
+          "Go to school and get the notebook",
+          "学校にいってノートをとってこいと言うんだな"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "gate/seen120+18118/0f",
+    "symptom": [
+      "中庭里没有栞的选择",
+      "No courtyard choice with Shiori",
+      "中庭で栞の選択が出ない"
+    ],
+    "cause": [
+      "11日别走小路，午休时别等香里，先和名雪回教室。见到栞后任选，晚上不取笔记本。",
+      "On the 11th, avoid the shortcut and head back to class with Nayuki without waiting for Kaori. Either reply to Shiori works. Leave the notebook overnight.",
+      "11日は近道を避け、昼休みに香里を待たずに名雪と教室へ戻る。栞への返事はどちらでもよく、夜はノートを取りに行かない。"
+    ],
+    "refs": [
+      {
+        "menu": "seen110+17372",
+        "pick": 0,
+        "label": [
+          "放弃",
+          "Give up on it",
+          "やめる"
+        ]
+      },
+      {
+        "menu": "seen110+49486",
+        "pick": 1,
+        "label": [
+          "我先回去了",
+          "I'll go on ahead",
+          "俺は先に戻ってる"
+        ]
+      },
+      {
+        "menu": "seen110+62772",
+        "label": [
+          "栞来学校的理由",
+          "Why Shiori is here",
+          "栞が学校に来た理由"
+        ]
+      },
+      {
+        "menu": "seen110+173686",
+        "pick": 1,
+        "label": [
+          "去洗澡然后趁身体还没冷掉睡觉吗",
+          "Take a bath and go to bed before I get cold",
+          "風呂入って湯冷めしないうちに寝ろと言うんだな"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "gate/seen120+187676/0",
+    "symptom": [
+      "追问钱的去向后直接到了换衣服的选择",
+      "The money question led straight to the clothes choice",
+      "お金の話からすぐ着替えの選択に進んだ"
+    ],
+    "cause": [
+      "追问钱的去向能保留换衣服的选择。要先去学校见舞，午休必须和她同桌。",
+      "Asking about the money keeps the clothes choice available. To visit Mai at school first, sit with her at lunch.",
+      "お金の行方を聞けば着替えを選ぶ機会が残る。その前に舞に会いに行くには昼に一緒に食べる。"
+    ],
+    "refs": [
+      {
+        "menu": "seen120+91126",
+        "pick": 0,
+        "label": [
+          "一起吃午饭",
+          "Have lunch together",
+          "一緒に昼食をとる"
+        ]
+      },
+      {
+        "menu": "seen120+187676",
+        "pick": 0,
+        "label": [
+          "当场追究",
+          "Interrogate her now",
+          "今、この場で追及する"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "gate/seen120+187676/1",
+    "symptom": [
+      "交给秋子后就到了夜袭",
+      "Akiko took over and the prank came next",
+      "秋子に任せるとすぐ夜襲になった"
+    ],
+    "cause": [
+      "没和舞吃午餐就没有夜访，交给秋子又省去了换衣物，所以直接到装睡。",
+      "Missing lunch with Mai removes the night visit. Leaving things to Akiko also skips the clothes, so feigning sleep comes next.",
+      "舞と昼食をとらないと夜の訪問がない。秋子に任せると着替えも飛び、寝たふりの場面になる。"
+    ],
+    "refs": [
+      {
+        "menu": "seen120+91126",
+        "pick": 0,
+        "label": [
+          "一起吃午饭",
+          "Have lunch together",
+          "一緒に昼食をとる"
+        ]
+      },
+      {
+        "menu": "seen120+187676",
+        "pick": 1,
+        "label": [
+          "交给秋子阿姨处理",
+          "Leave the rest to Akiko",
+          "秋子さんに後は委ねる"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "gate/seen120+235240/0",
+    "symptom": [
+      "从学校回来不能取衣物",
+      "No clothes choice after school at night",
+      "夜の学校から戻っても着替えが出ない"
+    ],
+    "cause": [
+      "躲避危险的方向无关紧要。夜访前要亲自追问真琴的零钱。",
+      "Either response to the danger works. Before leaving, ask Makoto about the money yourself.",
+      "危険への対応はどちらでもいい。夜の学校へ行く前に真琴に直接お金の行方を聞く。"
+    ],
+    "refs": [
+      {
+        "menu": "seen120+187676",
+        "pick": 0,
+        "label": [
+          "当场追究",
+          "Interrogate her now",
+          "今、この場で追及する"
+        ]
+      },
+      {
+        "menu": "seen120+223352",
+        "pick": 0,
+        "label": [
+          "前往夜里的学校",
+          "Go to school",
+          "夜の校舎に赴く"
+        ]
+      },
+      {
+        "menu": "seen120+235240",
+        "label": [
+          "夜里的学校有动静",
+          "Something stirs at school",
+          "夜の校舎の気配"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "gate/seen130+147994/1",
+    "symptom": [
+      "买了伞却没见到亚由",
+      "Bought an umbrella but missed Ayu",
+      "傘を買ったのにあゆに会えない"
+    ],
+    "cause": [
+      "11日陪她找，12日绕去商店街再帮一次。少了任何一次，买伞后都会跳到烟花。",
+      "Search on the 11th and detour to help again on the 12th. Miss either and the umbrella leads straight to fireworks.",
+      "11日に探し物を手伝い、12日も商店街に寄って手伝う。片方でも欠けると傘の後は花火になる。"
+    ],
+    "refs": [
+      {
+        "menu": "seen110+119078",
+        "pick": 0,
+        "label": [
+          "陪她一起找",
+          "Join her in her search",
+          "探し物につき合ってやる"
+        ]
+      },
+      {
+        "menu": "seen120+116064",
+        "pick": 0,
+        "label": [
+          "去商店街逛逛再回",
+          "I'll stop at the shopping district before heading home",
+          "商店街に寄って帰る"
+        ]
+      },
+      {
+        "menu": "seen120+137448",
+        "pick": 0,
+        "label": [
+          "帮助她",
+          "Help her",
+          "手伝ってやる"
+        ]
+      },
+      {
+        "menu": "seen130+147994",
+        "pick": 1,
+        "label": [
+          "中途绕道去商店街买了伞再回去",
+          "Stop at the shopping district and buy an umbrella",
+          "途中で商店街に寄って傘を買って帰る"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "gate/seen130+8942/0",
+    "symptom": [
+      "名雪提出请求后没法向香里打听",
+      "Nayuki asked a favor but I couldn’t ask Kaori",
+      "名雪に頼まれても香里に聞けない"
+    ],
+    "cause": [
+      "12日要等到下课再见栞。没遇到她或递纸条劝她回家，次日都只有另一段请求。",
+      "Wait until class ends on the 12th. Missing Shiori or sending her home by note gives a different favor scene the next day.",
+      "12日は授業が終わるまで待つ。栞に会わなかったり紙で帰るよう促したりすると翌日の頼み事が別の場面になる。"
+    ],
+    "refs": [
+      {
+        "menu": "seen120+29808",
+        "pick": 1,
+        "label": [
+          "暂时不管",
+          "Leave her alone for now",
+          "とりあえず放っておく"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "gate/seen130+94106/0",
+    "symptom": [
+      "吃完冰淇淋问不到姐妹的事",
+      "No question about the sisters after ice cream",
+      "アイスの後に姉妹の話が出ない"
+    ],
+    "cause": [
+      "吃不吃都行。此前三种开口时机只需把握一次，向香里提到栞。",
+      "Eating is optional. Mention Shiori to Kaori at any one of the three possible openings beforehand.",
+      "食べるかは自由。その前に三通りある機会のどれかで香里に栞の話をする。"
+    ],
+    "refs": [
+      {
+        "menu": "seen130+42828",
+        "pick": 0,
+        "label": [
+          "询问栞的事情",
+          "Ask her about Shiori",
+          "栞のことを訊ねる"
+        ]
+      },
+      {
+        "menu": "seen130+47746",
+        "pick": 0,
+        "label": [
+          "说真话",
+          "Speak the truth",
+          "本当のことを言う"
+        ]
+      },
+      {
+        "menu": "seen130+51480",
+        "pick": 0,
+        "label": [
+          "提及栞的事情",
+          "Talk about Shiori",
+          "栞のことを話す"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "gate/seen140+134176/1",
+    "symptom": [
+      "14日晚没能选择是否继续陪舞",
+      "No chance to stay with Mai on the 14th",
+      "14日の夜に舞のそばにいるか選べない"
+    ],
+    "cause": [
+      "12日和舞吃午饭后再回学校。遇到险情时怎么应对都行。",
+      "Have lunch with Mai on the 12th and return to school that night. Either reply at #47 works.",
+      "12日に舞と昼食をとり夜も学校へ戻る。#47 はどちらを選んでもいい。"
+    ],
+    "refs": [
+      {
+        "menu": "seen120+91126",
+        "pick": 0,
+        "label": [
+          "一起吃午饭",
+          "Have lunch together",
+          "一緒に昼食をとる"
+        ]
+      },
+      {
+        "menu": "seen120+223352",
+        "pick": 0,
+        "label": [
+          "前往夜里的学校",
+          "Go to school",
+          "夜の校舎に赴く"
+        ]
+      },
+      {
+        "menu": "seen120+235240",
+        "label": [
+          "夜里的学校有动静",
+          "Something stirs at school",
+          "夜の校舎の気配"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "gate/seen140+220496/1",
+    "symptom": [
+      "没有牛肉饭的插曲",
+      "The beef bowl scene was missing",
+      "牛丼の場面がない"
+    ],
+    "cause": [
+      "14日决定陪舞，15日晚才有拿着夜宵上楼的选择。假日去哪儿不影响它。",
+      "Decide to stay with Mai on the 14th for the late-night snack choice on the 15th. Your holiday destination doesn’t matter.",
+      "14日に舞のそばにいると決めると15日の夜に夜食を持って上がるか選べる。休日の行き先は関係ない。"
+    ],
+    "refs": [
+      {
+        "menu": "seen140+171428",
+        "pick": 0,
+        "label": [
+          "陪舞在一起",
+          "I'll stay with Mai",
+          "舞と一緒にいる"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "gate/seen140+47686/0",
+    "symptom": [
+      "没有在外面等栞的选项",
+      "No option to wait outside for Shiori",
+      "外で栞を待つ選択がない"
+    ],
+    "cause": [
+      "13日先向香里提栞，冰淇淋那题任选，再向栞本人求证。",
+      "Mention Shiori to Kaori on the 13th. Either ice cream answer works. Then ask Shiori about Kaori.",
+      "13日に香里に栞の話をする。アイスの選択はどちらでもよく、その後で栞本人に確かめる。"
+    ],
+    "refs": [
+      {
+        "menu": "seen130+107744",
+        "pick": 0,
+        "label": [
+          "向栞询问香里的事",
+          "Ask Shiori about Kaori",
+          "香里のことを栞に訊ねる"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "gate/seen140+47686/0f",
+    "symptom": [
+      "没有去教职员办公室替舞解围的选择",
+      "No choice to try to intervene for Mai",
+      "舞をかばいに行く選択がない"
+    ],
+    "cause": [
+      "12日夜里回校，经历与舞遇险的场景。只和舞吃过饭还不够。",
+      "Go back to school on the night of the 12th for the danger scene with Mai. Lunch alone won’t do.",
+      "12日の夜に学校へ戻って舞と危険に遭う場面まで進む。昼食だけでは足りない。"
+    ],
+    "refs": [
+      {
+        "menu": "seen120+223352",
+        "pick": 0,
+        "label": [
+          "前往夜里的学校",
+          "Go to school",
+          "夜の校舎に赴く"
+        ]
+      },
+      {
+        "menu": "seen120+235240",
+        "label": [
+          "夜里的学校有动静",
+          "Something stirs at school",
+          "夜の校舎の気配"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "gate/seen160+10176/0",
+    "symptom": [
+      "叫醒名雪后没遇到野狗",
+      "No stray dog after waking Nayuki",
+      "名雪を起こした後に野犬が出ない"
+    ],
+    "cause": [
+      "胡椒和果酱都不影响这里。要在14日先决定陪舞。",
+      "Pepper and jam both work. The decision to stay with Mai on the 14th is what matters.",
+      "胡椒でもジャムでもいい。14日に舞のそばにいると決めておく。"
+    ],
+    "refs": [
+      {
+        "menu": "seen140+171428",
+        "pick": 0,
+        "label": [
+          "陪舞在一起",
+          "I'll stay with Mai",
+          "舞と一緒にいる"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "gate/seen160+10176/0f",
+    "symptom": [
+      "16日没有和栞约会",
+      "Shiori’s date was missing on the 16th",
+      "16日に栞とデートできない"
+    ],
+    "cause": [
+      "14日留在外面等她，15日出门去学校。只满足一项会遇到真琴，决定陪舞则优先走舞的安排。",
+      "Wait outside on the 14th and go to school on the 15th. One alone leads to Makoto. Choosing to stay with Mai takes priority.",
+      "14日に外で待ち15日に学校へ行く。一つだけなら真琴に会う。舞のそばにいると決めていればそちらが優先される。"
+    ],
+    "refs": [
+      {
+        "menu": "seen140+81280",
+        "pick": 0,
+        "label": [
+          "就这样等着",
+          "Keep waiting",
+          "このまま待っている"
+        ]
+      },
+      {
+        "menu": "seen140+220496",
+        "pick": 0,
+        "label": [
+          "我也出门",
+          "I'll go out, too",
+          "俺も出かける"
+        ]
+      },
+      {
+        "menu": "seen140+221824",
+        "pick": 1,
+        "label": [
+          "向学校方向走走看",
+          "Walk to school",
+          "学校の方へ歩いてみる"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "gate/seen160+165324/0",
+    "symptom": [
+      "与真琴同行后没再见舞",
+      "The walk with Makoto didn’t lead back to Mai",
+      "真琴と歩いた後に舞に会えない"
+    ],
+    "cause": [
+      "只有决定陪舞后又选回家吃饭，才会从真琴的插曲回到舞身边。",
+      "To return to Mai after Makoto’s scene, decide to stay with Mai and then head home for lunch.",
+      "真琴の場面から舞に戻るには、舞のそばにいると決めてから昼食に家へ帰る。"
+    ],
+    "refs": [
+      {
+        "menu": "seen140+171428",
+        "pick": 0,
+        "label": [
+          "陪舞在一起",
+          "I'll stay with Mai",
+          "舞と一緒にいる"
+        ]
+      },
+      {
+        "menu": "seen160+134504",
+        "pick": 1,
+        "label": [
+          "回家",
+          "Go home",
+          "帰る"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "gate/seen160+165324/0f",
+    "symptom": [
+      "17日遇到真琴，没遇到亚由",
+      "Makoto appeared instead of Ayu on the 17th",
+      "17日にあゆではなく真琴に会った"
+    ],
+    "cause": [
+      "若 #77 和 #80 都没出现，须在雪中追问寻物，16日晚至少有15分。分数不够可补鲷鱼烧、手艺或商店街。",
+      "If neither #77 nor #80 appeared, ask about the search in the snow and reach 15 by the 16th. Try the taiyaki, cooking or shops for extra points.",
+      "#77 も #80 も出なかったら、雪の日に探し物を尋ねて16日の夜までに15点以上取る。たい焼き、料理、商店街で補える。"
+    ],
+    "refs": [
+      {
+        "menu": "seen130+158864",
+        "pick": 1,
+        "label": [
+          "今天也要找吗？",
+          "Will you look for it again today?",
+          "今日も探すのか？"
+        ]
+      },
+      {
+        "menu": "seen140+47686",
+        "pick": 0,
+        "label": [
+          "没办法，只好吃了",
+          "I guess I'll eat it",
+          "仕方ないので食ってやる"
+        ]
+      },
+      {
+        "menu": "seen140+206818",
+        "pick": 0,
+        "label": [
+          "可能也有这样的机会",
+          "It could potentially happen",
+          "そういうこともあるかもしれない"
+        ]
+      },
+      {
+        "menu": "seen140+221824",
+        "pick": 0,
+        "label": [
+          "向商店街走去",
+          "Head to the shopping district",
+          "商店街に向かう"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "gate/seen160+210736/1",
+    "symptom": [
+      "见亚由后没能约舞换地方",
+      "No chance to move elsewhere with Mai after seeing Ayu",
+      "あゆと会った後に舞を別の場所に誘えない"
+    ],
+    "cause": [
+      "14日要决定继续陪舞。周日改换对亚由的回答也无法补救。",
+      "Decide to stay with Mai on the 14th. Changing your Sunday reply to Ayu won’t make up for missing that choice.",
+      "14日に舞のそばにいると決めておく。日曜のあゆへの返事では取り返せない。"
+    ],
+    "refs": [
+      {
+        "menu": "seen140+171428",
+        "pick": 0,
+        "label": [
+          "陪舞在一起",
+          "I'll stay with Mai",
+          "舞と一緒にいる"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "gate/seen160+210736/1ff",
+    "symptom": [
+      "周日之后只有名雪的邀请",
+      "Only Nayuki’s invitation followed Sunday",
+      "日曜の後は名雪の誘いだけだった"
+    ],
+    "cause": [
+      "要和栞继续，16日约会结束前必须约好下次。仅仅赴约或让她休息都不行。",
+      "Make another date before the 16th’s outing ends. Going on the date alone or leaving Shiori to rest won’t continue her story.",
+      "16日のデートで次の約束をする。会うだけで終えたり休ませたりすると栞の話は続かない。"
+    ],
+    "refs": [
+      {
+        "menu": "seen160+116530",
+        "pick": 0,
+        "label": [
+          "我们约好了",
+          "I promise",
+          "約束する"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "gate/seen166+37308/1",
+    "symptom": [
+      "真琴线直接跳到给猫取名",
+      "Makoto’s route went straight to naming the cat",
+      "真琴ルートでいきなり猫の命名になった"
+    ],
+    "cause": [
+      "17日留下观察后，只有通关过名雪才有早餐时的想象。没看到也能完成真琴线。",
+      "After staying to watch on the 17th, only a prior Nayuki clear adds the breakfast daydream. Makoto’s route is still open.",
+      "17日に見守った後、名雪クリア済みの時だけ朝食の想像が入る。なくても真琴ルートは進められる。"
+    ],
+    "refs": [
+      {
+        "menu": "seen166+37308",
+        "pick": 1,
+        "label": [
+          "观察一下情况",
+          "Watch her for a bit",
+          "しばらく眺めている"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "gate/seen166+94086/0",
+    "symptom": [
+      "给猫取名后在浴室门前没有选择",
+      "No choice at the bathroom door after naming the cat",
+      "猫に名前をつけた後、風呂場の扉の前で選択が出ない"
+    ],
+    "cause": [
+      "12日亲自追问零钱并拿换洗衣物。若和舞吃过饭，还要夜访学校才能取到。",
+      "Ask about the money and take the clothes on the 12th. If you ate with Mai, you also need the night visit to get them.",
+      "12日にお金の行方を問いただして着替えを取る。舞と昼食をとった場合は夜の学校にも行く必要がある。"
+    ],
+    "refs": [
+      {
+        "menu": "seen120+187676",
+        "pick": 0,
+        "label": [
+          "当场追究",
+          "Interrogate her now",
+          "今、この場で追及する"
+        ]
+      },
+      {
+        "menu": "seen120+201484",
+        "pick": 1,
+        "label": [
+          "带着换洗衣服离开房间",
+          "Grab my change of clothes and leave the room",
+          "着替えを持って部屋を出た"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "gate/seen180+150326/0",
+    "symptom": [
+      "课堂插曲后故事就结束了",
+      "The story stopped after class",
+      "授業の後に話が終わった"
+    ],
+    "cause": [
+      "拒绝购物后无法靠叫醒名雪补救。回到邀请时答应她。",
+      "Waking Nayuki can’t undo declining the shopping trip. Go back and accept the invitation.",
+      "買い物を断ると名雪を起こしても取り返せない。誘いに戻って応じる。"
+    ],
+    "refs": [
+      {
+        "menu": "seen180+141946",
+        "pick": 0,
+        "label": [
+          "好啊",
+          "Sure thing",
+          "そうだな"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "gate/seen180+150326/0t",
+    "symptom": [
+      "答应购物却没谈借宿",
+      "Shopping accepted but no sleepover discussion",
+      "買い物を承諾しても泊まりの相談がない"
+    ],
+    "cause": [
+      "13日要问亚由是否继续找。劝她放弃虽有1分，却会跳到是否和名雪一起回家的选择。",
+      "Ask about the search on the 13th. Telling Ayu to give up earns one point but skips to the choice of walking home with Nayuki.",
+      "13日に探し物を続けるか尋ねる。諦めるよう勧めると1点入るが、名雪と一緒に帰るかの選択まで飛ぶ。"
+    ],
+    "refs": [
+      {
+        "menu": "seen130+158864",
+        "pick": 1,
+        "label": [
+          "今天也要找吗？",
+          "Will you look for it again today?",
+          "今日も探すのか？"
+        ]
+      },
+      {
+        "menu": "seen180+141946",
+        "pick": 0,
+        "label": [
+          "好啊",
+          "Sure thing",
+          "そうだな"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "gate/seen180+183238/0",
+    "symptom": [
+      "赞成借宿还是走了名雪线",
+      "Supporting the stay still led to Nayuki",
+      "泊まりに賛成しても名雪ルートになった"
+    ],
+    "cause": [
+      "周日直接说有空或用盆景搪塞后改口邀约，拿到2分。19日合计仍需19分，周日前至少要有17分。",
+      "Say you’re free or invite Ayu after the bonsai excuse for two points. You still need 19 on the 19th, so start Sunday with at least 17.",
+      "日曜に暇と答えるか盆栽の後に誘って2点取る。19日に計19点必要なので日曜の前に17点は要る。"
+    ],
+    "refs": [
+      {
+        "menu": "seen160+210736",
+        "pick": 1,
+        "label": [
+          "正常回答",
+          "Answer normally",
+          "普通に答える"
+        ]
+      },
+      {
+        "menu": "seen160+213314",
+        "pick": 0,
+        "label": [
+          "也可以陪她一起玩",
+          "We can do that",
+          "一緒に遊んでもいい"
+        ]
+      },
+      {
+        "menu": "seen180+183238",
+        "pick": 0,
+        "label": [
+          "赞成名雪",
+          "Side with Nayuki",
+          "名雪に加勢する"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "gate/seen236+115026/0",
+    "symptom": [
+      "无法猜来电人",
+      "No caller choice",
+      "電話の相手を選べない"
+    ],
+    "cause": [
+      "19日在走廊里承认认识真琴。可以不去教室，去了就道谢离开，硬闯会让电话选择消失。",
+      "In the hallway on the 19th, say you know Makoto. Skip the classroom or thank them and leave. Barging in removes the caller choice.",
+      "19日に廊下で真琴を知っていると答える。教室に行かないか、礼を言って帰る。押し入ると電話の選択は消える。"
+    ],
+    "refs": [
+      {
+        "menu": "seen166+173214",
+        "pick": 0,
+        "label": [
+          "是的，没错",
+          "Ah, yeah",
+          "ああ、そうだよ"
+        ]
+      },
+      {
+        "menu": "seen236+10306",
+        "pick": 1,
+        "label": [
+          "独自沉浸在思绪中",
+          "Lose myself in thought",
+          "ひとり物思いに耽っていた"
+        ]
+      },
+      {
+        "menu": "seen236+14444",
+        "pick": 0,
+        "label": [
+          "老实离开",
+          "Leave quietly",
+          "大人しく立ち去る"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "gate/seen248+95380/0",
+    "symptom": [
+      "判断方向后，下一题就是27日的练习",
+      "The next choice after picking a direction was practice on the 27th",
+      "方向を決めた次の選択が27日の稽古だった"
+    ],
+    "cause": [
+      "左右都能到同一处分支。只有先走完舞的好结局，练习前才能问佐祐理为什么用敬语。",
+      "Both directions reach the same check. Only Mai’s Good Ending opens the question about Sayuri’s formal speech before practice.",
+      "左右どちらでも同じ判定に進む。練習前に佐祐理に敬語のことを聞けるのは舞グッドエンドの後だけだ。"
+    ],
+    "refs": [
+      {
+        "menu": "seen248+95380",
+        "label": [
+          "判断移动方向",
+          "Tracking the movement",
+          "移動方向の判断"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "gate/seen288+128970/0",
+    "symptom": [
+      "扑向舞仍然失败",
+      "Jumping in didn’t save the run",
+      "舞に飛び込んでも失敗した"
+    ],
+    "cause": [
+      "18日催促舞又在28日独自查看会触发失败。回到28日先问舞，30日再扑向她。",
+      "Urging Mai on the 18th and investigating alone on the 28th combine to end the run. Consult Mai on the 28th, then jump in on the 30th.",
+      "18日に舞を急かし28日に一人で調べると失敗する。28日に舞に聞いて30日に飛び込む。"
+    ],
+    "refs": [
+      {
+        "menu": "seen180+126268",
+        "pick": 0,
+        "label": [
+          "我……是不是给你添麻烦了",
+          "I'm in the way, aren't I?",
+          "俺、邪魔してるよな"
+        ]
+      },
+      {
+        "menu": "seen288+64960",
+        "pick": 1,
+        "label": [
+          "问问舞的意见",
+          "Ask Mai what to do",
+          "舞に訊いてみる"
+        ]
+      },
+      {
+        "menu": "seen288+128970",
+        "pick": 0,
+        "label": [
+          "扑进了舞的怀里",
+          "Jump in front of her",
+          "舞の懐に飛び込んだ"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "gate/seen288+128970/0f",
+    "symptom": [
+      "跳过攻守，直接选择步法",
+      "Skipped straight to footwork",
+      "攻守を飛ばして足運びになった"
+    ],
+    "cause": [
+      "27日练习后要记住闪避。其他两种心得都会跳过攻守，也会少最后一剑。",
+      "Remember the dodge on the 27th. Both other lessons skip this choice and the final sword decision.",
+      "27日の練習で回避を覚える。他の二つは攻守も最後の一太刀も飛ばす。"
+    ],
+    "refs": [
+      {
+        "menu": "seen248+262496",
+        "pick": 0,
+        "label": [
+          "闪避攻击的重要",
+          "That it's important to dodge",
+          "よけることの大切さ"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "gate/seen288+177128/0",
+    "symptom": [
+      "翻滚后不能选最后一剑",
+      "No final sword choice after rolling",
+      "転がった後に最後の一太刀を選べない"
+    ],
+    "cause": [
+      "举剑和翻滚都不能替代练习。回到27日选闪避，再通过30日的阻止场景。",
+      "Neither raising the sword nor rolling replaces practice. Learn to dodge on the 27th and get past the intervention on the 30th.",
+      "剣を上げても転がっても練習の代わりにはならない。27日に回避を覚え30日に舞を止める。"
+    ],
+    "refs": [
+      {
+        "menu": "seen248+262496",
+        "pick": 0,
+        "label": [
+          "闪避攻击的重要",
+          "That it's important to dodge",
+          "よけることの大切さ"
+        ]
+      },
+      {
+        "menu": "seen288+177128",
+        "label": [
+          "举剑与翻滚",
+          "Raise the sword or roll",
+          "剣と身のこなし"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "gate/seen401+120402/0",
+    "symptom": [
+      "生日话题后没去名雪房间",
+      "No visit after the birthday talk",
+      "誕生日の話の後に名雪の部屋へ行けない"
+    ],
+    "cause": [
+      "21日选 #130.1「一塌糊涂」，再选 #131.2 一起学习。22日不用等名雪来邀，主动选 #133.1。",
+      "On the 21st take #130.1 and #131.2. On the 22nd choose #133.1 yourself. Don’t wait for another invitation.",
+      "21日は #130.1「さっぱり」から #131.2 で一緒に勉強する。22日は誘いを待たず自分から #133.1 を選ぶ。"
+    ],
+    "refs": [
+      {
+        "menu": "seen401+39282",
+        "pick": 0,
+        "label": [
+          "一塌糊涂",
+          "Terribly",
+          "さっぱり"
+        ]
+      },
+      {
+        "menu": "seen401+40910",
+        "pick": 1,
+        "label": [
+          "一起学习",
+          "Agree to study together",
+          "一緒に勉強する"
+        ]
+      },
+      {
+        "menu": "seen401+94478",
+        "pick": 0,
+        "label": [
+          "今天也要和名雪一起学习",
+          "Study with Nayuki today as well",
+          "今日も名雪と勉強する"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "gate/seen401+74122/0",
+    "symptom": [
+      "第二晚不能选择一起复习",
+      "No choice to study together the second night",
+      "二晩目に一緒に勉強する選択が出ない"
+    ],
+    "cause": [
+      "先说复习没把握，再带书赴约。自称顺利或谢绝第一次邀请都会跳过第二次。",
+      "Admit you’re struggling and take your books. Claiming all is well or declining the first session skips the second.",
+      "不安だと伝えて本を持っていく。順調だと答えても最初の誘いを断っても二度目はない。"
+    ],
+    "refs": [
+      {
+        "menu": "seen401+39282",
+        "pick": 0,
+        "label": [
+          "一塌糊涂",
+          "Terribly",
+          "さっぱり"
+        ]
+      },
+      {
+        "menu": "seen401+40910",
+        "pick": 1,
+        "label": [
+          "一起学习",
+          "Agree to study together",
+          "一緒に勉強する"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "gate/seen420+209758/0",
+    "symptom": [
+      "聊完周一却不能向栞承诺",
+      "No promise after the Monday conversation",
+      "月曜の話の後に栞と約束できない"
+    ],
+    "cause": [
+      "22日没出现选择，就先回到21日去老地方，再在22日选不去食堂。若22日去过食堂，只需回到那天改选。",
+      "If no choice appeared on the 22nd, go to the usual spot on the 21st and then skip the cafeteria on the 22nd. If you chose the cafeteria on the 22nd, replay just that choice.",
+      "22日に選択がなければ21日に戻っていつもの場所へ行き、22日は学食を断る。22日に学食へ行った場合はその日からやり直せばよい。"
+    ],
+    "refs": [
+      {
+        "menu": "seen420+166492",
+        "pick": 1,
+        "label": [
+          "去往常那个地方",
+          "Go to the usual place",
+          "いつもと同じ場所に行く"
+        ]
+      },
+      {
+        "menu": "seen420+187914",
+        "pick": 1,
+        "label": [
+          "不去食堂",
+          "Don't go to the cafeteria",
+          "学食には行かない"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "gate/seen422+236812/0",
+    "symptom": [
+      "想回看栞线月底的选择",
+      "Revisiting Shiori’s late-January choices",
+      "栞ルートで月末の選択を見直したい"
+    ],
+    "cause": [
+      "25日期待便当或26日吃下甜点。29日栞看到香里时，选第一项招呼名雪和香里同桌。",
+      "Look forward to lunch on the 25th or eat dessert on the 26th. When Shiori spots Kaori on the 29th, choose the first option to call Nayuki and Kaori over to your table.",
+      "25日に弁当を楽しみにするか、26日にデザートを食べる。29日に栞が香里に気づいたら、1番目を選んで名雪と香里を自分たちのテーブルに呼ぶ。"
+    ],
+    "refs": [
+      {
+        "menu": "seen422+36618",
+        "pick": 0,
+        "label": [
+          "我很期待",
+          "I can't wait",
+          "期待してるぞ"
+        ]
+      },
+      {
+        "menu": "seen422+84368",
+        "pick": 1,
+        "label": [
+          "逼自己吃下去",
+          "Force yourself to eat",
+          "無茶をしてでも食う"
+        ]
+      },
+      {
+        "menu": "seen422+170446",
+        "pick": 0,
+        "label": [
+          "把她们俩叫到自己这桌",
+          "Call them to our table",
+          "ふたりを自分のテーブルに呼んだ"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "seen160+210736",
+    "symptom": [
+      "没看到周日的盆景借口",
+      "No bonsai excuse on Sunday",
+      "日曜に盆栽の言い訳が出ない"
+    ],
+    "cause": [
+      "16日见过 #77 或 #80，或选过 #59.2 且16日晚至少有15分，周日就会出现 #81。选 #81.1 再选 #82.1 能听到盆景借口，#81.2 则跳过借口和追问。两边都在出门后加2分。",
+      "Reach #77 or #80, or take #59.2 and have at least 15 by Saturday night. Take #81.1 then #82.1 for the bonsai excuse. Pick #81.2 to skip it and the second choice. Both earn two points after the outing.",
+      "#77 か #80 が出るか、#59.2 を選んで16日までに15点以上取ると #81 が出る。盆栽の言い訳は #81.1 の後に #82.1。#81.2 なら言い訳も次の選択も飛ばす。どちらも外出後に2点。"
+    ],
+    "refs": [
+      {
+        "menu": "seen130+158864",
+        "pick": 1,
+        "label": [
+          "今天也要找吗？",
+          "Will you look for it again today?",
+          "今日も探すのか？"
+        ]
+      },
+      {
+        "menu": "seen160+116530",
+        "label": [
+          "与栞的下次约定",
+          "The next date with Shiori",
+          "栞との次の約束"
+        ]
+      },
+      {
+        "menu": "seen160+192752",
+        "label": [
+          "在夜晚的学校向舞道别",
+          "Saying goodnight to Mai at school",
+          "夜の校舎で舞と別れる前に"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "seen166+86984",
+    "symptom": [
+      "早餐没有想象小猫的选项",
+      "No kitten daydream at breakfast",
+      "朝食で子猫を想像できない"
+    ],
+    "cause": [
+      "通关名雪后用新游戏确认，17日留下观察真琴。读取通关前的旧档是否生效尚未验证。",
+      "Start a new game after clearing Nayuki and stay to watch Makoto on the 17th. A pre-clear save may not reflect the clear. This is unverified.",
+      "名雪クリア後に最初から始めて17日に真琴を見守る。クリア前のセーブに反映されるかは未確認だ。"
+    ],
+    "refs": [
+      {
+        "menu": "seen166+37308",
+        "pick": 1,
+        "label": [
+          "观察一下情况",
+          "Watch her for a bit",
+          "しばらく眺めている"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "seen180+183238",
+    "symptom": [
+      "没机会支持名雪留亚由借宿",
+      "No chance to support Ayu staying over",
+      "あゆの泊まりに賛成できない"
+    ],
+    "cause": [
+      "雪中选 #59.2，19日答应名雪购物就会出现这道题。赞成后能否进亚由线，还要看周日有没有一起出门，以及总分是否达到19分。",
+      "Take #59.2 and accept the shopping trip on the 19th to see this question. If you agree, the Sunday outing and at least 19 points determine whether you enter Ayu’s route.",
+      "雪の日に #59.2 を選び、19日に買い物に応じるとこの選択が出る。賛成後にあゆルートに入るには日曜の外出と19点以上が必要。"
+    ],
+    "refs": [
+      {
+        "menu": "seen130+158864",
+        "pick": 1,
+        "label": [
+          "今天也要找吗？",
+          "Will you look for it again today?",
+          "今日も探すのか？"
+        ]
+      },
+      {
+        "menu": "seen180+141946",
+        "pick": 0,
+        "label": [
+          "好啊",
+          "Sure thing",
+          "そうだな"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "seen248+107036",
+    "symptom": [
+      "没能问佐祐理为什么用敬语",
+      "No chance to ask about Sayuri’s formal speech",
+      "佐祐理に敬語のことを聞けない"
+    ],
+    "cause": [
+      "舞的坏结局不算。看完舞的好结局后开新游戏，25日 #117 任选一个方向，26日就能问佐祐理为什么用敬语。旧档是否生效尚未验证。",
+      "Start a new game after Mai’s Good Ending. Her Bad Ending won’t count. Either direction at #117 on the 25th lets you ask about Sayuri’s formal speech on the 26th if the clear is active. Reloading a pre-clear slot is unverified.",
+      "舞バッドエンドでは開かない。舞グッドエンド後に最初から始め、記録が反映されていれば25日の #117 は左右どちらでも26日に佐祐理に敬語のことを聞ける。クリア前のセーブでの反映は未確認だ。"
+    ],
+    "refs": [
+      {
+        "menu": "seen248+95380",
+        "label": [
+          "判断移动方向",
+          "Tracking the movement",
+          "移動方向の判断"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "seen410+16002",
+    "symptom": [
+      "没能进入亚由的借宿篇",
+      "Ayu’s stay didn’t begin",
+      "あゆが泊まりに来ない"
+    ],
+    "cause": [
+      "雪中追问、周日约好出门、19日答应购物并赞成借宿，合计还要达到19分。周日最多加2分。",
+      "Ask in the snow, go out on Sunday, agree to shop and back the stay on the 19th. You need 19 points in all. Sunday adds at most two.",
+      "雪の日に尋ね、日曜に出かけ、19日に買い物に応じて泊まりに賛成する。合計19点も必要で日曜は最大2点だ。"
+    ],
+    "refs": [
+      {
+        "menu": "seen130+158864",
+        "pick": 1,
+        "label": [
+          "今天也要找吗？",
+          "Will you look for it again today?",
+          "今日も探すのか？"
+        ]
+      },
+      {
+        "menu": "seen160+210736",
+        "pick": 1,
+        "label": [
+          "正常回答",
+          "Answer normally",
+          "普通に答える"
+        ]
+      },
+      {
+        "menu": "seen160+213314",
+        "pick": 0,
+        "label": [
+          "也可以陪她一起玩",
+          "We can do that",
+          "一緒に遊んでもいい"
+        ]
+      },
+      {
+        "menu": "seen180+141946",
+        "pick": 0,
+        "label": [
+          "好啊",
+          "Sure thing",
+          "そうだな"
+        ]
+      },
+      {
+        "menu": "seen180+183238",
+        "pick": 0,
+        "label": [
+          "赞成名雪",
+          "Side with Nayuki",
+          "名雪に加勢する"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "seen422+36618",
+    "symptom": [
+      "栞没有提起便当",
+      "Shiori didn’t offer lunch",
+      "栞が弁当の話をしない"
+    ],
+    "cause": [
+      "21日去老地方，22日谢绝食堂，再答应栞的请求，才会谈到便当。",
+      "Go to the usual spot on the 21st, skip the cafeteria on the 22nd and make Shiori the promise to reach the lunch offer.",
+      "21日にいつもの場所へ行き22日に食堂を断り、栞と約束すると弁当の話になる。"
+    ],
+    "refs": [
+      {
+        "menu": "seen420+166492",
+        "pick": 1,
+        "label": [
+          "去往常那个地方",
+          "Go to the usual place",
+          "いつもと同じ場所に行く"
+        ]
+      },
+      {
+        "menu": "seen420+187914",
+        "pick": 1,
+        "label": [
+          "不去食堂",
+          "Don't go to the cafeteria",
+          "学食には行かない"
+        ]
+      },
+      {
+        "menu": "seen420+285014",
+        "pick": 0,
+        "label": [
+          "一言为定",
+          "I promise",
+          "約束する"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "seen422+84368",
+    "symptom": [
+      "没找到甜点的补救机会",
+      "I missed the dessert chance",
+      "デザートで挽回できない"
+    ],
+    "cause": [
+      "答应栞后，便当的两种回答都会走到甜点。没表示期待也能靠接受甜点满足午餐条件。",
+      "After the promise both lunch replies lead to dessert. Accept dessert to satisfy the lunch condition even if you didn’t express excitement.",
+      "約束後は弁当への返事にかかわらずデザートに進む。楽しみだと言わなかった場合も、デザートを一緒に食べれば昼食の条件を満たせる。"
+    ],
+    "refs": [
+      {
+        "menu": "seen420+285014",
+        "pick": 0,
+        "label": [
+          "一言为定",
+          "I promise",
+          "約束する"
+        ]
+      },
+      {
+        "menu": "seen422+36618",
+        "label": [
+          "栞准备便当",
+          "Shiori plans lunch",
+          "栞のお弁当の準備"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "seen422+170446",
+    "symptom": [
+      "招呼名雪和香里同桌后还是没成功",
+      "Calling Nayuki and Kaori over wasn’t enough",
+      "名雪と香里をテーブルに呼んでもうまくいかない"
+    ],
+    "cause": [
+      "亚由说两人像兄妹时任选。若25日没选 #159.1 表示期待便当，就回到26日选 #160.2 吃下甜点。29日栞看到香里时存档，再选 #162.1 招呼名雪和香里同桌。",
+      "Either reply to Ayu works. If you didn’t look forward to lunch on the 25th (#159.1), go back and eat dessert on the 26th (#160.2). Save when Shiori spots Kaori on the 29th, then call Nayuki and Kaori over to your table (#162.1).",
+      "あゆへの返事はどちらでもいい。25日に #159.1 で弁当を楽しみにしていると伝えなかったら、26日に戻ってデザートを食べる（#160.2）。29日に栞が香里に気づいたらセーブし、#162.1 で名雪と香里を自分たちのテーブルに呼ぶ。"
+    ],
+    "refs": [
+      {
+        "menu": "seen422+36618",
+        "pick": 0,
+        "label": [
+          "我很期待",
+          "I can't wait",
+          "期待してるぞ"
+        ]
+      },
+      {
+        "menu": "seen422+84368",
+        "pick": 1,
+        "label": [
+          "逼自己吃下去",
+          "Force yourself to eat",
+          "無茶をしてでも食う"
+        ]
+      },
+      {
+        "menu": "seen422+120840",
+        "label": [
+          "亚由眼中的两人",
+          "How Ayu sees the pair",
+          "あゆから見た二人"
+        ]
+      }
+    ]
+  }
+]

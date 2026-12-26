@@ -1,0 +1,326 @@
+[
+  {
+    "id": "ACHIEVEMENT_000",
+    "apiKey": "ACHIEVEMENT_000",
+    "hidden": false,
+    "title": [
+      "完美收集",
+      "Completion",
+      "コンプリート"
+    ],
+    "description": [
+      "获得所有成就",
+      "Acquired all achievements.",
+      "全ての実績を獲得した"
+    ],
+    "unlockHint": [
+      "对照 Steam 检查其余成就。没有对应的剧情标记，汇总触发时机尚未验证。",
+      "Check the other achievements in Steam. No story marker corresponds to completion, and the timing of the award is unverified.",
+      "残りの実績をSteamで確認する。対応する物語の印はなく、集計のタイミングは未検証。"
+    ]
+  },
+  {
+    "id": "ACHIEVEMENT_001",
+    "apiKey": "ACHIEVEMENT_001",
+    "hidden": true,
+    "title": [
+      "重新出发",
+      "Re-Departure",
+      "再出発"
+    ],
+    "description": [
+      "在观铃的目送下离开了小镇",
+      "Misuzu saw me off as I left the town.",
+      "観鈴に見送られて町を出た"
+    ],
+    "marker": 1,
+    "exitId": "seen444+22870",
+    "unlockHint": [
+      "过桥后从堤坝走到公交站，决定离镇。已核对剧情标记，实际解锁请以 Steam 为准。",
+      "After crossing, take the embankment to the bus stop and leave town. The story marker is verified. Check Steam for the actual unlock.",
+      "橋を渡った後、堤防からバス停へ行き町を出る。物語の印は確認済み。実績の解除はSteamで確認する。"
+    ]
+  },
+  {
+    "id": "ACHIEVEMENT_002",
+    "apiKey": "ACHIEVEMENT_002",
+    "hidden": true,
+    "title": [
+      "达成失败",
+      "Failed",
+      "不達"
+    ],
+    "description": [
+      "和观铃告别后离开了小镇",
+      "Left the town after breaking up with Misuzu.",
+      "観鈴と別れて町を出た"
+    ],
+    "marker": 2,
+    "exitId": "seen241+289008",
+    "unlockHint": [
+      "7月27日回答观铃时表示不理解。已核对剧情标记，实际解锁请以 Steam 为准。",
+      "Tell Misuzu you don’t understand on July 27. The story marker is verified. Check Steam for the actual unlock.",
+      "7月27日に観鈴に分からないと答える。物語の印は確認済み。実績の解除はSteamで確認する。"
+    ]
+  },
+  {
+    "id": "ACHIEVEMENT_003",
+    "apiKey": "ACHIEVEMENT_003",
+    "hidden": true,
+    "title": [
+      "起点",
+      "Outset",
+      "振出"
+    ],
+    "description": [
+      "留下观铃离开了小镇",
+      "Left Misuzu and the town behind.",
+      "観鈴を残して町を出た"
+    ],
+    "marker": 3,
+    "exitId": "seen241+354840",
+    "unlockHint": [
+      "7月26日晴子邀往人吃寿司时离开房间，次日表示理解。已核对剧情标记，实际解锁请以 Steam 为准。",
+      "Leave the room when Haruko offers sushi on July 26, then say you understand the next day. The story marker is verified. Check Steam for the actual unlock.",
+      "7月26日に晴子が寿司を勧めたら部屋を出て、翌日に理解を示す。物語の印は確認済み。実績の解除はSteamで確認する。"
+    ]
+  },
+  {
+    "id": "ACHIEVEMENT_004",
+    "apiKey": "ACHIEVEMENT_004",
+    "hidden": true,
+    "title": [
+      "黎明",
+      "Daybreak",
+      "夜明け"
+    ],
+    "description": [
+      "完成DREAM篇观铃剧情",
+      "Cleared Misuzu's DREAM scenario.",
+      "DREAM編観鈴シナリオをクリアした"
+    ],
+    "marker": 4,
+    "exitId": "seen241+415282",
+    "unlockHint": [
+      "21日答应送玩偶，让观铃补画地图并相信她。22日答应观铃、一起回家且不过桥，23日陪她玩。26日晴子邀往人吃寿司时留在房间里，27日表示理解。已核对剧情标记，实际解锁请以 Steam 为准。",
+      "On the 21st, promise the toy, let Misuzu update the map and trust her. Agree at the gate on the 22nd, walk home together and avoid crossing. Play on the 23rd, stay in the room when Haruko offers sushi on the 26th and say you understand on the 27th. The story marker is verified. Check Steam for the actual unlock.",
+      "21日にぬいぐるみを約束し、観鈴に地図を書き足してもらって信じる。22日に校門で約束し、一緒に帰って橋を渡らず、23日に遊ぶ。26日は晴子に寿司を勧められた時に部屋に残り、27日に分かったと答える。物語の印は確認済み。実績の解除はSteamで確認する。"
+    ]
+  },
+  {
+    "id": "ACHIEVEMENT_005",
+    "apiKey": "ACHIEVEMENT_005",
+    "hidden": true,
+    "title": [
+      "决别",
+      "Parting",
+      "決別"
+    ],
+    "description": [
+      "下定决心与佳乃断绝关系后离开了小镇",
+      "Decided not to get involved with Kano and left the town.",
+      "佳乃に関わらないと決めて町を出た"
+    ],
+    "marker": 5,
+    "exitId": "seen501+289474",
+    "unlockHint": [
+      "7月28日接受诊所的工作，或在第一次拒绝后改口。8月3日选择和佳乃断绝联系。已核对剧情标记，实际解锁请以 Steam 为准。",
+      "Accept the clinic job on July 28 or take back your first refusal. Cut ties with Kano on August 3. The story marker is verified. Check Steam for the actual unlock.",
+      "7月28日に診療所の仕事を受けるか、一度断ってから撤回する。8月3日に佳乃と縁を切る。物語の印は確認済み。実績の解除はSteamで確認する。"
+    ]
+  },
+  {
+    "id": "ACHIEVEMENT_006",
+    "apiKey": "ACHIEVEMENT_006",
+    "hidden": true,
+    "title": [
+      "决心",
+      "Resolve",
+      "決意"
+    ],
+    "description": [
+      "为寻找佳乃而离开了小镇",
+      "Left the town to look for Kano.",
+      "佳乃を探しに町を出た"
+    ],
+    "marker": 6,
+    "exitId": "seen501+354776",
+    "unlockHint": [
+      "决定陪伴佳乃，只去学校和公交站寻找她。已核对剧情标记，实际解锁请以 Steam 为准。",
+      "Stay with Kano and search only the school and bus stop. The story marker is verified. Check Steam for the actual unlock.",
+      "佳乃のそばに残り、学校とバス停だけを探す。物語の印は確認済み。実績の解除はSteamで確認する。"
+    ]
+  },
+  {
+    "id": "ACHIEVEMENT_007",
+    "apiKey": "ACHIEVEMENT_007",
+    "hidden": true,
+    "title": [
+      "魔法",
+      "Magic",
+      "魔法"
+    ],
+    "description": [
+      "完成DREAM篇佳乃剧情",
+      "Cleared Kano's DREAM scenario.",
+      "DREAM編佳乃シナリオをクリアした"
+    ],
+    "marker": 7,
+    "exitId": "seen501+483426",
+    "unlockHint": [
+      "8月3日不上车，决定陪伴佳乃，两处搜索地点中要有神社。已核对剧情标记，实际解锁请以 Steam 为准。",
+      "On August 3, decline the ride, stay with Kano and include the shrine in the two stops. The story marker is verified. Check Steam for the actual unlock.",
+      "8月3日は乗車せず、佳乃のそばに残り、二か所の探索に神社を含める。物語の印は確認済み。実績の解除はSteamで確認する。"
+    ]
+  },
+  {
+    "id": "ACHIEVEMENT_008",
+    "apiKey": "ACHIEVEMENT_008",
+    "hidden": true,
+    "title": [
+      "梦现",
+      "Dreams and Reality",
+      "夢現"
+    ],
+    "description": [
+      "和美凪一起走出了小镇",
+      "Left the town with Minagi.",
+      "美凪と一緒に町を出た"
+    ],
+    "marker": 8,
+    "exitId": "seen607+261632",
+    "unlockHint": [
+      "收下美凪的信封，烟花之夜吃醋，8月7日索要早安吻。已核对剧情标记，实际解锁请以 Steam 为准。",
+      "Accept Minagi’s envelope, show jealousy at the fireworks and ask for a kiss on August 7. The story marker is verified. Check Steam for the actual unlock.",
+      "美凪の封筒を受け取り、花火の夜に嫉妬し、8月7日にキスを求める。物語の印は確認済み。実績の解除はSteamで確認する。"
+    ]
+  },
+  {
+    "id": "ACHIEVEMENT_009",
+    "apiKey": "ACHIEVEMENT_009",
+    "hidden": true,
+    "title": [
+      "约定",
+      "A Promise",
+      "約束"
+    ],
+    "description": [
+      "完成DREAM篇美凪剧情",
+      "Cleared Minagi's DREAM scenario.",
+      "DREAM編美凪シナリオをクリアした"
+    ],
+    "marker": 9,
+    "exitId": "seen610+295948",
+    "unlockHint": [
+      "8月7日早晨选择等到明天。已核对剧情标记，实际解锁请以 Steam 为准。",
+      "On the morning of August 7, decide to wait until tomorrow. The story marker is verified. Check Steam for the actual unlock.",
+      "8月7日の朝に明日まで待つ。物語の印は確認済み。実績の解除はSteamで確認する。"
+    ]
+  },
+  {
+    "id": "ACHIEVEMENT_010",
+    "apiKey": "ACHIEVEMENT_010",
+    "hidden": true,
+    "title": [
+      "空梦",
+      "Dream of the Sky",
+      "空夢"
+    ],
+    "description": [
+      "完成SUMMER篇",
+      "Cleared the SUMMER arc.",
+      "SUMMER編をクリアした"
+    ],
+    "marker": 10,
+    "exitId": "seen703+119682",
+    "unlockHint": [
+      "可以进入SUMMER篇后读到最后，途中没有选择。已核对剧情标记，实际解锁请以 Steam 为准。",
+      "Once SUMMER is available, finish reading it. There are no choices. The story marker is verified. Check Steam for the actual unlock.",
+      "SUMMER編に入れたら最後まで読む。途中に選択はない。物語の印は確認済み。実績の解除はSteamで確認する。"
+    ]
+  },
+  {
+    "id": "ACHIEVEMENT_011",
+    "apiKey": "ACHIEVEMENT_011",
+    "hidden": true,
+    "title": [
+      "启程",
+      "Departure",
+      "旅立"
+    ],
+    "description": [
+      "完成AIR篇",
+      "Cleared the AIR arc.",
+      "AIR編をクリアした"
+    ],
+    "marker": 11,
+    "exitId": "seen420+355798",
+    "unlockHint": [
+      "跟上少女，20日晚调查夜空，22日再次回忆。无需走小路。已核对剧情标记，实际解锁请以 Steam 为准。",
+      "Follow the girl, investigate the sky on the 20th and revisit the memory on the 22nd. The alley is optional. The story marker is verified. Check Steam for the actual unlock.",
+      "少女を追い、20日夜に空を確かめ、22日にもう一度思い出す。小道は任意。物語の印は確認済み。実績の解除はSteamで確認する。"
+    ]
+  },
+  {
+    "id": "ACHIEVEMENT_012",
+    "apiKey": "ACHIEVEMENT_012",
+    "hidden": true,
+    "title": [
+      "初空之章",
+      "First Sky Chapter",
+      "初空"
+    ],
+    "description": [
+      "阅读完初空之章",
+      "Finished reading the First Sky Chapter.",
+      "初空の章を読み終えた"
+    ],
+    "marker": 12,
+    "exitId": "seen800+115280",
+    "unlockHint": [
+      "进入初空之章后读到最后，途中没有选择。已核对剧情标记，实际解锁请以 Steam 为准。",
+      "Read First Sky Chapter to the end once available. There are no choices. The story marker is verified. Check Steam for the actual unlock.",
+      "初空の章に入れたら最後まで読む。途中に選択はない。物語の印は確認済み。実績の解除はSteamで確認する。"
+    ]
+  },
+  {
+    "id": "ACHIEVEMENT_013",
+    "apiKey": "ACHIEVEMENT_013",
+    "hidden": false,
+    "title": [
+      "插图",
+      "GALLERY",
+      "画像鑑賞をコンプリート"
+    ],
+    "description": [
+      "完美收集所有插图",
+      "Complete the gallery.",
+      "画像鑑賞をコンプリートした"
+    ],
+    "unlockHint": [
+      "在游戏图库核对缺图，再查看 Steam。没有对应的剧情标记，具体收录条件尚未验证。",
+      "Check the in-game gallery for gaps and confirm in Steam. No story marker tracks this, and the exact image requirements are unverified.",
+      "ゲーム内の画像鑑賞で空きを調べ、Steamで確認する。対応する物語の印はなく、各画像の登録条件は未検証。"
+    ]
+  },
+  {
+    "id": "ACHIEVEMENT_014",
+    "apiKey": "ACHIEVEMENT_014",
+    "hidden": false,
+    "title": [
+      "音乐",
+      "MUSIC",
+      "音楽鑑賞コンプリート"
+    ],
+    "description": [
+      "完美收集所有音乐",
+      "Complete the soundtrack.",
+      "音楽鑑賞をコンプリートした"
+    ],
+    "unlockHint": [
+      "在音乐鉴赏中核对曲目，再查看 Steam。剧情标记不记录曲目收集，具体条件尚未验证。",
+      "Check the music list and confirm in Steam. Story markers don’t track the soundtrack, and exact requirements are unverified.",
+      "音楽鑑賞の曲目とSteamを確認する。物語の印では曲の収集状況は分からず、登録条件は未検証。"
+    ]
+  }
+]

@@ -1,0 +1,192 @@
+{
+  "gate/jan17-entry": [
+    "见过与栞再约的 #77 或夜里向舞道别的 #80",
+    "Reached #77 with Shiori or #80 before leaving Mai at school",
+    "栞との次の約束 #77 か、夜の校舎で舞と別れる前の #80 が出たか"
+  ],
+  "gate/jan18-entry": [
+    "决定继续陪舞",
+    "Decided to stay with Mai",
+    "舞のそばにいると決めたか"
+  ],
+  "gate/seen080+84664/1": [
+    "上次分鲷鱼烧时让亚由失望",
+    "Disappointed Ayu over the taiyaki",
+    "たい焼きの件であゆをがっかりさせたか"
+  ],
+  "gate/seen090+173082/0": [
+    "请名雪带路",
+    "Asked Nayuki for a tour",
+    "名雪に案内を頼んだか"
+  ],
+  "gate/seen120+116064/0": [
+    "给社团招募留了余地",
+    "Left the club invitation open",
+    "入部の可能性を残したか"
+  ],
+  "gate/seen120+123378/0": [
+    "陪亚由逛商店找东西",
+    "Helped Ayu search the shops",
+    "あゆと店を回って探し物をしたか"
+  ],
+  "gate/seen120+18118/0": [
+    "回学校取笔记本",
+    "Went back for the notebook",
+    "ノートを取りに学校へ戻ったか"
+  ],
+  "gate/seen120+18118/0f": [
+    "遇到过栞来学校的理由这一选择",
+    "Reached the question about Shiori’s visit",
+    "栞が学校に来た理由を尋ねる場面を見たか"
+  ],
+  "gate/seen120+187676/0": [
+    "与舞共进午餐",
+    "Had lunch with Mai",
+    "舞と昼食をとったか"
+  ],
+  "gate/seen120+187676/1": [
+    "与舞共进午餐",
+    "Had lunch with Mai",
+    "舞と昼食をとったか"
+  ],
+  "gate/seen120+235240/0": [
+    "亲自追问过真琴钱的去向",
+    "Asked Makoto directly what happened to the money",
+    "真琴に直接お金の行方を問いただしたか"
+  ],
+  "gate/seen130+147994/1": [
+    "再次陪亚由寻物",
+    "Helped Ayu search again",
+    "再びあゆの探し物を手伝ったか"
+  ],
+  "gate/seen130+8942/0": [
+    "等到下课再去见栞",
+    "Waited until after class to see Shiori",
+    "授業が終わるまで栞に会うのを待ったか"
+  ],
+  "gate/seen130+94106/0": [
+    "和香里谈过栞",
+    "Mentioned Shiori to Kaori",
+    "香里に栞の話をしたか"
+  ],
+  "gate/seen140+134176/1": [
+    "经历过夜里与舞在学校遇险的场景",
+    "Reached the nighttime danger scene with Mai at school",
+    "夜の校舎で舞と一緒に危険に遭う場面を見たか"
+  ],
+  "gate/seen140+220496/1": [
+    "决定继续陪舞",
+    "Decided to stay with Mai",
+    "舞のそばにいると決めたか"
+  ],
+  "gate/seen140+47686/0": [
+    "向栞求证过她与香里的关系",
+    "Asked Shiori about Kaori",
+    "栞に香里との関係を尋ねたか"
+  ],
+  "gate/seen140+47686/0f": [
+    "经历过夜里与舞在学校遇险的场景",
+    "Reached the nighttime danger scene with Mai at school",
+    "夜の校舎で舞と一緒に危険に遭う場面を見たか"
+  ],
+  "gate/seen160+10176/0": [
+    "决定继续陪舞",
+    "Decided to stay with Mai",
+    "舞のそばにいると決めたか"
+  ],
+  "gate/seen160+10176/0f": [
+    "在外面等过栞且假日去了学校",
+    "Waited outside for Shiori and went to school on the day off",
+    "外で栞を待ち、休日に学校へ向かったか"
+  ],
+  "gate/seen160+165324/0": [
+    "决定继续陪舞",
+    "Decided to stay with Mai",
+    "舞のそばにいると決めたか"
+  ],
+  "gate/seen160+165324/0f": [
+    "雪中问过寻物且至少有15分（16日遇到 #80 夜里向舞道别或 #77 与栞商量下次约会后跳过此判定，答案不限）",
+    "Asked about Ayu’s search in the snow and earned at least 15 points (skipped after reaching either #77 with Shiori or #80 with Mai on January 16)",
+    "（16日に栞の #77 か舞の #80 が出れば判定を飛ばす）雪の日に探し物のことを聞き、あゆの得点が15点以上か"
+  ],
+  "gate/seen160+210736/1": [
+    "决定继续陪舞",
+    "Decided to stay with Mai",
+    "舞のそばにいると決めたか"
+  ],
+  "gate/seen160+210736/1ff": [
+    "和栞约好下次见面",
+    "Made another date with Shiori",
+    "栞と次に会う約束をしたか"
+  ],
+  "gate/seen166+37308/1": [
+    "完成过名雪线",
+    "Cleared Nayuki’s route",
+    "名雪ルートをクリア済みか"
+  ],
+  "gate/seen166+94086/0": [
+    "取了换洗衣物",
+    "Picked up a change of clothes",
+    "着替えを取りに行ったか"
+  ],
+  "gate/seen180+150326/0": [
+    "答应陪名雪购物",
+    "Accepted Nayuki’s shopping invitation",
+    "名雪の買い物に付き合うと答えたか"
+  ],
+  "gate/seen180+150326/0t": [
+    "雪天问过亚由寻物的事",
+    "Asked about Ayu’s search in the snow",
+    "雪の日にあゆに探し物のことを聞いたか"
+  ],
+  "gate/seen180+183238/0": [
+    "周日和亚由出门且达到19分",
+    "Went out with Ayu on Sunday and earned at least 19 points",
+    "日曜にあゆと出かけ、得点が19点以上か"
+  ],
+  "gate/seen236+115026/0": [
+    "承认认识真琴且没闯进天野的教室",
+    "Acknowledged Makoto and avoided barging into Amano’s classroom",
+    "真琴を知っていると答え、天野の教室に押し入らなかったか"
+  ],
+  "gate/seen248+95380/0": [
+    "完成过舞线",
+    "Cleared Mai’s route",
+    "舞ルートをクリア済みか"
+  ],
+  "gate/seen288+128970/0": [
+    "催促过舞且独自去查看",
+    "Urged Mai on and went to investigate alone",
+    "舞を急かし、一人で様子を見に行ったか"
+  ],
+  "gate/seen288+128970/0f": [
+    "记住了和舞练习时的闪避动作",
+    "Remembered how to dodge in practice with Mai",
+    "舞との練習で避け方を覚えたか"
+  ],
+  "gate/seen288+177128/0": [
+    "记住了和舞练习时的闪避动作",
+    "Remembered how to dodge in practice with Mai",
+    "舞との練習で避け方を覚えたか"
+  ],
+  "gate/seen401+120402/0": [
+    "再次和名雪一起复习",
+    "Studied with Nayuki again",
+    "もう一度名雪と勉強したか"
+  ],
+  "gate/seen401+74122/0": [
+    "第一次复习时带了书",
+    "Brought books to the first study session",
+    "最初の勉強会に本を持っていったか"
+  ],
+  "gate/seen420+209758/0": [
+    "22日谢绝去食堂",
+    "Declined the cafeteria on January 22",
+    "22日に学食への誘いを断ったか"
+  ],
+  "gate/seen422+236812/0": [
+    "招呼名雪和香里同桌，且曾期待栞的便当或吃下甜点",
+    "Called Nayuki and Kaori over and either looked forward to Shiori’s lunch or ate dessert",
+    "弁当かデザートの条件を満たし、名雪と香里をテーブルに呼んだか"
+  ]
+}

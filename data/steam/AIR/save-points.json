@@ -1,0 +1,722 @@
+[
+  {
+    "id": "haruko",
+    "chapter": "DREAM",
+    "menu": "seen190+183028",
+    "date": [
+      "7月19日",
+      "July 19",
+      "7月19日"
+    ],
+    "title": [
+      "晴子的故事与两种继承记录",
+      "Haruko’s story and the two histories",
+      "晴子の昔話と二つの履歴"
+    ],
+    "purpose": [
+      "作业选项出现就帮忙，没出现也可以。晚上拒演后在这里存档。两种答复各通关一次观铃线，再确认鸟篇沿用哪一轮。",
+      "Help with homework if asked. Decline the evening show and save here. Clear Misuzu with each answer, then check which run AIR uses.",
+      "宿題を頼まれたら手伝う。夜の芸を断ったらここでセーブ。両方の返事で観鈴ルートをクリアし、AIR編でどの履歴が使われたか確認する。"
+    ],
+    "branches": [
+      {
+        "label": [
+          "听",
+          "Ask for the story",
+          "聞く"
+        ],
+        "pick": 0,
+        "leadsTo": [
+          "鸟篇20日出现小路。",
+          "The alley appears on July 20 in AIR.",
+          "AIR編の20日に小道が出る。"
+        ]
+      },
+      {
+        "label": [
+          "不听",
+          "Don't ask",
+          "聞かない"
+        ],
+        "pick": 1,
+        "leadsTo": [
+          "鸟篇20日略过小路。",
+          "AIR skips the alley on July 20.",
+          "AIR編の20日に小道を飛ばす。"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "bridge",
+    "chapter": "DREAM",
+    "menu": "seen220+239686",
+    "date": [
+      "7月22日",
+      "July 22",
+      "7月22日"
+    ],
+    "title": [
+      "桥边的三条路线",
+      "Three routes at the bridge",
+      "橋で分かれる三つのルート"
+    ],
+    "purpose": [
+      "21日答应送玩偶，让观铃补画地图并相信她。22日在校门口答应观铃，相扑后说有空，给佳乃表演，再和观铃一起回家。晚上散步，在 #67 前存档 A。漏了哪一步就回到那一步之前。三线读完前保留 A。",
+      "On July 21, promise Misuzu the toy, let her update the map and trust her notes. On July 22, agree to her request at the school gate, say you’re free after sumo, perform for Kano and walk home with Misuzu. Take an evening walk and save in slot A before #67. If you missed a step, reload before it. Keep A until you finish all three routes.",
+      "21日にぬいぐるみを約束し、観鈴に地図を書き足してもらって信じる。22日は校門で観鈴の頼みを聞き、相撲の後で暇だと答え、佳乃に芸を見せてから観鈴と帰る。夜に散歩し、#67の前でセーブAを作る。逃した手順があればその直前に戻ろう。三人のルートを読み終えるまでAを残す。"
+    ],
+    "branches": [
+      {
+        "label": [
+          "差不多该回去了",
+          "Time to go home",
+          "そろそろ戻る"
+        ],
+        "pick": 0,
+        "leadsTo": [
+          "陪观铃玩捉迷藏，进入她的后半段。",
+          "Play hide-and-seek for the rest of Misuzu’s route.",
+          "かくれんぼで観鈴ルート後半へ。"
+        ]
+      },
+      {
+        "label": [
+          "再往前走走看",
+          "Go a bit further",
+          "先に進んでみる"
+        ],
+        "pick": 1,
+        "leadsTo": [
+          "23日留在镇上，24日谢绝留饭，25日帮忙搬米。在 #95 前另存一档，分走佳乃线和美凪线。两边都选 #98.1。",
+          "Stay in town on the 23rd, decline the meal on the 24th and help with the rice on the 25th. Save separately before #95 for Kano and Minagi. Choose #98.1 on both paths.",
+          "23日は町に残り、24日に食事を断り、25日に米運びを手伝う。#95の前に別のセーブを作って佳乃と美凪のルートを分ける。どちらも#98.1を選ぶ。"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cleaning",
+    "chapter": "DREAM",
+    "menu": "seen230+93886",
+    "date": [
+      "7月23日",
+      "July 23",
+      "7月23日"
+    ],
+    "title": [
+      "厨房还是卧室",
+      "Kitchen or bedroom",
+      "台所か寝室か"
+    ],
+    "purpose": [
+      "21日答应送玩偶，让观铃补画地图并相信她。22日在校门口答应她，一起回家，当晚不过桥。23日打扫时在这里分档。两种选法各通关一次观铃线，听没听晴子的故事都行。",
+      "Promise the toy, let Misuzu update the map and trust her on the 21st. Agree at the gate, walk home together and avoid crossing on the 22nd. Save here during cleaning on the 23rd. Clear Misuzu with each choice. Either story history works.",
+      "21日にぬいぐるみを約束し、地図に書き足してもらって観鈴を信じる。22日に校門で約束し、一緒に帰り、橋を渡らない。23日の掃除中にここでセーブし、両方の選択で観鈴ルートをクリアする。昔話の有無は問わない。"
+    ],
+    "branches": [
+      {
+        "label": [
+          "无谓地找点事做",
+          "Find something to do",
+          "意味もなく間を埋める"
+        ],
+        "pick": 0,
+        "leadsTo": [
+          "往人模仿料理节目，假装教人做炒面。鸟篇23日直走，在厨房遇到他。",
+          "Yukito puts on a pretend yakisoba show. Go straight on July 23 in AIR to meet him in the kitchen.",
+          "往人が焼きそばの料理番組ごっこをする。AIR編の7月23日に直進すると台所で会える。"
+        ]
+      },
+      {
+        "label": [
+          "老实等一会",
+          "Be mature and wait",
+          "大人しく待つ"
+        ],
+        "pick": 1,
+        "leadsTo": [
+          "再进观铃房间，鸟篇连向右两次看摆牌。",
+          "Enter Misuzu’s room, then take two rights in AIR for cards.",
+          "観鈴の部屋に入り、AIR編で右へ二回進むとトランプの場面へ。"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hide-and-seek",
+    "chapter": "DREAM",
+    "menu": "seen230+317108",
+    "date": [
+      "7月23日",
+      "July 23",
+      "7月23日"
+    ],
+    "title": [
+      "公共结局与观铃线",
+      "Common ending or Misuzu",
+      "共通エンドと観鈴ルート"
+    ],
+    "purpose": [
+      "在捉迷藏前留档。想看离镇结局，不必重走过桥的一支。",
+      "Save before hide-and-seek to see the common departure without replaying the crossing branch.",
+      "かくれんぼの前でセーブ。橋を渡る道をやり直さずに町を出る結末も見られる。"
+    ],
+    "branches": [
+      {
+        "label": [
+          "回家去",
+          "Go home",
+          "帰る"
+        ],
+        "pick": 0,
+        "leadsTo": [
+          "公共结局「重新出发」。",
+          "Common ending, A Fresh Start.",
+          "共通エンド「再出発」。"
+        ]
+      },
+      {
+        "label": [
+          "跟她玩",
+          "Hang out",
+          "遊ぶ"
+        ],
+        "pick": 1,
+        "leadsTo": [
+          "继续到26日晴子邀往人吃寿司时，再选是否留在房间里。",
+          "On the 26th, decide whether to stay in the room when Haruko offers sushi.",
+          "26日に晴子が寿司を勧めたところで部屋に残るか決める。"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "doll",
+    "chapter": "DREAM",
+    "menu": "seen240+252110",
+    "date": [
+      "7月25日",
+      "July 25",
+      "7月25日"
+    ],
+    "title": [
+      "要不要把人偶交给美凪",
+      "Who keeps the doll?",
+      "人形の行方"
+    ],
+    "purpose": [
+      "过桥后留在镇上。谈到星星时选「不讨厌」，没遇到也行。24日谢绝留饭，25日帮忙搬米。两边都不要再追问丝巾。",
+      "Cross and stay in town. Avoid dismissing the stars, decline the meal on the 24th and help with the rice on the 25th. Drop the bandana topic on both paths.",
+      "橋を渡って町に残る。星の話が出たら「嫌いじゃない」を選び、24日は食事を断り、25日は米運びを手伝う。どちらでもバンダナにはもう触れない。"
+    ],
+    "branches": [
+      {
+        "label": [
+          "把人偶交给她",
+          "Hand over the doll",
+          "人形を渡す"
+        ],
+        "pick": 0,
+        "leadsTo": [
+          "美凪线，下一处关键选择是白信封。",
+          "Minagi’s route. Watch for the envelope.",
+          "美凪ルート。次の要所は白い封筒。"
+        ]
+      },
+      {
+        "label": [
+          "不把人偶交给她",
+          "Don't hand over the doll",
+          "人形を渡さない"
+        ],
+        "pick": 1,
+        "leadsTo": [
+          "佳乃线，下一处关键选择是诊所的工作。",
+          "Kano’s route. Watch for the clinic job.",
+          "佳乃ルート。次の要所は診療所の仕事。"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dinner",
+    "chapter": "DREAM",
+    "menu": "seen241+131190",
+    "date": [
+      "7月26日",
+      "July 26",
+      "7月26日"
+    ],
+    "title": [
+      "观铃的三个结局",
+      "Misuzu’s three endings",
+      "観鈴の三つの結末"
+    ],
+    "purpose": [
+      "先确认答应送玩偶、相信补过的地图、一起回家。用这份档比较明天同一句答复的两种结果。",
+      "Check the toy promise, trust in the amended map and the walk home. Compare two results for the same reply tomorrow.",
+      "ぬいぐるみの約束、追記した地図への信頼、一緒に帰ったことを確認。明日の同じ返事で二つの結末を比べる。"
+    ],
+    "branches": [
+      {
+        "label": [
+          "留在这里",
+          "Stay there",
+          "ここにいる"
+        ],
+        "pick": 0,
+        "leadsTo": [
+          "明天表示理解可通关，不理解则到「未达成」。",
+          "Say you understand tomorrow for a clear. Say you don’t understand for An Unanswered Question.",
+          "明日理解を示せばクリア、分からなければ「届かない答え」。"
+        ]
+      },
+      {
+        "label": [
+          "离开房间",
+          "Leave the room",
+          "部屋から出る"
+        ],
+        "pick": 1,
+        "leadsTo": [
+          "明天表示理解，到「回到原点」。",
+          "Understand tomorrow for Back to the Beginning.",
+          "明日理解を示すと「振り出しへ」。"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "misuzu",
+    "chapter": "DREAM",
+    "menu": "seen241+205452",
+    "date": [
+      "7月27日",
+      "July 27",
+      "7月27日"
+    ],
+    "title": [
+      "给观铃的答复与继承",
+      "Answering Misuzu and passing on the history",
+      "観鈴への返事と引き継ぎ"
+    ],
+    "purpose": [
+      "昨晚留下且玩偶、地图、同行都已齐备时再存一档。",
+      "Save again if you stayed last night and secured the toy, map and walk home.",
+      "昨夜残り、ぬいぐるみ、地図、帰り道の条件もそろったらもう一度セーブ。"
+    ],
+    "branches": [
+      {
+        "label": [
+          "……我明白了",
+          "Okay",
+          "…わかった"
+        ],
+        "pick": 0,
+        "leadsTo": [
+          "到「黎明」，留下鸟篇可用的记录。",
+          "Dawn supplies a history for AIR.",
+          "「夜明け」でAIR編用の履歴が残る。"
+        ]
+      },
+      {
+        "label": [
+          "……我不明白",
+          "I don't know",
+          "…わからない"
+        ],
+        "pick": 1,
+        "leadsTo": [
+          "到「未达成」，没有这次继承。",
+          "An Unanswered Question gives no handoff.",
+          "「届かない答え」で引き継ぎなし。"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "clinic",
+    "chapter": "DREAM",
+    "menu": "seen285+39938",
+    "date": [
+      "7月28日",
+      "July 28",
+      "7月28日"
+    ],
+    "title": [
+      "诊所的第二次挽留",
+      "A second chance at the clinic",
+      "診療所での引き留め"
+    ],
+    "purpose": [
+      "先推辞工作，再在这里存档，比较无标记的中断和佳乃线后半段。",
+      "Decline the job once and save here for the unmarked stop and the rest of Kano’s route.",
+      "一度仕事を断ってからセーブし、印のない中断と佳乃ルート後半を見比べる。"
+    ],
+    "branches": [
+      {
+        "label": [
+          "……开玩笑的啦",
+          "...Just kidding!",
+          "…なーんちゃって"
+        ],
+        "pick": 0,
+        "leadsTo": [
+          "收回前言，继续到找狗的那天。",
+          "Take it back and continue to the dog search.",
+          "撤回して犬探しの日へ。"
+        ]
+      },
+      {
+        "label": [
+          "你们的心意我心领了",
+          "I appreciate the sentiment, though",
+          "気持ちだけは受け取っておく"
+        ],
+        "pick": 1,
+        "leadsTo": [
+          "佳乃线提前结束，没有剧情标记。",
+          "Kano’s early stop, with no story marker.",
+          "佳乃ルートの中断。物語の印は付かない。"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "kano",
+    "chapter": "DREAM",
+    "menu": "seen501+280262",
+    "date": [
+      "8月3日",
+      "August 3",
+      "8月3日"
+    ],
+    "title": [
+      "佳乃的三个结局",
+      "Kano’s three endings",
+      "佳乃の三つの結末"
+    ],
+    "purpose": [
+      "先拒绝上车再存档。这样能保留神社通关的机会。",
+      "Stay off the bus before saving so the shrine can still lead to a clear.",
+      "バスに乗らずにセーブして、神社でクリアできる可能性を残す。"
+    ],
+    "branches": [
+      {
+        "label": [
+          "今后也要留在佳乃身边",
+          "I'll stay with Kano from now on",
+          "これからも佳乃の側にいる"
+        ],
+        "pick": 0,
+        "leadsTo": [
+          "先找学校，第二站前另存一档。",
+          "Search the school first and save again before the second stop.",
+          "学校を先に探し、二か所目の前で別にセーブ。"
+        ]
+      },
+      {
+        "label": [
+          "和佳乃断绝联系",
+          "I shouldn't be around Kano anymore",
+          "もう佳乃には関わらない"
+        ],
+        "pick": 1,
+        "leadsTo": [
+          "「决别」，略过搜索。",
+          "Parting, without a search.",
+          "探索なしで「決別」。"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "shrine",
+    "chapter": "DREAM",
+    "menu": "seen501+318248",
+    "date": [
+      "8月3日",
+      "August 3",
+      "8月3日"
+    ],
+    "title": [
+      "学校之后的最后一站",
+      "One stop after school",
+      "学校の次の一か所"
+    ],
+    "purpose": [
+      "没上车并且先去学校时，最后一站就能分出两个结局。",
+      "If you stayed off the bus and went to school first, the final stop splits two endings.",
+      "バスに乗らず最初に学校へ行けば、最後の一か所で結末が分かれる。"
+    ],
+    "branches": [
+      {
+        "label": [
+          "公交站",
+          "The bus stop",
+          "バス停"
+        ],
+        "pick": 0,
+        "leadsTo": [
+          "没去神社，到「决意」。",
+          "Skip the shrine for Resolve.",
+          "神社を外して「決意」。"
+        ]
+      },
+      {
+        "label": [
+          "神社",
+          "The shrine",
+          "神社"
+        ],
+        "pick": 1,
+        "leadsTo": [
+          "佳乃通关「魔法」。",
+          "Magic clears Kano’s route.",
+          "「魔法」で佳乃ルートをクリア。"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "minagi",
+    "chapter": "DREAM",
+    "menu": "seen607+1908",
+    "date": [
+      "8月7日",
+      "August 7",
+      "8月7日"
+    ],
+    "title": [
+      "美凪的早安吻",
+      "Minagi’s morning kiss",
+      "美凪のおはようのキス"
+    ],
+    "purpose": [
+      "7月27日收下信封，29日烟花之夜吃醋。满足这两项再留档，就不用重读整条线。",
+      "Accept the envelope on July 27 and show jealousy on July 29. Save here with both to avoid replaying the route.",
+      "7月27日に封筒を受け取り、29日の花火で嫉妬する。二つを満たしてここでセーブすればルートを読み直さずに済む。"
+    ],
+    "branches": [
+      {
+        "label": [
+          "给我个早安的吻吧",
+          "Give me a good morning kiss",
+          "おはようのキスをしてくれ"
+        ],
+        "pick": 0,
+        "leadsTo": [
+          "另一结局「梦与现实」。",
+          "Alternate ending, Dream and Reality.",
+          "もう一つの結末「夢と現実」。"
+        ]
+      },
+      {
+        "label": [
+          "忍到明天吧",
+          "Better luck tomorrow",
+          "明日まで我慢してくれ"
+        ],
+        "pick": 1,
+        "leadsTo": [
+          "美凪通关「约定」。",
+          "A Promise clears Minagi’s route.",
+          "「約束」で美凪ルートをクリア。"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "footsteps",
+    "chapter": "AIR",
+    "menu": "seen163+9072",
+    "date": [
+      "7月16日",
+      "July 16",
+      "7月16日"
+    ],
+    "title": [
+      "鸟篇的第一步",
+      "First steps in AIR",
+      "AIR編の第一歩"
+    ],
+    "purpose": [
+      "听过和没听过故事的记录都从这里开始。分别标记，便于比较20日。",
+      "Both histories start here. Label each save by whether you heard Haruko for comparison on the 20th.",
+      "昔話を聞いた履歴も聞かなかった履歴もここから始まる。20日の比較用に区別して残す。"
+    ],
+    "branches": [
+      {
+        "label": [
+          "跟上女孩子",
+          "Follow the girl",
+          "女の子を追う"
+        ],
+        "pick": 0,
+        "leadsTo": [
+          "跟上去，继续鸟篇。",
+          "Follow and continue AIR.",
+          "追いかけてAIR編を進める。"
+        ]
+      },
+      {
+        "label": [
+          "站着不动",
+          "Stay still",
+          "じっとしている"
+        ],
+        "pick": 1,
+        "leadsTo": [
+          "第一次无标记中断。",
+          "First unmarked AIR stop.",
+          "AIR編で最初の印のない中断。"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "alley",
+    "chapter": "AIR",
+    "menu": "seen203+72298",
+    "date": [
+      "7月20日",
+      "July 20",
+      "7月20日"
+    ],
+    "title": [
+      "灌木旁的岔路",
+      "The fork by the bushes",
+      "茂みの脇の分かれ道"
+    ],
+    "purpose": [
+      "只在听过故事的记录中出现。没听过会直接到夜空，不用重试散步。",
+      "Only the listening history reaches this save. Otherwise go straight to the night sky without retrying the walk.",
+      "昔話を聞いた履歴だけのセーブ。聞いていなければ散歩をやり直さず夜空へ進む。"
+    ],
+    "branches": [
+      {
+        "label": [
+          "回到巢里",
+          "Go back into the nest",
+          "ねぐらの中に帰る"
+        ],
+        "pick": 0,
+        "leadsTo": [
+          "略过遭遇，回到夜空。",
+          "Skip the encounter and reach the night sky.",
+          "遭遇を飛ばして夜空へ。"
+        ]
+      },
+      {
+        "label": [
+          "试着进入狭窄的小路",
+          "Try going down the narrow road",
+          "せまい道に入ってみる"
+        ],
+        "pick": 1,
+        "leadsTo": [
+          "进小路，选战斗还有追加招式。",
+          "Enter the alley and fight for another move.",
+          "小道に入り、戦うとさらに技が選べる。"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sky",
+    "chapter": "AIR",
+    "menu": "seen203+130550",
+    "date": [
+      "7月20日",
+      "July 20",
+      "7月20日"
+    ],
+    "title": [
+      "夜空与纸片",
+      "The sky and the paper",
+      "夜空と紙切れ"
+    ],
+    "purpose": [
+      "两种记录在这里汇合。想比较纸片之后的去向，在今晚分档。",
+      "Both histories meet here. Save tonight to compare what comes after the paper.",
+      "両方の履歴がここで合流する。紙切れの後を比べるなら今夜セーブする。"
+    ],
+    "branches": [
+      {
+        "label": [
+          "去弄清楚",
+          "Go and find out",
+          "確かめにいく"
+        ],
+        "pick": 0,
+        "leadsTo": [
+          "22日再选回忆，走向通关。",
+          "Revisit the memory on the 22nd to continue to the clear.",
+          "22日にもう一度思い出してクリアへ。"
+        ]
+      },
+      {
+        "label": [
+          "留在她的身边",
+          "Stay with her",
+          "彼女のそばにいる"
+        ],
+        "pick": 1,
+        "leadsTo": [
+          "纸片后提前中断，没有剧情标记。",
+          "Unmarked stop after the paper.",
+          "紙切れの後で印のない中断。"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "memory",
+    "chapter": "AIR",
+    "menu": "seen203+236596",
+    "date": [
+      "7月22日",
+      "July 22",
+      "7月22日"
+    ],
+    "title": [
+      "回忆的最后关口",
+      "One more memory",
+      "もう一度の回想"
+    ],
+    "purpose": [
+      "两种记录都可在此分档。若只想看第二个中断，从这里重试最短。",
+      "Use either history. This is the latest save for AIR’s second early stop.",
+      "履歴はどちらでもよい。AIR編の二つ目の中断を試せる最後のセーブだ。"
+    ],
+    "branches": [
+      {
+        "label": [
+          "该休息了",
+          "Go to sleep",
+          "もう休む"
+        ],
+        "pick": 0,
+        "leadsTo": [
+          "和没调查夜空时相同的中断。",
+          "Same stop as skipping the sky investigation.",
+          "夜空を確かめなかった場合と同じ中断。"
+        ]
+      },
+      {
+        "label": [
+          "再次回忆遥远的过去",
+          "Think about long﹣ago days some more",
+          "もう一度遠い日のことを考える"
+        ],
+        "pick": 1,
+        "leadsTo": [
+          "进入23日，此后方向随意都能通关。",
+          "Reach the 23rd. Any direction now clears AIR.",
+          "23日へ。その後はどの方向でもクリアできる。"
+        ]
+      }
+    ]
+  }
+]

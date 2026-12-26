@@ -1,0 +1,4749 @@
+{
+  "seen050+14070": {
+    "title": [
+      "赖床的早晨",
+      "Five more minutes",
+      "二度寝の朝"
+    ],
+    "summary": [
+      "被窝里还有睡意。先决定怎么起床。",
+      "Yuichi is still half asleep. Decide how to get up.",
+      "まだ布団が恋しい。どうやって起きようか。"
+    ],
+    "options": [
+      [
+        "想再睡一会儿，却被冷醒。",
+        "Try to doze off again, only to be woken by the cold.",
+        "二度寝しかけるが、寒さで目が覚める。"
+      ],
+      [
+        "自己伸手去够闹钟。",
+        "Reach for the alarm yourself.",
+        "自分で目覚ましに手を伸ばす。"
+      ]
+    ],
+    "outcome": [
+      "怎么起床都不影响祐一请名雪帮忙。",
+      "Either way, Yuichi asks Nayuki for a favor.",
+      "どちらでも名雪に頼み事ができる。"
+    ]
+  },
+  "seen050+40286": {
+    "title": [
+      "请名雪帮忙",
+      "A favor from Nayuki",
+      "名雪への頼み事"
+    ],
+    "summary": [
+      "祐一问名雪训练后能不能抽点时间。她还没听是什么事就答应了。想比较两种安排，先存档。",
+      "Yuichi asks for some time after practice. Nayuki agrees before he says what he needs. Save to compare both plans.",
+      "祐一が部活の後に時間をくれと頼むと、名雪は用件を聞く前に引き受ける。二つの予定を比べるならセーブ。"
+    ],
+    "options": [
+      [
+        "请她带路，跳过整理，留待亚由帮忙。",
+        "Take the tour and leave the unpacking for Ayu.",
+        "町を案内してもらい、片づけはあゆに残す。"
+      ],
+      [
+        "和名雪整理，多两次对话选择，之后亚由不会来帮忙。",
+        "Unpack with Nayuki for two extra choices. Ayu won’t offer later.",
+        "名雪と片づけると選択が二つ増え、後日あゆの手伝いは発生しない。"
+      ]
+    ],
+    "outcome": [
+      "10日亚由能否来帮忙取决于这次请求。",
+      "This request determines whether Ayu offers to help on the 10th.",
+      "10日にあゆに手伝ってもらえるかはこの頼み事次第。"
+    ]
+  },
+  "seen050+66504": {
+    "title": [
+      "整理房间的进度",
+      "Nayuki keeps trying",
+      "片づけの続き"
+    ],
+    "summary": [
+      "名雪搬行李遇上困难。要不要让她再试一次？",
+      "Nayuki is struggling with the luggage. Give her another try?",
+      "荷物に苦戦する名雪。もう一度任せてみようか。"
+    ],
+    "options": [
+      [
+        "鼓励她再试，看行李散开。",
+        "Cheer her on and watch the contents spill.",
+        "応援すると荷物が散らばる。"
+      ],
+      [
+        "让名雪整理箱里的东西，自己搬箱子。",
+        "Ask Nayuki to unpack while you carry the boxes.",
+        "名雪に荷ほどきを頼み、自分で箱を運ぶ。"
+      ]
+    ],
+    "outcome": [
+      "无论谁来搬，稍后都会提起购物。",
+      "Shopping comes up either way.",
+      "どちらが運んでも買い物の話になる。"
+    ]
+  },
+  "seen050+81658": {
+    "title": [
+      "算上祐一的一份",
+      "Counted in",
+      "いつの間にか一緒に"
+    ],
+    "summary": [
+      "名雪已经把祐一算进了购物计划。想比较回应就在这里存档。",
+      "Nayuki has counted Yuichi in for shopping. Save here to compare replies.",
+      "名雪は祐一も買い物に行くつもりでいる。返事を比べるならセーブ。"
+    ],
+    "options": [
+      [
+        "答应一起去，名雪很开心。",
+        "Agree to go, to Nayuki’s delight.",
+        "快諾して名雪を喜ばせる。"
+      ],
+      [
+        "听祐一盘算怎么推掉。",
+        "Hear Yuichi try to get out of it.",
+        "祐一が断る口実を考える。"
+      ]
+    ],
+    "outcome": [
+      "两人还是会一起出门。",
+      "The two go out together either way.",
+      "どちらでも二人で出かける。"
+    ]
+  },
+  "seen050+106832": {
+    "title": [
+      "名雪的购物包",
+      "Nayuki’s bag",
+      "名雪の鞄"
+    ],
+    "summary": [
+      "名雪想起以前祐一帮她提袋子的事。",
+      "Nayuki remembers how Yuichi used to carry her bag.",
+      "名雪は昔、祐一が袋を持ってくれたことを思い出す。"
+    ],
+    "options": [
+      [
+        "替她提购物袋，到了再还给她。",
+        "Carry her shopping bag and hand it back when you arrive.",
+        "買い物袋を持ってやり、着いたら返す。"
+      ],
+      [
+        "让她自己提，两人聊起秋子的饭菜。",
+        "Leave her the bag and talk about Akiko’s cooking.",
+        "袋は名雪に任せて秋子の料理の話へ。"
+      ]
+    ],
+    "outcome": [
+      "不管谁提购物袋，接下来都会撞见亚由。想从第一分开始记，下一题前留档。",
+      "Either way you run into Ayu next. Save before the collision to track her points from the start.",
+      "誰が買い物袋を持っても次はあゆとぶつかる。最初の得点から追うなら次の選択前にセーブ。"
+    ]
+  },
+  "seen050+121510": {
+    "title": [
+      "迎面相撞",
+      "A head-on collision",
+      "正面衝突"
+    ],
+    "summary": [
+      "撞上少女后就开始累积亚由的分数。想比较后来的门槛，在这里留档。",
+      "Ayu’s points start at the collision. Save here to revisit the later thresholds.",
+      "ぶつかった時からあゆの点数が動く。後の条件を比べるならここでセーブ。"
+    ],
+    "options": [
+      [
+        "争辩谁跑得快，错过这分。",
+        "Argue about speed and forgo one Ayu point.",
+        "走る速さを言い訳にすると加点なし。"
+      ],
+      [
+        "说自己没事，亚由加1分。",
+        "Say you’re fine for one Ayu point.",
+        "大丈夫だと答えるとあゆに1点。"
+      ]
+    ],
+    "outcome": [
+      "从撞见亚由到分鲷鱼烧，最多能拿4分。说自己没事可先拿1分，争辩也不会扣分。",
+      "You can earn up to four points from the collision through the taiyaki. Saying you’re fine earns the first. Arguing costs no points.",
+      "衝突からたい焼きまでに最大4点。大丈夫だと答えると最初の1点が入る。言い争っても減点はない。"
+    ]
+  },
+  "seen050+132606": {
+    "title": [
+      "少女的麻烦",
+      "A stranger’s predicament",
+      "少女の事情"
+    ],
+    "summary": [
+      "两人停下脚步，少女解释为什么有人追她。纸袋和翅膀都能问，只有一个话题能加分。",
+      "The girl stops to explain why she’s being chased. Ask about the bag or the wings. Only one topic earns a point.",
+      "立ち止まった少女が追われるわけを話す。紙袋でも羽でも反応はあるが、点が入る話題は一つだけだ。"
+    ],
+    "options": [
+      [
+        "追问纸袋的事，亚由加一分。",
+        "Press her about the bag for one Ayu point.",
+        "紙袋の事情に踏み込むとあゆに一点。"
+      ],
+      [
+        "把注意力转到翅膀上，少拿一分。",
+        "Let the wings distract you and forgo a point.",
+        "羽に目を移すと加点なし。"
+      ]
+    ],
+    "outcome": [
+      "问纸袋多拿1分。问翅膀也会到快餐店，进不进去另算1分。",
+      "Ask about the bag for one point. Asking about the wings still gets you to the restaurant, where going in earns a separate point.",
+      "紙袋の話で1点。羽の話でも店には着く。中に入ると別に1点入る。"
+    ]
+  },
+  "seen050+141334": {
+    "title": [
+      "临时藏身处",
+      "A hiding place",
+      "とっさの隠れ場所"
+    ],
+    "summary": [
+      "快餐店门口还来得及决定是否帮忙。想把今天的分数拿满，跟她进去。",
+      "At the restaurant door you can still decide whether to help. Follow her inside for a perfect day’s score.",
+      "店先でまだ協力するか決められる。今日の点を全部取るなら一緒に入る。"
+    ],
+    "options": [
+      [
+        "跟她进去坐下，亚由加一分。",
+        "Follow her to a table for one Ayu point.",
+        "一緒に席に着くとあゆに一点。"
+      ],
+      [
+        "站在外面看她的反应，放过这分。",
+        "Stay outside to see her reaction and skip the point.",
+        "外で反応をうかがうと加点なし。"
+      ]
+    ],
+    "outcome": [
+      "进店得1分。留在门外仍能分到鲷鱼烧，但明天补得回的只有点心那一分。",
+      "Going inside earns one point. Waiting outside still gets you a share of the taiyaki. Only the snack point can be recovered tomorrow.",
+      "店に入ると1点。外にいてもたい焼きは分けてもらえるが、翌日取り戻せるのはおやつの1点だけだ。"
+    ]
+  },
+  "seen050+162444": {
+    "title": [
+      "分来的鲷鱼烧",
+      "Sharing taiyaki",
+      "たい焼きのおすそ分け"
+    ],
+    "summary": [
+      "想比较两天分鲷鱼烧的情形，就在这里存档。",
+      "Save here to compare how the two days’ taiyaki scenes play out.",
+      "二日間のたい焼きの場面を比べるならここでセーブ。"
+    ],
+    "options": [
+      [
+        "收下得1分，明天也会吃，但不用再选。",
+        "Accept for one point. Tomorrow you eat without another choice.",
+        "受け取ると1点。明日も食べるが選択は出ない。"
+      ],
+      [
+        "看她失落，明天还能补这一分。",
+        "See her disappointment. You can recover the point tomorrow.",
+        "がっかりさせるが明日一点を取り戻せる。"
+      ]
+    ],
+    "outcome": [
+      "两天合计最多1分。先谢绝，8日再收下也能得分。今天收下则明天跳过 #15。",
+      "The two days share a single point. Decline now and accept on the 8th to earn it later. Accept now to skip #15 tomorrow.",
+      "二日合わせて最大1点。今日断っても8日に受け取れば1点入る。今日もらうと明日は #15 が出ない。"
+    ]
+  },
+  "seen080+8574": {
+    "title": [
+      "名雪房门前",
+      "Outside Nayuki’s room",
+      "名雪の部屋の前"
+    ],
+    "summary": [
+      "转学首日，名雪房里的闹钟还在响。",
+      "On transfer day the alarms in Nayuki’s room keep ringing.",
+      "転校初日、名雪の部屋で目覚ましが鳴り続ける。"
+    ],
+    "options": [
+      [
+        "进门挑战闹钟大军。再坚持一会儿，就能看到名雪抱着玩偶。",
+        "Go in to face the army of alarms. Linger to see Nayuki hugging her toy.",
+        "目覚ましの大群に挑む。もう少し粘るとぬいぐるみを抱く名雪が見られる。"
+      ],
+      [
+        "直接下楼，略过叫醒她的插曲。",
+        "Head downstairs and skip the wake-up scene.",
+        "起こす場面を飛ばして階下へ。"
+      ]
+    ],
+    "outcome": [
+      "想看名雪和一屋子闹钟，进门后再多等一会儿。直接下楼也能请她带路。",
+      "Go in and linger for Nayuki’s battle with the alarm clocks. Head downstairs to skip it and still ask for directions.",
+      "名雪と目覚まし時計の攻防を見るなら部屋に入ってもう少し待つ。下へ行っても道案内は頼める。"
+    ]
+  },
+  "seen080+12510": {
+    "title": [
+      "和闹钟较劲",
+      "Competing with the alarms",
+      "目覚ましとの勝負"
+    ],
+    "summary": [
+      "闹钟盖过了祐一的声音。决定还要等多久。",
+      "The alarms drown out Yuichi’s voice. Decide how long to keep trying.",
+      "目覚まし時計に祐一の声がかき消される。どこまで粘ろうか。"
+    ],
+    "options": [
+      [
+        "悄悄关门去厨房。",
+        "Slip out to the kitchen.",
+        "そっと戸を閉めて台所へ。"
+      ],
+      [
+        "再看一会儿抱着玩偶的名雪。",
+        "Stay to see Nayuki cuddle her plush toy.",
+        "ぬいぐるみを抱く名雪をもう少し見守る。"
+      ]
+    ],
+    "outcome": [
+      "出门后仍能请名雪带路。",
+      "You can still ask Nayuki to lead the way.",
+      "この後も名雪に案内を頼める。"
+    ]
+  },
+  "seen080+84664": {
+    "title": [
+      "去学校门厅的路",
+      "To the school entrance",
+      "昇降口まで"
+    ],
+    "summary": [
+      "在教室里，名雪提出带祐一去门厅。想在12日再聊入社的事，就让她带路。",
+      "In the classroom, Nayuki offers to walk Yuichi to the school entrance. Accept to keep the club follow-up on the 12th open.",
+      "教室で名雪が昇降口までの案内を申し出る。12日に入部の話の続きを聞くなら頼んでおこう。"
+    ],
+    "options": [
+      [
+        "跟名雪走，听她指出哪位同学是北川。",
+        "Go with Nayuki. She points out Kitagawa as you leave.",
+        "名雪と教室を出る時に、どの生徒が北川か教えてもらう。"
+      ],
+      [
+        "谢绝带路，迷路后向香里问路，跳过两次选择。",
+        "Decline, get lost and ask Kaori for directions. Skip both choices.",
+        "断ると道に迷い、香里に道を聞く。選択を二つ飛ばす。"
+      ]
+    ],
+    "outcome": [
+      "跟名雪走才会聊到她的特长和社团。独自走的话，12日绕去商店街也不会再谈入社。",
+      "Go with Nayuki to talk about her talents and clubs. Go alone and even a trip to the shops on the 12th won’t bring the club up again.",
+      "名雪と行くと特技と部活の話になる。一人で行くと12日に商店街へ寄っても入部の話は出ない。"
+    ]
+  },
+  "seen080+88500": {
+    "title": [
+      "名雪的特长",
+      "Nayuki’s talents",
+      "名雪の特技"
+    ],
+    "summary": [
+      "祐一提起田径队训练忙，名雪说自己也就擅长这个。",
+      "Yuichi remarks on Nayuki’s busy track schedule. She says running is her only talent.",
+      "陸上部は忙しいなと祐一が言うと、名雪は走ることしか取り柄がないと言う。"
+    ],
+    "options": [
+      [
+        "再举一项本领，站着也能睡觉。",
+        "Suggest another talent, sleeping standing up.",
+        "立ったまま眠れるのも特技だと言う。"
+      ],
+      [
+        "顺着她的话说，惹得名雪闹起别扭。",
+        "Agree with her and watch her sulk.",
+        "その通りだと認めると名雪がすねる。"
+      ]
+    ],
+    "outcome": [
+      "两种回答后都会聊到社团。",
+      "Club activities come up either way.",
+      "どちらでも部活の話に進む。"
+    ]
+  },
+  "seen080+93430": {
+    "title": [
+      "社团招募",
+      "Joining a club",
+      "部活の勧誘"
+    ],
+    "summary": [
+      "先表个态。几天后是否再谈社团，还要看放学后的安排。",
+      "Show interest now. A later club conversation also depends on your after-school plans.",
+      "ここでは興味を示すだけ。後の部活の話は放課後の予定にもよる。"
+    ],
+    "options": [
+      [
+        "回绝招募，之后省去介绍。",
+        "Decline to skip the later introduction.",
+        "断ると後の紹介を飛ばす。"
+      ],
+      [
+        "先不把话说死。12日放学后绕去商店街，名雪会再确认一次。",
+        "Leave room to say yes. Stop by the shops after school on the 12th and Nayuki will check again.",
+        "入部の余地を残す。12日の放課後に商店街へ寄ると名雪がもう一度確かめてくる。"
+      ]
+    ],
+    "outcome": [
+      "表示会考虑，12日放学再去商店街，名雪才会来确认。今天的答复与亚由是否再送点心无关。",
+      "Leave the offer open and head to the shops after school on the 12th for Nayuki’s follow-up. Yesterday’s snack determines whether you get another taiyaki choice.",
+      "考えておくと答えて12日の放課後に商店街へ寄ると名雪に念を押される。今日たい焼きの選択が出るかは昨日の返事次第だ。"
+    ]
+  },
+  "seen080+156498": {
+    "title": [
+      "亚由再次递来的点心",
+      "Ayu offers again",
+      "あゆの再挑戦"
+    ],
+    "summary": [
+      "昨天没收下鲷鱼烧才有这次补救机会。",
+      "This second offer follows yesterday’s refusal.",
+      "昨日たい焼きを断った場合の挽回の機会。"
+    ],
+    "options": [
+      [
+        "收下今天热乎乎的鲷鱼烧，补回亚由1分。",
+        "Accept today’s hot taiyaki to recover one Ayu point.",
+        "今日の温かいたい焼きを受け取って1点取り戻す。"
+      ],
+      [
+        "再谢绝就拿不到这份点心的分数。",
+        "Decline again to pass up the taiyaki point.",
+        "再び断るとたい焼きの点は入らない。"
+      ]
+    ],
+    "outcome": [
+      "收下就和昨天趁热吃的分数相同。再谢绝也能拉钩，约定的2分另算。",
+      "Accept to match the score for eating it hot yesterday. Even a second refusal leaves the two points for the pinky promise available.",
+      "受け取れば昨日熱いうちに食べた場合と同点。もう一度断っても指切りの2点はまだ狙える。"
+    ]
+  },
+  "seen080+205946": {
+    "title": [
+      "再见面的约定",
+      "A promise to meet again",
+      "また会う約束"
+    ],
+    "summary": [
+      "两人说好再见面，亚由还想像小时候那样拉钩。缺分时可以回到这里。",
+      "They’ve agreed to meet again. Ayu wants to seal it with a pinky promise like they did as children. Revisit this if you’re short on points.",
+      "また会う約束をして、あゆは昔のように指切りをしたがる。点が足りなければここを見直そう。"
+    ],
+    "options": [
+      [
+        "等亚由摘下手套，和她拉钩得2分。明早等不等名雪都行。",
+        "Make the pinky promise after Ayu removes her glove for two points. Waiting for Nayuki tomorrow is optional.",
+        "あゆが手袋を外してから指切りをすると2点。明朝名雪を待つかは自由だ。"
+      ],
+      [
+        "只作口头约定，亚由有些不安。分数不变。",
+        "Give your word without the pinky promise. Ayu looks uneasy. No points gained.",
+        "口約束だけだとあゆが不安がる。加点なし。"
+      ]
+    ],
+    "outcome": [
+      "拉钩得2分。若后来周日前只有15或16分，回到这里把婉拒改成拉钩，就能补足17分。",
+      "The pinky promise is worth two. If you reach Saturday night with 15 or 16 after declining here, replay the promise to reach at least 17.",
+      "指切りで2点。ここで断って土曜の夜に15点か16点なら、指切りをし直すと17点以上になる。"
+    ]
+  },
+  "seen090+13314": {
+    "title": [
+      "早餐桌上的等待",
+      "Waiting at breakfast",
+      "朝食の時間"
+    ],
+    "summary": [
+      "名雪还没吃完吐司。先催一催，接下来就能选要不要再等。",
+      "Nayuki hasn’t finished her toast. Hurry her along to choose how much longer to wait.",
+      "名雪はまだトーストを食べている。急かすと、もう少し待つかどうかを選べる。"
+    ],
+    "options": [
+      [
+        "催一催，稍后还得决定等不等。",
+        "Hurry her along for another decision about waiting.",
+        "急かすともう一度待つか選ぶ。"
+      ],
+      [
+        "答应等她，却马上又催她，还拿走一半吐司。跳过 #18。",
+        "Agree to wait, then hurry her along anyway and take half her toast. Skip #18.",
+        "待つことにしてもすぐに急かし、トーストを半分取る。#18 は飛ばす。"
+      ]
+    ],
+    "outcome": [
+      "催她才会再选让她回来再吃，还是多等一会儿。两边都能赶上雪地里的相遇。",
+      "Hurry her to choose between saving the rest for later and waiting a little longer. Either way you meet the girl in the snow.",
+      "急かすと残りを帰ってから食べてもらうか、もう少し待つかを選べる。どちらでも雪の中の出会いには間に合う。"
+    ]
+  },
+  "seen090+15930": {
+    "title": [
+      "没吃完的吐司",
+      "Unfinished toast",
+      "食べかけのトースト"
+    ],
+    "summary": [
+      "名雪说快吃完了，想让祐一再等一会儿。",
+      "Nayuki says she’s nearly done and asks for a little more time.",
+      "もうすぐ食べ終わるからと、名雪がもう少し待ってほしがる。"
+    ],
+    "options": [
+      [
+        "让她把剩下的吐司留到回来再吃。",
+        "Suggest finishing the toast when she gets home.",
+        "残りは帰ってから食べるように言う。"
+      ],
+      [
+        "再给她三分钟吃完。",
+        "Give her three more minutes to finish.",
+        "あと3分、食べ終わるのを待つ。"
+      ]
+    ],
+    "outcome": [
+      "之后都能遇到雪中的少女。",
+      "Both replies lead to the girl in the snow.",
+      "どちらでも雪の中の少女に出会える。"
+    ]
+  },
+  "seen090+81768": {
+    "title": [
+      "雪中的访客",
+      "A visitor in the snow",
+      "雪の中の訪問者"
+    ],
+    "summary": [
+      "把雪地里的这次见面单独存下来，比较问人和问时间时她的反应。",
+      "Save in the snow to compare how she reacts to a question about the person or the wait.",
+      "雪の中でセーブして、待ち人と待ち時間を聞いた時の反応を比べる。"
+    ],
+    "options": [
+      [
+        "问等的是谁，她会卖个关子。",
+        "Ask whom she’s waiting for and get a coy reply.",
+        "待ち人を尋ねると秘密にされる。"
+      ],
+      [
+        "从上课时间推算她在雪里站了多久。想听她卖关子，读档改问等谁。",
+        "Work out how long she’s been in the snow. Reload and ask who she’s waiting for to hear her dodge the question.",
+        "授業の時間から雪の中で待った長さを考える。はぐらかす返事なら待ち人を尋ねる。"
+      ]
+    ],
+    "outcome": [
+      "两个问题的回答不同。想在11日再和栞说话，听名雪劝，别走小路，午休时别等香里，先回教室。",
+      "The questions get different replies. To speak to Shiori again on the 11th, avoid the shortcut and head back to class at lunch without waiting for Kaori.",
+      "待ち人と待ち時間で返事が変わる。11日にまた栞と話すには、近道を避け、昼休みに香里を待たずに先に教室へ戻ろう。"
+    ]
+  },
+  "seen090+116086": {
+    "title": [
+      "突如其来的一拳",
+      "An unexpected punch",
+      "突然の一撃"
+    ],
+    "summary": [
+      "陌生少女挥拳冲来。想比较祐一的两种反应，先存档。",
+      "A stranger rushes at Yuichi. Save to compare his reactions.",
+      "見知らぬ少女が殴りかかってくる。祐一の反応を比べるならセーブ。"
+    ],
+    "options": [
+      [
+        "接连躲开拳头，直到她气喘吁吁。",
+        "Keep dodging punches until she’s out of breath.",
+        "相手が息を切らすまで次々とパンチをかわす。"
+      ],
+      [
+        "闭上眼，亲自领教她的拳头。",
+        "Close your eyes and take the punch.",
+        "目を閉じて拳を受ける。"
+      ]
+    ],
+    "outcome": [
+      "两种应对都能继续了解她的来历。",
+      "Both answers let you learn more about her.",
+      "どちらでも少女の事情を聞ける。"
+    ]
+  },
+  "seen090+173082": {
+    "title": [
+      "失忆的少女",
+      "A girl without memories",
+      "記憶を失った少女"
+    ],
+    "summary": [
+      "祐一、名雪和少女在楼上围坐交谈。之后若没遇到亚由帮忙，回看搬家时的请求。",
+      "Yuichi, Nayuki and the girl sit down together upstairs. If Ayu’s help is missing later, revisit the favor on moving day.",
+      "祐一と名雪と少女が二階で輪になって座る。あゆの手伝いが出なければ引っ越しの日の頼み事を確認。"
+    ],
+    "options": [
+      [
+        "轮流报上名字，给少女示范。",
+        "Introduce everyone in turn to set an example.",
+        "順に名乗ってお手本を示す。"
+      ],
+      [
+        "先试探她的记忆是真是假。",
+        "First test her claim of memory loss.",
+        "まず記憶喪失が本当か確かめる。"
+      ]
+    ],
+    "outcome": [
+      "两种试探都不影响亚由来帮忙。若接着就到了深夜，回到7日请名雪带路，留下行李。",
+      "Neither approach decides whether Ayu helps. If you jump to the late-night prank, ask Nayuki for a tour on the 7th to leave the boxes unpacked.",
+      "どちらを試してもあゆの手伝いには影響しない。すぐ夜のいたずらに進むなら7日に名雪に案内を頼んで荷物を残す。"
+    ]
+  },
+  "seen090+224514": {
+    "title": [
+      "亚由来帮忙",
+      "Ayu lends a hand",
+      "あゆのお手伝い"
+    ],
+    "summary": [
+      "请名雪带路后留下的整理工作，成了和亚由相处的机会。",
+      "The unpacking left after Nayuki’s tour gives you time with Ayu.",
+      "名雪に案内を頼んで残った片づけが、あゆと過ごす機会になる。"
+    ],
+    "options": [
+      [
+        "让她帮忙，整理完还有蛋糕。评价她的成果时至少能拿1分。",
+        "Let her help for cake after unpacking. Your verdict earns at least one point.",
+        "手伝ってもらえば片付けの後にケーキが待っている。感想で最低1点入る。"
+      ],
+      [
+        "婉拒后告别，略过评价。",
+        "Politely decline and say goodbye, skipping the appraisal.",
+        "丁寧に断って別れ、評価を飛ばす。"
+      ]
+    ],
+    "outcome": [
+      "让亚由帮忙能看到整理后的蛋糕，还能在评价时拿1或2分。谢绝则直接到真琴的恶作剧。",
+      "Accept for cake after unpacking and a chance at one or two points when you assess Ayu’s work. Decline to skip straight to Makoto’s prank.",
+      "手伝ってもらうと片付けの後にケーキが出て、感想で1点か2点入る。断ると真琴のいたずらまで進む。"
+    ]
+  },
+  "seen090+238408": {
+    "title": [
+      "工作成果",
+      "How did she do?",
+      "手伝いの成果"
+    ],
+    "summary": [
+      "亚由在等祐一评价。两种说法都有分，差一分时可回这里调整。",
+      "Ayu wants feedback. Both answers score, so revisit this for a one-point adjustment.",
+      "感想を待つあゆ。どちらも加点されるので一点差の調整に使える。"
+    ],
+    "options": [
+      [
+        "肯定她的努力，让她安心，亚由加两分。",
+        "Reassure her with praise for two Ayu points.",
+        "頑張りを認めて安心させるとあゆに二点。"
+      ],
+      [
+        "吐槽也能拿1分。若周日前刚好差1分，回来改成夸奖。",
+        "Tease her for one point. Switch to praise if you’re one short before Sunday.",
+        "突っ込んでも1点。日曜の前にあと1点足りなければ褒め直す。"
+      ]
+    ],
+    "outcome": [
+      "夸奖比吐槽多1分，之后都到魔芋恶作剧。后面差1分可从这里改，不必重来整段搬家。",
+      "Praise is worth one more than teasing. Both lead to the konjac prank. If you end up one short, replay the verdict and spare yourself the move.",
+      "褒めると突っ込むより1点多い。どちらも次はこんにゃく騒動。あと1点なら引っ越しからやり直さず感想を変える。"
+    ]
+  },
+  "seen090+267412": {
+    "title": [
+      "深夜的魔芋",
+      "The midnight konjac prank",
+      "夜中のこんにゃく"
+    ],
+    "summary": [
+      "真琴在倒数。想比较接连几晚的恶作剧，先留一份存档。",
+      "Makoto is counting down. Keep a save to compare several nights of pranks.",
+      "真琴が数え始めた。何晩か続くいたずらを比べるならここでセーブ。"
+    ],
+    "options": [
+      [
+        "抢先大叫，反过来吓她。",
+        "Shout first and turn the scare on her.",
+        "先に大声を上げて驚かせ返す。"
+      ],
+      [
+        "让真琴得逞。要看15日一直忍让的反应，明晚也别反击。",
+        "Let Makoto win this round. Hold back tomorrow too for the patient response on the 15th.",
+        "真琴にしてやられる。15日に仕返しを控え続けた時の反応を見るなら明晩も我慢する。"
+      ]
+    ],
+    "outcome": [
+      "明早的反应和15日晚的味噌汤插曲都要回看这里。",
+      "This affects the morning reaction and the miso soup prank on the 15th.",
+      "翌朝の反応と15日夜のみそ汁騒動に影響する。"
+    ]
+  },
+  "seen110+17372": {
+    "title": [
+      "名雪的劝阻",
+      "Nayuki’s warning",
+      "名雪の忠告"
+    ],
+    "summary": [
+      "想在午休时遇到栞，在选走不走小路前存档。",
+      "Save before the shortcut choice to meet Shiori at lunchtime.",
+      "昼休みに栞と会うなら近道を選ぶ前にセーブ。"
+    ],
+    "options": [
+      [
+        "听名雪的劝，午休时就能选择是否等香里。",
+        "Heed Nayuki to keep the choice of waiting for Kaori at lunch.",
+        "名雪の忠告を聞くと昼休みに香里を待つか選べる。"
+      ],
+      [
+        "坚持走小路，跳过等香里和栞的问答。",
+        "Try the shortcut and skip both the wait for Kaori and Shiori’s questions.",
+        "近道を試すと香里を待つ選択と栞との問答を飛ばす。"
+      ]
+    ],
+    "outcome": [
+      "走小路会错过栞来学校的问答。想赴16日的约会，听劝后别等香里，今晚也别回校取笔记本。",
+      "The shortcut skips Shiori’s visit. For the date on the 16th, avoid the shortcut, head back to class without waiting for Kaori and leave the notebook at school tonight.",
+      "近道では栞の来校理由を聞けない。16日のデートを狙うなら忠告を聞き、香里を待たず、夜もノートを取りに戻らない。"
+    ]
+  },
+  "seen110+49486": {
+    "title": [
+      "等香里吗",
+      "Wait for Kaori?",
+      "香里を待つか"
+    ],
+    "summary": [
+      "午休时香里去了社团活动室。要和名雪一起等她吗？",
+      "Kaori goes to the clubroom at lunch. Wait for her with Nayuki?",
+      "昼休み、香里が部室へ行った。名雪と一緒に待つか。"
+    ],
+    "options": [
+      [
+        "和名雪一起等香里，错过和栞说话的机会。",
+        "Wait with Nayuki for Kaori and miss the chance to talk to Shiori.",
+        "名雪と一緒に香里を待つと栞と話す機会を逃す。"
+      ],
+      [
+        "和名雪先回教室。她发现栞后，让名雪先走，留下和栞说话。",
+        "Head back to class with Nayuki. When she spots Shiori, send Nayuki ahead and stay to talk.",
+        "名雪と先に教室へ戻る。名雪が栞に気づいたら、名雪を先に行かせて栞と話す。"
+      ]
+    ],
+    "outcome": [
+      "等香里，下一题就轮到亚由。不等才能见栞，跟栞聊什么都能接上明天的中庭。",
+      "Wait for Kaori and the next choice is with Ayu. Go on ahead to see Shiori. Either conversation with her can lead to the courtyard tomorrow.",
+      "香里を待つと次の選択はあゆ。先に教室へ向かえば栞に会え、どちらの話題でも明日の中庭につながる。"
+    ]
+  },
+  "seen110+62772": {
+    "title": [
+      "栞来学校的理由",
+      "Why Shiori is here",
+      "栞が学校に来た理由"
+    ],
+    "summary": [
+      "和栞说上话就留下了线索。之后若去见舞，午休安排仍会改变。",
+      "Meeting Shiori counts either way. Visiting Mai later can still change lunch plans.",
+      "栞と話せばどちらでも手がかりが残る。後で舞に会うと昼休みの予定が変わる。"
+    ],
+    "options": [
+      [
+        "问她的来意。栞直说是来见祐一的，还解释了原因。",
+        "Ask why she’s here. Shiori says she came to see Yuichi and explains why.",
+        "用件を聞くと栞は祐一に会いに来たと答え、理由も話す。"
+      ],
+      [
+        "担心她的身体，劝她回家。栞不肯走，两人继续聊。",
+        "Urge her to go home for her health. She refuses and the two keep talking.",
+        "体を気遣って帰るよう促すが、栞は帰ろうとせず話が続く。"
+      ]
+    ],
+    "outcome": [
+      "见过栞就算数。今晚留下笔记本，明天等到下课，才有机会向香里打听。",
+      "Meeting Shiori is enough here. Leave the notebook overnight and wait until class ends tomorrow to open the conversation with Kaori.",
+      "ここでは栞に会えば十分。夜はノートを置いたままにして、明日授業が終わるまで待つと香里に栞のことを聞ける。"
+    ]
+  },
+  "seen110+107814": {
+    "title": [
+      "逗亚由的后果",
+      "Teasing Ayu",
+      "あゆをからかった後"
+    ],
+    "summary": [
+      "祐一的玩笑开过了头。想补分，在道歉前留档。",
+      "Yuichi’s joke has gone too far. Save before the apology for a chance at a point.",
+      "祐一はからかいすぎた。点を取りたいなら謝る前にセーブ。"
+    ],
+    "options": [
+      [
+        "认错哄她开心，亚由加一分。",
+        "Apologize to cheer her up for one Ayu point.",
+        "謝って機嫌を直すとあゆに一点。"
+      ],
+      [
+        "认输后亚由还在生气。道歉并保证不再犯，她才原谅祐一。没有加分。",
+        "Concede, then apologize to an angry Ayu and promise to stop. She forgives you, but you earn no points.",
+        "降参してもあゆは怒ったまま。謝ってもうしないと約束すると許してくれる。加点なし。"
+      ]
+    ],
+    "outcome": [
+      "道歉为亚由加1分。就算认输，下一题仍能陪她寻物拿2分，别把这两次机会混在一起。",
+      "Apologize for one point. Even if you concede the joke, helping with the search next is still worth two more.",
+      "謝ると1点。降参しても次の探し物を手伝えば別に2点入る。"
+    ]
+  },
+  "seen110+119078": {
+    "title": [
+      "亚由的寻物之旅",
+      "Ayu’s search",
+      "あゆの探し物"
+    ],
+    "summary": [
+      "亚由在找东西。想帮她，先在第一次同行前留档。",
+      "Ayu is looking for something. Save before joining her first search.",
+      "あゆは探し物の途中。手伝うなら最初に同行する前にセーブ。"
+    ],
+    "options": [
+      [
+        "一起逛商店，亚由加两分，还能再次帮忙。",
+        "Search the shops together for two Ayu points and another chance to help.",
+        "店を回るとあゆに二点。次も手伝える。"
+      ],
+      [
+        "口头鼓励后分开，后续同行的选择也会消失。",
+        "Wish her luck and part ways, losing the follow-up search choice.",
+        "応援だけで別れると次の同行の選択も消える。"
+      ]
+    ],
+    "outcome": [
+      "今天一起找、12日绕路再帮忙、13日买伞后追问，三次合计6分。少一次就接不上借宿。",
+      "Search today, detour to help again on the 12th and ask after buying an umbrella on the 13th. That chain earns six points and keeps the sleepover possible.",
+      "今日一緒に探し、12日に寄り道して手伝い、13日に傘を買って尋ねる。三回で計6点。どれが欠けても泊まりの相談には進めない。"
+    ]
+  },
+  "seen110+157182": {
+    "title": [
+      "晚饭前拜访真琴",
+      "A visit to Makoto",
+      "真琴の部屋へ"
+    ],
+    "summary": [
+      "想比较真琴房里的两段对话，今晚先存档。两次都在明晚选找东西垫肚子。",
+      "Keep a save tonight to compare the two conversations in Makoto’s room. On both runs, look for a meat bun tomorrow.",
+      "真琴の部屋の会話を比べるなら今夜セーブして、明日はどちらの場合も肉まんを探す。"
+    ],
+    "options": [
+      [
+        "独处，听祐一胡思乱想。",
+        "Stay alone for Yuichi’s idle thoughts.",
+        "一人で祐一のとりとめのない考えを聞く。"
+      ],
+      [
+        "不敲门就去找真琴。",
+        "Drop in on Makoto without knocking.",
+        "ノックもせず真琴の部屋へ。"
+      ]
+    ],
+    "outcome": [
+      "晚饭前的空闲会改变明天找零食时真琴房里的对话。取笔记本的机会两边都有。",
+      "How you spend the time before dinner changes tomorrow’s snack visit to Makoto. Either way, you can still fetch the notebook.",
+      "夕食前の過ごし方で翌日の腹ごしらえの時の真琴との会話が変わる。ノートはどちらでも取りに行ける。"
+    ]
+  },
+  "seen110+173686": {
+    "title": [
+      "忘在学校的笔记本",
+      "The forgotten notebook",
+      "忘れたノート"
+    ],
+    "summary": [
+      "已和栞说过话，就在这里给舞和栞分档。若没见到栞，先回到今天名雪劝阻时，放弃走小路，再选「我先回去了」。",
+      "Spoken to Shiori? Save here for both Mai and Shiori. If you missed her, heed Nayuki’s warning, avoid the shortcut and head back to class without waiting for Kaori.",
+      "栞と話せたらここで舞と栞のセーブを分けよう。会えなかったら今日の名雪の忠告まで戻り、近道をやめて香里を待たずに教室へ戻ろう。"
+    ],
+    "options": [
+      [
+        "回校遇见舞，接下来有机会共进午餐。",
+        "Return to school to meet Mai and open up lunch together.",
+        "学校に戻って舞に会うと昼食を共にできる。"
+      ],
+      [
+        "留在家里。若已和栞交谈，接下来能去中庭。",
+        "Stay home. If you spoke to Shiori, the courtyard becomes available.",
+        "家に残る。栞と話していれば中庭に行ける。"
+      ]
+    ],
+    "outcome": [
+      "回校会把明天午休留给舞。想兼顾栞和亚由，先和栞说过话，再留在家里，两人的分叉可以推迟到16日。",
+      "Return for lunch with Mai tomorrow. To keep both Shiori and Ayu in play, speak to Shiori first and stay home tonight. Their paths can share decisions until the 16th.",
+      "学校へ戻ると明日の昼は舞と過ごせる。栞とあゆの両方を残すなら栞と話して今夜は家にいる。16日まで同じ手順で進められる。"
+    ]
+  },
+  "seen110+206122": {
+    "title": [
+      "真琴的夜袭",
+      "Makoto’s night raid",
+      "真琴の夜襲"
+    ],
+    "summary": [
+      "真琴的恶作剧冒起了烟。若昨晚接下魔芋，今晚也可以继续放她一马。",
+      "Makoto’s prank sends up smoke. If you took the hit last night, you can let her off again.",
+      "真琴のいたずらで煙が上がる。昨夜コンニャクを受けたなら今夜も見逃す手がある。"
+    ],
+    "options": [
+      [
+        "摸到真琴房门前还击。",
+        "Sneak up to Makoto’s door for payback.",
+        "真琴の部屋の前まで忍び寄って仕返し。"
+      ],
+      [
+        "留下来收拾冒烟的东西。",
+        "Stay to deal with the smoking mess.",
+        "その場で煙の後始末をする。"
+      ]
+    ],
+    "outcome": [
+      "今晚的回应会改变明早去吃早饭时身后传来的声音。想看15日一直忍让的版本，10日接下魔芋，今晚放她一马，12日装睡，14日别动书架。",
+      "Tonight’s reply changes what Yuichi hears behind him on the way to breakfast. For the quiet version on the 15th, take the konjac hit on the 10th, let Makoto off tonight, play asleep on the 12th and leave the bookcase alone on the 14th.",
+      "今夜の対応で翌朝食事に向かう時に背後から聞こえる声が変わる。15日に仕返しをしなかった場合の反応を見るなら10日にコンニャクを受け、今夜は見逃し、12日に寝たふりをして14日は本棚を動かさない。"
+    ]
+  },
+  "seen120+18118": {
+    "title": [
+      "名雪的早起难题",
+      "Nayuki’s morning problem",
+      "名雪の早起き対策"
+    ],
+    "summary": [
+      "名雪又为早起犯愁。午休见谁要回看昨晚取笔记本和此前与栞的相遇。",
+      "Nayuki struggles with mornings. For lunch, check the notebook errand and the earlier meeting with Shiori.",
+      "早起きに悩む名雪。昼の相手は昨夜の忘れ物と先日の栞との出会いで決まる。"
+    ],
+    "options": [
+      [
+        "开玩笑说干脆不睡。",
+        "Joke about skipping sleep altogether.",
+        "いっそ眠らなければと冗談を言う。"
+      ],
+      [
+        "提议住校，听她列举不便。",
+        "Suggest living at school and hear her objections.",
+        "学校に住む案を出して反論を聞く。"
+      ]
+    ],
+    "outcome": [
+      "不睡觉和住校都只是玩笑。接下来见舞、见栞或直接放学，取决于昨晚的笔记本和此前是否遇到栞。",
+      "Both sleep tips are jokes. Yesterday’s notebook and the encounter with Shiori decide whether you see Mai, see Shiori or skip to after school.",
+      "徹夜も泊まり込みも冗談。次が舞か栞か放課後かは昨夜のノートと栞に会ったかどうかで決まる。"
+    ]
+  },
+  "seen120+29808": {
+    "title": [
+      "校园里的栞",
+      "Shiori on campus",
+      "校内の栞"
+    ],
+    "summary": [
+      "又在中庭见到了栞。想明天向香里提起她，先别写纸条，等到下课。",
+      "Shiori is back in the courtyard. To ask Kaori about her tomorrow, wait for the bell instead of writing a note.",
+      "また中庭に栞がいる。明日香里に栞の話をするなら、紙に書かず授業が終わるまで待とう。"
+    ],
+    "options": [
+      [
+        "写张纸条劝她回去，明天少了向香里打听的机会。",
+        "Write a note urging her to go home. You miss tomorrow’s chance to ask Kaori.",
+        "紙で帰るよう伝えると明日香里に尋ねる機会を逃す。"
+      ],
+      [
+        "先等到下课，保留午餐和明天的问答。",
+        "Wait for the bell to keep lunch and tomorrow’s questions open.",
+        "授業が終わるまで待つと昼食と明日の質問が残る。"
+      ]
+    ],
+    "outcome": [
+      "递纸条会跳过午餐话题和次日向香里打听的机会。等到下课，下一题怎么答都能继续。",
+      "Sending the note skips the lunch question and tomorrow’s chance to ask Kaori. Wait for the bell and either reply at #35 works.",
+      "紙を渡すと昼食の話と翌日香里に尋ねる機会を逃す。授業が終わるまで待てば #35 はどちらでもいい。"
+    ]
+  },
+  "seen120+49718": {
+    "title": [
+      "给栞买点吃的",
+      "A snack for Shiori",
+      "栞のおやつ"
+    ],
+    "summary": [
+      "栞的肚子在叫。按你想说的话回答。",
+      "Shiori’s stomach is rumbling. Choose the reply you prefer.",
+      "栞のお腹が鳴っている。好きな方を答えよう。"
+    ],
+    "options": [
+      [
+        "劝她饿了就回家，她不肯。",
+        "Urge her to go home if she’s hungry. She refuses.",
+        "お腹がすいたなら帰るよう勧めるが、栞は断る。"
+      ],
+      [
+        "提出帮她买吃的，按她的要求买来冰淇淋。",
+        "Offer to buy her something and get the ice cream she asks for.",
+        "食べたいものを買ってくると申し出て、栞の希望どおりアイスを買う。"
+      ]
+    ],
+    "outcome": [
+      "明天和香里谈话的机会已经保住了。",
+      "Tomorrow’s chance to talk to Kaori is already secure.",
+      "明日香里と話す機会は確保できている。"
+    ]
+  },
+  "seen120+81382": {
+    "title": [
+      "昨夜的少女",
+      "The girl from last night",
+      "昨夜の少女"
+    ],
+    "summary": [
+      "白天再见昨夜的少女。问魔物还是问她记不记得都行，留意紧接着的午餐邀请。",
+      "You meet last night’s girl again in daylight. Ask about the monsters or whether she remembers you. Watch for the lunch invitation next.",
+      "昨夜の少女と昼間に再会する。魔物の話でも覚えているかでもいい。続く昼食の誘いに注目しよう。"
+    ],
+    "options": [
+      [
+        "直接问昨晚说的魔物。",
+        "Ask directly about last night’s monsters.",
+        "昨夜の魔物の話を単刀直入に聞く。"
+      ],
+      [
+        "先确认她是否记得昨夜。",
+        "Check whether she remembers last night.",
+        "昨夜のことを覚えているか確かめる。"
+      ]
+    ],
+    "outcome": [
+      "两种开场都能接到午餐邀请。",
+      "Both greetings lead to the lunch invitation.",
+      "どちらでも昼食に誘われる。"
+    ]
+  },
+  "seen120+91126": {
+    "title": [
+      "和舞共进午餐",
+      "Lunch with Mai",
+      "舞との昼食"
+    ],
+    "summary": [
+      "佐祐理邀祐一加入。想再去夜里的学校，先存档。",
+      "Sayuri invites Yuichi along. Save here for another night visit to school.",
+      "佐祐理からのお誘い。夜の学校を再訪するならセーブ。"
+    ],
+    "options": [
+      [
+        "坐下一起吃，还能拿便当做个小实验。今晚记得穿上外套回校。",
+        "Join lunch for the little experiment with the boxed meal. Put on your coat and go back to school tonight.",
+        "一緒に食べると弁当でちょっとした実験ができる。今夜は上着を着て学校へ戻る。"
+      ],
+      [
+        "保持距离，略过便当插曲和夜访。",
+        "Keep your distance and skip the lunch scene and night visit.",
+        "距離を置くと弁当の一幕も夜の再訪も飛ばす。"
+      ]
+    ],
+    "outcome": [
+      "一起吃午饭，今晚才有机会回校。只见舞却没一起吃，14日就不能选择是否继续陪她。",
+      "Share lunch to get the option of returning tonight. Skip lunch with Mai and you won’t get to decide whether to stay with her on the 14th.",
+      "一緒に食べると夜に学校へ戻れる。舞に会っても昼食を断ると14日にそばにいるかどうかを選べない。"
+    ]
+  },
+  "seen120+104858": {
+    "title": [
+      "便当的小实验",
+      "A lunchbox experiment",
+      "お弁当の実験"
+    ],
+    "summary": [
+      "舞默默吃着午饭。可以在这里看看她对小动作的反应。",
+      "Mai eats in silence. This is a chance to test her reaction.",
+      "黙々と食べる舞。ちょっとした仕草への反応を試せる。"
+    ],
+    "options": [
+      [
+        "用便当试试舞的反应。放学后还能去商店街，选过 #29.1 就能再帮亚由。",
+        "Test Mai’s reaction with the lunch boxes. You can still visit the shops after school and help Ayu again if you took #29.1.",
+        "弁当で舞の反応を試す。放課後は商店街にも寄れ、#29.1 を選んでいればあゆをまた手伝える。"
+      ],
+      [
+        "专心吃面包和配菜。",
+        "Focus on the bread and side dishes.",
+        "パンとおかずをおとなしく食べる。"
+      ]
+    ],
+    "outcome": [
+      "便当实验只改变午餐的笑点。两边都能夜访学校。放学后想再帮亚由，要选过 #29.1，再绕去商店街。",
+      "Only the lunch gag changes. You can return to school tonight either way. To help Ayu again, you need #29.1 and the detour to the shops.",
+      "変わるのは昼の笑いどころだけ。どちらでも夜に学校へ戻れる。あゆをまた手伝うには #29.1 を選び、放課後に商店街に寄ろう。"
+    ]
+  },
+  "seen120+116064": {
+    "title": [
+      "放学后的绕路",
+      "An after-school detour",
+      "放課後の寄り道"
+    ],
+    "summary": [
+      "放学后先存档。若之前陪亚由找过东西，绕路才能再帮她。",
+      "Save after school. If you joined Ayu’s search, take the detour to help again.",
+      "放課後にセーブ。あゆの探し物を手伝ったなら寄り道で再び同行できる。"
+    ],
+    "options": [
+      [
+        "去商店街的路上遇到要买豆腐的真琴。8日没把入社的事说死，名雪还会先来确认。",
+        "Meet Makoto on her tofu errand on the way to the shops. If you left the club offer open on the 8th, Nayuki checks with you first.",
+        "商店街へ向かう途中で豆腐を買いに行く真琴に会う。8日に入部の余地を残していれば、その前に名雪が念を押す。"
+      ],
+      [
+        "直接回家，跳过托真琴顺便买东西的选择，也错过这次寻物。",
+        "Go straight home and skip both the extra request to Makoto and the search.",
+        "直帰すると真琴についでの買い物を頼む選択も探し物も飛ばす。"
+      ]
+    ],
+    "outcome": [
+      "绕路才能托真琴顺便买东西。昨天帮过亚由的话，之后还能再帮一次。直接回家就断了寻物这条线。",
+      "Only the detour lets you ask Makoto for an extra item. If you helped Ayu yesterday, you can help again afterward. Going straight home ends the search sequence.",
+      "寄り道すると真琴に買い物のついでに頼み事ができる。昨日あゆを手伝ったならもう一度一緒に探せる。直帰すると探し物はここで途切れる。"
+    ]
+  },
+  "seen120+117788": {
+    "title": [
+      "名雪的确认",
+      "Nayuki checks again",
+      "名雪の確認"
+    ],
+    "summary": [
+      "名雪记得先前入社的事。按自己的兴趣回答。",
+      "Nayuki remembers the club discussion. Answer as you like.",
+      "名雪は前の部活の話を覚えている。好きな方を答えよう。"
+    ],
+    "options": [
+      [
+        "说是玩笑，让名雪扫兴。",
+        "Call it a joke and disappoint Nayuki.",
+        "冗談だと言って名雪をがっかりさせる。"
+      ],
+      [
+        "承认有兴趣，听她提议参观。",
+        "Confirm your interest and hear her offer a tour.",
+        "興味を認めて見学の提案を聞く。"
+      ]
+    ],
+    "outcome": [
+      "两种回答后都能托买豆腐去的真琴顺便买点东西。",
+      "Either way, you can ask Makoto to pick up something extra on her tofu errand.",
+      "どちらでも豆腐を買いに行く真琴に、ついでの買い物を頼める。"
+    ]
+  },
+  "seen120+123378": {
+    "title": [
+      "托真琴顺便买什么",
+      "One more item for Makoto",
+      "真琴へのついでの頼み事"
+    ],
+    "summary": [
+      "真琴正要去买豆腐。托她买什么会影响她回家后的反应和14日的一句闲谈。",
+      "Makoto is off to buy tofu. What you ask her to pick up changes her reaction at home and a remark on the 14th.",
+      "豆腐を買いに行く真琴。ついでに何を頼むかで帰宅時の反応と14日の一言が変わる。"
+    ],
+    "options": [
+      [
+        "托她买成人杂志，交给她钱，听她打听内容。",
+        "Ask for an adult magazine, hand her the money and hear her questions.",
+        "大人向けの本を頼んでお金を渡すと、内容を聞かれる。"
+      ],
+      [
+        "拿买烟的事激她，两人斗了几句嘴就算了。",
+        "Challenge her to buy cigarettes. It ends in banter.",
+        "たばこを買えるかと挑発するが、軽口の応酬で終わる。"
+      ]
+    ],
+    "outcome": [
+      "两种说法都能逗真琴。若之后直接找零食，回看昨天有没有陪亚由逛店。",
+      "Both requests let you tease Makoto. If the next choice is about snacks, check whether you searched the shops with Ayu yesterday.",
+      "どちらを頼んでも真琴をからかえる。次が間食の話なら昨日あゆと店を回ったか確かめる。"
+    ]
+  },
+  "seen120+137448": {
+    "title": [
+      "再遇亚由",
+      "Another encounter with Ayu",
+      "あゆとの再会"
+    ],
+    "summary": [
+      "第二次同行前存档。若要接上明天雪里的对话，今天先留下帮忙。",
+      "Save before the second search. Stay to help today for tomorrow’s conversation in the snow.",
+      "二度目の探し物の前にセーブ。明日の雪の会話につなぐなら今日も手伝う。"
+    ],
+    "options": [
+      [
+        "陪她继续找，亚由加两分，明天记得绕路买伞。",
+        "Join her for two Ayu points. Detour for an umbrella tomorrow.",
+        "手伝うとあゆに二点。明日は傘を買いに寄ろう。"
+      ],
+      [
+        "目送她离开，明天买伞也没有寻物选择。",
+        "Watch her leave. Even an umbrella stop won’t restore tomorrow’s search choice.",
+        "見送ると明日傘を買っても捜索の選択は出ない。"
+      ]
+    ],
+    "outcome": [
+      "再帮一次得2分，还要在13日绕路买伞。今天目送她离开，明天就算买了伞也会错过雪中的问题。",
+      "Help again for two points, then detour for an umbrella on the 13th. Let her go now and even buying the umbrella won’t bring back the question in the snow.",
+      "もう一度手伝うと2点。13日は傘を買いに寄る。ここで見送ると明日傘を買っても雪の中の問いは出ない。"
+    ]
+  },
+  "seen120+168118": {
+    "title": [
+      "晚饭前的零食",
+      "A snack before dinner",
+      "夕食前の腹ごしらえ"
+    ],
+    "summary": [
+      "离晚饭还有一会儿。想看真琴的不同反应，回看昨天晚饭前的安排。",
+      "There’s time before dinner. Check yesterday’s plans before dinner to compare Makoto’s reactions.",
+      "夕食までまだ時間がある。真琴の反応を比べるなら昨日の夕食前の予定を確認しよう。"
+    ],
+    "options": [
+      [
+        "去真琴房里找吃的，发现肉包。昨天也去过的话，对话会接着聊。",
+        "Go looking for a snack and find buns in Makoto’s room. Yesterday’s visit changes the conversation.",
+        "間食を探しに真琴の部屋へ行き、肉まんを見つける。昨日も訪ねていれば会話が変わる。"
+      ],
+      [
+        "为了秋子的手艺留点胃口。",
+        "Save room for Akiko’s cooking.",
+        "秋子の料理を楽しみに我慢する。"
+      ]
+    ],
+    "outcome": [
+      "之后都要过问真琴的零钱。",
+      "Makoto’s change comes up either way.",
+      "どちらでも真琴のお釣りの話になる。"
+    ]
+  },
+  "seen120+187676": {
+    "title": [
+      "真琴的零钱去向",
+      "Accounting for the change",
+      "お釣りの行方"
+    ],
+    "summary": [
+      "想看真琴线的额外插曲，先在这里存档。若和舞一起吃过午餐，今晚还得再去学校。",
+      "Save here for an extra scene on Makoto’s route. If you had lunch with Mai, revisit school tonight.",
+      "真琴ルートの追加場面を見るならここでセーブ。舞と昼食を取った場合は今夜もう一度学校へ行こう。"
+    ],
+    "options": [
+      [
+        "亲自追问，之后才有机会拿换洗衣物。",
+        "Question Makoto yourself to keep the chance to take a change of clothes.",
+        "自分で追及すると後で着替えを持ち出す機会が残る。"
+      ],
+      [
+        "让秋子处理，略过那次选择。",
+        "Leave it to Akiko and skip that choice.",
+        "秋子に任せるとその選択を飛ばす。"
+      ]
+    ],
+    "outcome": [
+      "这次追问能让祐一拿到换洗衣物，关系到18日的浴室插曲。",
+      "Questioning Makoto opens a chance to take a change of clothes for the bathroom scene on the 18th.",
+      "真琴を問い詰めると着替えを持ち出す機会が生まれ、18日の浴室の場面につながる。"
+    ]
+  },
+  "seen120+201484": {
+    "title": [
+      "笔记与换洗衣物",
+      "Notes or a change of clothes",
+      "ノートと着替え"
+    ],
+    "summary": [
+      "祐一倒在自己房间的床上，忽然有了主意。想看真琴篇的额外选择，就在这里存档。",
+      "Save when an idea comes to Yuichi as he lies on his bed. One option adds a choice on Makoto’s route.",
+      "自室のベッドに倒れ込んだ祐一がふと思いつく。真琴編の選択を増やすならここでセーブ。"
+    ],
+    "options": [
+      [
+        "打开笔记，今晚还有装睡的机会。",
+        "Open the notebook for a chance to feign sleep tonight.",
+        "ノートを開くと今夜寝たふりを選べる。"
+      ],
+      [
+        "带换洗衣物，跳过装睡。真琴线多一次选择，但会错过15日从没反击的版本。",
+        "Take a change of clothes to add a choice on Makoto’s route. You skip staying in bed and lose the no-retaliation scene on the 15th.",
+        "着替えを持っていくと真琴ルートで選択が一つ増える。寝たふりはできず、15日に一度も仕返しをしなかった場合の場面は見られない。"
+      ]
+    ],
+    "outcome": [
+      "换洗衣物会把今晚的装睡换成真琴线18日的浴室选择。想看15日一直忍让的版本，就翻开笔记再装睡。",
+      "Clothes trade tonight’s feigned sleep for the bathroom choice on Makoto’s route on the 18th. For the no-retaliation scene on the 15th, open the notes and play asleep.",
+      "着替えを取ると今夜の寝たふりがなくなり、真琴ルートの18日に風呂場の選択が増える。15日まで仕返しを控えるならノートを開いて寝たふりをする。"
+    ]
+  },
+  "seen120+223352": {
+    "title": [
+      "再次夜访学校",
+      "Back to school at night",
+      "再び夜の学校へ"
+    ],
+    "summary": [
+      "午餐后惦记着夜里的舞。要继续舞的故事，出门前留档。",
+      "After lunch Yuichi remembers Mai alone at night. Save before leaving for her story.",
+      "昼食の後、夜の舞が気になる。舞の話を追うなら外出前にセーブ。"
+    ],
+    "options": [
+      [
+        "穿上外套回校，留意身后的动静。",
+        "Go back to school and listen for movement behind you.",
+        "上着を着て学校へ戻り、背後の気配に注意する。"
+      ],
+      [
+        "留在家里，之后就不能选择是否继续陪舞。即使追问过真琴，也会错过换洗衣物的选择。",
+        "Stay home to skip the later decision about staying with Mai and the clothes choice, even if you questioned Makoto.",
+        "家に残ると舞のそばにいるかを選べない。真琴を追及していても着替えの選択を逃す。"
+      ]
+    ],
+    "outcome": [
+      "留在家里会直接到真琴夜袭。若想兼看学校里的险情和换洗衣物，先追问钱的去向，再回学校。",
+      "Staying home skips straight to Makoto’s raid. To see both the danger at school and the clothes choice, ask Makoto about the money first and return to school.",
+      "家にいると真琴の夜襲へ直行する。学校での危険と着替えの両方を見るなら、お金の行方を問いただしてから学校へ戻る。"
+    ]
+  },
+  "seen120+235240": {
+    "title": [
+      "夜里的学校有动静",
+      "Something stirs at school",
+      "夜の校舎の気配"
+    ],
+    "summary": [
+      "舞正在吃饭团。见到这一幕就能在14日决定是否继续陪她。",
+      "Mai is eating a rice ball. Reaching this scene lets you decide on the 14th whether to stay with her.",
+      "おにぎりを食べる舞。この場面を見れば14日に舞のそばにいるかどうかを選べる。"
+    ],
+    "options": [
+      [
+        "屏息等舞自己察觉动静。",
+        "Hold still and wait for Mai to notice.",
+        "息を潜め、舞が気づくのを待つ。"
+      ],
+      [
+        "朝反方向跑，之后仍能选择是否陪舞。",
+        "Run the other way. You can still decide to stay with Mai later.",
+        "逆へ逃げても後で舞のそばにいるかを選べる。"
+      ]
+    ],
+    "outcome": [
+      "经历险情后，14日就有机会试着替舞解围，再决定是否继续陪她。接下来能否取衣物看之前有没有追问真琴。",
+      "Either reaction lets you try to intervene for Mai on the 14th and decide that night whether to stay with her. The clothes choice depends on asking Makoto about the money.",
+      "どちらでも14日に舞をかばおうとする選択が出て、夜にはそばにいるかを決められる。着替えは真琴にお金の行方を聞いたかで決まる。"
+    ]
+  },
+  "seen120+252090": {
+    "title": [
+      "真琴蹑手蹑脚",
+      "Makoto tiptoes in",
+      "真琴の忍び足"
+    ],
+    "summary": [
+      "走廊传来脚步声。装睡后别错过明早的镜子，另存一档还能比较15日的味噌汤风波。",
+      "Footsteps in the hall. Play asleep and look in the mirror tomorrow. Keep a separate save for comparing the miso soup scene on the 15th.",
+      "廊下から足音がする。寝たふりをしたら明朝の鏡をお忘れなく。15日の味噌汁騒動を比べるなら別枠に保存する。"
+    ],
+    "options": [
+      [
+        "闭眼听她得意地笑，明早记得照镜子。想一路不反击，14日别动书架。",
+        "Close your eyes and listen to her laugh. Watch the mirror tomorrow. To keep letting her off, leave the shelf alone on the 14th.",
+        "目を閉じて得意げな笑い声を聞き、翌朝は鏡に注目。仕返しをせずに進むなら14日は本棚を動かさない。"
+      ],
+      [
+        "悄悄下床，在暗处等她。",
+        "Slip out of bed and wait in the dark.",
+        "そっと起きて暗がりで待つ。"
+      ]
+    ],
+    "outcome": [
+      "装睡会有照镜子的后续。若前两晚都没反击，再让书架留在原处，就能看15日的忍让版本。",
+      "Playing asleep pays off at the mirror. If you held back both previous nights, leave the bookcase alone too for the patient version on the 15th.",
+      "寝たふりの続きは鏡の前で見られる。前の二晩も仕返しをしていなければ、本棚も動かさずに15日の我慢した場合の反応を見られる。"
+    ]
+  },
+  "seen130+8942": {
+    "title": [
+      "赶着出门的名雪",
+      "Nayuki rushes out",
+      "名雪の出発"
+    ],
+    "summary": [
+      "名雪先出门了。想向香里打听栞，昨天在教室看到栞时要等到下课。",
+      "Nayuki leaves first. To ask Kaori about Shiori, wait for the bell when you spot Shiori from class on the 12th.",
+      "先に出る名雪。香里に栞のことを聞くには、十二日に教室から栞を見かけた時に授業が終わるまで待とう。"
+    ],
+    "options": [
+      [
+        "喝完咖啡去追名雪。想比较亚由线22日的果酱反应，读档改选吃完早餐。",
+        "Finish your coffee and follow Nayuki. Replay for a full breakfast to compare the jam scene on Ayu’s route on the 22nd.",
+        "コーヒーを飲んで名雪を追う。あゆルートの22日のジャムの反応を比べるなら朝食を食べ終える方も試す。"
+      ],
+      [
+        "留下吃吐司，记住果酱。亚由线22日的早餐会有一段不同的反应。",
+        "Stay for toast and remember the jam. This changes a reaction at breakfast on the 22nd on Ayu’s route.",
+        "トーストを食べてから出発。ジャムを覚えておこう。あゆルートの22日の朝食で反応が変わる。"
+      ]
+    ],
+    "outcome": [
+      "留下吃吐司，亚由线22日会有果酱的回忆。想对照两次早餐，存档要留到那天。",
+      "Stay for toast for a jam callback on Ayu’s route on the 22nd. Keep this save until then to compare the two breakfasts.",
+      "トーストを食べるとあゆルートの22日にジャムの話がよみがえる。朝の違いを比べるならその日までセーブを残す。"
+    ]
+  },
+  "seen130+34642": {
+    "title": [
+      "名雪的请求",
+      "Nayuki asks for help",
+      "名雪のお願い"
+    ],
+    "summary": [
+      "名雪请祐一帮忙。若还在犹豫要不要向香里提起栞，把午饭当条件就能多一次开口机会。",
+      "Nayuki needs a favor. If you’re unsure about mentioning Shiori to Kaori, bargaining for lunch gives you a second chance to speak up.",
+      "名雪からの頼み事。香里に栞の話を切り出すか迷うなら、昼食を条件にするともう一度機会がある。"
+    ],
+    "options": [
+      [
+        "拿午餐当条件，犹豫后还能改口。",
+        "Bargain for lunch. You can reconsider after hesitating with Kaori.",
+        "昼食を条件にする。香里の前でためらっても言い直せる。"
+      ],
+      [
+        "直接拒绝，稍后只有一次提起栞的机会。",
+        "Decline for a single chance to bring up Shiori.",
+        "断ると栞の話を出す機会は一度だけ。"
+      ]
+    ],
+    "outcome": [
+      "两条分支都能向香里提到栞，开口时机不同。",
+      "Both branches let you mention Shiori to Kaori at different moments.",
+      "どちらでも香里に栞の話を切り出せるが、タイミングが変わる。"
+    ]
+  },
+  "seen130+42828": {
+    "title": [
+      "向香里打听栞",
+      "Ask Kaori about Shiori",
+      "香里に栞のことを聞く"
+    ],
+    "summary": [
+      "香里知道栞天天来学校吗？在这里存档，比较两种开口方式。",
+      "Does Kaori know about Shiori’s visits? Save to compare ways of asking.",
+      "香里は栞の登校を知っているのか。聞き方を比べるならセーブ。"
+    ],
+    "options": [
+      [
+        "直接提栞，冰淇淋的话题后就能向她求证。",
+        "Mention Shiori now to ask her about Kaori after the ice cream question.",
+        "栞の話をするとアイスの話の後で栞本人にも聞ける。"
+      ],
+      [
+        "暂时收住话头，香里追问时还有机会。",
+        "Hold back for now. Kaori’s follow-up gives you another chance.",
+        "言いかけてやめても香里に聞き返された時に挽回できる。"
+      ]
+    ],
+    "outcome": [
+      "现在提栞最直接。若一时犹豫，香里再问时还有一次机会，别把话题转到雪景。",
+      "Mention Shiori for the direct path. Hesitate and Kaori asks once more. Keep the conversation off the snow.",
+      "今栞の話をするのが近道。ためらっても香里がもう一度聞くので、雪の話にそらさない。"
+    ]
+  },
+  "seen130+47746": {
+    "title": [
+      "回应香里的疑问",
+      "An answer for Kaori",
+      "香里への返事"
+    ],
+    "summary": [
+      "香里察觉到祐一话说了一半。想继续了解栞，抓住这次补救机会。",
+      "Kaori noticed the hesitation. Take this second chance to learn about Shiori.",
+      "ためらいに気づいた香里。栞のことを知るならここで挽回しよう。"
+    ],
+    "options": [
+      [
+        "如实谈起栞，接上姐妹的话题。",
+        "Tell the truth to open up the subject of the sisters.",
+        "本当のことを話すと姉妹の話題につながる。"
+      ],
+      [
+        "用雪景搪塞，之后不能再问栞这件事。",
+        "Distract her with the snow and miss the chance to ask Shiori.",
+        "雪の話でごまかすと栞に尋ねる機会を逃す。"
+      ]
+    ],
+    "outcome": [
+      "这是最后一次向香里提栞的机会。若聊起雪景，冰淇淋之后的下一题就是要不要买伞。",
+      "This is the last chance to mention Shiori to Kaori. Talk about snow and the ice cream scene leads straight to the umbrella choice.",
+      "香里に栞の話をする最後の機会。雪の話をするとアイスの後の選択は傘を買うかどうかだ。"
+    ]
+  },
+  "seen130+51480": {
+    "title": [
+      "向香里提起栞",
+      "Bringing up Shiori",
+      "栞の話題"
+    ],
+    "summary": [
+      "没答应名雪帮忙，仍能在这里和香里谈一次栞。",
+      "Even after declining Nayuki’s request, you can still tell Kaori about Shiori here.",
+      "名雪の頼みを断ってもここで香里に栞の話ができる。"
+    ],
+    "options": [
+      [
+        "主动提起，为稍后问栞铺路。",
+        "Bring Shiori up to question her later.",
+        "栞の話を出すと後で本人に尋ねられる。"
+      ],
+      [
+        "改聊天气，错过姐妹的话题。",
+        "Talk about the weather and miss the chance to ask about the sisters.",
+        "天気の話に変えると姉妹の話題を逃す。"
+      ]
+    ],
+    "outcome": [
+      "没有午餐条件的这条路只问一次。主动提起栞，吃过冰淇淋就能问她和香里的关系。",
+      "Without the lunch bargain you get just one chance. Mention Shiori to ask about her connection to Kaori after the ice cream.",
+      "昼食を条件にしなかった場合は一度きり。栞の名を出すとアイスの後で香里との関係を本人に聞ける。"
+    ]
+  },
+  "seen130+53158": {
+    "title": [
+      "名雪合掌相求",
+      "Nayuki clasps her hands",
+      "手を合わせて頼む名雪"
+    ],
+    "summary": [
+      "名雪来求帮忙。接下来会谈便当。想向香里打听栞，先看昨天有没有 #34。",
+      "Nayuki asks a favor, then lunch comes up. To ask Kaori about Shiori, check whether you saw #34 yesterday.",
+      "名雪からの頼み事の後は弁当の話。香里に栞のことを聞くなら昨日 #34 が出たか確かめよう。"
+    ],
+    "options": [
+      [
+        "以请午饭为条件考虑帮忙。",
+        "Consider helping in return for lunch.",
+        "昼食をおごってもらう条件で考える。"
+      ],
+      [
+        "谢绝请求，接着和香里闲聊。",
+        "Decline and move on to chatting with Kaori.",
+        "断って香里との雑談へ移る。"
+      ]
+    ],
+    "outcome": [
+      "想看冰淇淋那一幕，12日选 #34.2。没见到这题，就回到11日选 #25.1、#26.2，和栞说过话后选 #31.2。",
+      "For ice cream choose #34.2 on the 12th. If it never appeared, go back to the 11th, take #25.1 and #26.2, speak to Shiori and take #31.2.",
+      "アイスの場面には12日の #34.2 が必要。出なかったら11日に戻り、#25.1、#26.2 で栞と話し、#31.2 を選ぶ。"
+    ]
+  },
+  "seen130+94106": {
+    "title": [
+      "冬日的冰淇淋",
+      "Ice cream in winter",
+      "冬のアイスクリーム"
+    ],
+    "summary": [
+      "回教室后，祐一会根据自己吃没吃冰淇淋来回答名雪。若不能问栞和香里的关系，回到和香里交谈之前。",
+      "Yuichi’s reply to Nayuki back in class depends on whether he eats the ice cream. If the sisters question is missing, revisit the talk with Kaori.",
+      "アイスを食べたかどうかで教室に戻った時の名雪への返事が変わる。姉妹のことを聞けなければ香里との会話を見直そう。"
+    ],
+    "options": [
+      [
+        "陪栞吃，回教室后告诉名雪自己吃了。要问姐妹的事，之前得向香里提过栞。",
+        "Join Shiori and tell Nayuki afterward that you ate. The sisters question needs an earlier word with Kaori about Shiori.",
+        "栞と一緒に食べ、教室で名雪に食べたと答える。姉妹のことを聞くには先に香里に栞の話をしておく。"
+      ],
+      [
+        "坚持让她自己吃，看她失望。",
+        "Leave it to her and see her disappointment.",
+        "栞に譲り、残念がる様子を見る。"
+      ]
+    ],
+    "outcome": [
+      "吃不吃都能接着问姐妹的事，前提是先向香里提过栞。否则下一题就是要不要冒雪回家。",
+      "Either ice cream choice leads to the sisters question if you mentioned Shiori to Kaori. Otherwise the next decision is in the snow.",
+      "アイスを食べても食べなくても、香里に栞の話をしてあれば姉妹のことを聞ける。話していなければ次は雪の場面だ。"
+    ]
+  },
+  "seen130+107744": {
+    "title": [
+      "问栞与香里的关系",
+      "Shiori and Kaori",
+      "栞と香里の関係"
+    ],
+    "summary": [
+      "香里的说法让祐一在意。想等到和栞约会，先留档。",
+      "Kaori’s account troubles Yuichi. Save here to set up a date with Shiori.",
+      "香里の話が引っかかる。栞とのデートを目指すならセーブ。"
+    ],
+    "options": [
+      [
+        "向栞求证，明天能选择在外面等她。",
+        "Ask Shiori directly to unlock waiting outside tomorrow.",
+        "栞に確かめると明日外で待つ選択が出る。"
+      ],
+      [
+        "不再追问，跳过明天的等待。",
+        "Drop it and skip tomorrow’s wait.",
+        "触れずにおくと明日の待ち合わせを飛ばす。"
+      ]
+    ],
+    "outcome": [
+      "问清关系才有明天在外面等栞的机会。等过她还要在15日出门去学校，才能赴约。",
+      "Ask about Kaori to get the chance to wait outside tomorrow. After waiting, go to school on the 15th for the date.",
+      "関係を聞くと明日外で栞を待てる。待ったうえで15日に学校へ出かけるとデートにつながる。"
+    ]
+  },
+  "seen130+134856": {
+    "title": [
+      "名雪的便当",
+      "Nayuki’s lunchbox",
+      "名雪のお弁当"
+    ],
+    "summary": [
+      "名雪提起便当。想和栞吃冰淇淋，检查11日的 #25.1、#26.2、#31.2 和12日的 #34.2。",
+      "Nayuki offers to make lunch. For ice cream with Shiori, check #25.1, #26.2 and #31.2 on the 11th and #34.2 on the 12th.",
+      "名雪の弁当の話。栞とアイスを食べるなら11日の #25.1、#26.2、#31.2 と12日の #34.2 を確かめよう。"
+    ],
+    "options": [
+      [
+        "请她准备，顺口担心迟到。",
+        "Accept and tease her about being late.",
+        "頼んで遅刻の心配を口にする。"
+      ],
+      [
+        "谢绝后香里说这很明智，名雪追问她是什么意思。",
+        "Decline. Kaori calls that wise, and Nayuki asks what she means.",
+        "断ると香里が賢明だと言い、名雪がその意味を問い返す。"
+      ]
+    ],
+    "outcome": [
+      "名雪的便当与栞月底的午餐无关。接下来要见亚由，记得绕路买伞。",
+      "Nayuki’s lunch offer is separate from Shiori’s lunches later this month. Detour for an umbrella if you’re looking for Ayu next.",
+      "名雪の弁当は月末の栞の昼食とは別の話。次にあゆに会いたいなら傘を買いに寄る。"
+    ]
+  },
+  "seen130+147994": {
+    "title": [
+      "冒雪回家",
+      "Home in the snow",
+      "雪の帰り道"
+    ],
+    "summary": [
+      "放学时大雪挡住了视线，先存档。想见亚由就买伞。若买完仍没见到她，回到11日陪她找东西，12日绕去商店街再帮一次。",
+      "Heavy snow makes it hard to see after school. Save before buying an umbrella. If Ayu doesn’t appear, help her search on the 11th and detour to the shops to help again on the 12th.",
+      "放課後は大雪で先が見えない。セーブして傘を買いに寄ろう。あゆに会えなければ11日に戻って探し物に付き合い、12日も商店街に寄って手伝おう。"
+    ],
+    "options": [
+      [
+        "直奔家里，错过寻物。想在17日见真琴，14日别选继续陪舞，15日留在家里。",
+        "Run home and skip the search. To see Makoto on the 17th, choose to end the visits to Mai on the 14th if asked and stay home on the 15th.",
+        "直帰して探し物を見送る。17日に真琴に会うなら14日は舞のそばに残る方を選ばず、15日は家で過ごそう。"
+      ],
+      [
+        "绕路买伞，之前连续帮过忙就能再遇亚由。",
+        "Buy an umbrella to meet Ayu if you’ve kept helping.",
+        "傘を買いに寄ると手伝い続けていればあゆと再会する。"
+      ]
+    ],
+    "outcome": [
+      "买伞只是最后一步。若仍然直接看到烟花，先回到11日陪亚由逛店，再于12日绕路帮她。",
+      "The umbrella is the last step. If you still skip to the fireworks, search the shops with Ayu on the 11th and detour to help again on the 12th.",
+      "傘は最後の一手。すぐ花火に進むなら11日にあゆと店を回り、12日も寄り道して手伝う。"
+    ]
+  },
+  "seen130+158864": {
+    "title": [
+      "雪中寻物",
+      "Searching in the snow",
+      "雪の中の探し物"
+    ],
+    "summary": [
+      "雪中先存档。两项都加分。只有问亚由今天还找不找，才保留17日按分数见她的机会和19日的借宿选择。",
+      "Save here in the snow. Both choices score. Only asking Ayu if she’ll keep looking today preserves the score-based meeting on the 17th and the sleepover question on the 19th.",
+      "雪の中でセーブ。どちらも加点されるが、17日の得点分岐と19日の泊まりの両方を残せるのは探し物を尋ねた時だけだ。"
+    ],
+    "options": [
+      [
+        "劝她放弃，亚由加一分，但无法走进亚由线。",
+        "Suggest giving up for one Ayu point, closing her route.",
+        "諦めるよう勧めるとあゆに一点入るが、あゆルートは閉じる。"
+      ],
+      [
+        "问她今天是否还找，亚由加两分，保留借宿选择。",
+        "Ask about searching today for two Ayu points and a chance to discuss her stay.",
+        "今日も探すか聞くとあゆに二点。お泊まりの選択が残る。"
+      ]
+    ],
+    "outcome": [
+      "劝她放弃有1分，却会错过借宿。追问得2分，通常还要在16日晚攒够15分才能在周日见她，借宿则要19分。",
+      "Giving up earns one point but closes the sleepover. Asking earns two. The usual Sunday meeting needs 15 by Saturday night and the sleepover needs 19 in total.",
+      "諦めるよう勧めても1点入るが泊まりの相談は出ない。尋ねると2点。通常は土曜の夜までに15点で日曜に会え、泊まりには計19点が要る。"
+    ]
+  },
+  "seen130+213916": {
+    "title": [
+      "走廊上的烟花",
+      "Fireworks in the hall",
+      "廊下の花火"
+    ],
+    "summary": [
+      "真琴把烟花带进房间。想让15日的反击次数保持为零，Steam 版任选，全年龄纪念版（ME）要选第二项。",
+      "Makoto brings fireworks inside. To keep the retaliation count at zero for the 15th, either reply works on Steam. In the all-ages Memorial Edition (ME), choose the second.",
+      "真琴が部屋に花火を持ち込む。15日まで仕返しを0回に抑えるなら、Steam版ではどちらでもよい。全年齢版メモリアルエディション（ME）では2番目を選ぶ。"
+    ],
+    "options": [
+      [
+        "把麻烦转移到走廊。",
+        "Move the commotion into the hallway.",
+        "騒ぎの舞台が廊下に移る。"
+      ],
+      [
+        "让祐一演一回舍身相救。",
+        "Watch Yuichi attempt a heroic sacrifice.",
+        "祐一が体を張る姿を見る。"
+      ]
+    ],
+    "outcome": [
+      "两种应对都能平安过夜。15日的味噌汤插曲中，Steam 版不计烟花这一次，ME 则把第一项算作一次反击。",
+      "Both mishaps end by morning. For the miso soup scene on the 15th, Steam ignores the fireworks reply. ME counts the first reply as retaliation.",
+      "どちらも朝までに収まる。15日のみそ汁騒動で仕返しの回数を数える際、Steam版では花火の件は数えない。MEでは1番目を選ぶと1回に数える。"
+    ]
+  },
+  "seen140+23484": {
+    "title": [
+      "名雪与野猫",
+      "Nayuki and a stray cat",
+      "名雪と野良猫"
+    ],
+    "summary": [
+      "路边的野猫吸引了名雪。按喜好回应。",
+      "A stray cat catches Nayuki’s eye. Respond as you like.",
+      "道端の猫に気を取られる名雪。好きな方を選ぼう。"
+    ],
+    "options": [
+      [
+        "由她去亲近猫，观察她有多开心。",
+        "Let her approach and see her delight.",
+        "近づくままにして喜ぶ姿を見る。"
+      ],
+      [
+        "出声提醒，抓住名雪的手臂拦住她。",
+        "Warn Nayuki and catch her by the arm before she runs off.",
+        "名雪に注意し、走り出す前に腕をつかんで止める。"
+      ]
+    ],
+    "outcome": [
+      "接下来都能遇到亚由。",
+      "Ayu appears either way.",
+      "どちらでもあゆに会える。"
+    ]
+  },
+  "seen140+47686": {
+    "title": [
+      "热腾腾的鲷鱼烧",
+      "Fresh taiyaki",
+      "焼きたてのたい焼き"
+    ],
+    "summary": [
+      "上学路上的点心是一次补分机会。之后遇到栞或舞要看此前的交谈和夜访。",
+      "A snack before school can top up Ayu’s score. Shiori and Mai still depend on earlier talks and night visits.",
+      "登校中のおやつは加点の機会。栞や舞との場面は以前の会話と夜の訪問次第。"
+    ],
+    "options": [
+      [
+        "趁热吃掉拿2分。即使上周两次都谢绝，这次也能拿满。",
+        "Eat it hot for two points, even if you turned down both offers last week.",
+        "熱いうちに食べて2点。先週二度とも断っていても満点が入る。"
+      ],
+      [
+        "赶时间就谢绝，错过这两分。",
+        "Hurry on and pass up both points.",
+        "急いで断ると二点を逃す。"
+      ]
+    ],
+    "outcome": [
+      "趁热吃加2分，不受上周那份点心影响。明天谈手艺和去商店街还能各拿1分。",
+      "Eat it hot for two points independent of last week’s offer. Tomorrow’s cooking talk and shopping district can each add one more.",
+      "先週とは別に、熱いうちに食べると2点。明日の料理の話と商店街でさらに各1点入る。"
+    ]
+  },
+  "seen140+81280": {
+    "title": [
+      "在外面等栞",
+      "Waiting outside for Shiori",
+      "栞を待つ時間"
+    ],
+    "summary": [
+      "问过香里的事后才能在这里等栞。想约她，在回楼前留档。",
+      "Asking Shiori about Kaori made this wait possible. Save before going inside to arrange a date.",
+      "栞に香里のことを聞いて開いた待ち時間。デートを目指すなら校舎に戻る前にセーブ。"
+    ],
+    "options": [
+      [
+        "留在风里等，还要把假日留给栞。",
+        "Wait in the wind and keep the holiday free for Shiori.",
+        "風の中で待ち、休日も栞のために空けよう。"
+      ],
+      [
+        "回到楼内，失去这次约会的机会。",
+        "Go inside and miss the chance to arrange the date.",
+        "校舎に戻るとデートの機会を逃す。"
+      ]
+    ],
+    "outcome": [
+      "回楼里就算假日去学校也约不到栞。留在外面等，再把15日的目的地选成学校。",
+      "Go back inside and even visiting school on the holiday won’t secure the date. Wait outside and head to school on the 15th.",
+      "中へ戻ると休日に学校へ行っても栞とデートできない。外で待ち、15日は学校を選ぶ。"
+    ]
+  },
+  "seen140+111786": {
+    "title": [
+      "要去教职员办公室替舞解围吗",
+      "Should Yuichi step in for Mai?",
+      "舞をかばいに行くか"
+    ],
+    "summary": [
+      "祐一想象舞为了佐祐理默默挨训。要去教职员办公室吗？",
+      "Yuichi imagines Mai silently taking the blame for Sayuri. Head for the staff room?",
+      "佐祐理のために黙って叱られる舞の姿が祐一の頭に浮かぶ。職員室へ行くか。"
+    ],
+    "options": [
+      [
+        "伸手要开门，正碰上舞出来，便向她问起情况。",
+        "Reach for the door just as Mai comes out and ask her what happened.",
+        "扉に手を伸ばしたところで舞が出てきて、本人に事情を聞く。"
+      ],
+      [
+        "留下等待，听祐一压着火气的心声。",
+        "Wait and hear Yuichi struggle with his anger.",
+        "その場に残り、怒りをこらえる祐一の胸中を聞く。"
+      ]
+    ],
+    "outcome": [
+      "不管是否出面，今晚都能决定要不要继续陪舞。",
+      "Whether you try to intervene or hold back, tonight you decide whether to stay with Mai.",
+      "かばいに行っても思いとどまっても、今夜は舞のそばにいるかを決められる。"
+    ]
+  },
+  "seen140+134176": {
+    "title": [
+      "放学后的饥饿",
+      "Hungry after school",
+      "放課後の空腹"
+    ],
+    "summary": [
+      "放学后名雪饿了。今晚能否选择继续陪舞取决于之前有没有夜访学校。",
+      "Nayuki is hungry after school. The earlier night visit determines whether you get to decide to stay with Mai tonight.",
+      "放課後、名雪がお腹をすかせている。今夜、舞のそばにいるかを選べるのは以前夜に学校へ戻った場合だ。"
+    ],
+    "options": [
+      [
+        "停下来让名雪吃草莓圣代。想看她再来一份，先别结账。",
+        "Stop for Nayuki to have a strawberry sundae. Keep the bill open for a second helping.",
+        "寄り道して名雪が苺サンデーを食べる。おかわりを見るならまだ会計をしない。"
+      ],
+      [
+        "忍到回家，略过甜点插曲。",
+        "Wait until home and skip dessert.",
+        "帰宅まで我慢してデザートの一幕を飛ばす。"
+      ]
+    ],
+    "outcome": [
+      "想看名雪再点一份圣代，先去吃再叫店员。跳过甜点也不会错过已开启的夜访。",
+      "For Nayuki’s second sundae, go for dessert and call the server. Skipping dessert won’t cancel an available meeting with Mai.",
+      "名雪のサンデーのお代わりを見るなら食べに行って店員を呼ぶ。甘い物を我慢しても舞との夜の予定は変わらない。"
+    ]
+  },
+  "seen140+139206": {
+    "title": [
+      "名雪再来一碗",
+      "One more bowl for Nayuki",
+      "名雪のおかわり"
+    ],
+    "summary": [
+      "名雪还想再吃。想比较两种反应就在这里留档。",
+      "Nayuki wants another helping. Save to compare both reactions.",
+      "名雪はもう一つ食べたがっている。反応を比べるならセーブ。"
+    ],
+    "options": [
+      [
+        "拿起账单，准备结账。",
+        "Pick up the check to leave.",
+        "伝票を取ってレジへ向かう。"
+      ],
+      [
+        "再叫店员，看看名雪还能吃多少。想比较提前结账的反应，就在点单前存档。",
+        "Call the server back to test Nayuki’s appetite. Save before ordering to compare paying early.",
+        "もう一度店員を呼んで名雪の食欲を見届ける。早めに会計する場合と比べるなら注文前にセーブする。"
+      ]
+    ],
+    "outcome": [
+      "两种回答都能赶上晚上的安排。",
+      "Either answer leaves the evening plans intact.",
+      "どちらでも夜の予定に間に合う。"
+    ]
+  },
+  "seen140+171428": {
+    "title": [
+      "是否继续陪舞",
+      "Staying by Mai’s side",
+      "舞のそばに"
+    ],
+    "summary": [
+      "祐一问舞能不能赢，听完回答，心里有了决定。先存档，选择陪舞会优先于亚由的分数。",
+      "Yuichi asks Mai if she can win. After hearing her answer, he makes up his own mind. Save first. Staying with Mai takes priority over Ayu’s points.",
+      "勝てるかと舞に尋ねた祐一は、答えを聞いて心を決める。舞を選ぶとあゆの得点より優先されるので先にセーブ。"
+    ],
+    "options": [
+      [
+        "暗自决定继续陪舞。周末和1月18日都跟舞走。",
+        "Decide quietly to stay with Mai. Follow her path over the weekend and on January 18.",
+        "心の中で舞のそばにいると決める。週末も1月18日も舞の話に進む。"
+      ],
+      [
+        "告诉舞以后不再来，留下其他去向。",
+        "Tell Mai you won’t be back, leaving other paths open.",
+        "もう来ないと舞に告げ、他の道を残す。"
+      ]
+    ],
+    "outcome": [
+      "决定陪舞后，周日即使见了亚由也会回到舞线。想转真琴，选不再来，15日留在家里，并确认没在雪中追问寻物。",
+      "Choose to stay and you return to Mai even after seeing Ayu on Sunday. For Makoto, end the visits, stay home on the 15th and make sure you skipped the search question in the snow.",
+      "そばにいると決めると日曜にあゆに会っても舞の話に戻る。真琴ならもう来ないと告げ、15日は家で過ごす。雪の中で探し物を尋ねていないことも確かめよう。"
+    ]
+  },
+  "seen140+183112": {
+    "title": [
+      "夜里的房间布置",
+      "Rearranging the room",
+      "夜の模様替え"
+    ],
+    "summary": [
+      "衣柜里露出一截布，真琴就藏在里面。想继续忍让，先确认10日接下魔芋、11日放过她、12日装睡。",
+      "Fabric sticks out of the closet where Makoto is hiding. To keep letting her off, check that you took the hit on the 10th, let her off on the 11th and played asleep on the 12th.",
+      "真琴が隠れた押し入れから布がはみ出している。仕返しを控えるなら10日にコンニャクを受け、11日に見逃し、12日に寝たふりをしたか確認。"
+    ],
+    "options": [
+      [
+        "挪动书架，重新布置。",
+        "Move the bookcase to change the layout.",
+        "本棚を動かして模様替えする。"
+      ],
+      [
+        "维持原样。若之前有过反击，明晚祐一担心的事又会不同。",
+        "Leave things as they are. If you retaliated on an earlier night, Yuichi’s worries tomorrow evening will differ again.",
+        "そのままにする。以前に仕返しをしていた場合、明晩の祐一の心配事がまた変わる。"
+      ]
+    ],
+    "outcome": [
+      "明晚的味噌汤插曲会回看这几夜。要看从没反击的反应，10日接下魔芋，11日放过她，12日装睡，今晚也别动书架。",
+      "Tomorrow’s miso soup prank calls back to earlier nights. For the version without retaliation, take the hit on the 10th, let her off on the 11th, stay in bed on the 12th and leave the shelf alone tonight.",
+      "明晩のみそ汁騒動には今までの夜の対応が響く。仕返しをしない場合は10日にコンニャクを受け、11日に見逃し、12日に寝たふりをし、今夜は本棚を動かさない。"
+    ]
+  },
+  "seen140+206818": {
+    "title": [
+      "亚由的手艺",
+      "Ayu’s cooking",
+      "あゆの手料理"
+    ],
+    "summary": [
+      "想走亚由线，在谈手艺前留档。16日结束前要有17分。今天这里和商店街各能加1分，昨天吃热鲷鱼烧能加2分。",
+      "Save before the cooking question for Ayu. Aim for 17 points by the end of the 16th. You can gain 1 here and 1 in town. Yesterday’s hot taiyaki was worth 2.",
+      "あゆルートを狙うなら料理の話の前にセーブ。16日までに17点を目指そう。今日はここで1点、商店街で1点。昨日の焼きたてのたい焼きは2点。"
+    ],
+    "options": [
+      [
+        "让她试试，拿1分。若昨天等过栞，假日去学校也有补分机会。",
+        "Give her a chance for one point. If you waited for Shiori yesterday, school on the holiday also sets up a point.",
+        "機会を与えて1点。昨日栞を待ったなら休日に学校へ行っても後で加点を狙える。"
+      ],
+      [
+        "心里认定没可能，嘴上却说得亚由一头雾水。没有加分。",
+        "Rule it out privately. Your cryptic remark leaves Ayu puzzled. No points gained.",
+        "心の中ではあり得ないと決めつけ、意味深な一言であゆを戸惑わせる。加点なし。"
+      ]
+    ],
+    "outcome": [
+      "给她机会得1分。若已在外面等过栞，也可把商店街那1分留到明天约会时拿。",
+      "Give her a chance for one point. If you waited outside for Shiori, tomorrow’s date can replace the point from visiting the shops.",
+      "機会を与えると1点。外で栞を待っていれば、商店街の1点は明日のデートでも補える。"
+    ]
+  },
+  "seen140+220496": {
+    "title": [
+      "假日的安排",
+      "A day off",
+      "休日の予定"
+    ],
+    "summary": [
+      "假日电视没什么好看。想去学校找栞或去商店街补分，在此存档。",
+      "Little is on TV. Save here for Shiori at school or an extra point in town.",
+      "休日のテレビは退屈。学校の栞か商店街の加点を狙うならセーブ。"
+    ],
+    "options": [
+      [
+        "穿上外套，还能选目的地。",
+        "Grab a coat and choose where to go.",
+        "上着を着て行き先を選ぶ。"
+      ],
+      [
+        "留在家里，两处都不去。",
+        "Stay home and skip both outings.",
+        "家に残り、どちらにも行かない。"
+      ]
+    ],
+    "outcome": [
+      "出门才能选商店街或学校。留在家里会同时错过商店街的1分和栞的约会。",
+      "Go out to choose between the shops and school. Staying home skips both the shopping point and Shiori’s date.",
+      "外出すると商店街か学校を選べる。家にいると商店街の1点も栞とのデートも逃す。"
+    ]
+  },
+  "seen140+221824": {
+    "title": [
+      "假日的去处",
+      "A holiday walk",
+      "休日の行き先"
+    ],
+    "summary": [
+      "假日只能选一个方向。要约栞，还得昨天在外面等过她。",
+      "Choose one outing. A date with Shiori also requires waiting outside yesterday.",
+      "休日の行き先は一つ。栞とのデートには昨日外で待つことも必要。"
+    ],
+    "options": [
+      [
+        "去商店街遇见亚由，加一分。",
+        "Meet Ayu in town for one point.",
+        "商店街であゆに会うと一点。"
+      ],
+      [
+        "去学校。若昨天等过栞，明天约会时两种回答都给亚由加1分。",
+        "Go to school. If you waited for Shiori yesterday, either reply on tomorrow’s date gives Ayu one point.",
+        "学校へ行く。昨日栞を待っていれば、明日のデートでどちらを選んでもあゆに1点。"
+      ]
+    ],
+    "outcome": [
+      "商店街当场加1分。若昨天在外面等过栞，去学校可在明天约会时拿到同样的1分，两者不能兼得。",
+      "The shops give one point now. If you waited outside for Shiori yesterday, school yields the same point on tomorrow’s date. You can’t collect both.",
+      "商店街ならその場で1点。昨日外で栞を待ったなら学校を選ぶと明日のデートで同じ1点が入る。両方は取れない。"
+    ]
+  },
+  "seen140+277410": {
+    "title": [
+      "舞和牛肉饭",
+      "Mai and a beef bowl",
+      "舞と牛丼"
+    ],
+    "summary": [
+      "决定陪舞才有这段夜宵插曲。牛肉饭的去留不影响舞线。",
+      "This late snack follows the decision to stay with Mai. Either choice keeps you on her path.",
+      "舞のそばにいると決めると夜食の場面がある。牛丼を持って逃げても置いていっても舞の話は続く。"
+    ],
+    "options": [
+      [
+        "顾不上牛肉饭，听身后的响动。",
+        "Leave the food and hear the commotion behind you.",
+        "牛丼を置いて背後の物音を聞く。"
+      ],
+      [
+        "抱着牛肉饭冲上楼，下楼时跳过最后几级台阶，失手摔了牛肉饭，只好丢下。",
+        "Run upstairs with the bowls, then drop them jumping down the last steps and leave them behind.",
+        "牛丼を抱えて駆け上がるが、下りで最後の数段を飛び降りた拍子に落とし、そのまま置いていく。"
+      ]
+    ],
+    "outcome": [
+      "一开始就丢下牛肉饭反倒能保住一份。两边明天都会遇到体育老师和野狗。",
+      "Leaving the bowls behind from the start saves one serving. Either way, tomorrow brings the gym teacher and the stray dog.",
+      "最初から置いていくと一つだけ無事に残る。どちらでも明日は体育教師と野犬に出会う。"
+    ]
+  },
+  "seen140+324570": {
+    "title": [
+      "真琴带来的食物",
+      "Makoto’s snack",
+      "真琴の差し入れ"
+    ],
+    "summary": [
+      "真琴拿来一袋面。想看明早她的反应，就选吃掉，留意叫醒名雪之前的动静。",
+      "Makoto brings a packet of noodles. Choose to eat them for an extra reaction before you wake Nayuki tomorrow.",
+      "真琴が中華そばを持ってくる。食べる方を選ぶと翌朝名雪を起こす前に真琴の反応が一つ増える。"
+    ],
+    "options": [
+      [
+        "把面炒好，和真琴一起吃。明早吃早饭前，留意真琴在走廊里的反应。",
+        "Cook the noodles and share them with Makoto. Watch for her reaction in the hall before breakfast tomorrow.",
+        "焼きそばを作って真琴と食べる。翌朝、朝食前の廊下での真琴の反応に注目。"
+      ],
+      [
+        "叫真琴把面放回冰箱。",
+        "Tell Makoto to put the noodles back in the fridge.",
+        "真琴に麺を冷蔵庫に戻すよう言う。"
+      ]
+    ],
+    "outcome": [
+      "一起吃炒面，明早在走廊里会和真琴聊几句烧心的事。拒绝也能选胡椒或草莓酱。",
+      "Share the yakisoba for a brief chat about heartburn with Makoto in the hall before breakfast. Decline and you can still choose pepper or jam.",
+      "一緒に焼きそばを食べると、翌朝は朝食前に廊下で真琴と胸焼けの話をする。断っても胡椒とジャムは選べる。"
+    ]
+  },
+  "seen160+10176": {
+    "title": [
+      "叫醒名雪的作战",
+      "Operation Wake Nayuki",
+      "名雪を起こす作戦"
+    ],
+    "summary": [
+      "叫醒名雪后，先看是否决定陪舞，再看是否等过栞并在假日去学校。",
+      "Once Nayuki is up, your decision to stay with Mai takes priority. Otherwise, check whether you waited for Shiori and visited school on the holiday.",
+      "名雪を起こした後は舞のそばにいるという決断が優先。次に栞を待ち、休日に学校へ行ったかで分かれる。"
+    ],
+    "options": [
+      [
+        "拿胡椒瓶逗她打喷嚏。",
+        "Bring out the pepper to provoke a sneeze.",
+        "こしょうでくしゃみを誘う。"
+      ],
+      [
+        "用草莓酱吐司引她起床。",
+        "Tempt her awake with strawberry toast.",
+        "いちごジャムのトーストで起こす。"
+      ]
+    ],
+    "outcome": [
+      "怎么叫醒名雪都不影响今天陪谁。先看是否决定陪舞，再看是否在外面等过栞并在假日去了学校。",
+      "The wake-up trick doesn’t set the day’s plans. Check the decision to stay with Mai first, then whether you waited outside for Shiori and went to school on the holiday.",
+      "起こし方で今日の相手は変わらない。まず舞のそばにいると決めたか、次に栞を外で待って休日に学校へ行ったかを確かめる。"
+    ]
+  },
+  "seen160+41300": {
+    "title": [
+      "体育老师与野狗",
+      "The gym teacher and the stray",
+      "体育教師と野良犬"
+    ],
+    "summary": [
+      "野狗出现时，舞不见了。想看两边的情形先存档。",
+      "Mai is gone when the stray dog appears. Save to see both perspectives.",
+      "野犬が現れた時には舞の姿がない。両方の様子を見るならセーブ。"
+    ],
+    "options": [
+      [
+        "留下看老师如何应对。",
+        "Watch the teacher handle the dog.",
+        "先生と犬の勝負を見届ける。"
+      ],
+      [
+        "舞突然没了声响。离开佐祐理去找她，发现她蹲在灌木丛里。",
+        "Mai has gone quiet. Leave Sayuri to look for her and find her crouching in the shrubs.",
+        "舞が静かになったので佐祐理のそばを離れて捜すと、植え込みにしゃがんでいる。"
+      ]
+    ],
+    "outcome": [
+      "接下来都能安排周六午饭。",
+      "Both paths lead to Saturday lunch plans.",
+      "どちらでも土曜の昼食の話に進む。"
+    ]
+  },
+  "seen160+85256": {
+    "title": [
+      "和栞约会的去处",
+      "Where to go with Shiori",
+      "栞との行き先"
+    ],
+    "summary": [
+      "今天两人都会去商店街。决定由谁挑地方前存档，比较19日的开场对话。",
+      "You’ll visit the shopping district together either way. Save before deciding who picks the destination to compare the opening conversation on the 19th.",
+      "今日はどちらでも二人で商店街へ行く。19日の会話を比べるなら、誰が行き先を決めるか選ぶ前にセーブ。"
+    ],
+    "options": [
+      [
+        "去商店街，亚由加1分。若再约栞，19日还会提到这里。",
+        "Head to the shops for one Ayu point. Make another date and the shops come up again on the 19th.",
+        "商店街へ行くとあゆに1点。次の約束をすれば19日にまた話題になる。"
+      ],
+      [
+        "让栞挑，她也选商店街，还说下次给祐一带路。亚由加1分。",
+        "Let Shiori choose. She picks the shops too and offers to guide Yuichi next time. Gain one Ayu point.",
+        "栞に任せても商店街へ。次は案内すると言ってくれる。あゆに1点。"
+      ]
+    ],
+    "outcome": [
+      "两边都给亚由加1分，也都能再约栞。约好后，19日去公园前会提到商店街或栞说过要带路的事。",
+      "Both choices add one Ayu point and let you make another date. On the 19th, the talk before the park recalls either the shops or Shiori’s offer to guide you.",
+      "どちらもあゆに1点入り、栞と次の約束ができる。約束すると19日に公園へ行く前に、商店街か栞が案内すると言った話が出る。"
+    ]
+  },
+  "seen160+116530": {
+    "title": [
+      "与栞的下次约定",
+      "The next date with Shiori",
+      "栞との次の約束"
+    ],
+    "summary": [
+      "约好再见前存档。两种回答都会遇到17日亚由的提问，也都错过商店街的真琴。想见真琴，回到15日别去学校，再检查雪中寻物和分数。",
+      "Save before the promise. Either answer brings Ayu’s question on the 17th and skips Makoto in town. For Makoto, go back to the 15th, avoid school and check the search in the snow and your score.",
+      "約束の前にセーブ。どちらでも17日はあゆの質問に進み、商店街の真琴には会えない。真琴に会うなら15日に戻って学校へ行かず、雪の日に探し物を尋ねたかと得点を確認しよう。"
+    ],
+    "options": [
+      [
+        "约好再见，十八日继续栞的故事。",
+        "Make the date to continue with Shiori on the 18th.",
+        "約束すると十八日に栞の話が続く。"
+      ],
+      [
+        "让她先休养，十八日回到共通剧情，十九日有名雪的购物邀请。",
+        "Prioritize her rest and rejoin the common story on the 18th. Nayuki invites you shopping on the 19th.",
+        "休養を優先すると十八日に共通の話へ戻り、十九日に名雪に買い物に誘われる。"
+      ]
+    ],
+    "outcome": [
+      "无论分数如何，两种回答明天都能见到亚由。",
+      "Both answers lead to Ayu tomorrow regardless of score.",
+      "点数に関係なく、どちらの答えでも明日はあゆに会える。"
+    ]
+  },
+  "seen160+134504": {
+    "title": [
+      "周六午饭的去处",
+      "Saturday lunch plans",
+      "土曜の昼食"
+    ],
+    "summary": [
+      "祐一已决定陪舞。两边都会在家和真琴说话，午饭在哪吃决定下午出门时有没有额外选择。",
+      "Yuichi has chosen to stay with Mai. He talks to Makoto at home either way. Lunch determines whether he gets an extra choice on an afternoon outing.",
+      "舞のそばにいると決めた祐一。どちらでも家で真琴と話すが、昼食の場所で午後の外出中に選択が増えるかどうかが決まる。"
+    ],
+    "options": [
+      [
+        "去老地方吃午饭，下一题是在夜里的学校见舞。",
+        "Eat at the usual spot. The next choice is with Mai at school that night.",
+        "いつもの場所で食べると、次の選択は夜の校舎で舞と会う場面になる。"
+      ],
+      [
+        "回家吃午饭。下午三点过后另一次出门时真琴会跟来，选 #79.2 就能并肩走。",
+        "Eat at home. Makoto follows on a separate outing after 3 p.m. Take #79.2 to walk side by side.",
+        "家で昼食をとる。午後3時過ぎに改めて出かけると真琴がついてくる。#79.2 で並んで歩ける。"
+      ]
+    ],
+    "outcome": [
+      "两边都在家和真琴说话，晚上去学校见舞。只有回家吃午饭才会多出真琴跟来时的选择。",
+      "Both paths include talking to Makoto at home and seeing Mai at school that night. Only lunch at home adds the choice when Makoto follows you.",
+      "どちらでも家で真琴と話し、夜は学校で舞に会う。真琴がついてきて選択が出るのは家で昼食をとった時だけ。"
+    ]
+  },
+  "seen160+165324": {
+    "title": [
+      "与真琴并肩走",
+      "Walking beside Makoto",
+      "真琴と並ぶ帰り道"
+    ],
+    "summary": [
+      "真琴跟在身后。若没选继续陪舞，只有在雪中追问过寻物且亚由至少有15分，才会跳过明天在商店街观察真琴的选择。",
+      "Makoto trails behind. Unless you chose to stay with Mai, skipping tomorrow’s vigil requires asking about the search in the snow and at least 15 Ayu points.",
+      "後をつける真琴。舞のそばにいると決めていない場合、雪の日に探し物を尋ねてあゆの得点が15点以上なら明日の見守りを飛ばす。"
+    ],
+    "options": [
+      [
+        "径自回去，看真琴跟上来。",
+        "Walk on and watch Makoto follow.",
+        "先に帰り、真琴がついてくる様子を見る。"
+      ],
+      [
+        "叫她并肩走，边走边聊。",
+        "Invite her alongside for a chat.",
+        "隣に呼んで話しながら歩く。"
+      ]
+    ],
+    "outcome": [
+      "真琴跟来不代表已进真琴线。若决定陪舞，今晚会去学校见她。否则看雪中是否追问寻物和亚由的分数。",
+      "Makoto following you doesn’t lock in her route. If you chose to stay with Mai, you visit her at school tonight. Otherwise check the search question in the snow and Ayu’s points.",
+      "真琴がついてきても真琴ルート確定ではない。舞のそばにいると決めていれば今夜学校で舞と会い、そうでなければ雪の日の質問とあゆの得点で分かれる。"
+    ]
+  },
+  "seen160+192752": {
+    "title": [
+      "在夜晚的学校向舞道别",
+      "Saying goodnight to Mai at school",
+      "夜の校舎で舞と別れる前に"
+    ],
+    "summary": [
+      "舞鲜有表情。这里不用调整亚由的分数。",
+      "Mai rarely shows emotion. No need to adjust Ayu’s score here.",
+      "表情をあまり変えない舞。ここであゆの点数を調整する必要はない。"
+    ],
+    "options": [
+      [
+        "祐一想伸手试探，还没碰到就被制止。",
+        "Yuichi reaches out but is stopped before making contact.",
+        "祐一が手を伸ばすが、触れる前に止められる。"
+      ],
+      [
+        "打消念头，独自回家。",
+        "Drop the idea and go home alone.",
+        "思いとどまり、一人で帰る。"
+      ]
+    ],
+    "outcome": [
+      "明天仍能见到亚由。",
+      "You can still meet Ayu tomorrow.",
+      "明日もあゆに会える。"
+    ]
+  },
+  "seen160+210736": {
+    "title": [
+      "亚由问起今天的计划",
+      "Ayu asks about the day",
+      "あゆに聞かれた予定"
+    ],
+    "summary": [
+      "周日最多加2分。16日结束时至少要有17分，才能凑够借宿的19分。若分数不够，回看14日的鲷鱼烧和15日的手艺、商店街。决定陪舞或与栞约好再见时，优先走她们的路线。",
+      "Sunday adds at most 2 points. You need at least 17 by the end of the 16th to reach 19 for Ayu’s stay. Short? Check the taiyaki on the 14th, then cooking and the shopping district on the 15th. Choosing to stay with Mai or making another date with Shiori takes priority.",
+      "日曜の加点は最大2点。お泊まりに必要な19点に届くには16日までに17点以上。足りなければ14日のたい焼きと15日の料理、商店街を確認。舞のそばにいる決意や栞との次の約束が優先。"
+    ],
+    "options": [
+      [
+        "拿盆景搪塞，还能改口约她。",
+        "Invent a bonsai project and get another chance to invite her.",
+        "盆栽を口実にすると後で誘い直せる。"
+      ],
+      [
+        "坦白有空，约好看电影。出门后亚由加2分，满足借宿的周日条件。",
+        "Admit you’re free and make movie plans. The outing earns two Ayu points and meets the Sunday condition for her stay.",
+        "暇だと打ち明けて映画の予定を立てる。外出後にあゆに2点入り、泊まりに必要な日曜の条件も満たす。"
+      ]
+    ],
+    "outcome": [
+      "坦白有空就不用再选。用盆景搪塞后也能改口邀请。两边都是出门后加2分，借宿要周日一起出门且总分满19分。",
+      "Admit you’re free to skip the second choice, or invite her after the bonsai excuse. Both earn two points after the outing. Her stay requires the Sunday outing and 19 points.",
+      "暇だと言えば次の選択はない。盆栽を口実にしても次で誘える。どちらも外出後に2点。泊まりには日曜の外出と合計19点が必要だ。"
+    ]
+  },
+  "seen160+213314": {
+    "title": [
+      "陪亚由玩",
+      "An afternoon with Ayu",
+      "あゆとの遊び"
+    ],
+    "summary": [
+      "早上亚由信了盆景的说法。这是约她下午去看电影的最后机会。",
+      "Ayu believed the bonsai story. This morning is your last chance to invite her to the afternoon movie.",
+      "朝、盆栽の話を信じたあゆ。午後の映画に誘えるのはここが最後だ。"
+    ],
+    "options": [
+      [
+        "主动约她玩，补回两分和周日条件。",
+        "Invite her out to recover both points and the Sunday condition.",
+        "遊びに誘うと二点と日曜の条件を取り戻せる。"
+      ],
+      [
+        "不再邀请，之后即使分够也进不了亚由线。",
+        "Pass up the outing. Even enough points won’t open Ayu’s route.",
+        "誘わないと点が足りてもあゆルートに進めない。"
+      ]
+    ],
+    "outcome": [
+      "改口邀请等同于上一题直接答应，补2分。若仍不约，分数再高也不能靠赞成借宿转入亚由线。",
+      "Inviting her now earns the same two points as agreeing up front. Decline again and backing the sleepover won’t open Ayu’s route at any score.",
+      "今誘えば最初から応じた場合と同じ2点。誘わないと何点あっても泊まりに賛成するだけではあゆルートに入れない。"
+    ]
+  },
+  "seen160+286570": {
+    "title": [
+      "向舞提议换地方",
+      "A change of scenery for Mai",
+      "舞を別の場所に誘う"
+    ],
+    "summary": [
+      "夜里又见到舞。14日的决定已经定下了明天的去向。",
+      "Yuichi sees Mai again tonight. His decision on the 14th already sets tomorrow’s plans.",
+      "夜に再び舞と会う。明日の予定は14日の決断で決まっている。"
+    ],
+    "options": [
+      [
+        "提议换个地方，舞却让祐一自己去。",
+        "Suggest going elsewhere. Mai tells Yuichi to go alone.",
+        "場所を変えようと提案すると、舞に一人で行くよう言われる。"
+      ],
+      [
+        "惦记功课，独自离开。",
+        "Head home alone with homework in mind.",
+        "勉強を気にして一人で帰る。"
+      ]
+    ],
+    "outcome": [
+      "两边祐一都独自离校，14日的决定仍然有效。想收到名雪的购物邀请，回到 #67 重选。",
+      "Yuichi leaves school alone either way. The decision on the 14th still stands. For Nayuki’s shopping invitation, go back to #67.",
+      "どちらでも祐一は一人で学校を出る。14日の決断は変わらない。名雪に買い物に誘われるには #67 から選び直そう。"
+    ]
+  },
+  "seen166+37308": {
+    "title": [
+      "商店街里的真琴",
+      "Makoto in the shopping district",
+      "商店街の真琴"
+    ],
+    "summary": [
+      "见到真琴先存档。想改见亚由，核对11日 #29.1、12日 #39.1 和 #42.1、13日 #58.2 和 #59.2。从最早漏选处重来。这条路到16日晚须有15分，想进亚由线至少要17分。",
+      "Save here. For Ayu, check #29.1 on the 11th, #39.1 and #42.1 on the 12th, then #58.2 and #59.2 on the 13th. Replay from the first missed step. On this path you need 15 by the 16th to meet her and at least 17 for her route.",
+      "真琴を見つけたらセーブ。あゆに会うなら11日の #29.1、12日の #39.1 と #42.1、13日の #58.2 と #59.2 を確かめ、最初に逃した所からやり直す。この道では16日までに15点、あゆルートには17点以上が必要。"
+    ],
+    "options": [
+      [
+        "放心离开，回到名雪的购物邀请。",
+        "Leave reassured and return to Nayuki’s shopping invitation.",
+        "安心して立ち去ると名雪の買い物の誘いへ戻る。"
+      ],
+      [
+        "留下观察，进入真琴线，无需先通关名雪。有名雪通关记录，明早会多一个选择。",
+        "Stay to watch and enter Makoto’s route even without a Nayuki clear. A prior clear adds a choice at breakfast tomorrow.",
+        "見守ると名雪のクリア歴がなくても真琴ルートへ。名雪クリア済みなら翌朝の食卓で選択が一つ増える。"
+      ]
+    ],
+    "outcome": [
+      "留下观察就进入真琴线。名雪通关记录只增加早餐时的想象，直接到取名也没走错。离开则能收到购物邀请。",
+      "Stay to start Makoto’s route. A Nayuki clear adds the breakfast daydream, so going straight to naming the cat is fine. Leave for the shopping invitation.",
+      "見守ると真琴ルートへ。名雪クリアで朝食の想像が増えるだけなので、猫の命名に直行しても大丈夫。立ち去ると買い物に誘われる。"
+    ]
+  },
+  "seen166+86984": {
+    "title": [
+      "早餐时的想象",
+      "A breakfast daydream",
+      "朝食の空想"
+    ],
+    "summary": [
+      "早餐时都会提到小心别让名雪发现小猫。通关名雪后，才多出要不要想象这件事的选择。",
+      "The warning about Nayuki finding the kitten always comes up at breakfast. A Nayuki clear adds the choice to imagine it.",
+      "朝食で名雪に子猫を見つけられないようにという話は必ず出る。名雪クリア後は想像するかどうかを選べる。"
+    ],
+    "options": [
+      [
+        "想象名雪遇到小猫的样子，再选一个猫名。想比较三个名字，取名前存档。",
+        "Picture Nayuki meeting the kitten, then pick a name. Save before naming to compare all three.",
+        "名雪が子猫に会うところを想像してから名前を一つ選ぶ。三つとも試すなら命名の前にセーブ。"
+      ],
+      [
+        "略过想象，和没有名雪通关记录时一样接着取名。",
+        "Skip the daydream and go on to naming, just as on a run without a Nayuki clear.",
+        "想像せずに進むと名雪未クリア時と同じく命名に移る。"
+      ]
+    ],
+    "outcome": [
+      "想象名雪遇到小猫后就回到取名。若上次跳过这里，通关名雪后从新游戏确认，旧档是否生效尚未验证。",
+      "The daydream rejoins at the cat’s name. If you missed it, check in a new game after clearing Nayuki. Reloading an older save is unverified.",
+      "名雪と猫の想像の後は命名に戻る。見逃したら名雪クリア後に最初から確認する。クリア前のセーブで反映されるかは未確認だ。"
+    ]
+  },
+  "seen166+94086": {
+    "title": [
+      "给猫取名",
+      "Naming the cat",
+      "猫の名前"
+    ],
+    "summary": [
+      "直接到取名也能继续真琴线。想补早餐时的想象选项，先通关名雪。浴室门前的选择则要在12日拿换洗衣物。",
+      "Going straight to naming still keeps Makoto’s route open. Clear Nayuki for the breakfast daydream choice. Take clothes on the 12th for the choice at the bathroom door.",
+      "命名に直行しても真琴の話は続く。朝食で想像する選択を出すには名雪をクリアする。風呂場の前の選択には12日に着替えを取っておく。"
+    ],
+    "options": [
+      [
+        "试试给猫套上伊藤这个姓。",
+        "Try giving the kitten the name Ito.",
+        "猫に伊藤という名を当ててみる。"
+      ],
+      [
+        "把猫字塞进姓和名里。",
+        "Work a cat pun into both names.",
+        "姓にも名にも猫を入れる。"
+      ],
+      [
+        "取个听起来像别人家宠物的名字。",
+        "Make it sound like someone else’s pet.",
+        "よその飼い猫のような名前をつける。"
+      ]
+    ],
+    "outcome": [
+      "取什么名字都会发现真琴在洗澡。若门前没有选择，回到12日拿换洗衣物。",
+      "Whatever the name, Yuichi discovers Makoto is in the bath. If there’s no choice at the door, take clothes on the 12th.",
+      "どの名前でも真琴が入浴中だと分かる。扉の前で選択が出なければ12日に戻って着替えを取ろう。"
+    ]
+  },
+  "seen166+129518": {
+    "title": [
+      "浴室门口",
+      "At the bathroom door",
+      "浴室の前"
+    ],
+    "summary": [
+      "浴室门关着，真琴正在里面洗澡。12日拿过换洗衣物才有选择。先存档比较两种反应。",
+      "The bathroom door is closed and Makoto is inside. Taking clothes on the 12th adds this choice. Save to compare the reactions.",
+      "閉まった扉の向こうでは真琴が入浴中。12日に着替えを取った時だけ選択が出る。反応を比べるならセーブ。"
+    ],
+    "options": [
+      [
+        "打开浴室门看里面的反应。",
+        "Open the bathroom door to see the reaction.",
+        "風呂の戸を開けて反応を見る。"
+      ],
+      [
+        "先回房打发时间，打算等会儿再来。",
+        "Go back to your room to kill time and try again later.",
+        "いったん自室で時間をつぶし、後で出直すつもりで引き返す。"
+      ]
+    ],
+    "outcome": [
+      "选择进去还是回房，会改变稍后真琴来祐一房间时的反应。两边都能反击。",
+      "Going in or turning back changes Makoto’s reaction when she visits Yuichi’s room later. You can still retaliate either way.",
+      "入るか引き返すかで、後で祐一の部屋に来た真琴の反応が変わる。どちらでも反撃の機会はある。"
+    ]
+  },
+  "seen166+152180": {
+    "title": [
+      "反击真琴的机会",
+      "A chance to get back at Makoto",
+      "真琴への反撃"
+    ],
+    "summary": [
+      "不知哪里传来吱呀声。想比较祐一怎么迎接真琴，先存档。",
+      "Something creaks. Save to compare how Yuichi greets Makoto.",
+      "どこかできしむ音がする。祐一が真琴をどう迎えるか比べるならセーブ。"
+    ],
+    "options": [
+      [
+        "起身等门开，抢先出声。",
+        "Get up and call out as the door opens.",
+        "起きて待ち、戸が開くと先に声を出す。"
+      ],
+      [
+        "留在床上等真琴喊人。",
+        "Stay in bed and wait for Makoto’s call.",
+        "寝たまま真琴の呼び声を待つ。"
+      ]
+    ],
+    "outcome": [
+      "这次回应不影响明天在走廊里的选择。",
+      "This answer leaves tomorrow’s hallway choice intact.",
+      "明日の廊下での選択に影響はない。"
+    ]
+  },
+  "seen166+173214": {
+    "title": [
+      "等在校门口的少女",
+      "The girl at the gate",
+      "校門で待つ少女"
+    ],
+    "summary": [
+      "祐一正在打扫走廊，一位学妹问他认不认识等在校门口的女孩。先存档，几天后还会用到这次回答。",
+      "While Yuichi is cleaning the hallway, a younger student asks if he knows the girl waiting at the gate. Save here. Your answer matters again several days later.",
+      "祐一が廊下を掃除していると、下級生が校門で待っている子を知っているかと尋ねてくる。数日後にも関わる返事なので先にセーブ。"
+    ],
+    "options": [
+      [
+        "承认认识真琴，能继续接触天野。",
+        "Acknowledge Makoto and keep talking to Amano.",
+        "真琴を知っていると認めて天野との話を続ける。"
+      ],
+      [
+        "否认认识，之后再搭话也补不回电话选择。",
+        "Deny knowing her and lose the call choice even if you approach Amano later.",
+        "知らないと言うと後で天野に声をかけても電話の選択は戻らない。"
+      ]
+    ],
+    "outcome": [
+      "在走廊里搭话的是天野，等在校门口的是真琴。告诉天野你认识真琴，几天后才有机会猜来电人。",
+      "Amano is the student in the hallway. Makoto is waiting at the gate. Tell Amano you know Makoto to keep the caller choice available a few days later.",
+      "廊下で話しかけてきたのは天野、校門で待っているのは真琴。天野に真琴を知っていると答えておけば、数日後に電話の相手を予想する機会が残る。"
+    ]
+  },
+  "seen166+237624": {
+    "title": [
+      "和天野搭话",
+      "Talking to Amano",
+      "天野との会話"
+    ],
+    "summary": [
+      "祐一想请天野和真琴交朋友。从哪个话题开口都能继续。",
+      "Yuichi wants to ask Amano to befriend Makoto. Either opening works.",
+      "祐一は天野に真琴の友達になってほしいと頼むつもりだ。どちらの話題からでも先に進める。"
+    ],
+    "options": [
+      [
+        "冒失问起朋友，听祐一懊悔。",
+        "Ask about friends and hear Yuichi regret his bluntness.",
+        "友達のことを聞いて失言を悔やむ。"
+      ],
+      [
+        "从自己转学的经历切入。",
+        "Open with your own transfer.",
+        "自分の転校の話から入る。"
+      ]
+    ],
+    "outcome": [
+      "承认认识真琴已经保住了电话的第一项条件。之后可以不去教室，去了就别硬闯。",
+      "Acknowledging Makoto secured the first condition for the call. You can skip the classroom later or visit without barging in.",
+      "真琴を知っていると答えたので電話の最初の条件は満たした。教室には行かなくてもよく、行くなら押し入らない。"
+    ]
+  },
+  "seen166+261490": {
+    "title": [
+      "再遇天野",
+      "Seeing Amano again",
+      "天野との再会"
+    ],
+    "summary": [
+      "之前否认认识真琴，这里只能改变擦肩而过的方式。想猜来电人，要回到走廊里改口。",
+      "After denying you know Makoto, you can only change this encounter. Revisit the hallway conversation to recover the caller choice.",
+      "真琴を知らないと言った後。ここで変わるのはすれ違う時のやり取りだけ。電話の相手を予想したいなら廊下での返事まで戻ろう。"
+    ],
+    "options": [
+      [
+        "试着招呼天野，看她的眼神。",
+        "Try greeting Amano and watch her glance.",
+        "天野に声をかけて視線を追う。"
+      ],
+      [
+        "犹豫后默默走过。",
+        "Hesitate and pass in silence.",
+        "ためらって黙って通り過ぎる。"
+      ]
+    ],
+    "outcome": [
+      "打招呼也补不回之前的否认。要猜来电人，回到19日，在走廊里承认认识真琴。",
+      "A greeting can’t undo the denial. To guess the caller, go back to the hallway on the 19th and say you know Makoto.",
+      "挨拶しても否定したことは取り消せない。電話の相手を当てたいなら19日の廊下で真琴を知っていると答える。"
+    ]
+  },
+  "seen180+38766": {
+    "title": [
+      "名雪的好奇心",
+      "Nayuki is curious",
+      "名雪の好奇心"
+    ],
+    "summary": [
+      "名雪想听祐一的评价。这里可以凭喜好回答，下一次看到舞苦战时再存档。",
+      "Nayuki wants Yuichi’s opinion. Answer freely here and save when you see Mai struggling next.",
+      "名雪が祐一の感想を聞きたがる。ここは好みで答え、次に舞が苦戦するところでセーブする。"
+    ],
+    "options": [
+      [
+        "想老实回答却说不出口，假装戳名雪的眼睛也没戳中。名雪以为祐一害羞了。",
+        "Yuichi tries to answer honestly but can’t. His mock jab at Nayuki’s eyes misses. She thinks he’s embarrassed.",
+        "正直に答えようとして言葉に詰まり、目突きでごまかすが空振り。名雪は照れていると思う。"
+      ],
+      [
+        "给个模棱两可的评价。",
+        "Offer a deliberately vague rating.",
+        "曖昧な評価でかわす。"
+      ]
+    ],
+    "outcome": [
+      "两边的下一次选择都是在舞陷入苦战时。",
+      "Either way, the next choice comes when Mai is struggling.",
+      "どちらでも次の選択は舞が苦戦している時だ。"
+    ]
+  },
+  "seen180+80504": {
+    "title": [
+      "与栞的玩笑",
+      "Joking with Shiori",
+      "栞との冗談"
+    ],
+    "summary": [
+      "想听祐一开挠痒痒的玩笑就选第一项。收手也不会错过公园的雪仗。",
+      "Take the first reply for Yuichi’s joke about tickling Shiori. Hold back and you’ll still get the snowball fight in the park.",
+      "栞をくすぐるという冗談を聞くなら一番目を選ぶ。やめても公園の雪合戦は見られる。"
+    ],
+    "options": [
+      [
+        "笑着靠近，说想挠她痒痒。",
+        "Grin, move closer and joke about tickling her.",
+        "笑いながら近づき、くすぐりたいと冗談を言う。"
+      ],
+      [
+        "顾虑她的反应，及时收手。",
+        "Hold back for fear of her reaction.",
+        "反応を気にしてやめておく。"
+      ]
+    ],
+    "outcome": [
+      "两边都保留后续的雪仗和画画插曲。",
+      "Both answers preserve the later snowball and drawing scenes.",
+      "どちらでも後の雪合戦と絵の場面に進める。"
+    ]
+  },
+  "seen180+126268": {
+    "title": [
+      "舞陷入苦战",
+      "Mai struggles",
+      "舞の苦戦"
+    ],
+    "summary": [
+      "把这里的存档留到28日。今晚的一句鼓励会改变独自查看异响的风险。",
+      "Keep this save until the 28th. A word of encouragement tonight changes the risk of checking the noise alone.",
+      "28日までこのセーブを残す。今夜の励ましで一人で物音を調べる危険が変わる。"
+    ],
+    "options": [
+      [
+        "担心拖累舞，之后可自行查看异响。",
+        "Ask if you’re in Mai’s way. You can safely investigate the noise alone later.",
+        "足手まといか尋ねると後で自分で様子を見に行ける。"
+      ],
+      [
+        "催她加把劲，之后要先问舞的意见才能继续。",
+        "Push her harder. Later you’ll need to consult Mai to continue.",
+        "発破をかけたら後で舞に相談しないと先に進めない。"
+      ]
+    ],
+    "outcome": [
+      "先存档。明天祐一会用不同的理由解释自己为什么这么兴奋。今晚的回答还会和月底查看异响的选择一起生效。",
+      "Save first. Your reply changes how Yuichi explains his own excitement tomorrow. It also combines with the decision about a noise near the end of the month.",
+      "先にセーブ。今夜の返事で、翌日祐一が自分の浮かれ具合を何のせいにするかが変わる。月末に物音を確かめる時の選択にも関わる。"
+    ]
+  },
+  "seen180+141946": {
+    "title": [
+      "名雪的购物邀请",
+      "Shopping with Nayuki",
+      "名雪の買い物の誘い"
+    ],
+    "summary": [
+      "想比较购物答复就在这里存档。答应后没谈借宿，检查 #29.1、#39.1、#42.1、#58.2、#59.2，从最早漏选处重来。",
+      "Save here to compare shopping replies. If accepting skips the sleepover question, check #29.1, #39.1, #42.1, #58.2 and #59.2. Replay from the first missed step.",
+      "買い物の返事を比べるならセーブ。応じても泊まりの相談が出なければ #29.1、#39.1、#42.1、#58.2、#59.2 を確認し、最初に逃した所からやり直す。"
+    ],
+    "options": [
+      [
+        "答应同行，保留之后的借宿或放学选择。",
+        "Accept to keep the later stay or after-school decision open.",
+        "応じるとお泊まりか放課後の選択が残る。"
+      ],
+      [
+        "推掉邀约，课堂插曲后走向公共 Bad Ending。",
+        "Decline to reach the Common Bad Ending after class.",
+        "断ると授業の一幕の後で共通バッドエンドへ。"
+      ]
+    ],
+    "outcome": [
+      "拒绝购物后仍有课堂对话，之后是共通坏结局。答应则保留名雪线，雪中追问过寻物还能讨论借宿。",
+      "Declining leaves one classroom choice before the Common Bad Ending. Accept to keep Nayuki available and discuss the sleepover if you asked about the search in the snow.",
+      "断っても教室の選択が一つ残り、その後は共通バッドエンド。応じると名雪の話が続き、雪の日に尋ねていれば泊まりの相談も出る。"
+    ]
+  },
+  "seen180+150326": {
+    "title": [
+      "打瞌睡的名雪",
+      "Nayuki nods off",
+      "うとうとする名雪"
+    ],
+    "summary": [
+      "名雪打着哈欠，身子摇摇晃晃。想继续名雪或亚由线，先确认答应了购物邀请。",
+      "Nayuki yawns and sways, fighting sleep. For Nayuki or Ayu, check that you accepted the shopping invitation.",
+      "名雪があくびをして、眠そうに揺れている。名雪かあゆの話を続けるなら買い物の誘いを受けたか確認。"
+    ],
+    "options": [
+      [
+        "让她睡到下课。",
+        "Let her sleep until the bell.",
+        "授業が終わるまで眠らせる。"
+      ],
+      [
+        "撕一页纸揉成团扔过去叫醒她。选之前存档，方便比较不叫醒她的情形。",
+        "Throw a crumpled page to wake her. Save before choosing to compare letting her sleep.",
+        "紙を丸めて投げて起こす。寝かせたままにする場合と比べるなら選択前にセーブする。"
+      ]
+    ],
+    "outcome": [
+      "若拒绝购物，两种回答都进入共通坏结局。若只是缺借宿的选择，检查雪中寻物。",
+      "Declining the invitation leads to the Common Bad Ending after either answer. If only the overnight choice is missing, check the search in the snow.",
+      "買い物を断るとどちらでも共通バッドエンドへ。お泊まりの選択だけが出ない場合は雪の日の探し物を確認。"
+    ]
+  },
+  "seen180+183238": {
+    "title": [
+      "要让亚由借宿吗",
+      "Should Ayu stay over?",
+      "あゆに泊まってもらうか"
+    ],
+    "summary": [
+      "借宿前分档。赞成后仍跟名雪走，先查16日晚是否已有17分。不足就回到更早的加分题。够分则在17日选 #81.2 或 #81.1 后选 #82.1，再答应购物。",
+      "Save before the stay. If agreeing still leads to Nayuki, check for 17 points by the end of the 16th. If short, revisit earlier scoring choices. Otherwise take #81.2 or #81.1 then #82.1 on Sunday and accept the shopping trip.",
+      "泊まりの相談の前でセーブ。賛成しても名雪に進んだら16日までに17点あったか確認する。足りなければ以前の加点箇所へ戻る。足りていれば日曜に #81.2 または #81.1 の後に #82.1 を選び、買い物に応じる。"
+    ],
+    "options": [
+      [
+        "支持名雪，条件够就进入亚由线，否则继续名雪的故事。",
+        "Agree to enter Ayu’s route if qualified. Otherwise continue with Nayuki.",
+        "賛成すると条件を満たせばあゆへ、足りなければ名雪へ進む。"
+      ],
+      [
+        "反对借宿，直接继续名雪的故事。",
+        "Oppose the stay and continue with Nayuki.",
+        "反対するとそのまま名雪の話へ進む。"
+      ]
+    ],
+    "outcome": [
+      "周日一起出过门、总分满19分并赞成借宿，下一题就是安慰亚由。反对或缺任一条件，就要选是否和名雪一起回家。",
+      "Back the stay with a Sunday outing and 19 points to comfort Ayu next. Oppose it or miss either condition and you decide whether to walk home with Nayuki.",
+      "日曜に一緒に出かけて19点以上で泊まりに賛成すると、次はあゆを励ます場面。反対するか条件が欠けると名雪と一緒に帰るかを選ぶ。"
+    ]
+  },
+  "seen180+229770": {
+    "title": [
+      "和名雪一起回家吗",
+      "Walk home with Nayuki?",
+      "名雪と一緒に帰るか"
+    ],
+    "summary": [
+      "课已上完，班会还没开始。名雪今天不用训练，要不要约她一起走？",
+      "Lessons are over and homeroom hasn’t started. Nayuki has no practice today. Suggest walking home together?",
+      "授業が終わり、ホームルームが始まる前。今日は名雪の部活が休みだ。一緒に帰ろうと誘うか。"
+    ],
+    "options": [
+      [
+        "说要先走，名雪寂寞地点点头，香里也加入了谈话。",
+        "Say you’ll go ahead. Nayuki gives a lonely nod and Kaori joins the conversation.",
+        "先に帰ると言うと名雪が寂しそうにうなずき、香里も話に加わる。"
+      ],
+      [
+        "约名雪一起回家，提议顺路逛商店街。",
+        "Suggest going home together and stopping at the shops.",
+        "一緒に帰って商店街に寄ろうと誘う。"
+      ]
+    ],
+    "outcome": [
+      "两条回家路都能接上复习。",
+      "Both paths home lead to the study plans.",
+      "どちらでも勉強の話に進める。"
+    ]
+  },
+  "seen198+42084": {
+    "title": [
+      "纳豆饭与剑",
+      "A sword and a bowl of natto",
+      "納豆ご飯と剣"
+    ],
+    "summary": [
+      "纳豆饭和掉落的剑之间，能多看一段头顶的异动。",
+      "The choice between supper and the fallen sword can add a scene overhead.",
+      "納豆ご飯と落ちた剣。選び方で頭上の一幕が増える。"
+    ],
+    "options": [
+      [
+        "放下饭冲过去。想看剑飞向天花板，下一题选第一项。",
+        "Drop the rice and rush over. Pick the first answer at the next menu to throw the sword at the ceiling.",
+        "ご飯を置いて駆け寄る。剣が天井に飛ぶ場面なら次は一つ目を選ぶ。"
+      ],
+      [
+        "顾着带饭逃跑，略过天花板的选择。",
+        "Flee with supper and skip the ceiling choice.",
+        "ご飯を持って逃げて天井の選択を飛ばす。"
+      ]
+    ],
+    "outcome": [
+      "放下纳豆饭才有天花板的笑料。带饭跑，下一题就是佐祐理提议放学后来接祐一，不影响之后听她讲往事。",
+      "Drop the rice for the ceiling gag. Run with it and the next choice is Sayuri’s offer to pick Yuichi up after school. You can still hear her story later.",
+      "納豆ご飯を置くと天井の一幕がある。持って走ると次は放課後に迎えに来るという佐祐理の提案。後で昔の話を聞けるかどうかには影響しない。"
+    ]
+  },
+  "seen198+44548": {
+    "title": [
+      "头顶的动静",
+      "Movement overhead",
+      "頭上の気配"
+    ],
+    "summary": [
+      "舞指向上方。想看飞剑的插曲，先存档，选第一项后再回来抬头看。",
+      "Mai points up. Save and take the first answer for the flying sword, then come back to look up.",
+      "舞が上を指す。剣が飛ぶ場面を見るならセーブして一つ目を選び、後で戻って見上げる。"
+    ],
+    "options": [
+      [
+        "看剑飞向天花板的插曲。",
+        "See the sword fly toward the ceiling.",
+        "剣が天井へ飛ぶ場面を見る。"
+      ],
+      [
+        "循着手指抬头确认。",
+        "Follow her finger with your eyes.",
+        "指先を追って上を見る。"
+      ]
+    ],
+    "outcome": [
+      "两边的下一题都是佐祐理提议放学后来接祐一。",
+      "Either way, the next choice is Sayuri’s offer to pick Yuichi up after school.",
+      "どちらでも次は放課後に迎えに来るという佐祐理の提案だ。"
+    ]
+  },
+  "seen198+85700": {
+    "title": [
+      "放学后怎么碰头",
+      "Meeting up after school",
+      "放課後の待ち合わせ"
+    ],
+    "summary": [
+      "午休快结束了。祐一提议放学后在楼梯平台见，佐祐理说可以去教室接他。",
+      "As lunch ends, Yuichi suggests meeting on the landing after school. Sayuri offers to fetch him from class.",
+      "昼休みの終わりに祐一が放課後に踊り場で会おうと提案すると、佐祐理が教室まで迎えに来ると申し出る。"
+    ],
+    "options": [
+      [
+        "接受好意，打算在走廊等她。",
+        "Accept her offer and plan to wait in the hall.",
+        "好意に甘え、廊下で待つことにする。"
+      ],
+      [
+        "照原计划，放学后在楼梯平台见。",
+        "Keep the original plan to meet on the landing after school.",
+        "予定どおり放課後に踊り場で会うことにする。"
+      ]
+    ],
+    "outcome": [
+      "两边祐一都会急着出门，却被值日的事拦住，最后在教室见到佐祐理。",
+      "Either way, Yuichi rushes for the door, gets held up by cleaning duty and sees Sayuri in class.",
+      "どちらでも祐一は出口へ急ぐが、掃除当番で引き止められ、教室で佐祐理と会う。"
+    ]
+  },
+  "seen198+139704": {
+    "title": [
+      "要提议去找佐祐理吗",
+      "Suggest looking for Sayuri?",
+      "佐祐理を捜そうと提案するか"
+    ],
+    "summary": [
+      "校内的异样让人不安。想比较两种提议，先存档。",
+      "Something feels wrong at school. Save to compare the two suggestions.",
+      "校内の異変が気になる。二つの提案を比べるならセーブ。"
+    ],
+    "options": [
+      [
+        "提议赶快换个地方。",
+        "Suggest moving elsewhere at once.",
+        "すぐに場所を移すよう提案する。"
+      ],
+      [
+        "提议去找佐祐理，舞马上劝祐一别去见她。",
+        "Suggest looking for Sayuri. Mai immediately advises against meeting her.",
+        "佐祐理を捜そうと提案するが、すぐに舞から会わない方がいいと言われる。"
+      ]
+    ],
+    "outcome": [
+      "两边都走向出口。之后祐一会自问对舞是什么感情。",
+      "Both head for the exit. Later Yuichi asks himself how he feels about Mai.",
+      "どちらでも出口へ向かう。その後で祐一は舞への気持ちを自分に問いかける。"
+    ]
+  },
+  "seen198+151766": {
+    "title": [
+      "坦白对舞的心意",
+      "Feelings for Mai",
+      "舞への気持ち"
+    ],
+    "summary": [
+      "回想和舞相处的日子。要继续追她的故事，在此存档。",
+      "Save as Yuichi looks back on his time with Mai. His answer determines whether her story continues.",
+      "舞と過ごした日々を振り返るところでセーブ。答えで話が続くか決まる。"
+    ],
+    "options": [
+      [
+        "承认喜欢过她，继续替舞奔走。",
+        "Admit your feelings and continue helping Mai.",
+        "好きだったと認め、舞のために動き続ける。"
+      ],
+      [
+        "否认特别的感情，走向公共 Bad Ending。",
+        "Deny any special feelings for the Common Bad Ending.",
+        "特別な感情を否定すると共通バッドエンドへ。"
+      ]
+    ],
+    "outcome": [
+      "否认心意会直接进入共通坏结局。要继续舞线或回收佐祐理的故事，这里都要承认。",
+      "Denying your feelings goes straight to the Common Bad Ending. Admit them for both Mai and Sayuri.",
+      "気持ちを否定すると共通バッドエンド。舞と佐祐理のどちらを目指す場合もここでは認める。"
+    ]
+  },
+  "seen198+176092": {
+    "title": [
+      "替舞争取支持",
+      "Rallying support for Mai",
+      "舞のための活動"
+    ],
+    "summary": [
+      "商量怎么替舞争取支持。想看所有离谱的提案，在开会时留档。",
+      "Save as the meeting starts to see every outlandish plan to support Mai.",
+      "舞を助ける突飛な案を全部見るなら作戦会議でセーブ。"
+    ],
+    "options": [
+      [
+        "直接去收集签名，跳过后续提案。",
+        "Collect signatures and skip the other proposals.",
+        "署名集めに進み、他の案を飛ばす。"
+      ],
+      [
+        "提议冲进办公室，引出游说校长的点子。",
+        "Suggest storming the staff room to prompt a plan involving the principal.",
+        "職員室への突入を提案すると校長に働きかける案が出る。"
+      ]
+    ],
+    "outcome": [
+      "想听完荒唐的游说方案，先别急着收集签名，下一题再让佐祐理出面。四种走法都回到门外。",
+      "For every outlandish pitch, put off the signatures and nominate Sayuri next. All proposals lead back to the door.",
+      "突飛な案を最後まで聞くなら署名を後回しにして次は佐祐理を推す。どの案でも扉の前に戻る。"
+    ]
+  },
+  "seen198+178342": {
+    "title": [
+      "游说校长的办法",
+      "Persuading the principal",
+      "校長への説得"
+    ],
+    "summary": [
+      "闯办公室的点子行不通。还有两次机会回到签名计划。",
+      "The staff room plan falls flat. There are two chances left to propose signatures.",
+      "職員室の案は不発。署名を提案する機会はあと二度。"
+    ],
+    "options": [
+      [
+        "及时收心，开始征集签名。",
+        "Settle down and start the petition.",
+        "気を取り直して署名を集める。"
+      ],
+      [
+        "推举佐祐理，听听她的理解。再下一题还能让祐一自荐，最后仍会回到签名方案。",
+        "Nominate Sayuri to hear her take on it. Volunteer Yuichi next for one more joke before the signatures.",
+        "佐祐理を推して彼女の解釈を聞く。次は祐一も立候補でき、最後は署名の案に戻る。"
+      ]
+    ],
+    "outcome": [
+      "推举佐祐理会多一次让祐一自荐的机会。现在改收签名也能听到处分讨论。",
+      "Nominate Sayuri for a chance to volunteer Yuichi too. Switching to signatures now still lets you overhear the disciplinary discussion.",
+      "佐祐理を推すと祐一も立候補できる。今署名に切り替えても処分の話は聞ける。"
+    ]
+  },
+  "seen198+182060": {
+    "title": [
+      "最后一个提案",
+      "One last proposal",
+      "最後の提案"
+    ],
+    "summary": [
+      "讨论还在继续。想听完最后一个提案，先存档。",
+      "The discussion continues. Save to hear the last proposal.",
+      "相談はまだ続く。最後の提案も聞くならセーブ。"
+    ],
+    "options": [
+      [
+        "结束玩笑，回归签名方案。",
+        "End the jokes and return to signatures.",
+        "冗談をやめて署名の案に戻る。"
+      ],
+      [
+        "换祐一毛遂自荐，再听一轮误会。",
+        "Have Yuichi volunteer for another misunderstanding.",
+        "祐一が立候補してもう一度誤解を招く。"
+      ]
+    ],
+    "outcome": [
+      "再绕一次弯也能赶上门外的谈话。",
+      "One more detour still gets you to the conversation outside the door.",
+      "もう一度寄り道しても扉の前の会話に間に合う。"
+    ]
+  },
+  "seen198+220698": {
+    "title": [
+      "门外的对话",
+      "Listening outside",
+      "扉の向こうの会話"
+    ],
+    "summary": [
+      "门内谈到学生会和舞。想听完整一点，可先留在门外。",
+      "Mai and the student council come up inside. Wait outside to hear more.",
+      "中から舞と生徒会の話が聞こえる。続きを聞くなら外で待とう。"
+    ],
+    "options": [
+      [
+        "忍不住出声，当面提出异议。",
+        "Break in with an objection.",
+        "思わず口を挟んで異議を唱える。"
+      ],
+      [
+        "继续偷听处分的讨论，随后几轮对话也会改变。",
+        "Stay hidden to hear the disciplinary discussion. Several exchanges afterward also change.",
+        "処分の話を聞き続ける。その後のやり取りも何度か変わる。"
+      ]
+    ],
+    "outcome": [
+      "现在出声反对，或听到对方出门再在外面对质，会改变后面几轮对话。两边都能选数便当。",
+      "Object now or listen until the boy leaves and confront him outside. Several lines change afterward. Either way, you can choose to count lunches.",
+      "今すぐ異議を唱えるか、男子生徒が出てくるまで聞いて外で問い詰めるかで、その後のやり取りが変わる。どちらでも弁当を数える選択が出る。"
+    ]
+  },
+  "seen198+256796": {
+    "title": [
+      "便当的数量",
+      "Counting lunchboxes",
+      "お弁当の数"
+    ],
+    "summary": [
+      "午饭时祐一觉得不对劲。数便当可以推敲准备过程，捏脸则能听到冒牌货的玩笑。",
+      "Something seems off at lunch. Count the boxes to reconstruct the preparations, or pinch a cheek for the impostor joke.",
+      "昼食に違和感を覚える祐一。弁当の数から準備の様子を考えるか、頬をつまんで偽物の冗談を聞くかを選ぶ。"
+    ],
+    "options": [
+      [
+        "从便当的数量推测准备过程。",
+        "Count the lunches to work out how they were prepared.",
+        "弁当の数から準備の様子を推測する。"
+      ],
+      [
+        "捏捏脸，开个冒牌货的玩笑。",
+        "Pinch a cheek for an impostor joke.",
+        "頬をつまんで偽物かと冗談を言う。"
+      ]
+    ],
+    "outcome": [
+      "两种确认方式都能接上舞的回答。",
+      "Both checks lead to Mai’s answer.",
+      "どちらの確かめ方でも舞の返事に進む。"
+    ]
+  },
+  "seen198+312924": {
+    "title": [
+      "期待舞的回答",
+      "The answer from Mai",
+      "舞に期待した答え"
+    ],
+    "summary": [
+      "祐一想听舞亲口表态。这里的说法不改变之后的练习。",
+      "Yuichi wants to hear Mai say it. Practice still lies ahead either way.",
+      "舞の言葉を聞きたい祐一。どちらでもこの後の稽古に進む。"
+    ],
+    "options": [
+      [
+        "反问一句，看谁在捉弄谁。",
+        "Turn the question around to see who’s teasing whom.",
+        "問い返してどちらがからかっているか確かめる。"
+      ],
+      [
+        "说清自己想听的字眼。",
+        "Spell out what you want to hear.",
+        "聞きたい言葉を素直に伝える。"
+      ]
+    ],
+    "outcome": [
+      "两种追问都接到为舞迎战。想比较26日的脚步，要保留下一题的存档。",
+      "Both prompts lead to the fight for Mai. Save at the next choice to compare her footwork on the 26th.",
+      "どちらも舞のために立ち向かう場面へ続く。26日の足取りを比べるなら次の選択でセーブする。"
+    ]
+  },
+  "seen236+10306": {
+    "title": [
+      "寻找天野的线索",
+      "A lead on Amano",
+      "天野の手がかり"
+    ],
+    "summary": [
+      "真琴的事让祐一放心不下。想见天野，先在这里留档。",
+      "Yuichi worries about Makoto. Save here if you want to see Amano.",
+      "真琴のことが気がかりな祐一。天野に会うならここでセーブ。"
+    ],
+    "options": [
+      [
+        "到低年级教室寻人，稍后留意别硬闯。",
+        "Look in the younger students’ classrooms. Avoid barging in later.",
+        "下級生の教室を捜す。後で無理に入らないように。"
+      ],
+      [
+        "独自思考，跳过教室门口的选择。",
+        "Reflect alone to bypass the classroom decision.",
+        "一人で考えて教室前の選択を飛ばす。"
+      ]
+    ],
+    "outcome": [
+      "为真琴的事烦恼时，去找天野和独自想都能保留电话机会。",
+      "As worries about Makoto grow, seeking Amano and thinking alone both keep the call possible.",
+      "真琴のことが気がかり。天野を捜しても一人で考えても電話の機会は残る。"
+    ]
+  },
+  "seen236+14444": {
+    "title": [
+      "天野的教室",
+      "Amano’s classroom",
+      "天野の教室"
+    ],
+    "summary": [
+      "同学转达天野想独处。进门前存档，后果要到几天后才显现。",
+      "Amano wants to be alone. Save at the door. The consequence surfaces days later.",
+      "一人にしてほしいと伝えられる。数日後に響くので教室前でセーブ。"
+    ],
+    "options": [
+      [
+        "道谢后离开，保留猜来电人的机会。",
+        "Thank the messenger and leave to keep the caller choice.",
+        "礼を言って引き下がると電話の相手を選べる。"
+      ],
+      [
+        "硬闯会跳过猜来电人的选择，进入真琴坏结局。",
+        "Barging in skips the caller choice and leads to Makoto’s Bad Ending.",
+        "無理に入ると電話の相手を選べず、真琴バッドエンドへ。"
+      ]
+    ],
+    "outcome": [
+      "硬闯会让电话猜测消失，之后在雪中等多久也补不回。道谢离开和不来教室都能保留电话。",
+      "Barging in removes the caller choice no matter how long you wait in the snow. Thanking them and leaving works just like skipping the classroom.",
+      "押し入ると雪の中でいくら待っても電話の相手を選べない。礼を言って帰れば教室に来なかった場合と同じく電話につながる。"
+    ]
+  },
+  "seen236+87966": {
+    "title": [
+      "雪中逗留",
+      "Lingering in the snow",
+      "雪の中で立ち止まる"
+    ],
+    "summary": [
+      "雪地里要不要多留一会儿？留档比较两条回家路。",
+      "Stay in the snow a bit longer? Save to compare the two walks home.",
+      "雪の中にもう少し残るか。帰り道を比べるならセーブ。"
+    ],
+    "options": [
+      [
+        "转身踏上回家的坡道。",
+        "Turn onto the slope home.",
+        "振り返って帰りの坂道へ。"
+      ],
+      [
+        "再站一会儿，听见清脆的声音。",
+        "Linger to hear a faint chime.",
+        "もう少し立ち止まり、澄んだ音を聞く。"
+      ]
+    ],
+    "outcome": [
+      "立刻走就转上坡道回家。留下会听到铃声，找到真琴，抱住她再带她回去。能否猜来电人取决于走廊和教室门前的经历。",
+      "Leave to take the slope home. Linger to hear a chime, find Makoto, hug her and take her home. The caller choice depends on the hallway and classroom decisions.",
+      "すぐ帰ると坂道へ。残ると鈴の音がして、真琴を見つけて抱きしめ、一緒に帰る。電話の相手を選べるかは廊下と教室の前での行動次第だ。"
+    ]
+  },
+  "seen236+115026": {
+    "title": [
+      "在玄关等真琴",
+      "Waiting at the entrance",
+      "玄関で真琴を待つ"
+    ],
+    "summary": [
+      "祐一担心和真琴错过。还记得在走廊里和天野教室门前的决定吗？",
+      "Yuichi worries he missed Makoto. Recall your answers in the hallway and outside Amano’s classroom.",
+      "真琴と行き違いになったかと心配する祐一。廊下と天野の教室の前での判断を思い出そう。"
+    ],
+    "options": [
+      [
+        "担心路上错过，赶紧折回校门口。",
+        "Hurry back to the school gate in case you passed her.",
+        "行き違いを疑って急いで校門まで戻る。"
+      ],
+      [
+        "在玄关多等一会儿，遇到秋子。",
+        "Wait by the entrance to see Akiko.",
+        "玄関でもう少し待って秋子と会う。"
+      ]
+    ],
+    "outcome": [
+      "担心和真琴错过了。若之后不能猜来电人，检查在走廊里是否承认认识她，以及后来有没有硬闯天野的教室。",
+      "Worried you missed Makoto? To guess the caller later, tell the student in the hallway you know Makoto and avoid forcing your way into Amano’s classroom.",
+      "真琴と行き違ったか気になる。後で電話の相手を予想するには、廊下で真琴を知っていると認め、天野の教室には押し入らないように。"
+    ]
+  },
+  "seen236+165626": {
+    "title": [
+      "猜测来电的人",
+      "Who is calling?",
+      "電話の相手"
+    ],
+    "summary": [
+      "秋子敲门说有人找祐一接电话。来电已保留，在猜对方是谁前存档。若没得猜，检查19日在走廊的回答和23日有没有硬闯教室。",
+      "Akiko knocks to tell Yuichi he has a call. Save while it’s on hold, before guessing who it is. If the choice is missing, check the hallway on the 19th and the classroom visit on the 23rd.",
+      "秋子さんがノックして祐一に電話だと知らせる。保留中の相手を当てる前にセーブ。選択がなければ19日の廊下での返事と23日に教室に押し入らなかったかを確認。"
+    ],
+    "options": [
+      [
+        "猜名雪，进入真琴坏结局。",
+        "Guess Nayuki for Makoto’s Bad Ending.",
+        "名雪と答えると真琴バッドエンドへ。"
+      ],
+      [
+        "猜天野，进入真琴好结局。",
+        "Guess Amano for Makoto’s Good Ending.",
+        "天野と答えると真琴グッドエンドへ。"
+      ]
+    ],
+    "outcome": [
+      "来电人的猜测决定真琴线的结局。",
+      "The guess determines the ending on Makoto’s route.",
+      "誰からの電話かという答えで真琴ルートの結末が決まる。"
+    ]
+  },
+  "seen248+19188": {
+    "title": [
+      "为舞迎战",
+      "Facing the threat for Mai",
+      "舞に代わって前へ"
+    ],
+    "summary": [
+      "舞需要帮忙。先存档，26日还能看到这次选择的影响。",
+      "Mai needs help. Save here to compare the effects on the 26th.",
+      "舞に助けが必要だ。26日の違いも見比べるならセーブ。"
+    ],
+    "options": [
+      [
+        "挺身而出，让舞有空当。",
+        "Step in to give Mai a moment.",
+        "前に出て舞に時間を作る。"
+      ],
+      [
+        "想去取剑，挥木剑突围却扑空踉跄。最后还是舞取回了剑。",
+        "Try to break through to the sword. Yuichi misses with his wooden sword and stumbles. Mai retrieves the sword.",
+        "剣を取りに行こうと木刀で突破を図るが、空振りしてよろける。剣を拾うのは舞だ。"
+      ]
+    ],
+    "outcome": [
+      "两种做法都接到明天的午餐。若26日继续舞线，挥剑后的脚步会随这里的选择改变。",
+      "Both choices lead to tomorrow’s lunch. Stay on Mai’s route on the 26th to see a difference in her footing after a swing.",
+      "どちらでも明日の昼食の話に進む。26日に舞ルートを続けると、剣を振った後の足運びに違いが出る。"
+    ]
+  },
+  "seen248+46054": {
+    "title": [
+      "食堂或医务室",
+      "Cafeteria or infirmary",
+      "食堂と保健室"
+    ],
+    "summary": [
+      "佐祐理不在，两人说起分祐一的面包。接下来提议去哪里？",
+      "Sayuri is absent. Sharing Yuichi’s bread comes up. Where should he suggest going?",
+      "佐祐理がいないので祐一のパンを分ける話になる。どこへ行こうと提案するか。"
+    ],
+    "options": [
+      [
+        "带舞去挤满人的食堂，两人格外显眼。",
+        "Take Mai to the crowded cafeteria, where the two stand out.",
+        "舞を連れて混んだ学食へ行くと、二人はひときわ目立つ。"
+      ],
+      [
+        "提议去医务室睡一觉忘掉饥饿。还没到，肚子就叫了，舞拉着祐一去了食堂。",
+        "Suggest sleeping off the hunger in the infirmary. A stomach growls on the way and Mai drags Yuichi to the cafeteria.",
+        "保健室で寝て空腹を紛らわせようと提案する。着く前にお腹が鳴り、舞に学食へ連れていかれる。"
+      ]
+    ],
+    "outcome": [
+      "两种提议最后都去了食堂。下一题猜敌人往哪边移动，左右都不能替代舞的通关记录。",
+      "Both proposals end at the cafeteria. Guessing which way the enemy moves next can’t substitute for a Mai clear.",
+      "どちらを提案しても結局は学食へ。次に敵の動く方向をどう読んでも舞のクリア記録の代わりにはならない。"
+    ]
+  },
+  "seen248+95380": {
+    "title": [
+      "判断移动方向",
+      "Tracking the movement",
+      "移動方向の判断"
+    ],
+    "summary": [
+      "敌人动了。猜准方向挥木剑。若下一题直接到27日的练习，换方向也没用，先确认舞的通关记录。",
+      "The enemy moves. Guess which way to aim the wooden sword. If the next choice is practice on the 27th, check your Mai clear. Switching sides won’t help.",
+      "敵が動いた。どちらに木刀を振るか動きを読もう。次の選択が27日の練習なら左右を変えても同じだ。舞のクリア記録を確認しよう。"
+    ],
+    "options": [
+      [
+        "瞄准右边，却被魔物压在墙上。已通关舞的话，明天仍能问佐祐理。",
+        "Aim right. The monster pins Yuichi against the wall. With a Mai clear, you can still ask Sayuri tomorrow.",
+        "右を狙うと魔物に壁に押しつけられる。舞をクリアしていれば明日も佐祐理に質問できる。"
+      ],
+      [
+        "向左挥剑打中墙，手被震麻，又遭到背后袭击。没通关舞，下一题就是27日的练习。",
+        "Swing left, hit the wall and feel your hand go numb before a blow from behind. Without a Mai clear, the next choice is practice on the 27th.",
+        "左に振ると壁に当たって手がしびれ、背後から一撃を受ける。舞未クリアなら次の選択は27日の練習だ。"
+      ]
+    ],
+    "outcome": [
+      "只有舞好结局才算通关，之后才能问佐祐理为什么用敬语。若上次走到舞坏结局，回看27日的闪避和最后一剑。",
+      "Only Mai’s Good Ending unlocks the question about Sayuri’s formal speech. If you got Mai’s Bad Ending, check the dodging lesson on the 27th and the last sword choice.",
+      "佐祐理に敬語のことを聞くには舞のグッドエンドが必要。バッドエンドだったら27日の回避の教訓と最後の剣の選択を確認しよう。"
+    ]
+  },
+  "seen248+107036": {
+    "title": [
+      "佐祐理为什么还用敬语",
+      "Why does Sayuri still speak so formally?",
+      "佐祐理が今も敬語を使う理由"
+    ],
+    "summary": [
+      "舞通关后，祐一会在意佐祐理为什么还对他用敬语。在这里分档，问她就走佐祐理线，不问继续舞线。",
+      "With a Mai clear, Yuichi wonders why Sayuri still speaks so formally to him. Save here. Ask for Sayuri’s route or leave it alone to stay with Mai.",
+      "舞クリア後、佐祐理が今も敬語で話すのが気になる祐一。ここでセーブ。理由を聞けば佐祐理ルート、聞かなければ舞ルートが続く。"
+    ],
+    "options": [
+      [
+        "问她为何用敬语，听她说起弟弟和往事，走向佐祐理结局。",
+        "Ask about her formal speech to hear about her brother and her past on the way to Sayuri’s ending.",
+        "敬語について尋ねると弟や昔の話を聞き、佐祐理エンドへ進む。"
+      ],
+      [
+        "暂不追问，继续舞线。明天记住闪避，为月底留两次选择。",
+        "Give her space and stay with Mai. Learn the dodge tomorrow to keep two late choices.",
+        "今は聞かず舞の話を続ける。明日回避を覚えて月末の二つの選択を残す。"
+      ]
+    ],
+    "outcome": [
+      "问起敬语就会听到佐祐理的往事，之后直接走向她的结局。想看舞的两个结局，保留此档，另选不问，再于练习时记住闪避。",
+      "Asking about her formal speech leads to Sayuri’s past and ending, skipping practice. Keep this save, decline to ask and remember the dodge in practice to see both Mai endings.",
+      "敬語のことを聞くと昔の話になり、練習には戻らず佐祐理エンドへ。舞の両エンドも見るならこのセーブを残し、聞かずに進んで練習で回避を覚える。"
+    ]
+  },
+  "seen248+262496": {
+    "title": [
+      "与舞练习的收获",
+      "A lesson from training",
+      "舞との稽古の成果"
+    ],
+    "summary": [
+      "总结练习心得前先存档。想保留之后的选择，选闪避。",
+      "Save before choosing the lesson from practice. Choose dodging to keep later options open.",
+      "稽古を振り返る前にセーブ。後の選択を残すなら回避を選ぼう。"
+    ],
+    "options": [
+      [
+        "牢记闪避，保留月底的两次额外选择。",
+        "Remember evasion to keep two extra choices at month’s end.",
+        "回避を覚えると月末の選択が二つ残る。"
+      ],
+      [
+        "认定先手最重要，会错过最后的选择。",
+        "Favor taking the initiative and lose the final choice.",
+        "先手を選ぶと最後の選択を逃す。"
+      ],
+      [
+        "选体察对手，能看拥抱的笑料，但也会错过最后的选择。",
+        "Choose compassion for a joke about a hug. You’ll miss the final choice.",
+        "思いやりを選ぶと抱擁の冗談があるが最後の選択を逃す。"
+      ]
+    ],
+    "outcome": [
+      "记住练习心得前存档。月底能否出现最后的选择，取决于这里。",
+      "Save before summing up practice. This lesson determines whether the final choice appears at month’s end.",
+      "稽古の教訓を選ぶ前にセーブ。月末の最後の選択が出るかはここ次第。"
+    ]
+  },
+  "seen248+283000": {
+    "title": [
+      "佐祐理加入练习",
+      "Sayuri joins in",
+      "佐祐理の参加"
+    ],
+    "summary": [
+      "佐祐理想加入练习。之前选定的心得不会改变。",
+      "Sayuri wants to join practice. The earlier lesson still stands.",
+      "稽古に参加したい佐祐理。先ほどの教訓は変わらない。"
+    ],
+    "options": [
+      [
+        "直接同意，看看她怎样试手。",
+        "Agree and see how she tries it out.",
+        "すぐ承諾して腕試しを見届ける。"
+      ],
+      [
+        "先征求舞的看法。",
+        "Consult Mai before answering.",
+        "返事の前に舞の考えを聞く。"
+      ]
+    ],
+    "outcome": [
+      "先问舞或直接答应都能接到姓氏笑话。要补闪避，得回到上一题总结练习心得。",
+      "Both replies lead to the surname joke. To recover the dodge, go back one choice to the lesson from practice.",
+      "舞に聞いても即答しても名字の冗談に進む。回避を覚え直すなら一つ前の練習の振り返りに戻る。"
+    ]
+  },
+  "seen288+14626": {
+    "title": [
+      "佐祐理的姓氏",
+      "Sayuri’s family name",
+      "佐祐理の名字"
+    ],
+    "summary": [
+      "找佐祐理时要报姓氏。答错也能继续，想看笑话可以留档。",
+      "Give Sayuri’s surname. Even a wrong answer works, so save for the jokes.",
+      "佐祐理の名字を答える場面。間違えても進めるので冗談を見るならセーブ。"
+    ],
+    "options": [
+      [
+        "报出正确的仓田，省去纠正。",
+        "Give Kurata correctly and skip the corrections.",
+        "正しく倉田と答えて訂正を省く。"
+      ],
+      [
+        "说成山仓，扯到棒球选手。",
+        "Say Yamakura for a baseball reference.",
+        "山倉と答えて野球選手の話へ。"
+      ],
+      [
+        "报个假姓，听小学绰号的笑话。读档改报第二个姓就能换成棒球话题。",
+        "Invent a surname for the school nickname joke. Reload and try the second name for baseball instead.",
+        "偽の名字で小学校のあだ名の話を聞く。読み直して二番目にすれば野球の話になる。"
+      ]
+    ],
+    "outcome": [
+      "想听棒球和小学绰号两种笑话，在报姓氏前分档。三种叫法都能继续听到异响。",
+      "Save before naming Sayuri for both the baseball and school nickname jokes. All three names lead to the strange noise later.",
+      "野球と小学校のあだ名の両方を聞くなら名字を答える前にセーブ。どの名字でも後で物音がする。"
+    ]
+  },
+  "seen288+58430": {
+    "title": [
+      "临时起意的玩笑",
+      "A passing joke",
+      "ふと思いついた冗談"
+    ],
+    "summary": [
+      "得保持安静的时候，祐一却想到一个恶作剧。先存档再决定。",
+      "Yuichi thinks of a prank just when quiet matters. Save before deciding.",
+      "静かにすべき時にいたずらを思いつく祐一。決める前にセーブ。"
+    ],
+    "options": [
+      [
+        "动手制造滑稽的声音。",
+        "Make a silly sound by hand.",
+        "手を使っておかしな音を出す。"
+      ],
+      [
+        "忍住不动，留意周围。",
+        "Resist the urge and listen.",
+        "我慢して周りに耳を澄ます。"
+      ]
+    ],
+    "outcome": [
+      "之后都能听到异响。",
+      "Both paths lead to a strange noise.",
+      "どちらでもこの後物音がする。"
+    ]
+  },
+  "seen288+64960": {
+    "title": [
+      "舞不肯离开原地",
+      "Mai refuses to move",
+      "動こうとしない舞"
+    ],
+    "summary": [
+      "附近传来像水管爆裂的巨响，舞却不肯动。先存档。若之前催过她加把劲，这次要先问她。",
+      "A crash nearby sounds like a burst pipe. Mai won’t budge. Save here. If you told her to try harder earlier, consult her now.",
+      "近くで水道管が破裂したような音がするが、舞は動こうとしない。ここでセーブ。前に発破をかけたなら今度は舞に相談しよう。"
+    ],
+    "options": [
+      [
+        "独自查看。若曾催促舞，接下来怎么阻止她都进公共 Bad Ending。",
+        "Check alone. If you pushed Mai earlier, both attempts to stop her lead to the Common Bad Ending.",
+        "一人で調べる。以前舞を急かした場合はどちらの止め方でも共通バッドエンドへ。"
+      ],
+      [
+        "先问舞，避开这组通向公共 Bad Ending的条件。",
+        "Ask Mai to avoid that combination leading to the Common Bad Ending.",
+        "舞に聞いて共通バッドエンドに向かう組み合わせを避ける。"
+      ]
+    ],
+    "outcome": [
+      "若18日催过舞，独自查看会让30日两种阻止方式都失败。先问舞，再扑向她，就能避开共通坏结局。",
+      "If you urged Mai on the 18th, investigating alone makes both interventions fail on the 30th. Consult her and then jump in to avoid the Common Bad Ending.",
+      "18日に舞を急かした場合、一人で見に行くと30日にどちらで止めても失敗する。舞に相談してから飛び込めば共通バッドエンドを避けられる。"
+    ]
+  },
+  "seen288+128970": {
+    "title": [
+      "试图阻止舞",
+      "Trying to stop Mai",
+      "舞を止めるために"
+    ],
+    "summary": [
+      "回想18日的答复和28日的异响。若先前催舞加油，28日记得先问她。",
+      "Recall your reply on the 18th and the noise on the 28th. If you urged Mai to try harder, consult her on the 28th.",
+      "18日の返事と28日の物音を思い出そう。舞を励ました場合、28日は舞に訊いておく。"
+    ],
+    "options": [
+      [
+        "扑向舞。若18日催她加油、28日又独自查看异响，仍会进入公共 Bad Ending。",
+        "Jump in front of Mai. Urging her to try harder on the 18th and checking alone on the 28th still leads to the Common Bad Ending.",
+        "舞の懐に飛び込む。18日に舞を励まし、28日に一人で物音を調べていれば共通バッドエンドへ。"
+      ],
+      [
+        "只靠喊声制止她，进入公共 Bad Ending。",
+        "Rely on shouting alone for the Common Bad Ending.",
+        "声だけで止めようとすると共通バッドエンドへ。"
+      ]
+    ],
+    "outcome": [
+      "若两种方法都失败，回到28日先问舞，再在30日扑向她。也可以回到18日改问自己是否添了麻烦，30日仍要扑向她。",
+      "If both attempts fail, consult Mai on the 28th and jump in front of her on the 30th. Alternatively, ask if you’re in the way on the 18th and still jump in front of her on the 30th.",
+      "どちらでも失敗するなら28日に舞に訊き、30日に懐に飛び込もう。18日に邪魔かと尋ねる方法もあるが、その場合も30日は飛び込む。"
+    ]
+  },
+  "seen288+154606": {
+    "title": [
+      "攻守之间",
+      "Attack or evade",
+      "攻防の選択"
+    ],
+    "summary": [
+      "练习时记住闪避才有这次选择。现在两种反应都能继续。",
+      "Remembering evasion opened this choice. Both reactions now let you continue.",
+      "稽古で回避を覚えたために出る選択。今はどちらでも続く。"
+    ],
+    "options": [
+      [
+        "看祐一抢先行动却扑空。",
+        "See Yuichi move first and miss.",
+        "祐一が先に動いて空振りする。"
+      ],
+      [
+        "向前翻滚躲开，起身反击时失手摔倒。最后仍能选剑招。",
+        "Roll forward to dodge and get back up. Yuichi falls when his counterattack fails. The last sword choice remains open.",
+        "前に転がってかわし、立ち上がる。反撃に失敗して倒れるが、最後の剣の選択は残る。"
+      ]
+    ],
+    "outcome": [
+      "能在攻守间作选择，说明练习时记住了闪避。这里就算抢攻扑空，也保留最后一剑。",
+      "Seeing this choice confirms you learned to dodge. Even a missed attack here keeps the final sword choice available.",
+      "この選択が出れば練習で回避を覚えている。先手を取って空振りしても最後の一太刀は選べる。"
+    ]
+  },
+  "seen288+168092": {
+    "title": [
+      "交手时的步法",
+      "Footwork in combat",
+      "戦いの足運び"
+    ],
+    "summary": [
+      "追赶时的步法会改变稍后舞的一句评价。想改练习心得，还得回到27日。",
+      "The way you give chase changes one of Mai’s comments later. To change the lesson from practice, return to the 27th.",
+      "追いかけ方で少し後の舞の一言が変わる。稽古の教訓を変えるには27日に戻ろう。"
+    ],
+    "options": [
+      [
+        "想像舞那样跃起，结果只把步子迈大了些。",
+        "Try to leap like Mai but only manage a longer stride.",
+        "舞のように跳ぼうとするが、歩幅が広がるだけだ。"
+      ],
+      [
+        "一口气追赶魔物。",
+        "Sprint after the monster.",
+        "魔物を追って一気に走る。"
+      ]
+    ],
+    "outcome": [
+      "步幅不会弥补练习时错过的闪避。若上一题直接跳过，回到27日换练习心得。",
+      "Neither stride makes up for missing the dodge. If the previous choice was skipped, revisit the lesson on the 27th.",
+      "歩幅では練習で逃した回避を補えない。直前の攻守の選択を飛ばしたなら27日の練習に戻る。"
+    ]
+  },
+  "seen288+177128": {
+    "title": [
+      "举剑与翻滚",
+      "Raise the sword or roll",
+      "剣と身のこなし"
+    ],
+    "summary": [
+      "头顶传来碎裂声。先确认27日练习时选了闪避。",
+      "Something shatters overhead. Check that you chose evasion in practice on the 27th.",
+      "頭上で何かが砕ける。27日の稽古で回避を選んだか確認しよう。"
+    ],
+    "options": [
+      [
+        "举剑时舞从头顶挥剑而过，祐一猜自己可能被削掉了几根头发。",
+        "Raise the sword. Mai slashes overhead and Yuichi wonders if she clipped a few hairs.",
+        "剣を構えると舞が頭上を斬り、祐一は髪を何本か切られたかもしれないと思う。"
+      ],
+      [
+        "碎片落地前就翻滚躲开，得到舞的夸奖。",
+        "Roll clear before the shards hit the floor. Mai praises the dodge.",
+        "破片が床に落ちる前に転がってかわし、舞に褒められる。"
+      ]
+    ],
+    "outcome": [
+      "头顶传来碎裂声。若两边都没有最后的选择，回到练习时选闪避。",
+      "Something shatters overhead. If neither path gives a final choice, revisit practice and choose evasion.",
+      "頭上で何かが砕ける。どちらでも最後の選択が出なければ稽古で回避を選び直そう。"
+    ]
+  },
+  "seen288+225202": {
+    "title": [
+      "最后一剑",
+      "The last stroke",
+      "最後の一太刀"
+    ],
+    "summary": [
+      "这是27日记住闪避后才有的剑招选择。先留档，再把斩击和格挡各试一次。",
+      "Only the dodge lesson on the 27th opens this sword choice. Save here to try both the slash and the block.",
+      "27日に回避を覚えた時だけ出る剣技の選択。セーブして斬る方と受ける方を一度ずつ試そう。"
+    ],
+    "options": [
+      [
+        "挥剑斩下，进入舞坏结局。要开启佐祐理的往事，读档改用剑背。",
+        "Slash down for Mai’s Bad Ending. Reload and block to open Sayuri’s past on a later run.",
+        "斬りつけると舞バッドエンド。佐祐理の過去を聞くなら戻って剣の背で受ける。"
+      ],
+      [
+        "用剑背接住，进入舞好结局。开新游戏后可在26日确认 #118。",
+        "Block with the back of the sword for Mai’s Good Ending. Check for #118 on the 26th in a new game.",
+        "剣の背で受けると舞グッドエンド。最初から始めて26日に #118 を確認しよう。"
+      ]
+    ],
+    "outcome": [
+      "斩击是舞坏结局，用剑背接住是舞好结局。只有后者会记录舞通关。开新游戏后若记录生效，26日就能问佐祐理为什么用敬语。",
+      "Slashing gives Mai’s Bad Ending. Blocking gives her Good Ending and records her clear. If the clear carries over, you can ask why Sayuri speaks so formally on the 26th.",
+      "斬ると舞バッドエンド、剣の背で受けると舞グッドエンド。後者だけがクリアを記録する。次の周回で記録が反映されれば26日に佐祐理が敬語を使う理由を聞ける。"
+    ]
+  },
+  "seen401+10482": {
+    "title": [
+      "名雪的名字",
+      "Nayuki’s name",
+      "名雪の名前"
+    ],
+    "summary": [
+      "聊起名雪的名字。选你想说的话。",
+      "Nayuki’s name comes up. Choose what you want to say.",
+      "名雪の名前の話になる。言いたい方を選ぼう。"
+    ],
+    "options": [
+      [
+        "说名字少见，听她谈同名的人。",
+        "Call it unusual and discuss others with the name.",
+        "珍しいと言って同じ名前の人の話を聞く。"
+      ],
+      [
+        "称赞名字很配她，看她意外的反应。",
+        "Say it suits her and see her surprise.",
+        "似合うと褒めて驚く様子を見る。"
+      ]
+    ],
+    "outcome": [
+      "之后两人都会谈到考试。",
+      "Both replies lead to a conversation about exams.",
+      "どちらでも試験の話になる。"
+    ]
+  },
+  "seen401+39282": {
+    "title": [
+      "复习进度",
+      "Study progress",
+      "勉強の進み具合"
+    ],
+    "summary": [
+      "复习进度会影响今晚能否一起学。想继续名雪的故事，先存档。",
+      "Study progress affects tonight’s plans. Save here for Nayuki’s story.",
+      "勉強の進み具合で今夜一緒に勉強できるか決まる。名雪のためにセーブ。"
+    ],
+    "options": [
+      [
+        "坦承没把握，引出一起复习的提议。",
+        "Admit you’re struggling to prompt a study invitation.",
+        "苦戦を認めると一緒に勉強する誘いが出る。"
+      ],
+      [
+        "自称顺利，跳过今晚的邀请和明晚的复习选择，生日话题后进公共 Bad Ending。",
+        "Say it’s going well to skip tonight’s invitation and tomorrow’s study choice. The birthday talk leads to the Common Bad Ending.",
+        "順調と答えると今夜の誘いも翌晩の勉強の選択もなくなり、誕生日の話の後で共通バッドエンドへ。"
+      ]
+    ],
+    "outcome": [
+      "说进展顺利会跳过两晚的复习选择，生日话题后进入共通坏结局。先承认没把握，再带上书。",
+      "Claiming all is well skips both study decisions and leads to the Common Bad Ending after the birthday chat. Admit you’re struggling and take your books.",
+      "順調だと答えると二晩の勉強の選択を飛ばし、誕生日の話の後で共通バッドエンドへ。自信がないと伝えて本を持っていく。"
+    ]
+  },
+  "seen401+40910": {
+    "title": [
+      "第一次相约复习",
+      "A study invitation",
+      "勉強の誘い"
+    ],
+    "summary": [
+      "名雪主动邀约。今晚的安排决定明晚是否还能选。",
+      "Nayuki offers to study together. Tonight’s plans decide whether you can choose again tomorrow.",
+      "名雪から勉強のお誘い。今夜の予定で明晩も選べるか決まる。"
+    ],
+    "options": [
+      [
+        "谢绝后明晚也不能选一起学习，聊过生日后转入公共 Bad Ending。",
+        "Decline and you lose tomorrow’s study choice too. The birthday talk leads to the Common Bad Ending.",
+        "断ると明晩も一緒に勉強する選択が出ず、誕生日の話の後で共通バッドエンドへ。"
+      ],
+      [
+        "带上书本，明晚还能再约。",
+        "Bring your books to keep tomorrow’s session open.",
+        "本を持って行くと明晩も誘える。"
+      ]
+    ],
+    "outcome": [
+      "今晚谢绝就没有明晚的复习选择，明早安慰名雪也没用。带上书，明晚再主动去找她。",
+      "Decline tonight and comforting Nayuki tomorrow won’t restore the study choice. Take your books tonight and go to her again tomorrow.",
+      "今夜断ると明日名雪を慰めても勉強の選択は戻らない。本を持っていき、翌晩は自分から名雪を訪ねる。"
+    ]
+  },
+  "seen401+74122": {
+    "title": [
+      "名雪强打起精神",
+      "Nayuki puts on a smile",
+      "名雪の弱い笑顔"
+    ],
+    "summary": [
+      "名雪笑得勉强。若今晚没有复习选择，回看昨天是否承认进度落后并一起学习。",
+      "Nayuki forces a smile. If tonight’s choice is missing, check that you admitted falling behind and studied together yesterday.",
+      "無理に笑う名雪。今夜選べなければ昨日遅れを認めて一緒に勉強したか確認。"
+    ],
+    "options": [
+      [
+        "安慰她，聊起小学时代。",
+        "Comfort her with memories of elementary school.",
+        "小学生の頃を思い出して慰める。"
+      ],
+      [
+        "一路默默地和名雪跑向学校，直到看见校舍的屋顶。",
+        "Keep running to school with Nayuki in silence until the roof comes into view.",
+        "名雪と黙って走り続けるうちに校舎の屋根が見えてくる。"
+      ]
+    ],
+    "outcome": [
+      "安慰她或默默离开都不会改变今晚的复习安排。若直接聊到生日，检查第一晚有没有带书。",
+      "Neither reply changes tonight’s study options. If you skip to birthdays, check whether you studied together the first night.",
+      "慰めても黙って出ても今夜の勉強の選択には影響しない。誕生日の話に進んだら初日に一緒に勉強したか確認する。"
+    ]
+  },
+  "seen401+94478": {
+    "title": [
+      "今晚的复习安排",
+      "Tonight’s study plans",
+      "今夜の勉強"
+    ],
+    "summary": [
+      "今晚是第二次复习。想保留去名雪房间的机会，先留档，再和她一起学。",
+      "This is the second session. Save and study together again to keep the visit to Nayuki’s room available.",
+      "今夜は二度目の勉強会。名雪の部屋へ行く機会を残すならセーブしてもう一度一緒に勉強する。"
+    ],
+    "options": [
+      [
+        "再次一起学，明天还能去名雪房间。",
+        "Study together again to visit Nayuki’s room tomorrow.",
+        "また一緒に勉強すると明日も名雪の部屋に行ける。"
+      ],
+      [
+        "独自背书，生日话题后进公共 Bad Ending。",
+        "Study alone for the Common Bad Ending after the birthday talk.",
+        "一人で暗記すると誕生日の話の後で共通バッドエンドへ。"
+      ]
+    ],
+    "outcome": [
+      "再一起学，生日话题后才能去名雪房间。独自复习会在生日对话后进入共通坏结局。",
+      "Study together again to visit Nayuki’s room after the birthday chat. Study alone for the Common Bad Ending after that conversation.",
+      "また一緒に勉強すると誕生日の話の後で名雪の部屋へ行ける。一人で勉強すると会話の後は共通バッドエンドだ。"
+    ]
+  },
+  "seen401+120402": {
+    "title": [
+      "名雪的生日",
+      "Nayuki’s birthday",
+      "名雪の誕生日"
+    ],
+    "summary": [
+      "星座运势引出生日话题。检查21日、22日是否都和名雪一起复习。",
+      "Horoscopes lead to birthdays. Check that you studied with Nayuki on both the 21st and 22nd.",
+      "星占いから誕生日の話へ。21日と22日に名雪と一緒に勉強したか確認しよう。"
+    ],
+    "options": [
+      [
+        "问她生日，听她谈占卜。",
+        "Ask her birthday to hear about fortune-telling.",
+        "誕生日を尋ねて占いの話を聞く。"
+      ],
+      [
+        "心想不问也罢。名雪盯着星座运势，从中说出自己的生日。",
+        "Decide the question can wait. Nayuki studies the horoscope display and reveals her birthday through the forecast.",
+        "聞かなくてもいいかと思っていると、星占いの表示を見つめる名雪が占いの話から誕生日を明かす。"
+      ]
+    ],
+    "outcome": [
+      "若两种回答都进入共通坏结局，就回到第一次错过复习的晚上。21日没收到邀请时，先说复习进度一塌糊涂。",
+      "If both replies lead to the Common Bad Ending, return to the first missed study night. No invitation on the 21st means you need to say your progress is terrible.",
+      "どちらでも共通バッドエンドなら、一緒に勉強しなかった最初の晩に戻る。21日に誘われない場合は、勉強はさっぱりと答えよう。"
+    ]
+  },
+  "seen401+140088": {
+    "title": [
+      "去名雪房间复习",
+      "Studying in Nayuki’s room",
+      "名雪の部屋で勉強"
+    ],
+    "summary": [
+      "前两晚都一起学才到这里。再存一次，今晚仍要选对去处。",
+      "Two shared study nights brought you here. Save again before deciding where to study.",
+      "二晩一緒に勉強してここまで来た。今夜の行き先を決める前に再びセーブ。"
+    ],
+    "options": [
+      [
+        "带着书去找名雪，继续她的故事。",
+        "Bring your books to Nayuki to continue her story.",
+        "本を持って名雪の部屋へ行くと話が続く。"
+      ],
+      [
+        "独自埋头背书，进入公共 Bad Ending。",
+        "Stay alone to memorize notes for the Common Bad Ending.",
+        "一人で暗記を続けると共通バッドエンドへ。"
+      ]
+    ],
+    "outcome": [
+      "前两晚一起复习还不够。第三次也带书去找名雪就能走完她的故事，独自背书则是共通坏结局。",
+      "Two shared sessions aren’t enough. Bring your books to Nayuki a third time to finish her story. Study alone for the Common Bad Ending.",
+      "二晩だけでは足りない。三度目も本を持って名雪の所へ行けば最後まで進める。一人で暗記すると共通バッドエンドだ。"
+    ]
+  },
+  "seen401+196278": {
+    "title": [
+      "托名雪买东西",
+      "An errand for Nayuki",
+      "名雪への買い物の頼み"
+    ],
+    "summary": [
+      "名雪顺路问要不要带东西。想比较今晚的话题就在这里存档。",
+      "Nayuki offers to pick something up. Save to compare tonight’s conversations.",
+      "名雪が買い物のついでに用を聞く。今夜の話題を比べるならセーブ。"
+    ],
+    "options": [
+      [
+        "拜托她带杂志，晚上留意她手里的袋子。",
+        "Ask for a magazine and watch for the bag she brings that evening.",
+        "雑誌を頼み、夜に持ってくる袋に注目。"
+      ],
+      [
+        "道别回家，晚上聊考试。",
+        "Say goodbye and head home. Expect to talk about a test tonight.",
+        "別れて先に帰り、夜はテストの話をする。"
+      ]
+    ],
+    "outcome": [
+      "名雪问要不要顺路买东西。晚饭后她来敲门时，带来的话题会随这里改变。",
+      "Nayuki offers to pick something up. Your answer changes what she brings up when she knocks after dinner.",
+      "名雪が買い物のついでに用を聞く。夕食後に部屋を訪ねてくる時の話題がここで変わる。"
+    ]
+  },
+  "seen401+227342": {
+    "title": [
+      "午饭的地点",
+      "Where to eat lunch",
+      "お昼の場所"
+    ],
+    "summary": [
+      "名雪搬来椅子。想到要在教室里和她一起吃便当，祐一有些不好意思。想比较两个地点就先存档。",
+      "Nayuki brings over a chair. Yuichi feels self-conscious about eating together in class. Save to compare lunch spots.",
+      "名雪が椅子を運んでくる。教室で二人で弁当を食べるのは少し照れくさいと感じる祐一。場所を比べるならセーブ。"
+    ],
+    "options": [
+      [
+        "留在教室吃便当，名雪这才承认自己也有点害羞。",
+        "Stay in class for lunch. Only then does Nayuki admit she feels shy too.",
+        "教室で一緒に弁当を食べると、名雪も恥ずかしかったと打ち明ける。"
+      ],
+      [
+        "提议去食堂。名雪勉强答应后就跳到放学。",
+        "Suggest the cafeteria. Nayuki reluctantly agrees and the story skips to after school.",
+        "学食を提案すると、名雪はしぶしぶ同意し、放課後に進む。"
+      ]
+    ],
+    "outcome": [
+      "留在教室才能听到名雪说她也不好意思。去食堂会跳到放学，两边都能商量买礼物。",
+      "Nayuki only admits she feels shy if you stay in class. Choosing the cafeteria skips ahead to after school. You discuss a gift either way.",
+      "名雪も恥ずかしかったと聞けるのは教室に残ったときだけ。学食なら放課後へ進む。どちらでも贈り物の話が出る。"
+    ]
+  },
+  "seen401+237978": {
+    "title": [
+      "商店街的礼物",
+      "A gift from the shops",
+      "商店街の贈り物"
+    ],
+    "summary": [
+      "终于有机会补送礼物了。明天名雪都会向秋子要草莓蛋糕。想比较之后那句提醒，买礼物前先存档。",
+      "It’s time for a belated gift. Nayuki asks Akiko for strawberry cake tomorrow either way. Save before shopping to compare what follows the request.",
+      "遅れた贈り物を買う機会が来た。明日はどちらでも名雪が秋子さんに苺のケーキを頼む。その後のやり取りを比べるなら買う前にセーブ。"
+    ],
+    "options": [
+      [
+        "现在买草莓蛋糕。明天祐一会提醒名雪昨天才买过，听她怎么回嘴。",
+        "Buy strawberry cake now. Tomorrow Yuichi reminds Nayuki about yesterday’s cake and gets a retort.",
+        "今、苺のケーキを買う。翌日、昨日も買ったと祐一が言うと名雪が言い返す。"
+      ],
+      [
+        "约好下次再买，让她有所期待。",
+        "Give her something to look forward to next time.",
+        "次の機会のお楽しみにする。"
+      ]
+    ],
+    "outcome": [
+      "商店街里聊到迟来的礼物。两种回答后都会来到名雪房门前。",
+      "Belated gifts come up in town. Both replies lead to Nayuki’s door.",
+      "商店街で遅れた贈り物の話。どちらでも名雪の部屋の前に進む。"
+    ]
+  },
+  "seen401+275512": {
+    "title": [
+      "紧闭的房门",
+      "The closed door",
+      "閉ざされた扉"
+    ],
+    "summary": [
+      "在名雪房门前存档，比较两种陪伴方式。",
+      "Save at Nayuki’s door to compare two ways to be there for her.",
+      "名雪の部屋の前でセーブし、二通りの寄り添い方を比べよう。"
+    ],
+    "options": [
+      [
+        "敲门呼唤，试着听她回应。",
+        "Knock and call out for an answer.",
+        "戸を叩いて返事を求める。"
+      ],
+      [
+        "悄悄离开，让名雪独处，晚饭时再回来。读档改选敲门，可比较祐一后来怎么说起这扇门。",
+        "Leave quietly and give Nayuki space until you bring dinner that evening. Reload and knock to compare Yuichi’s later description of the door.",
+        "そっと立ち去り、その日の夕食を持ってくるまで名雪を一人にしておく。ロードしてノックすると後で扉について話す言葉を比べられる。"
+      ]
+    ],
+    "outcome": [
+      "稍后祐一对那扇门的描述会改变。两种陪伴都通往名雪结局。",
+      "Yuichi’s description of the door changes later. Both choices lead to Nayuki’s ending.",
+      "後で祐一が扉について語る言葉が変わる。どちらでも名雪エンドへ。"
+    ]
+  },
+  "seen410+16002": {
+    "title": [
+      "安慰亚由",
+      "Comforting Ayu",
+      "あゆを励ます"
+    ],
+    "summary": [
+      "亚由有些受打击。先想好怎么安慰她。",
+      "Ayu looks shaken. Think about how to cheer her up.",
+      "少し落ち込んでいるあゆ。どう励ますか考えよう。"
+    ],
+    "options": [
+      [
+        "绞尽脑汁举出她的优点。",
+        "Try to name her unique strengths.",
+        "懸命にあゆの長所を挙げる。"
+      ],
+      [
+        "怕越说越糟，先放下话题。",
+        "Drop the subject for fear of making things worse.",
+        "逆効果を恐れて話を切り上げる。"
+      ]
+    ],
+    "outcome": [
+      "借宿的亚由有些受打击。接下来还有夜宵的选择。",
+      "Ayu seems shaken as she settles in. A late snack comes up next.",
+      "泊まりに来たあゆが落ち込んでいる。この後は夜食の選択へ。"
+    ]
+  },
+  "seen410+65986": {
+    "title": [
+      "亚由的夜宵",
+      "Ayu’s late-night meal",
+      "あゆの夜食"
+    ],
+    "summary": [
+      "借宿第一晚，亚由主动要做夜宵。想看她兴冲冲系上围裙就马上答应，想听她坚持就先说要睡。",
+      "On her first night Ayu offers to make a late-night snack. Accept to see her hurry into her apron or say you’re sleepy to hear her insist.",
+      "泊まった晩にあゆが夜食を作ろうと言う。張り切ってエプロンをつける姿ならすぐ頼み、粘る声を聞くなら寝ると答える。"
+    ],
+    "options": [
+      [
+        "马上答应，看她兴冲冲地穿上围裙。",
+        "Accept immediately and watch her put on the apron.",
+        "すぐに任せ、うれしそうにエプロンを着ける姿を見る。"
+      ],
+      [
+        "关灯准备睡觉，听亚由坚持要做给他吃。",
+        "Turn out the light and hear Ayu insist on making something after all.",
+        "明かりを消して寝ようとすると、あゆがどうしても作りたいと粘る。"
+      ]
+    ],
+    "outcome": [
+      "两边亚由都会下厨，却没做成夜宵，祐一饿着肚子睡了。先谢绝还能听她劝祐一几句。",
+      "Ayu tries to cook either way, but the snack goes wrong and Yuichi goes to bed hungry. Decline at first to hear her persuade him.",
+      "どちらでもあゆは台所に立つが、夜食作りは失敗し、祐一は空腹のまま寝る。最初に断るとあゆが説得する場面もある。"
+    ]
+  },
+  "seen410+147614": {
+    "title": [
+      "适可而止的玩笑",
+      "How far to tease Ayu",
+      "あゆへのからかい"
+    ],
+    "summary": [
+      "亚由被说得低下了头。两种收尾都能继续水濑家的日常。",
+      "Ayu looks down after the teasing. Life with the Minases continues either way.",
+      "からかわれてうつむくあゆ。どちらでも水瀬家の日常に続く。"
+    ],
+    "options": [
+      [
+        "拿家里其他人开玩笑，继续逗她。",
+        "Keep teasing her about the rest of the family.",
+        "家族のことも持ち出してからかい続ける。"
+      ],
+      [
+        "直接收住玩笑。",
+        "End the joke right there.",
+        "その場で冗談を切り上げる。"
+      ]
+    ],
+    "outcome": [
+      "不管怎么收场，祐一都会想到两人的关系，思绪却没了下文。借宿后不再加分，接下来的咖啡也可随意选。",
+      "Either way, Yuichi starts to reflect on their relationship but leaves the thought unfinished. Scoring ended with the sleepover, so choose freely at the coffee scene.",
+      "どちらでも祐一は二人の関係を考えかけてやめる。泊まりが決まった後は加点がないので次のコーヒーも好みで選べる。"
+    ]
+  },
+  "seen411+8322": {
+    "title": [
+      "满得加不了牛奶的咖啡",
+      "No room for milk",
+      "ミルクが入らないほどのコーヒー"
+    ],
+    "summary": [
+      "亚由的咖啡还一口没动，杯子太满，加不进牛奶。怎么腾出地方？",
+      "Ayu hasn’t touched her coffee. The cup is too full to add milk. How will you make room?",
+      "あゆのコーヒーはまだ手つかず。カップがいっぱいでミルクを入れられない。どうやって減らそうか。"
+    ],
+    "options": [
+      [
+        "祐一帮她喝一口。",
+        "Have Yuichi take one sip.",
+        "祐一が一口だけ飲む。"
+      ],
+      [
+        "提议倒掉一点。亚由嫌浪费，秋子倒掉一些，添上牛奶再还给她。",
+        "Suggest pouring some out. Ayu objects to the waste. Akiko pours a little out, adds milk and hands it back.",
+        "少し捨てようと言うとあゆがもったいながる。秋子さんが少し捨ててミルクを入れ、あゆに返す。"
+      ]
+    ],
+    "outcome": [
+      "喝一口或提议倒掉一些，都不影响明早的果酱插曲。想换版本，回到13日的早餐。",
+      "Neither taking a sip nor suggesting pouring some out changes tomorrow’s jam scene. Revisit breakfast on the 13th for that variation.",
+      "一口飲んでも少し捨てようと提案しても明朝のジャムの場面は変わらない。別の展開を見るなら13日の朝食へ戻ろう。"
+    ]
+  },
+  "seen411+39560": {
+    "title": [
+      "家里多了一个人",
+      "A fuller house",
+      "家族が増えた家"
+    ],
+    "summary": [
+      "亚由担心给家里添麻烦。留意她听到回答后的表情。",
+      "Ayu worries she’s a burden. Watch her face as you answer.",
+      "迷惑をかけていないか心配するあゆ。返事を聞いた時の表情に注目。"
+    ],
+    "options": [
+      [
+        "说有些麻烦，亚由点点头，露出笑容。",
+        "Say it’s a bit of a nuisance. Ayu nods and smiles.",
+        "少し迷惑だと答えると、あゆはうなずいて笑う。"
+      ],
+      [
+        "说喜欢家里热闹，留意她复杂的反应。",
+        "Welcome the lively house and notice her mixed reaction.",
+        "にぎやかで楽しいと伝え、複雑な反応を見る。"
+      ]
+    ],
+    "outcome": [
+      "比较明早的果酱插曲要回到13日的早餐桌。",
+      "To compare tomorrow’s jam scene, reload breakfast on the 13th.",
+      "翌朝のジャムの場面を比べるなら13日の朝食に戻ろう。"
+    ]
+  },
+  "seen411+126388": {
+    "title": [
+      "亚由的归途",
+      "Ayu’s walk home",
+      "あゆの帰り道"
+    ],
+    "summary": [
+      "秋子说自己感冒了，亚由放心不下。祐一要陪她回去看看吗？",
+      "Akiko says she has a cold. Ayu is worried about her. Should Yuichi go home with Ayu to check on Akiko?",
+      "風邪をひいたという秋子さんをあゆが心配している。祐一も一緒に様子を見に帰るか。"
+    ],
+    "options": [
+      [
+        "陪亚由回去，见到穿着睡衣的秋子，拜托亚由照顾她。",
+        "Go back with Ayu, see Akiko in pajamas and leave her in Ayu’s care.",
+        "あゆと戻ってパジャマ姿の秋子さんに会い、看病をあゆに任せる。"
+      ],
+      [
+        "劝亚由相信秋子自己的判断。亚由独自回去，祐一去上学。",
+        "Reassure Ayu that Akiko knows her own limits. Ayu returns alone and Yuichi goes to school.",
+        "秋子さん自身の判断に任せて大丈夫だとあゆを安心させようとする。あゆは一人で戻り、祐一は学校へ行く。"
+      ]
+    ],
+    "outcome": [
+      "这里的回家选择和后来追她是两回事。",
+      "This decision is independent of whether Yuichi follows Ayu later.",
+      "ここで帰るかどうかは後であゆを追う選択とは別。"
+    ]
+  },
+  "seen411+191974": {
+    "title": [
+      "对亚由的担心",
+      "Worrying about Ayu",
+      "あゆへの心配"
+    ],
+    "summary": [
+      "亚由问祐一在不在意她。看她怎样接话。",
+      "Ayu asks whether Yuichi worries about her. Watch how she responds.",
+      "あゆが祐一に心配しているか尋ねる。あゆの反応に注目。"
+    ],
+    "options": [
+      [
+        "说多少有点担心，亚由也听出了这层保留。",
+        "Admit to worrying a little. Ayu notices the qualification.",
+        "少しは心配だと答えると、あゆもその言い方に気づく。"
+      ],
+      [
+        "一口否认。",
+        "Deny it emphatically.",
+        "きっぱり否定する。"
+      ]
+    ],
+    "outcome": [
+      "两边都会看向药瓶。接下来可以选让亚由试试哪种语气。",
+      "Both replies lead to a look at the medicine bottle. Next, choose an example for Ayu to try.",
+      "どちらでも薬の瓶に目をやる。次はあゆに試してもらう一人称を選べる。"
+    ]
+  },
+  "seen412+13584": {
+    "title": [
+      "让亚由换种语气",
+      "A new way for Ayu to talk about herself",
+      "あゆの一人称"
+    ],
+    "summary": [
+      "祐一提议让亚由换种语气说话。先存档，比较他给亚由示范的三种说法。",
+      "Yuichi suggests a different way for Ayu to refer to herself. Save to compare the three sample sentences he gives her.",
+      "祐一があゆに一人称を変えてみるよう勧める。三通りの手本を比べるならセーブ。"
+    ],
+    "options": [
+      [
+        "示范豪迈的语气，和亚由平时的说法作比较。",
+        "Try a bold example. An idiom prompts a reply from Ayu.",
+        "「ボク」と「オレ」の違いを比べ、あゆに「オレ」を試してもらおうとする。"
+      ],
+      [
+        "示范正经的语气，请亚由也试一试。",
+        "Give the dignified lady example and ask Ayu to try it.",
+        "「私」を使って手本を見せ、あゆにも言ってみるよう促す。"
+      ],
+      [
+        "故意用娇柔的语气示范，等亚由吐槽。",
+        "Try the cute example and hear Ayu’s comeback.",
+        "「あたし」で手本を見せるとあゆに突っ込まれる。"
+      ]
+    ],
+    "outcome": [
+      "祐一都会请亚由试试他示范的说法。三种选法都能听见次日窗边的响声。",
+      "Yuichi asks Ayu to try his example in each case. All three lead to tomorrow’s noise at the window.",
+      "どの一人称でも祐一はあゆに試すよう促す。翌日の窓辺の音はどれを選んでも聞こえる。"
+    ]
+  },
+  "seen412+57466": {
+    "title": [
+      "窗帘后的动静",
+      "Behind the curtains",
+      "カーテンの向こう"
+    ],
+    "summary": [
+      "窗外传来敲击声。先存档，想继续亚由的故事就别一直等下去。",
+      "Save at the tapping on the window. Avoid waiting too long to continue with Ayu.",
+      "窓をたたく音がしたらセーブ。あゆの話を続けるなら待ち続けないように。"
+    ],
+    "options": [
+      [
+        "立即拉开窗帘，直接到后来追亚由的选择。",
+        "Open the curtain now to go straight to the later chase decision.",
+        "すぐカーテンを開け、後のあゆを追う選択へ。"
+      ],
+      [
+        "先不拉窗帘。第二次出现选择时开窗，仍能保留追赶的机会。",
+        "Leave the curtains closed for now. Open the window at the second prompt to keep the chase available.",
+        "今はカーテンを開けず、二度目の選択で窓を開ければまだ追いかけられる。"
+      ]
+    ],
+    "outcome": [
+      "现在拉开窗帘，或先不理会、等下一次选择时开窗，都能保留明天追亚由的机会。",
+      "Open the curtains now or wait and open the window at the second prompt. Both keep tomorrow’s chase available.",
+      "今カーテンを開けても、いったん無視して次の選択で窓を開けても、明日あゆを追いかけられる。"
+    ]
+  },
+  "seen412+62080": {
+    "title": [
+      "窗外又响了",
+      "Another tap at the window",
+      "再び窓を叩く音"
+    ],
+    "summary": [
+      "窗外又传来几阵敲击声。现在是第二次选择，想保留明天追赶的机会就开窗。",
+      "More tapping comes from the window. This is the second prompt. Open up now to keep tomorrow’s chase available.",
+      "窓をたたく音が何度か続いて二度目の選択が出る。明日追いかけるにはここで窓を開けよう。"
+    ],
+    "options": [
+      [
+        "现在开窗，保留追上亚由的机会。",
+        "Open up now to keep the chance to follow Ayu.",
+        "今窓を開ければあゆを追う機会が残る。"
+      ],
+      [
+        "继续等会跳过追赶的选择，进入亚由坏结局。",
+        "Waiting again skips the chase and leads to Ayu’s Bad Ending.",
+        "さらに待つと追いかける選択が出ず、あゆバッドエンドへ。"
+      ]
+    ],
+    "outcome": [
+      "这是及时回应的最后机会。再等下去，等拉开窗帘时就晚了。之前攒的分数也挽回不了亚由坏结局。",
+      "This is the last chance to respond in time. Wait again and Yuichi draws the curtains too late, leading to Ayu’s Bad Ending regardless of points.",
+      "間に合うのはここまで。さらに待つとカーテンを開けた時にはもう遅く、得点にかかわらずあゆバッドエンドになる。"
+    ]
+  },
+  "seen412+107102": {
+    "title": [
+      "亚由称为学校的林间空地",
+      "The clearing Ayu calls her school",
+      "あゆが学校と呼ぶ空き地"
+    ],
+    "summary": [
+      "亚由丢下包跑开时存档。若错过这里，前一天直接拉开窗帘，或先不理会，第二次出现选择时开窗。",
+      "Save when Ayu runs off, leaving her bag. If you missed this choice, open the curtains at the first prompt the day before or the window at the second.",
+      "あゆが鞄を残して走り去ったらセーブ。ここに来られなければ前日の最初の選択でカーテンを開けるか、二度目の選択で窓を開ける。"
+    ],
+    "options": [
+      [
+        "马上拿着包追上去，进入亚由好结局。昨天等到第二次选择才开窗也来得及。",
+        "Give chase with the bag for Ayu’s Good Ending, even if you opened the window at yesterday’s second prompt.",
+        "昨日は二度目の選択で窓を開けた場合でも、鞄を持ってすぐ追えばあゆグッドエンドへ。"
+      ],
+      [
+        "留在亚由称为学校的林间空地，进入亚由坏结局。",
+        "Stay in the clearing Ayu calls her school to reach Ayu’s Bad Ending.",
+        "あゆが学校と呼ぶ森の空き地に残るとあゆバッドエンドへ。"
+      ]
+    ],
+    "outcome": [
+      "追上去是亚由好结局，留下是亚由坏结局。两种结果只需从这里分档，不用重算分数。",
+      "Chase Ayu for her Good Ending or stay for her Bad Ending. A single save here covers both without revisiting the score checks.",
+      "追えばあゆグッドエンド、残ればあゆバッドエンド。ここでセーブすれば得点を調整し直さずに両方見られる。"
+    ]
+  },
+  "seen420+30192": {
+    "title": [
+      "公园里的雪仗",
+      "A snowball fight in the park",
+      "公園の雪合戦"
+    ],
+    "summary": [
+      "栞提议打雪仗。想听两种回应，先在公园留档。",
+      "Shiori suggests a snowball fight. Save at the park to compare replies.",
+      "栞が雪合戦を提案する。二つの返事を聞くなら公園でセーブ。"
+    ],
+    "options": [
+      [
+        "马上答应，看栞高兴地收集雪球。",
+        "Agree at once and watch Shiori eagerly gather snow.",
+        "すぐに応じ、栞が楽しそうに雪を集めるのを見る。"
+      ],
+      [
+        "先提别的玩法，听完冬季运动的笑话再打雪仗。想看栞马上捏雪球就读档改选。",
+        "Suggest another game for a winter sports joke before the fight. Reload and accept to see Shiori gathering snow right away.",
+        "別の遊びを提案して冬のスポーツの冗談を聞いてから雪合戦へ。すぐ雪玉を集める栞を見るなら戻って応じる。"
+      ]
+    ],
+    "outcome": [
+      "最后都会打雪仗。先提议别的游戏就能听冬季运动的笑话。",
+      "Both suggestions lead to a snowball fight. Suggest another game first to hear the winter sports jokes.",
+      "どちらでも最後は雪合戦になる。ほかの遊びを提案すれば冬の競技の冗談が聞ける。"
+    ]
+  },
+  "seen420+57856": {
+    "title": [
+      "栞的画",
+      "Shiori’s artwork",
+      "栞の絵"
+    ],
+    "summary": [
+      "栞不太好意思展示画作。想比较两种画，先留档。",
+      "Shiori is shy about her art. Save to compare the two kinds of drawing.",
+      "絵を見せるのが恥ずかしい栞。二種類の絵を比べるならセーブ。"
+    ],
+    "options": [
+      [
+        "坚持看风景画，先答应不笑。",
+        "Insist on the landscape and promise not to laugh.",
+        "笑わないと約束して風景画を見せてもらう。"
+      ],
+      [
+        "改问肖像画，明天有机会给栞当模特。",
+        "Ask about portraits to pose for Shiori tomorrow.",
+        "人物画の話を振ると明日は栞のモデルになれる。"
+      ]
+    ],
+    "outcome": [
+      "在这里存档。今天问哪种画，决定明天午休能看到哪一页素描。想看两种版本，改问香里时的回答没有用。",
+      "Save here to compare the sketchbook scenes at lunch tomorrow. The type of drawing you ask about today decides which one you see. Changing your reply to Kaori won’t switch it.",
+      "ここでセーブして明日の昼休みのスケッチブックの場面を見比べよう。今日どんな絵を頼むかで決まり、香里への返事を変えても切り替わらない。"
+    ]
+  },
+  "seen420+107992": {
+    "title": [
+      "向香里表明心意",
+      "Telling Kaori how you feel",
+      "香里に伝える気持ち"
+    ],
+    "summary": [
+      "香里认真问起栞。在窗边留档，这次要说清心意。",
+      "Kaori asks seriously about Shiori. Save by the window before declaring your feelings.",
+      "香里が真剣に栞のことを尋ねる。気持ちを伝える前に窓際でセーブ。"
+    ],
+    "options": [
+      [
+        "承认喜欢栞，继续她的故事。",
+        "Say you think you love Shiori to continue her story.",
+        "栞を好きだと認めると話が続く。"
+      ],
+      [
+        "只说在意，转入公共 Bad Ending。",
+        "Express only concern for the Common Bad Ending.",
+        "気になるだけと答えると共通バッドエンドへ。"
+      ]
+    ],
+    "outcome": [
+      "19日选的画，两种回答都能看到。只有承认喜欢栞，午休后才能继续栞线。只说在意则转入共通坏结局。",
+      "Either reply lets you see the drawing chosen on the 19th. Admit you love Shiori to continue her route after lunch. Expressing only concern leads to the Common Bad Ending.",
+      "どちらでも19日に選んだ絵の場面は見られる。栞が好きだと認めれば昼休みの後も栞ルートが続き、気になるだけと答えると共通バッドエンドへ。"
+    ]
+  },
+  "seen420+152696": {
+    "title": [
+      "栞面前的失礼",
+      "A misstep with Shiori",
+      "栞への失礼"
+    ],
+    "summary": [
+      "栞跑开了。先道歉还是默默目送都行，想保留接下来两天的午休安排，明天别跟名雪去食堂。",
+      "Shiori runs off. Apologize or watch her go. To keep both lunch decisions, turn down Nayuki’s cafeteria trip tomorrow.",
+      "栞が走り去る。謝っても見送ってもいい。二日分の昼の選択を残すなら明日名雪と食堂に行かない。"
+    ],
+    "options": [
+      [
+        "赶紧道歉，听栞的回应。",
+        "Apologize quickly and hear Shiori’s reply.",
+        "すぐ謝って栞の返事を聞く。"
+      ],
+      [
+        "不出声，望着她的背影。",
+        "Watch her leave in silence.",
+        "黙って背中を見送る。"
+      ]
+    ],
+    "outcome": [
+      "这里的反应不改变明天的午休选择。",
+      "Tomorrow’s lunch choice remains open either way.",
+      "明日の昼休みの選択は変わらない。"
+    ]
+  },
+  "seen420+166492": {
+    "title": [
+      "午休时去哪里",
+      "Where to go at lunch",
+      "昼休みの行き先"
+    ],
+    "summary": [
+      "午休开始了，祐一想起栞拒绝了自己。名雪邀他去食堂时存档。想继续栞线，连续两天都要谢绝。",
+      "Lunch break has begun. Yuichi remembers Shiori turning him down. Save when Nayuki invites him to the cafeteria. Decline two days in a row to continue Shiori’s route.",
+      "昼休みになり、祐一は栞に振られたことを思い出す。名雪が学食に誘ってきたらセーブ。栞ルートを続けるには二日続けて断ろう。"
+    ],
+    "options": [
+      [
+        "跟名雪去食堂，跳过明天的选择，周一的话题后进公共 Bad Ending。",
+        "Join Nayuki at lunch to skip tomorrow’s choice and reach the Common Bad Ending after the Monday discussion.",
+        "名雪と食堂へ行くと明日の選択を飛ばし、月曜の話の後で共通バッドエンドへ。"
+      ],
+      [
+        "去中庭的老地方。栞不在，后来遇到的是香里。明天还能再选。",
+        "Go to the usual spot in the courtyard. Shiori is absent. Yuichi meets Kaori there instead. Tomorrow’s choice stays open.",
+        "中庭のいつもの場所へ。栞はおらず、後から香里に会う。明日も選択が出る。"
+      ]
+    ],
+    "outcome": [
+      "今天跟名雪走就没有明天的食堂选择。今天去中庭，明天再谢绝食堂，才能在谈过周一的事后继续。",
+      "Go with Nayuki today and tomorrow’s cafeteria choice vanishes. Visit the courtyard today and decline the cafeteria tomorrow to continue past the Monday conversation.",
+      "今日名雪と行くと明日は学食の選択が出ない。今日は中庭へ行き、明日も学食を断れば月曜の話の先へ進める。"
+    ]
+  },
+  "seen420+187914": {
+    "title": [
+      "食堂与中庭",
+      "Cafeteria or courtyard",
+      "食堂と中庭"
+    ],
+    "summary": [
+      "昨天去了老地方，今天会再收到一次邀请。想继续栞线，选不去食堂。",
+      "You went to the usual place yesterday. At today’s invitation, decline the cafeteria to continue with Shiori.",
+      "昨日いつもの場所に行くと今日も誘われる。栞ルートを続けるなら学食には行かない。"
+    ],
+    "options": [
+      [
+        "改去食堂，周一的话题后进公共 Bad Ending。",
+        "Choose the cafeteria for the Common Bad Ending after the Monday talk.",
+        "食堂へ行くと月曜の話の後で共通バッドエンドへ。"
+      ],
+      [
+        "不去食堂，保留向栞承诺的机会。",
+        "Decline lunch there to keep the chance to make Shiori a promise.",
+        "食堂を断れば栞に約束する機会が残る。"
+      ]
+    ],
+    "outcome": [
+      "今天不去食堂就能向栞承诺。若去了，只需回到这里改选，下一题谈周一时无法补救。",
+      "Skip the cafeteria to make the promise to Shiori. If you went, reload here. The next talk about Monday can’t repair it.",
+      "食堂を断ると栞に約束できる。行った場合はここから選び直せばよく、次の月曜の話では取り返せない。"
+    ]
+  },
+  "seen420+209758": {
+    "title": [
+      "周一会来吗",
+      "Will she come on Monday?",
+      "月曜日に来るか"
+    ],
+    "summary": [
+      "名雪问起周一的事。确认21日去了老地方，22日没去食堂。",
+      "Nayuki asks about Monday. Check that you went to the usual place on the 21st and declined the cafeteria on the 22nd.",
+      "名雪が月曜のことを尋ねる。21日にいつもの場所に行き、22日は学食に行かなかったか確認しよう。"
+    ],
+    "options": [
+      [
+        "含糊应答，让名雪更不安。",
+        "Answer vaguely and leave Nayuki uneasy.",
+        "曖昧に答えて名雪を不安にさせる。"
+      ],
+      [
+        "说出可能缺席的担心。",
+        "Voice your fear of an absence.",
+        "来ないかもしれないと不安を口にする。"
+      ]
+    ],
+    "outcome": [
+      "22日没有选择就回到21日去老地方，再在22日谢绝食堂。若22日有选择却去了食堂，只要回到22日改选不去食堂。",
+      "If the 22nd had no choice, go to the usual place on the 21st, then decline the cafeteria on the 22nd. If you accepted on the 22nd, reload just that invitation and decline.",
+      "22日に選択がなければ21日にいつもの場所に行き、22日は学食に行かない。22日に誘われて学食に行った場合は、その誘いまで戻って断ればよい。"
+    ]
+  },
+  "seen420+285014": {
+    "title": [
+      "给栞的承诺",
+      "A promise to Shiori",
+      "栞への約束"
+    ],
+    "summary": [
+      "栞在等一个明确的承诺。先存档，再回答她。",
+      "Shiori needs a firm promise. Save before answering.",
+      "栞が確かな約束を待っている。返事の前にセーブ。"
+    ],
+    "options": [
+      [
+        "答应她，继续到便当的约定。",
+        "Make the promise to reach the packed-lunch discussion.",
+        "約束するとお弁当の相談に続く。"
+      ],
+      [
+        "祐一沉默着，没能点头。栞明白了，转身离开，进入公共 Bad Ending。",
+        "Yuichi stays silent, unable to nod. Shiori understands and leaves, leading to the Common Bad Ending.",
+        "祐一は黙ったままうなずけない。栞は察して立ち去り、共通バッドエンドへ。"
+      ]
+    ],
+    "outcome": [
+      "答应后才轮到便当和甜点。沉默就会进入公共 Bad Ending，无需回头重选两次午休。",
+      "Make the promise to reach the lunch and dessert choices. Silence leads to the Common Bad Ending. You needn’t replay the two lunch breaks.",
+      "約束すると弁当とデザートに進む。黙ったままだと共通バッドエンドへ。二度の昼休みまで戻る必要はない。"
+    ]
+  },
+  "seen422+36618": {
+    "title": [
+      "栞准备便当",
+      "Shiori plans lunch",
+      "栞のお弁当の準備"
+    ],
+    "summary": [
+      "栞想准备便当。25日先留一份存档，明天还有一次补救机会。",
+      "Shiori offers to pack lunch. Save here on the 25th. There’s a second chance tomorrow.",
+      "栞がお弁当を作ろうとしている。25日にセーブしておこう。明日もう一度取り戻せる機会がある。"
+    ],
+    "options": [
+      [
+        "表示期待就满足了午餐条件，明天可以不吃甜点。29日记得招呼名雪和香里同桌。",
+        "Look forward to lunch and you can skip dessert tomorrow. Call Nayuki and Kaori over to your table on the 29th.",
+        "楽しみだと答えれば、明日はデザートを残してもいい。29日に名雪と香里を自分たちのテーブルに呼ぼう。"
+      ],
+      [
+        "叮嘱她别勉强，明天吃下甜点还能补救。",
+        "Tell her to take it easy. You can still recover by accepting dessert tomorrow.",
+        "無理をしないよう伝えても、明日デザートを食べれば挽回できる。"
+      ]
+    ],
+    "outcome": [
+      "今天表示期待栞的便当，或明天勉强吃下甜点，满足一项即可。29日还要招呼名雪和香里同桌。",
+      "Look forward to Shiori’s lunch today or make room for dessert tomorrow. On the 29th, call Nayuki and Kaori over to your table.",
+      "今日、栞の弁当を楽しみにしていると伝えるか、明日無理をしてでもデザートを食べよう。29日には名雪と香里を自分たちのテーブルに呼ぶ。"
+    ]
+  },
+  "seen422+84368": {
+    "title": [
+      "便当后的甜点",
+      "Dessert after lunch",
+      "お弁当の後のデザート"
+    ],
+    "summary": [
+      "便当之后还有甜点。若昨天没有表示期待，这是补救午餐条件的机会。",
+      "There’s dessert after lunch. If you didn’t show enthusiasm yesterday, this is your second chance.",
+      "お弁当の後にはデザートも。昨日楽しみだと伝えなかった場合はここで挽回できる。"
+    ],
+    "options": [
+      [
+        "现在停下，只有昨天表示期待便当才保留栞好结局的机会。",
+        "If you stop now, Shiori’s Good Ending stays open only if you looked forward to lunch yesterday.",
+        "ここで止めると昨日お弁当を楽しみにしていた場合だけ栞グッドエンドの可能性が残る。"
+      ],
+      [
+        "勉强吃下甜点，不论昨天如何都满足午餐条件。",
+        "Make room for dessert to meet the lunch condition regardless of yesterday’s reply.",
+        "無理をしてでもデザートを食べれば昨日の返事によらず昼食の条件を満たす。"
+      ]
+    ],
+    "outcome": [
+      "昨天没表示期待便当，今天就得吃下甜点。满足其中一项后，29日招呼名雪和香里同桌就能看到栞好结局。",
+      "If you didn’t look forward to lunch yesterday, eat dessert today. With either condition met, call Nayuki and Kaori over on the 29th for Shiori’s Good Ending.",
+      "昨日弁当を楽しみにしなかったなら今日はデザートを食べる。どちらかを満たし、29日に名雪と香里を自分たちのテーブルに呼べば栞グッドエンドだ。"
+    ]
+  },
+  "seen422+120840": {
+    "title": [
+      "亚由眼中的两人",
+      "How Ayu sees the pair",
+      "あゆから見た二人"
+    ],
+    "summary": [
+      "亚由说两人像兄妹。接下来的回答不会改变午餐的选择。",
+      "Ayu compares the two to siblings. Your reply won’t change your lunch choices.",
+      "あゆが二人を兄妹にたとえる。どう答えても昼食の選択は変わらない。"
+    ],
+    "options": [
+      [
+        "如实说两人是恋人，栞却开玩笑装作不知情。",
+        "Tell the truth that you’re a couple. Shiori jokingly plays dumb.",
+        "恋人だと正直に言うと、栞が冗談で知らないふりをする。"
+      ],
+      [
+        "假称是亲兄妹，吓了栞一跳，祐一才说是开玩笑。",
+        "Pretend to be siblings. Shiori is startled before Yuichi admits he’s joking.",
+        "実の兄妹だと偽って栞を驚かせてから、祐一が冗談だと明かす。"
+      ]
+    ],
+    "outcome": [
+      "说实话是栞开玩笑，假称兄妹则是祐一在逗人。等栞看到香里时存档。若两项午餐条件都没满足，先回到甜点那一题。",
+      "Shiori jokes if you tell the truth. Yuichi jokes if you claim to be siblings. Save when Shiori spots Kaori. If you missed both lunch options, go back to dessert first.",
+      "本当のことを言うと栞が、兄妹だと言うと祐一が冗談を言う。栞が香里に気づいたらセーブ。昼食の条件をどちらも満たしていなければデザートの選択へ戻ろう。"
+    ]
+  },
+  "seen422+170446": {
+    "title": [
+      "招呼名雪和香里同桌",
+      "Calling Nayuki and Kaori over",
+      "名雪と香里をテーブルに呼ぶ"
+    ],
+    "summary": [
+      "栞已经和祐一坐在一起。她看到香里时存档。确认25日期待过便当（#159.1），或26日吃下了甜点（#160.2）。",
+      "Shiori is already sitting with Yuichi. Save when Shiori spots Kaori. Check that you looked forward to lunch on the 25th (#159.1) or ate dessert on the 26th (#160.2).",
+      "栞はすでに祐一と同じテーブルにいる。栞が香里に気づいたらセーブ。25日に弁当を楽しみにしたか（#159.1）、26日にデザートを食べたか（#160.2）を確認しよう。"
+    ],
+    "options": [
+      [
+        "招呼名雪和香里到你和栞这桌。满足午餐条件就进入栞好结局，否则进入栞坏结局。",
+        "Call Nayuki and Kaori over to your table. If you met the lunch condition, you get Shiori’s Good Ending. Otherwise you get Shiori’s Bad Ending.",
+        "名雪と香里を自分たちのテーブルに呼ぶ。昼食の条件を満たしていれば栞グッドエンド、満たしていなければ栞バッドエンドへ。"
+      ],
+      [
+        "移开目光，无论下一题怎么答都进入栞坏结局。",
+        "Look away for Shiori’s Bad Ending regardless of the next answer.",
+        "目をそらすと次の答えにかかわらず栞バッドエンドへ。"
+      ]
+    ],
+    "outcome": [
+      "想看栞好结局，先选 #159.1 或 #160.2，再选 #162.1 招呼名雪和香里同桌。少了午餐条件或邀请都会进入栞坏结局。",
+      "For Shiori’s Good Ending, choose #159.1 or #160.2, then call Nayuki and Kaori over to your table (#162.1). Missing either the lunch condition or the invitation leads to Shiori’s Bad Ending.",
+      "栞グッドエンドには #159.1 か #160.2 を選び、さらに #162.1 で名雪と香里を自分たちのテーブルに呼ぶ。昼食の条件か誘いのどちらかが欠けると栞バッドエンドへ。"
+    ]
+  },
+  "seen422+236812": {
+    "title": [
+      "栞的试探",
+      "Shiori’s teasing question",
+      "栞の問いかけ"
+    ],
+    "summary": [
+      "两人已决定去祐一家。栞问祐一是不是在打什么怪主意。想比较回答，先存档。",
+      "They’ve decided to go to Yuichi’s house. Shiori asks if he has something strange in mind. Save to compare replies.",
+      "祐一の家へ行くことは決まった。変なことを考えていないか栞が尋ねる。返事を比べるならセーブ。"
+    ],
+    "options": [
+      [
+        "一口否认，接着聊起家里、午饭和冰淇淋。",
+        "Deny it and talk about the house, lunch and ice cream.",
+        "きっぱり否定し、家や昼食、アイスの話をする。"
+      ],
+      [
+        "含糊带过，栞指出祐一没回答，两人便匆匆出发。",
+        "Dodge the question. Shiori points out that Yuichi hasn’t answered and they hurry off.",
+        "はぐらかすと栞に答えになっていないと指摘され、二人は先を急ぐ。"
+      ]
+    ],
+    "outcome": [
+      "最后的试探只改变对话。想换结局，回看29日有没有招呼名雪和香里同桌，以及25日的便当和26日的甜点。",
+      "This last tease only changes the conversation. To change the ending, check whether you called Nayuki and Kaori over on the 29th and revisit the two lunch choices.",
+      "最後の問いで変わるのは会話だけ。結末を変えるなら、29日に名雪と香里を呼んだか、25日の弁当と26日のデザートで何を選んだかを確認しよう。"
+    ]
+  }
+}
