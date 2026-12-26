@@ -3,6 +3,8 @@ import {
   explainSkip,
   localeSeparator,
   parseSelectTemplate,
+  nodeReference,
+  referenceId,
   projectNodeSemantics,
   selectSegmentText,
   plannerArtifact,
@@ -198,21 +200,13 @@ function project({ config, facts, nodes: physical, menus, handoff }: Source): Pu
       const route = routes.find((r) => r.id === ref.id)
       if (route) return { ref, section: owners.get(markers.get(route.markers[0])!)!, label: route.label }
     }
-    const id = ref.kind === 'choice' ? ref.id + ':' + ref.index : ref.id
-    const node = nodes.get(id)
-    const kind = ref.kind === 'choice' ? 'option' : ref.kind === 'exit' ? 'ending' : ref.kind
-    if (!node || kind !== node.kind) throw Error('Dangling reference ' + id)
-    const label =
-      node.kind === 'option'
-        ? localize((lang) => nodes.get(node.menu)!.label[lang] + localeSeparator(lang) + node.label[lang])
-        : node.label
-    return { ref, section: owners.get(id)!, label }
+    return nodeReference(ref, nodes, (id) => owners.get(id)!)
   }
   const choices = Object.values(menus).flatMap((m) => m.options.flatMap((o) => Object.values(o)))
   for (const { owner, section, template } of config.notes ?? []) {
     if (!chapters.has(section)) throw Error('Unknown section ' + section)
     const binding = resolve(owner)
-    const node = nodes.get(owner.kind === 'choice' ? owner.id + ':' + owner.index : owner.id)
+    const node = nodes.get(referenceId(owner))
     if (!node || binding.section !== section) throw Error('Invalid note owner')
     const content = parseSelectTemplate(template, resolve, (id, lang) => chapters.get(id)![lang], choices)
     node.details.push({
@@ -261,6 +255,7 @@ function project({ config, facts, nodes: physical, menus, handoff }: Source): Pu
       section.nodes.map((node) => ({
         id: node.id,
         section: section.id,
+        kind: node.kind,
         text: searchText(node),
       })),
     ),

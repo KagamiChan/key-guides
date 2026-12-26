@@ -100,8 +100,9 @@ certificates stay out of Git.
 game under `out/publications` by default. Each directory is named for the
 SHA-256 of the serialized manifest without its hash, ordered sections,
 planner and search documents as one JSON array. Existing files must match
-byte for byte. Load the manifest first and fetch only the selected section.
-The planner and search index are independent, lazy resources.
+byte for byte. Load the manifest first. A chapter loads its own section
+and the sections needed to resolve its skip references. The planner and
+search index are independent, lazy resources.
 
 The manifest maps physical node IDs to their owning section. Option IDs
 append a zero-based pick to the menu site. Follow edge row scopes and
@@ -116,6 +117,62 @@ snapshot. The compiler links numeric API keys to certified exit markers.
 Completion remains unverified and gallery and music are external to this
 model. The local Kanon slot reader validates the observed metadata and
 compressed block length without inferring gameplay progress.
+
+## Shared web runtime
+
+Run `pnpm generate` after changing the shared Paraglide messages and before
+standalone type checks or tests on a fresh checkout. `pnpm check` includes
+generation and a separate WebWorker type check.
+
+Each app binds one immutable publication and one public origin. Build the
+site descriptor with `guideSite(origin, manifest, editorial, description)`.
+Editorial paths start with a slash and omit the locale prefix. Use the same
+descriptor for page heads, discovery and social images.
+
+Use the following plugins from `@key-guides/web-kit/vite` in the app's Vite
+config. Set `motif` to `sky` for AIR or `winter` for Kanon.
+
+```ts
+plugins: [
+  ibmPlexFontDisplaySwap(),
+  guideOffline(site.name),
+  socialCards(site, motif),
+  guideMdx(),
+  guideParaglide(),
+  ...guideStart(import.meta.dirname),
+]
+```
+
+Provide `public/offline.html`, `public/favicon.svg` and `public/favicon.ico`.
+The offline plugin derives the installation icons from the SVG. Bind static
+assets as `ASSETS`, enable `nodejs_compat`, run the Worker first and disable
+asset HTML rewrites and SPA fallback. Serve the publication under its
+hash directory. At the Worker entry, use the asset binding to read the
+publication without a recursive request to the Worker.
+
+```ts
+import { env } from 'cloudflare:workers'
+import { guideMarkdown } from '@key-guides/guide-ui/markdown'
+import { discovery } from '@key-guides/web-kit/discovery'
+import { publicationSource } from '@key-guides/web-kit/publication'
+import { socialCard } from '@key-guides/web-kit/social-card'
+import { createStartWorker } from '@key-guides/web-kit/worker'
+import { site, manifest, publicationUrl } from './site.ts'
+
+const source = publicationSource(publicationUrl, url => env.ASSETS.fetch(url))
+export default createStartWorker({
+  discover: discovery(site, guideMarkdown(source, manifest, site.origin)),
+  socialCard: socialCard(env.ASSETS),
+})
+```
+
+Use `GuideDocument` from `@key-guides/web-kit/start` as the Start root shell
+and import `@key-guides/guide-ui/style.css` once. Call `loadPage(site, location.pathname)`
+in the route loader and pass its result to `pageHead(site, page, locale)`.
+Wrap pages in `SiteShell`. Editorial routes render localized MDX inside
+`EditorialShell`. Only chapter loaders call `source.chapter(manifest, sectionId)`.
+Pass the resulting sections, manifest, locale and browser publication source
+to `Walkthrough`. Keep source functions outside serialized loader data.
 
 ## Memorial Edition
 

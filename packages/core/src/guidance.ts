@@ -1,6 +1,6 @@
 import type { PlannerArtifact } from './publication.ts'
 import type { GuideNode } from './node-schema.ts'
-import type { GuideRef, ReferenceToken, Segment } from './references.ts'
+import type { GuideRef } from './references.ts'
 import type { Cause, SkipCause } from './skip-causes.ts'
 import type { LangKey } from './language.ts'
 
@@ -12,10 +12,10 @@ const operators = {
 
 // Keep the full proposition, including negation and root scope. Resolve labels
 // only when reading the explanation, so the publication needs no phrase copies.
-export function explainSkip(rule: SkipCause, resolve: (ref: GuideRef) => ReferenceToken, lang: LangKey) {
+export function explainSkip<T>(rule: SkipCause, resolve: (ref: GuideRef) => T, lang: LangKey) {
   const words = operators[lang]
   const [open, close] = lang === 'en' ? ['(', ')'] : ['（', '）']
-  function expression(c: Cause): Segment[] {
+  function expression(c: Cause): (string | T)[] {
     if ('not' in c) return [words.not, open, ...expression(c.not.child), close]
     if ('all' in c || 'any' in c) {
       const all = 'all' in c

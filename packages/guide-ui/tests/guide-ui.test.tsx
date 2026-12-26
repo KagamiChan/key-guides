@@ -1,0 +1,178 @@
+// @vitest-environment jsdom
+import { act } from 'react'
+import { createRoot, hydrateRoot } from 'react-dom/client'
+import { renderToString } from 'react-dom/server'
+import { test, expect, beforeAll, vi } from 'vitest'
+import { air } from '@key-guides/air'
+import { compile } from '@key-guides/compiler'
+import { localize, referenceId, type GuideNode, type ReferenceToken } from '@key-guides/core'
+import { publicationSource } from '@key-guides/web-kit/publication'
+import { loadUi, m } from '@key-guides/web-kit/i18n'
+import {
+  ChapterMarkdown,
+  semanticBlocks,
+  CommentSegments,
+  createGuide,
+  FlowchartNodeCard,
+  NodeDetailPanel,
+  SideSheet,
+  planRun,
+  searchIndex,
+  useProgress,
+  type ProgressStore,
+} from '../src/index.ts'
+const { manifest, sections, planner, search } = compile(air)
+const g = createGuide(manifest, sections, 'en', true, planner)
+const nodes = [...g.nodes.values()]
+const opts = { locale: 'en' } as const
+beforeAll(async () => {
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
+  await loadUi('en')
+})
+function render(element: React.ReactNode) {
+  const container = document.createElement('div')
+  container.innerHTML = renderToString(element)
+  return container
+}
+test('real chart geometry, labels and navigable detail blocks cover all six node kinds', () => {
+  for (const kind of ['menu', 'option', 'condition', 'condition_branch', 'event', 'ending'] as const) {
+    const node = nodes.find((n) => n.kind === kind)!
+    const card = render(<FlowchartNodeCard node={node} guide={g} />).querySelector('button')!
+    const layout = sections.flatMap((s) => s.cards).find((c) => c.id === node.id)!
+    expect([card.style.width, card.style.height]).toEqual([layout.width + 'px', layout.height + 'px'])
+    expect(card.textContent).toContain(node.label.en)
+    const detail = render(<NodeDetailPanel node={node} guide={g} />)
+    expect(detail.querySelector('a')?.getAttribute('href')).toMatch(/^\/en\/guide\//)
+    for (const d of node.details)
+      if (d.source === 'derived' && d.fact.kind === 'prompt') {
+        expect(card.textContent).not.toContain(d.fact.text.en)
+        expect(detail.textContent).toContain(d.fact.text.en)
+      }
+  }
+})
+test('skip chips, save outcomes and scoped guidance survive Markdown serialization', () => {
+  const menu = nodes.find(
+    (n) => n.kind === 'menu' && n.details.some((d) => d.source === 'derived' && d.fact.kind === 'skip'),
+  )!
+  const detail = render(<NodeDetailPanel node={menu} guide={g} />)
+  const skip = detail.querySelector('[data-purpose=prerequisite]')!
+  expect(skip.textContent).toContain(m.ui_skip({}, opts))
+  const href = skip.querySelector('a')!.getAttribute('href')
+  const md = ChapterMarkdown(g, manifest.owners[menu.id], 'https://guide.test')
+  expect(md).toContain('https://guide.test' + href)
+  const fork = g.nodes.get(planner.saves[0].menu)!
+  const advice = render(<NodeDetailPanel node={fork} guide={g} />).querySelector('[data-purpose=advice]')
+  expect(advice?.querySelectorAll('a').length).toBeGreaterThan(1)
+  const hidden = createGuide(manifest, sections, 'en', false, planner)
+  const award = manifest.achievements.find((a) => a.status === 'marked' && a.hidden)!
+  expect(ChapterMarkdown(hidden, manifest.owners[award.apiKey], 'https://guide.test')).not.toContain(award.title.en)
+})
+test('ambiguous inline chips preserve section identity and zero-based picks', () => {
+  const refs: ReferenceToken[] = sections.slice(0, 2).map((s) => ({
+    section: s.id,
+    label: localize(() => 'A'),
+    ref: { kind: 'choice', id: s.nodes.find((n) => n.kind === 'menu')!.id, index: 0 },
+  }))
+  const links = render(<CommentSegments guide={g} segments={refs} />).querySelectorAll('a')
+  for (const [i, t] of refs.entries()) {
+    expect(links[i].textContent).toContain(g.titles.get(t.section))
+    expect(links[i].hash).toBe('#' + encodeURIComponent(referenceId(t.ref)))
+  }
+})
+test('sheet history moves back, forward and branches, then restores keyboard focus', async () => {
+  const menu = nodes.find((n): n is Extract<GuideNode, { kind: 'menu' }> => n.kind === 'menu' && n.options.length > 1)!
+  const opener = document.createElement('button')
+  document.body.append(opener)
+  opener.focus()
+  const root = createRoot(document.createElement('div'))
+  await act(async () => root.render(<SideSheet guide={g} id={menu.id} close={() => {}} />))
+  const button = (text: string) =>
+    [...document.querySelectorAll('button')].find((el) => el.textContent?.includes(text))!
+  const click = async (el: HTMLElement) => act(async () => el.click())
+  const choice = (i: number) =>
+    document.querySelector<HTMLAnchorElement>('a[href="' + g.href(g.link(menu.options[i])) + '"]')!
+  const back = button(m.ui_back({}, opts)),
+    next = button(m.ui_forward({}, opts))
+  expect(back.disabled).toBe(true)
+  await click(choice(0))
+  await click(back)
+  expect(next.disabled).toBe(false)
+  await click(next)
+  expect(document.querySelector('article h2')!.textContent).toContain(g.label(menu.options[0]))
+  await click(back)
+  await click(choice(1))
+  expect(next.disabled).toBe(true)
+  await act(async () => root.unmount())
+  await vi.waitFor(() => expect(document.activeElement).toBe(opener))
+  opener.remove()
+})
+test('client hydration, independent checklist merges and conflicting histories', async () => {
+  const key = 'key-guides:AIR:' + manifest.hash + ':'
+  const saved = JSON.stringify({ kind: 'confirmed', root: 0, picks: [] })
+  localStorage.setItem(key + 'history', saved)
+  let store: ProgressStore
+  function Progress() {
+    store = useProgress('AIR', manifest.hash, 'dream')
+    return <p>{store.history.kind}</p>
+  }
+  const div = render(<Progress />)
+  expect(div.textContent).toBe('unknown')
+  const errors = vi.fn()
+  let root: ReturnType<typeof hydrateRoot>
+  await act(async () => {
+    root = hydrateRoot(div, <Progress />, { onRecoverableError: errors })
+  })
+  expect(errors).not.toHaveBeenCalled()
+  expect(div.textContent).toBe('confirmed')
+  await act(async () => store.check('one', true))
+  localStorage.setItem(key + 'check:two', '1')
+  await act(async () => {
+    window.dispatchEvent(new StorageEvent('storage', { key: key + 'check:two', newValue: '1' }))
+  })
+  expect([...store!.checklist]).toEqual(['one', 'two'])
+  localStorage.setItem(key + 'history', JSON.stringify({ kind: 'inferred', root: 2, picks: [] }))
+  await act(async () => store.update({ kind: 'unknown' }))
+  expect(store!.conflict?.kind).toBe('inferred')
+  expect(store!.history.kind).toBe('confirmed')
+  await act(async () => root.unmount())
+})
+test('exact menu search, prompt lookup and current-row planning use published IDs', async () => {
+  const query = await searchIndex(g, search)
+  const menu = nodes.find((n) => n.kind === 'menu' && n.label.en === '#1')!
+  expect(query('1').map((d) => d.id)).toEqual([menu.id])
+  const prompt = menu.details.find((d) => d.source === 'derived' && d.fact.kind === 'prompt')
+  if (prompt?.source !== 'derived' || prompt.fact.kind !== 'prompt') throw Error('Expected a real prompt')
+  expect(query(prompt.fact.text.en, 'menu').map((d) => d.id)).toContain(menu.id)
+  const plan = planner.guidance.plans[planner.guidance.targets.find((t) => t.root === 0)!.plan]
+  const run = planRun(planner, { kind: 'confirmed', root: 0, picks: [] }, plan.exit)
+  expect(run.plan?.witness).toEqual(plan.witness)
+  expect(run.status.get(menu.id + ':' + plan.witness[0][1])).toMatch(/required|optional/)
+})
+
+test('chapter loads resolve cross-section skip references without requesting planner or search', async () => {
+  const requests: string[] = []
+  const source = publicationSource(new URL('https://example.test/' + manifest.hash + '/'), async (url) => {
+    const file = url.pathname.split('/').at(-1)!
+    requests.push(file)
+    const data = file === 'manifest.json' ? manifest : sections.find((s) => s.id + '.json' === file)
+    if (!data) throw Error(file)
+    return Response.json(data)
+  })
+  const chapter = await source.chapter(await source.manifest(), 'misuzu')
+  const guide = createGuide(manifest, chapter, 'en')
+  for (const node of chapter[0].nodes) semanticBlocks(guide, node)
+  expect(requests).toEqual(['manifest.json', 'misuzu.json', 'dream.json'])
+  await expect(source.section(manifest, '../planner')).rejects.toThrow()
+})
+test('only the destination for the active menu occurrence appears in detail', () => {
+  const edges = sections.flatMap((s) => [...s.edges, ...s.links])
+  const option = nodes.find((n) => n.kind === 'option' && edges.filter((e) => e.from === n.id).length > 1)!
+  const [first, other] = edges.filter((e) => e.from === option.id)
+  const scoped = createGuide(manifest, sections, 'en', true, planner, new Map(), first.rows![0])
+  const links = semanticBlocks(scoped, option)
+    .at(-1)!
+    .lines.flat()
+    .flatMap((t) => (typeof t === 'string' ? [] : [t.id]))
+  expect(links).toContain(first.to)
+  expect(links).not.toContain(other.to)
+})

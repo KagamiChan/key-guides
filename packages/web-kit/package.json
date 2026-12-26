@@ -1,0 +1,45 @@
+{
+  "name": "@key-guides/web-kit",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./vite": "./src/vite.ts",
+    "./fonts": "./src/fonts/index.ts",
+    "./worker": "./src/worker.ts",
+    "./seo": "./src/seo.ts",
+    "./discovery": "./src/discovery.ts",
+    "./social-card": "./src/social-card.ts",
+    "./i18n": "./src/i18n.ts",
+    "./publication": "./src/publication.ts",
+    "./start": "./src/start.tsx"
+  },
+  "dependencies": {
+    "@cloudflare/vite-plugin": "catalog:",
+    "@ibm/plex-sans": "catalog:",
+    "@ibm/plex-sans-jp": "catalog:",
+    "@ibm/plex-sans-sc": "catalog:",
+    "@inlang/paraglide-js": "catalog:",
+    "@key-guides/core": "workspace:*",
+    "@mdx-js/rollup": "catalog:",
+    "@resvg/resvg-wasm": "catalog:",
+    "@tailwindcss/vite": "catalog:",
+    "@tanstack/react-router": "catalog:",
+    "@tanstack/react-start": "catalog:",
+    "@vitejs/plugin-react": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "remark-gfm": "catalog:",
+    "satori": "catalog:",
+    "serwist": "catalog:",
+    "subset-font": "catalog:",
+    "tailwindcss": "catalog:",
+    "vite": "catalog:"
+  },
+  "devDependencies": {
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:"
+  },
+  "scripts": {
+    "generate": "paraglide-js compile --project ./project.inlang --outdir ./src/paraglide --output-structure locale-modules --strategy baseLocale --emit-ts-declarations"
+  }
+}

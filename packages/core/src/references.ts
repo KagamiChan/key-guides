@@ -1,5 +1,6 @@
+import type { GuideNode } from './node-schema.ts'
 import { z } from 'zod'
-import { localized, localeSeparator, type LangKey } from './language.ts'
+import { localize, localized, localeSeparator, type LangKey } from './language.ts'
 
 export const id = z.string().min(1)
 export const index = z.int().nonnegative()
@@ -68,4 +69,23 @@ export function parseSelectTemplate(
   const parsed = { zh: parse('zh'), en: parse('en'), ja: parse('ja') }
   if (refs.some((_, i) => !signature?.split(',').includes(String(i)))) throw Error('Unused reference')
   return parsed
+}
+
+export function referenceId(ref: GuideRef) {
+  return ref.kind === 'choice' ? ref.id + ':' + ref.index : ref.id
+}
+export function nodeReference(
+  ref: GuideRef,
+  nodes: ReadonlyMap<string, GuideNode>,
+  owner: (id: string) => string,
+): ReferenceToken {
+  const id = referenceId(ref)
+  const node = nodes.get(id)
+  const kind = ref.kind === 'choice' ? 'option' : ref.kind === 'exit' ? 'ending' : ref.kind
+  if (!node || kind !== node.kind) throw Error('Dangling reference ' + id)
+  const label =
+    node.kind === 'option'
+      ? localize((lang) => nodes.get(node.menu)!.label[lang] + localeSeparator(lang) + node.label[lang])
+      : node.label
+  return { ref, section: owner(id), label }
 }

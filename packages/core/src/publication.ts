@@ -70,7 +70,14 @@ export const plannerArtifact = z.strictObject({
 })
 export type PlannerArtifact = z.infer<typeof plannerArtifact>
 export const searchArtifact = z.strictObject({
-  documents: z.array(z.strictObject({ id, section: sectionId, text: localized })),
+  documents: z.array(
+    z.strictObject({
+      id,
+      section: sectionId,
+      kind: z.enum(nodeSchema.options.map((o) => o.shape.kind.value)),
+      text: localized,
+    }),
+  ),
 })
 export type SearchArtifact = z.infer<typeof searchArtifact>
 export type Publication = {

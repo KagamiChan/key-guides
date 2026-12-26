@@ -15,3 +15,5 @@ data[0-9]*.dat
 data[0-9]*.info
 .wrangler/
 /witnesses.json
+
+packages/web-kit/src/paraglide/

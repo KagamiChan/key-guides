@@ -8,5 +8,8 @@
   "rules": {
     "no-empty": "error",
     "typescript/no-explicit-any": "error"
-  }
+  },
+  "ignorePatterns": [
+    "**/paraglide/**"
+  ]
 }

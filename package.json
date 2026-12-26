@@ -4,13 +4,14 @@
   "type": "module",
   "packageManager": "pnpm@11.20.0",
   "scripts": {
-    "lint": "oxlint packages games scripts tests",
-    "format": "oxfmt packages games scripts tests",
-    "typecheck": "tsc -p tsconfig.base.json",
+    "lint": "oxlint packages games scripts tests vitest.config.ts",
+    "format": "oxfmt packages games scripts tests vitest.config.ts",
+    "typecheck": "tsc -p tsconfig.base.json && tsc -p packages/web-kit/tsconfig.sw.json",
     "test": "node scripts/certify.ts --if-missing && vitest run --pool=threads",
     "certify": "node scripts/certify.ts",
     "compile": "node scripts/certify.ts --if-missing && node scripts/compile.ts",
-    "check": "pnpm lint && pnpm format --check && pnpm typecheck && pnpm test"
+    "check": "pnpm generate && pnpm lint && pnpm format --check && pnpm typecheck && pnpm test",
+    "generate": "pnpm --filter @key-guides/web-kit generate"
   },
   "devDependencies": {
     "@key-guides/core": "workspace:*",
