@@ -1,0 +1,16 @@
+{
+  "name": "@key-guides/kanon",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./policy": "./src/policy.ts"
+  },
+  "dependencies": {
+    "@key-guides/compiler": "workspace:*",
+    "@key-guides/model": "workspace:*"
+  },
+  "devDependencies": {
+    "@key-guides/planner": "workspace:*"
+  }
+}
