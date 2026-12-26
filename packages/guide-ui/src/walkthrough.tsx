@@ -10,11 +10,18 @@ import { SideSheet } from './sheet.tsx'
 import { CompanionPanel } from './companion.tsx'
 import { planRun, useProgress } from './progress.ts'
 
-type Chapter = { manifest: PublicationManifest; sections: SectionArtifact[]; locale: Lang; source: PublicationSource }
+type Chapter = {
+  manifest: PublicationManifest
+  sections: SectionArtifact[]
+  locale: Lang
+  source: PublicationSource
+  reading?: boolean
+  node?: string
+}
 export function Walkthrough(props: Chapter) {
   return <ChapterView key={props.manifest.hash + props.sections[0].id} {...props} />
 }
-function ChapterView({ manifest, sections, locale, source }: Chapter) {
+function ChapterView({ manifest, sections, locale, source, reading, node }: Chapter) {
   const section = sections[0]
   const [full, setFull] = useState<{ planner: PlannerArtifact; sections: SectionArtifact[] }>()
   const [planning, request] = useState(false)
@@ -24,7 +31,7 @@ function ChapterView({ manifest, sections, locale, source }: Chapter) {
   const [detail, setDetail] = useState<string>()
   const [located, locate] = useState<{ id: string }>()
   const [join, setJoin] = useState<string>()
-  const [tab, select] = useState('chart')
+  const [tab, select] = useState(reading ? 'read' : 'chart')
   const store = useProgress(manifest.game, manifest.hash, section.id)
   const opts = { locale }
   const run = useMemo(() => full && planRun(full.planner, store.history, store.goal), [full, store.history, store.goal])
@@ -69,7 +76,9 @@ function ChapterView({ manifest, sections, locale, source }: Chapter) {
   }, [needed, source, manifest, sections, full, failed])
   useEffect(() => {
     function follow() {
-      const id = section.nodes.find((n) => encodeURIComponent(n.id) === location.hash.slice(1))?.id
+      const id = section.nodes.find((n) =>
+        location.hash ? encodeURIComponent(n.id) === location.hash.slice(1) : n.id === node,
+      )?.id
       if (id) {
         locate({ id })
         open(id)

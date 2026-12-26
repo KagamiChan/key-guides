@@ -6,7 +6,15 @@ import {
   type Localized,
   type PublicationManifest,
 } from '@key-guides/core'
-export type Page = { path: string; label: Localized; description: Localized; section?: string }
+export type Page = {
+  path: string
+  label: Localized
+  description: Localized
+} & (
+  | { section: string; day?: never; content?: never }
+  | { section?: never; day: string; content?: never }
+  | { section?: never; day?: never; content?: string }
+)
 export type Site = { origin: string; name: string; pages: Page[] }
 export function guideSite(
   origin: string,

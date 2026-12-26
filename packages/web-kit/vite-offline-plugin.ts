@@ -12,7 +12,7 @@ async function bundleWorker() {
     define: { 'process.env.NODE_ENV': '"production"' },
     build: {
       write: false,
-      lib: { entry: path.join(import.meta.dirname, 'src/sw.ts'), formats: ['iife'], name: 'GuideWorker' },
+      lib: { entry: path.resolve('src/sw.ts'), formats: ['iife'], name: 'GuideWorker' },
     },
   })
   const bundle = Array.isArray(result) ? result[0] : result
@@ -45,34 +45,36 @@ export function guideOffline(name = 'Key Guides'): Plugin {
       ready ??= initWasm(readFileSync(new URL('./node_modules/@resvg/resvg-wasm/index_bg.wasm', import.meta.url)))
       await ready
       const svg = readFileSync(path.join(publicRoot, 'favicon.svg')).toString('base64')
-      const icons = [180, 192, 512].map((size) => {
-        const maskable = size === 512
-        const margin = maskable ? 22 : 0
-        const frame =
-          '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect width="100" height="100" fill="white"/><image href="data:image/svg+xml;base64,' +
-          svg +
-          '" x="' +
-          margin +
-          '" y="' +
-          margin +
-          '" width="' +
-          (100 - margin * 2) +
-          '" height="' +
-          (100 - margin * 2) +
-          '"/></svg>'
-        const renderer = new Resvg(frame, { fitTo: { mode: 'width', value: size } })
-        const image = renderer.render()
-        const fileName = 'icon-' + size + '.png'
-        this.emitFile({ type: 'asset', fileName, source: image.asPng() })
-        image.free()
-        renderer.free()
-        return {
-          src: '/' + fileName,
-          type: 'image/png',
-          sizes: size + 'x' + size,
-          purpose: maskable ? 'maskable' : 'any',
-        }
-      })
+      const icons = [{ size: 180 }, { size: 192 }, { size: 512 }, { size: 512, maskable: true }].map(
+        ({ size, maskable }) => {
+          const margin = maskable ? 22 : 0
+          const frame =
+            '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect width="100" height="100" fill="white"/><image href="data:image/svg+xml;base64,' +
+            svg +
+            '" x="' +
+            margin +
+            '" y="' +
+            margin +
+            '" width="' +
+            (100 - margin * 2) +
+            '" height="' +
+            (100 - margin * 2) +
+            '"/></svg>'
+          const renderer = new Resvg(frame, { fitTo: { mode: 'width', value: size } })
+          const image = renderer.render()
+          const fileName =
+            size === 180 ? 'apple-touch-icon.png' : (maskable ? 'icon-maskable-' : 'icon-') + size + '.png'
+          this.emitFile({ type: 'asset', fileName, source: image.asPng() })
+          image.free()
+          renderer.free()
+          return {
+            src: '/' + fileName,
+            type: 'image/png',
+            sizes: size + 'x' + size,
+            purpose: maskable ? 'maskable' : 'any',
+          }
+        },
+      )
       this.emitFile({
         type: 'asset',
         fileName: 'manifest.webmanifest',

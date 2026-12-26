@@ -1,0 +1,19 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": [
+      "node",
+      "@key-guides/web-kit/env"
+    ],
+    "module": "ESNext",
+    "moduleResolution": "Bundler"
+  },
+  "include": [
+    "src",
+    "*.ts",
+    "e2e"
+  ],
+  "exclude": [
+    "src/sw.ts"
+  ]
+}

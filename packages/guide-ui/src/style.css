@@ -11,10 +11,6 @@
   --warn: #a32c42;
   color-scheme: light;
 }
-[data-motif='winter'] {
-  --accent: #56478f;
-  --paper: #f4f5fc;
-}
 :root[data-theme='dark'] {
   --paper: #101d30;
   --surface: #1a2b40;
@@ -24,10 +20,6 @@
   --accent: #80daf7;
   --warn: #ffa2b4;
   color-scheme: dark;
-}
-[data-theme='dark'] [data-motif='winter'] {
-  --accent: #c7bafd;
-  --paper: #191a2b;
 }
 body,
 [data-motif] {
@@ -126,7 +118,7 @@ body,
   .kg-article :is(h2, h3) {
     @apply mt-10 text-2xl font-semibold;
   }
-  .kg-article a {
+  .kg-article a:not(.kg-button, .kg-chip) {
     color: var(--accent);
     text-decoration: underline;
   }

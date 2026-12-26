@@ -4,6 +4,6 @@
   "printWidth": 120,
   "ignorePatterns": [
     "**/*.json",
-    "**/paraglide/**"
+    "**/paraglide/**", "**/routeTree.gen.ts", "**/dist/**", "**/out/**", "**/.wrangler/**"
   ]
 }

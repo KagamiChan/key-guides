@@ -4,13 +4,15 @@
   "type": "module",
   "packageManager": "pnpm@11.20.0",
   "scripts": {
-    "lint": "oxlint packages games scripts tests vitest.config.ts",
-    "format": "oxfmt packages games scripts tests vitest.config.ts",
-    "typecheck": "tsc -p tsconfig.base.json && tsc -p packages/web-kit/tsconfig.sw.json",
+    "lint": "oxlint apps packages games scripts tests vitest.config.ts",
+    "format": "oxfmt .github apps packages games scripts tests vitest.config.ts",
+    "typecheck": "tsc -p tsconfig.base.json && tsc -p packages/web-kit/tsconfig.sw.json && pnpm --filter \"key-guides-*\" run typecheck",
     "test": "node scripts/certify.ts --if-missing && vitest run --pool=threads",
     "certify": "node scripts/certify.ts",
     "compile": "node scripts/certify.ts --if-missing && node scripts/compile.ts",
-    "check": "pnpm generate && pnpm lint && pnpm format --check && pnpm typecheck && pnpm test",
+    "build": "node scripts/certify.ts --if-missing && pnpm --filter \"key-guides-*\" run build",
+    "test:e2e": "pnpm --filter \"key-guides-*\" --workspace-concurrency=1 run test:e2e",
+    "check": "pnpm generate && pnpm lint && pnpm format --check && pnpm build && pnpm typecheck && pnpm test",
     "generate": "pnpm --filter @key-guides/web-kit generate"
   },
   "devDependencies": {

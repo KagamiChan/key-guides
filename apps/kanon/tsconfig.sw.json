@@ -1,0 +1,6 @@
+{
+  "extends": "../../packages/web-kit/tsconfig.sw.json",
+  "include": [
+    "src/sw.ts"
+  ]
+}

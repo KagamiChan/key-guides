@@ -3,7 +3,10 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./vite": "./src/vite.ts",
+    "./env": "./src/env.d.ts",
+    "./site": "./src/site.ts",
+    "./sw": "./src/sw.ts",
+    "./vite": "./vite-app.ts",
     "./fonts": "./src/fonts/index.ts",
     "./worker": "./src/worker.ts",
     "./seo": "./src/seo.ts",

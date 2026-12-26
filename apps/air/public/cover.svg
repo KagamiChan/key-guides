@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400">
+<defs>
+<linearGradient id="sky" x2=".1" y2="1"><stop stop-color="#117dc1"/><stop offset="1" stop-color="#a1f0ff"/></linearGradient>
+<linearGradient id="shade"><stop stop-color="#003d68" stop-opacity=".85"/><stop offset=".72" stop-color="#004977" stop-opacity="0"/></linearGradient>
+<path id="cloud" d="M0 0q5-35 44-30 20-36 49-24 30-100 113-66 32-65 114-25 47 21 40 83 90-19 90 62Z"/>
+<path id="feather" d="M-16 153Q38 117 62 47 79-3 173-22L136 12 152 6Q122 59 91 71L119 65Q84 109 33 116L11 133Q77 70 96 41L-12 158Z"/>
+</defs>
+<rect width="1200" height="400" fill="url(#sky)"/>
+<g fill="#f8fdff"><use href="#cloud" transform="translate(790 263) scale(1.4 1.3)"/><use href="#cloud" transform="translate(483 267) scale(.95 .45)"/><use href="#cloud" transform="translate(195 268) scale(.9 .8)"/></g>
+<path fill="#c9eefd" d="M460 276q294-57 518-43l222-38v95H460Z"/>
+<path fill="#568fb6" d="M0 245q110-18 242 12l216 25H0ZM780 285l214-25 81-24 125 29v24Z"/>
+<path fill="#0d8bb3" d="M0 283h1200v117H0Z"/>
+<path fill="#46c8d7" d="M0 314l1000 18-438 4 638 9v55H0Z"/>
+<path fill="#fff" opacity=".7" d="M296 302l500-3-85 5ZM355 316h493l-182 4ZM442 362l665-8-225 10ZM507 384l300-4-48 5Z"/>
+<rect width="1200" height="400" fill="url(#shade)"/>
+<g fill="white"><use href="#feather" transform="translate(651 93) rotate(13)"/><use href="#feather" transform="translate(909 68) rotate(-20) scale(.28)"/><use href="#feather" transform="translate(569 220) rotate(55) scale(.2)"/></g>
+</svg>

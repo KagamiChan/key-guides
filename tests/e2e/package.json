@@ -1,0 +1,12 @@
+{
+  "name": "@key-guides/e2e",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./suite.ts",
+    "./config": "./config.ts"
+  },
+  "dependencies": {
+    "@playwright/test": "catalog:"
+  }
+}

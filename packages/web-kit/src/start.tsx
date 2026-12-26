@@ -2,7 +2,8 @@ import { HeadContent, Scripts, notFound, Outlet, useRouterState } from '@tanstac
 import { LANG_KEY, DEFAULT_LANG, languageFromPath, type Lang } from '@key-guides/core'
 import { useEffect, type ReactNode } from 'react'
 import { loadUi } from './i18n.ts'
-import type { Site } from './seo.ts'
+import { assetSource, browserSource, manifest, site } from './site.ts'
+import { pageHead, type Site } from './seo.ts'
 
 export async function loadPage(site: Site, path: string) {
   const locale = languageFromPath(path)
@@ -11,6 +12,22 @@ export async function loadPage(site: Site, path: string) {
   await loadUi(locale)
   return { locale, page }
 }
+export async function loadGuide({ location }: { location: { pathname: string; searchStr: string } }) {
+  const result = await loadPage(site, location.pathname)
+  const query = new URLSearchParams(location.searchStr)
+  const section = result.page.section
+  const sections = section
+    ? await (
+        import.meta.env.SSR ? assetSource((await import('cloudflare:workers')).env.ASSETS) : browserSource
+      ).chapter(manifest, section)
+    : []
+  return { ...result, sections, reading: query.get('view') === 'reading', node: query.get('node') ?? undefined }
+}
+export type GuideData = Awaited<ReturnType<typeof loadGuide>>
+export function guideHead({ loaderData }: { loaderData?: GuideData }) {
+  return loaderData ? pageHead(site, loaderData.page, loaderData.locale) : {}
+}
+
 export function ThemeHead() {
   return (
     <script

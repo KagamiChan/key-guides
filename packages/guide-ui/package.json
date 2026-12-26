@@ -4,6 +4,8 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./app": "./src/app.tsx",
+    "./worker": "./src/worker.ts",
     "./style.css": "./src/style.css",
     "./markdown": "./src/markdown.ts"
   },

@@ -1,0 +1,31 @@
+{
+  "name": "key-guides-kanon",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build --configLoader native",
+    "dev": "vite --configLoader native",
+    "preview": "vite preview --configLoader native",
+    "deploy": "pnpm build && wrangler deploy",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.sw.json",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@key-guides/kanon": "workspace:*",
+    "@key-guides/guide-ui": "workspace:*",
+    "@key-guides/web-kit": "workspace:*",
+    "@key-guides/compiler": "workspace:*",
+    "@tanstack/react-router": "catalog:",
+    "@tanstack/react-start": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:"
+  },
+  "devDependencies": {
+    "@key-guides/e2e": "workspace:*",
+    "@playwright/test": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "vite": "catalog:",
+    "wrangler": "catalog:"
+  }
+}

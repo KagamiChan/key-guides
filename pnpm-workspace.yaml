@@ -1,9 +1,13 @@
 packages:
   - packages/*
   - games/*
+  - apps/*
+  - tests/e2e
 
 catalogMode: strict
 catalog:
+  '@playwright/test': 1.66.1
+  wrangler: 4.177.0
   '@cloudflare/vite-plugin': ^1.72.3
   '@ibm/plex-sans': ^2.0.0
   '@ibm/plex-sans-jp': ^3.0.0

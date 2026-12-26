@@ -52,7 +52,7 @@ export function pageHead(site: Site, page: Page, locale: Lang) {
         ? [{ rel: 'alternate', type: 'text/markdown', href: site.origin + markdownPath(locale, page.section) }]
         : []),
       ...[plexSansUrl, ...(cjk ? [cjk] : [])].map((href) => ({ rel: 'stylesheet', href })),
-      { rel: 'apple-touch-icon', href: '/icon-180.png' },
+      { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
       { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
       { rel: 'manifest', href: '/manifest.webmanifest' },
     ],

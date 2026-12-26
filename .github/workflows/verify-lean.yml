@@ -1,0 +1,37 @@
+name: Verify Lean
+on: [workflow_call, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: formal
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.elan/toolchains
+            formal/.lake
+          key: lean-${{ runner.os }}-${{ hashFiles('formal/lean-toolchain', 'formal/lake*') }}-${{ hashFiles('formal/**/*.lean') }}
+          restore-keys: |
+            lean-${{ runner.os }}-${{ hashFiles('formal/lean-toolchain', 'formal/lake*') }}-
+      - name: Install elan and use the pinned toolchain
+        run: |
+          curl --fail --silent --show-error --location https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - run: lake build
+      - run: lake env lean Axioms.lean
+      - run: lake exe key-guides-verify-tests
+      - run: lake exe key-guides-verify --strict-gaps --emit certified-facts.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: certified-facts
+          path: formal/certified-facts.json
+          if-no-files-found: error
+          retention-days: 1

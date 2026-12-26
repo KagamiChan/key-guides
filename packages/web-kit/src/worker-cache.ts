@@ -1,4 +1,4 @@
-import { DEFAULT_LANG, LANG_KEY } from '@key-guides/core'
+import { DEFAULT_LANG, LANG_KEY, languageFromPrefix } from '@key-guides/core'
 import { prefersMarkdown } from './agent-http.ts'
 import { withSecurityHeaders } from './security-headers.ts'
 
@@ -12,6 +12,16 @@ export interface WorkerOptions {
   buildVersion: string
   discover?: (request: Request) => Promise<Response | undefined>
   socialCard?: Handler
+}
+function preferredLanguage(header: string | null) {
+  const ranges = (header ?? '')
+    .toLowerCase()
+    .split(',')
+    .map((range) => {
+      const [tag, weight = 'q=1'] = range.trim().split(/\s*;\s*/)
+      return { locale: languageFromPrefix(tag.split('-')[0]), q: Number(weight.slice(2)) }
+    })
+  return ranges.filter((r) => r.locale && r.q > 0 && r.q <= 1).sort((a, b) => b.q - a.q)[0]?.locale ?? DEFAULT_LANG
 }
 function legacy(path: string) {
   return /^\/(?:about\/?|guide(?:\/.*)?)?$/.test(path)
@@ -60,6 +70,19 @@ export function createWorkerHandler({
       return withSecurityHeaders(response)
     }
     if (!head && request.method !== 'GET') return finish(await fetchStart(request))
+    if (url.pathname === '/') {
+      const locale = preferredLanguage(request.headers.get('accept-language'))
+      return finish(
+        new Response(null, {
+          status: 308,
+          headers: {
+            Location: '/' + LANG_KEY[locale] + '/' + url.search,
+            Vary: 'Accept-Language',
+            'Cache-Control': 'no-store',
+          },
+        }),
+      )
+    }
     if (legacy(url.pathname))
       return finish(
         new Response(null, {
@@ -68,7 +91,14 @@ export function createWorkerHandler({
         }),
       )
     const asset = await fetchAsset(request)
-    if (asset.status !== 404) return finish(asset)
+    if (asset.status !== 404) {
+      if (asset.ok && /^\/publication\/[a-f0-9]{64}\//.test(url.pathname)) {
+        const immutable = new Response(asset.body, asset)
+        immutable.headers.set('Cache-Control', 'public, max-age=31536000, immutable')
+        return finish(immutable)
+      }
+      return finish(asset)
+    }
     const key = buildWorkerCacheKey(request, buildVersion)
     const cache = key ? getCache() : undefined
     if (cache && key) {

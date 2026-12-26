@@ -1,0 +1,10 @@
+@import '@key-guides/guide-ui/style.css';
+
+:root {
+  --accent: #4b477e;
+  --paper: #f4f5fc;
+}
+:root[data-theme='dark'] {
+  --accent: #c7bafd;
+  --paper: #191a2b;
+}

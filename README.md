@@ -118,61 +118,39 @@ Completion remains unverified and gallery and music are external to this
 model. The local Kanon slot reader validates the observed metadata and
 compressed block length without inferring gameplay progress.
 
-## Shared web runtime
+## Worker applications
 
-Run `pnpm generate` after changing the shared Paraglide messages and before
-standalone type checks or tests on a fresh checkout. `pnpm check` includes
-generation and a separate WebWorker type check.
+`pnpm check` generates the Paraglide catalogs, builds both Workers, checks
+the generated route trees and service worker entry points, and runs Vitest.
+To run the Chromium suites against the resulting local workerd instances, use
 
-Each app binds one immutable publication and one public origin. Build the
-site descriptor with `guideSite(origin, manifest, editorial, description)`.
-Editorial paths start with a slash and omit the locale prefix. Use the same
-descriptor for page heads, discovery and social images.
-
-Use the following plugins from `@key-guides/web-kit/vite` in the app's Vite
-config. Set `motif` to `sky` for AIR or `winter` for Kanon.
-
-```ts
-plugins: [
-  ibmPlexFontDisplaySwap(),
-  guideOffline(site.name),
-  socialCards(site, motif),
-  guideMdx(),
-  guideParaglide(),
-  ...guideStart(import.meta.dirname),
-]
+```sh
+pnpm --filter key-guides-air exec playwright install chromium
+pnpm test:e2e
 ```
 
-Provide `public/offline.html`, `public/favicon.svg` and `public/favicon.ico`.
-The offline plugin derives the installation icons from the SVG. Bind static
-assets as `ASSETS`, enable `nodejs_compat`, run the Worker first and disable
-asset HTML rewrites and SPA fallback. Serve the publication under its
-hash directory. At the Worker entry, use the asset binding to read the
-publication without a recursive request to the Worker.
+For one site, run `pnpm generate` and `pnpm certify` on a fresh checkout.
+Run the following commands from the workspace root, substituting
+`key-guides-kanon` for `key-guides-air` to target Kanon.
 
-```ts
-import { env } from 'cloudflare:workers'
-import { guideMarkdown } from '@key-guides/guide-ui/markdown'
-import { discovery } from '@key-guides/web-kit/discovery'
-import { publicationSource } from '@key-guides/web-kit/publication'
-import { socialCard } from '@key-guides/web-kit/social-card'
-import { createStartWorker } from '@key-guides/web-kit/worker'
-import { site, manifest, publicationUrl } from './site.ts'
-
-const source = publicationSource(publicationUrl, url => env.ASSETS.fetch(url))
-export default createStartWorker({
-  discover: discovery(site, guideMarkdown(source, manifest, site.origin)),
-  socialCard: socialCard(env.ASSETS),
-})
+```sh
+pnpm --filter key-guides-air build
+pnpm --filter key-guides-air test:e2e
+pnpm --filter key-guides-air preview
 ```
 
-Use `GuideDocument` from `@key-guides/web-kit/start` as the Start root shell
-and import `@key-guides/guide-ui/style.css` once. Call `loadPage(site, location.pathname)`
-in the route loader and pass its result to `pageHead(site, page, locale)`.
-Wrap pages in `SiteShell`. Editorial routes render localized MDX inside
-`EditorialShell`. Only chapter loaders call `source.chapter(manifest, sectionId)`.
-Pass the resulting sections, manifest, locale and browser publication source
-to `Walkthrough`. Keep source functions outside serialized loader data.
+Each app's `deploy` script rebuilds and publishes only its own Worker using
+Wrangler. Check the public origin in its Vite config before publishing.
+The app passes a single output directory from `emitPublication` to
+`guideApp`. Only that hash is served under `/publication/<hash>/`.
+The Worker reads the files through the `ASSETS` binding for SSR and Markdown.
+Browser sessions load planning and search data on demand.
+
+The shared page list drives routing, discovery, social cards and metadata.
+Start each localized MDX file with a plain-text summary on one line for
+the page description. The app supplies its cover, theme, favicons and
+offline document. The offline plugin renders installation icons from the
+SVG and precaches only the offline document and the SVG and ICO favicons.
 
 ## Memorial Edition
 

@@ -5,7 +5,7 @@ export const LANGUAGE_LABELS: Record<Lang, string> = {
   en: 'English',
   ja: '日本語',
 }
-export { LANG_KEY } from '@key-guides/core'
+export { LANG_KEY, localeSeparator } from '@key-guides/core'
 
 type UiCatalog = typeof UiCatalogModule
 type UiCatalogFn = (inputs: unknown) => string
