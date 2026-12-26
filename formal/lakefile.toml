@@ -1,0 +1,29 @@
+name = "key-guides"
+version = "0.1.0"
+defaultTargets = ["Steam", "Air", "Kanon", "Checks", "steam-verify"]
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+warningAsError = true
+linter.unusedVariables = true
+
+[[lean_lib]]
+name = "Steam"
+globs = ["Steam.+"]
+
+[[lean_lib]]
+name = "Air"
+globs = ["Air.+"]
+
+[[lean_lib]]
+name = "Kanon"
+globs = ["Kanon.+"]
+
+[[lean_lib]]
+name = "Checks"
+globs = ["Checks.+"]
+
+[[lean_exe]]
+name = "steam-verify"
+root = "SteamVerify"
