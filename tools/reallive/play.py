@@ -2,14 +2,13 @@
 import argparse
 import json
 from pathlib import Path
-import subprocess
 import sys
 
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from reallive.parser import BANKS
-from reallive.sites import EVENTS, EXITS
+from reallive.sites import EXITS
 from reallive.state import load_state, save_state
 from reallive.vm import HISTORY_LIMIT, Player, load
 
@@ -82,13 +81,13 @@ class Session:
         for line in list(self.vm.history)[-n:]:
             self.emit("history", **line._asdict())
 
-    def show(self, site=None):
+    def show(self):
         vm = self.vm
         if self.args.history:
             self.history(self.args.history)
         if vm.instruction[0] == "menu":
             last = vm.history[-1] if vm.history else None
-            self.emit("menu", scene=vm.scene, offset=vm.pc, site=site,
+            self.emit("menu", scene=vm.scene, offset=vm.pc, site=None,
                       prompt=dialogue(last.speaker, last.text) if last else None,
                       options=vm.instruction[1])
         else:
@@ -108,28 +107,6 @@ class Session:
         if not self.flow:
             self.menus.append([*vm.location, pick])
         vm.choose(pick)
-
-    def autoplay(self, audit, prior, plan, until):
-        vm = self.vm
-        self.scene()
-        guard = EVENTS[audit.game].get(self.args.guide)
-        observed = False
-        for i, chapter in enumerate(prior + plan):
-            if i:
-                self.reset("start", vm.start, chapter.scene)
-                self.scene()
-            for site, pick in chapter.answers:
-                audit.check_menu(vm, site)
-                self.show(site)
-                if i >= len(prior) and site == until:
-                    return
-                self.choose(pick)
-            audit.finish(vm, chapter.end)
-            self.show()
-            if i >= len(prior) and guard:
-                observed |= any((s, pc if passed else -pc) == guard for _, s, pc, passed in vm.trace)
-        if guard and not observed:
-            raise ValueError(f"Missing ME event guard for {self.args.guide}")
 
     def save_file(self, path):
         if path.resolve().is_relative_to(self.args.me_root.resolve()):
@@ -216,8 +193,6 @@ def main(argv=None):
     start = parser.add_mutually_exclusive_group()
     start.add_argument("--scene", type=int, help="Override the new-game scenario")
     start.add_argument("--load-state", type=Path, help="Resume a saved menu or ending")
-    start.add_argument("--guide", help="Replay a compiled exit or event from a clean start")
-    parser.add_argument("--until", help="Stop before answering this Steam site or physical menu number")
     parser.add_argument("--save-state", type=Path, help="Save the final menu or ending")
     parser.add_argument("--flow", action="store_true", help="Trace scenes, choices and progression")
     parser.add_argument("--json", action="store_true", help="Emit flow as JSONL")
@@ -226,27 +201,15 @@ def main(argv=None):
     parser.add_argument("--history", type=count, metavar="N", help="Show the last 1–1000 lines at each stop")
     parser.add_argument("answers", type=int, nargs="*", help="One-based menu choices")
     args = parser.parse_args(argv)
-    if args.until and not args.guide:
-        parser.error("--until requires --guide")
-    if args.guide and args.answers:
-        parser.error("Use --interactive to take over a guide at --until")
     try:
-        if args.guide:
-            from reallive.audit import Audit
-            from reallive.planner import guide
-            audit = Audit(args.game, args.me_root, capture=True)
-            prior, plan, until = guide(audit, args.guide, args.until)
-            session = Session(args, audit.program, (prior or plan)[0].scene)
-            session.autoplay(audit, prior, plan, until)
-        else:
-            entry = args.scene if args.scene is not None else (170 if args.game == "AIR" else 50)
-            program = load(args.me_root, args.game, capture=True)
-            if entry not in program:
-                parser.error(f"Unknown scenario {entry}")
-            session = Session(args, program, entry)
-            session.replay()
+        entry = args.scene if args.scene is not None else (170 if args.game == "AIR" else 50)
+        program = load(args.me_root, args.game, capture=True)
+        if entry not in program:
+            parser.error(f"Unknown scenario {entry}")
+        session = Session(args, program, entry)
+        session.replay()
         session.finish()
-    except (ValueError, OSError, subprocess.CalledProcessError) as error:
+    except (ValueError, OSError) as error:
         parser.error(str(error))
 
 

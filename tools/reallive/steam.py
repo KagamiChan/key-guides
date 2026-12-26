@@ -1,9 +1,10 @@
 """Concrete execution of retained Steam rows for differential observations."""
 from bisect import bisect_left
+import json
+from pathlib import Path
 from collections import Counter, defaultdict
 
 from pak_search import ADD, CALL, COPY, EXIT, JUMPS, MENU, RETURN, SET, SUB, TEST, TRANSFER
-from steam_paths import contexts
 
 
 def require(condition, detail):
@@ -13,7 +14,9 @@ def require(condition, detail):
 
 class Steam:
     def __init__(self, game):
-        _, self.code, _, _, _ = contexts(game)
+        path = Path(__file__).resolve().parents[2] / "data" / "source" / game / "vm.json"
+        model = json.loads(path.read_bytes())
+        self.code = {(s, pc): (op, arg, after) for s, pc, op, arg, after in model["program"]}
         self.offsets = defaultdict(list)
         for scene, pc in sorted(self.code):
             self.offsets[scene].append(pc)
@@ -52,7 +55,7 @@ class Steam:
             elif op == CALL:
                 stack.append((scene, after))
                 scene, after = args
-            elif op == RETURN:
+            elif op in (RETURN, 0x119):
                 scene, after = stack.pop()
             elif op == EXIT:
                 require(not stack, site)

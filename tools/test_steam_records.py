@@ -1,4 +1,4 @@
-"""Malformed private inputs must fail before they can change the guide."""
+"""Malformed private inputs must fail before they can change the extracted data."""
 from struct import pack
 import unittest
 

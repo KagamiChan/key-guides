@@ -1,0 +1,4847 @@
+{
+  "seen050+106832": {
+    "date": {
+      "day": 7,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 106750,
+        "serial": 669,
+        "sha256": "3389c3738081e096c947049b988971dbcef162f25a8540537f3e07c3d1c361bc"
+      }
+    ],
+    "options": [
+      {
+        "en": "The least I can do is carry your bag now",
+        "ja": "鞄くらいは持ってやる",
+        "zh": "帮她拿一会包也好"
+      },
+      {
+        "en": "I'm not carrying your bag",
+        "ja": "持ってやらない",
+        "zh": "不帮她拿"
+      }
+    ],
+    "prompt": {
+      "en": "@Nayuki@❝Uhhn...❞",
+      "ja": "@名雪@「うー」",
+      "zh": "@名雪@“呜――”"
+    }
+  },
+  "seen050+121510": {
+    "date": {
+      "day": 7,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 121250,
+        "serial": 763,
+        "sha256": "17ff42f50f81487f0bb0f47347c8af2fd3c5f9f980aa9ef12d9de32aab378e4b"
+      }
+    ],
+    "options": [
+      {
+        "en": "Make an excuse",
+        "ja": "言い訳する",
+        "zh": "找借口开脱"
+      },
+      {
+        "en": "Don't make an excuse",
+        "ja": "言い訳しない",
+        "zh": "不找借口"
+      }
+    ]
+  },
+  "seen050+132606": {
+    "date": {
+      "day": 7,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 132354,
+        "serial": 832,
+        "sha256": "46774c94cae6c84f97f2e41386c7db768172d59813f5817fc9b33a181905e4eb"
+      }
+    ],
+    "options": [
+      {
+        "en": "Pry further",
+        "ja": "もっと詮索する",
+        "zh": "继续追问"
+      },
+      {
+        "en": "Don't pry any further",
+        "ja": "これ以上は詮索しない",
+        "zh": "不再追问"
+      }
+    ],
+    "prompt": {
+      "en": "It seems to me that I'm already wrapped up in it, but maybe that's just my imagination?",
+      "ja": "この状態ですでに思いっきり巻き込んでいると思うのだが、俺の気のせいだろうか？",
+      "zh": "按现在的情况，我应该早就被彻底牵扯进来了吧，难道是我的错觉吗？"
+    }
+  },
+  "seen050+14070": {
+    "date": {
+      "day": 7,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 13890,
+        "serial": 103,
+        "sha256": "89e6fdf0b7c41462ed6c01916b8d5efafb3e5de5d5b1eff68786dfdd38903102"
+      }
+    ],
+    "options": [
+      {
+        "en": "Keep sleeping",
+        "ja": "このまま寝る",
+        "zh": "继续睡觉"
+      },
+      {
+        "en": "Wake up",
+        "ja": "もう起きる",
+        "zh": "还是起床吧"
+      }
+    ],
+    "prompt": {
+      "en": "I pull the blanket over my head and curl up into it.",
+      "ja": "布団を頭までかぶり、体を丸めてすっぽりとそれの中に収まる。",
+      "zh": "我用被子盖住脑袋，将整个身子蜷缩在被窝里面。"
+    }
+  },
+  "seen050+141334": {
+    "date": {
+      "day": 7,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 141206,
+        "serial": 892,
+        "sha256": "736e409242b59efca07e286939dff49aa0be8268241f707f332a2511628eb985"
+      }
+    ],
+    "options": [
+      {
+        "en": "Run away with her",
+        "ja": "一緒に逃げる",
+        "zh": "一起躲进去"
+      },
+      {
+        "en": "Stay here",
+        "ja": "この場所に留まる",
+        "zh": "留在原地"
+      }
+    ],
+    "prompt": {
+      "en": "It appears to be the place she wants to escape to.",
+      "ja": "この中に逃げ込みたいらしい。",
+      "zh": "看来是打算躲进这里面吧。"
+    }
+  },
+  "seen050+162444": {
+    "date": {
+      "day": 7,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 162260,
+        "serial": 1029,
+        "sha256": "c62c6909d4d621a71321b94f8fa1c288ef50377562748cc2090730c5b6b671b3"
+      }
+    ],
+    "options": [
+      {
+        "en": "Take it",
+        "ja": "貰う",
+        "zh": "收下"
+      },
+      {
+        "en": "Refrain",
+        "ja": "遠慮しておく",
+        "zh": "谢绝"
+      }
+    ],
+    "prompt": {
+      "en": "@Girl@❝So, yeah, this is your share of the spoils.❞",
+      "ja": "@女の子@「だから、はいっ。ボクからのおすそわけだよっ」",
+      "zh": "@女孩子@“所以，这个给你，是我分给你的哦。”"
+    }
+  },
+  "seen050+40286": {
+    "date": {
+      "day": 7,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 40190,
+        "serial": 260,
+        "sha256": "c43e01ebb9cfdd2f495e32a8b80c024d48a18b18fd8abee3c81a6d5c3c8fb8d2"
+      }
+    ],
+    "options": [
+      {
+        "en": "Could you show me around town?",
+        "ja": "街を案内してくれないか？",
+        "zh": "可以带我在街上到处逛逛吗？"
+      },
+      {
+        "en": "Could you help me put my room in order?",
+        "ja": "部屋の片づけを手伝ってくれないか？",
+        "zh": "可以帮我收拾一下房间吗？"
+      }
+    ],
+    "prompt": {
+      "en": "@Yuichi@❝In that case...❞",
+      "ja": "@祐一@「だったら…」",
+      "zh": "@祐一@“那……”"
+    }
+  },
+  "seen050+66504": {
+    "date": {
+      "day": 7,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 66350,
+        "serial": 412,
+        "sha256": "ea10f023b8e3bacbb5d2da72239a6cccd3aebee62161c60fef3cb405c4b3291f"
+      }
+    ],
+    "options": [
+      {
+        "en": "Please do",
+        "ja": "がんばれ",
+        "zh": "加油"
+      },
+      {
+        "en": "No use in trying",
+        "ja": "諦めた方がいい",
+        "zh": "还是算了吧"
+      }
+    ],
+    "prompt": {
+      "en": "@Nayuki@❝But I will do what I can...❞",
+      "ja": "@名雪@「でも、もうちょっとがんばってみるよ…」",
+      "zh": "@名雪@“不过，我会再努力试试的……”"
+    }
+  },
+  "seen050+81658": {
+    "date": {
+      "day": 7,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 81546,
+        "serial": 515,
+        "sha256": "0884d9c398a4a548451c40b98bf2dd54e8723a6588d4bceebf4a0718680c3f13"
+      }
+    ],
+    "options": [
+      {
+        "en": "I guess I can go",
+        "ja": "別にいいけど",
+        "zh": "倒是可以去"
+      },
+      {
+        "en": "I really don't want to",
+        "ja": "絶対に嫌だ",
+        "zh": "绝对不想去"
+      }
+    ],
+    "prompt": {
+      "en": "How am I wrapped up in this?",
+      "ja": "いつの間にか、数に入っていた。",
+      "zh": "不知什么时候我也被算进去了。"
+    }
+  },
+  "seen080+12510": {
+    "date": {
+      "day": 8,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 12258,
+        "serial": 89,
+        "sha256": "f27d8334a127fba13ddccf9b280014b3f62a54731fd87e877748c7b73a389574"
+      }
+    ],
+    "options": [
+      {
+        "en": "Give up",
+        "ja": "諦める",
+        "zh": "放弃"
+      },
+      {
+        "en": "Keep trying",
+        "ja": "もう少し粘ってみる",
+        "zh": "再坚持一会儿"
+      }
+    ]
+  },
+  "seen080+156498": {
+    "date": {
+      "day": 8,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 156370,
+        "serial": 991,
+        "sha256": "f550e81d49952706fa9f850b75e256c61c995f654b1a0333f3751458899a677f"
+      }
+    ],
+    "options": [
+      {
+        "en": "Guess I'll have one",
+        "ja": "やっぱり貰う",
+        "zh": "还是收下"
+      },
+      {
+        "en": "I don't need any more",
+        "ja": "いらない",
+        "zh": "不要"
+      }
+    ],
+    "prompt": {
+      "en": "@Yuichi@❝I know that, but still...❞",
+      "ja": "@祐一@「それはそうだろうな…」",
+      "zh": "@祐一@“那可能确实如此……”"
+    }
+  },
+  "seen080+205946": {
+    "date": {
+      "day": 8,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 205872,
+        "serial": 1324,
+        "sha256": "b57e9a547961208eba825a36712e4e883c28eab6c46e19da38a1633d737fe4cb"
+      }
+    ],
+    "options": [
+      {
+        "en": "Yeah...",
+        "ja": "そうだな…",
+        "zh": "好啊……"
+      },
+      {
+        "en": "Let's not",
+        "ja": "やめておく",
+        "zh": "还是不要了"
+      }
+    ],
+    "prompt": {
+      "en": "Like we used to...",
+      "ja": "昔みたいに…。",
+      "zh": "就像以前那样……"
+    }
+  },
+  "seen080+84664": {
+    "date": {
+      "day": 8,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 84498,
+        "serial": 541,
+        "sha256": "f7fa8d7ff65dc1376e5d3084cda12464aaae7a8424c7566bf978c3453d261b6f"
+      }
+    ],
+    "options": [
+      {
+        "en": "Ask her to do so",
+        "ja": "送ってもらう",
+        "zh": "同意让她送"
+      },
+      {
+        "en": "Tell her it's unnecessary",
+        "ja": "その必要はない",
+        "zh": "没有必要"
+      }
+    ],
+    "prompt": {
+      "en": "@Nayuki@❝Should I at least take you to the school entrance?❞",
+      "ja": "@名雪@「昇降口までなら送っていくけど？」",
+      "zh": "@名雪@“要不要我送你到楼门口？”"
+    }
+  },
+  "seen080+8574": {
+    "date": {
+      "day": 8,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 8400,
+        "serial": 61,
+        "sha256": "cbcfef3c9932db9cbb05df052666c9ebd525a84df1cfa88cbe0aa5ba498bad4f"
+      }
+    ],
+    "options": [
+      {
+        "en": "Enter the room",
+        "ja": "部屋に入る",
+        "zh": "进入房间"
+      },
+      {
+        "en": "Ignore it",
+        "ja": "放っておく",
+        "zh": "放着不管"
+      }
+    ],
+    "prompt": {
+      "en": "@Yuichi@❝I probably shouldn't ignore it...❞",
+      "ja": "@祐一@「さすがに、この状態で放っておくのはまずいよな…」",
+      "zh": "@祐一@“我也不能放着这种情况不管吧……”"
+    }
+  },
+  "seen080+88500": {
+    "date": {
+      "day": 8,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 88424,
+        "serial": 562,
+        "sha256": "adfead243ca51ce6867cece5e7e9cd07a5cdc85c3b7567c50c44591a6bd3a29f"
+      }
+    ],
+    "options": [
+      {
+        "en": "That's not true at all",
+        "ja": "そんなことないぞ",
+        "zh": "没有这回事的啦"
+      },
+      {
+        "en": "You've got a point",
+        "ja": "確かに…",
+        "zh": "确实如此……"
+      }
+    ]
+  },
+  "seen080+93430": {
+    "date": {
+      "day": 8,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 93368,
+        "serial": 594,
+        "sha256": "92faee79eb1d59055ad6eebf9d4b71ef7b1cf5174d0a5ac23736b3b7faedd016"
+      }
+    ],
+    "options": [
+      {
+        "en": "I have no intention of joining one",
+        "ja": "部活に入るつもりはない",
+        "zh": "不打算加入社团"
+      },
+      {
+        "en": "I'll think about it",
+        "ja": "考えてもいい",
+        "zh": "可以考虑一下"
+      }
+    ],
+    "prompt": {
+      "en": "A club, huh?",
+      "ja": "部活か…。",
+      "zh": "社团活动啊……"
+    }
+  },
+  "seen090+116086": {
+    "date": {
+      "day": 9,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 115898,
+        "serial": 726,
+        "sha256": "af85ab052161a80bd2d31c571a840924a64ea19e23d010bdb9aefd69bf02683a"
+      }
+    ],
+    "options": [
+      {
+        "en": "Dodge",
+        "ja": "かわす",
+        "zh": "躲开"
+      },
+      {
+        "en": "Don't dodge",
+        "ja": "そのまま殴られる",
+        "zh": "让她打"
+      }
+    ],
+    "prompt": {
+      "en": "The girl clenches her fist behind her and closes the gap between us.",
+      "ja": "少女が固めた拳を後ろに引き、間合いを一気に詰めた。",
+      "zh": "少女攥紧了拳头向后抬起，一口气冲到了我面前。"
+    }
+  },
+  "seen090+13314": {
+    "date": {
+      "day": 9,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 13030,
+        "serial": 95,
+        "sha256": "f969d4e9cbfc4ff5abfad19f7c84db2712ea17b09190be7cf4a9e0ed36193e32"
+      }
+    ],
+    "options": [
+      {
+        "en": "Make her hurry up",
+        "ja": "とにかく急がせる",
+        "zh": "催促她快点吃"
+      },
+      {
+        "en": "Wait until she finishes",
+        "ja": "食べ終わるまで待つ",
+        "zh": "等她慢慢吃完"
+      }
+    ],
+    "prompt": {
+      "en": "As I wash my breakfast down with coffee, I can see that Nayuki has hardly made any progress.",
+      "ja": "口の中の物をコーヒーで胃に流し込みながら名雪の皿を見ると、ほとんど減っていなかった。",
+      "zh": "我用咖啡把嘴里的东西冲进胃里之后，朝名雪的盘子看去，发现盘里的东西几乎没怎么减少。"
+    }
+  },
+  "seen090+15930": {
+    "date": {
+      "day": 9,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 15752,
+        "serial": 112,
+        "sha256": "06b3e204bc1a6737c1853399c9238baacc144ed5469eb12605fac20f1a0046ea"
+      }
+    ],
+    "options": [
+      {
+        "en": "Make her wrap it up",
+        "ja": "切り上げさせる",
+        "zh": "让她别吃了"
+      },
+      {
+        "en": "Wait a little longer",
+        "ja": "もう少し待ってやる",
+        "zh": "再等一会儿"
+      }
+    ],
+    "prompt": {
+      "en": "@Nayuki@❝You're the worst. All I need is a little more time.❞",
+      "ja": "@名雪@「ひどいよっ、もうちょっとだけだから…」",
+      "zh": "@名雪@“好过分，就只剩下一点了……”"
+    }
+  },
+  "seen090+173082": {
+    "date": {
+      "day": 10,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 172872,
+        "serial": 1073,
+        "sha256": "f34f313a538e1328b84aa70c97a93740b89e766cb041a6cd91cf0a98e5ea1d01"
+      }
+    ],
+    "options": [
+      {
+        "en": "Start introducing yourself",
+        "ja": "自己紹介を始める",
+        "zh": "开始自我介绍"
+      },
+      {
+        "en": "Confirm the authenticity of her memory loss",
+        "ja": "記憶喪失の真偽を確かめる",
+        "zh": "问清是否真的失忆"
+      }
+    ],
+    "prompt": {
+      "en": "The amnesiac girl and Nayuki remain silent, waiting for me to start talking.",
+      "ja": "記憶喪失の少女と名雪は黙って、俺が話を切り出すのを待っていた。",
+      "zh": "失忆的女孩和名雪都默不作声，等着我先打开话题。"
+    }
+  },
+  "seen090+224514": {
+    "date": {
+      "day": 10,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 224406,
+        "serial": 1380,
+        "sha256": "c090c20c2e226e90b221ac9a422bf70e005e352c30eebf602d5e6f523f44a35d"
+      }
+    ],
+    "options": [
+      {
+        "en": "Let her help",
+        "ja": "手伝ってもらう",
+        "zh": "让她帮忙"
+      },
+      {
+        "en": "Refrain",
+        "ja": "遠慮しておく",
+        "zh": "谢绝"
+      }
+    ],
+    "prompt": {
+      "en": "I definitely could use the help.",
+      "ja": "確かに人手は欲しいところだ。",
+      "zh": "确实想找个人来帮帮忙。"
+    }
+  },
+  "seen090+238408": {
+    "date": {
+      "day": 10,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 238274,
+        "serial": 1462,
+        "sha256": "e8ac88bf30caff3763608041f7c3d06d2c27f380e759516d8901ec4278d2c265"
+      }
+    ],
+    "options": [
+      {
+        "en": "You were helpful",
+        "ja": "役に立ったぞ",
+        "zh": "帮上了"
+      },
+      {
+        "en": "You were a hindrance",
+        "ja": "足手まといだった",
+        "zh": "拖了后腿"
+      }
+    ],
+    "prompt": {
+      "en": "@Ayu@❝Was I of use to you at all?❞",
+      "ja": "@あゆ@「ボク、少しは役に立ったかな？」",
+      "zh": "@亚由@“我有帮到你的忙吗？”"
+    }
+  },
+  "seen090+267412": {
+    "date": {
+      "day": 10,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 267334,
+        "serial": 1647,
+        "sha256": "b8aad355d25c7aebb83b11e4f4e73701be82680093843268a4bb9662183a873f"
+      }
+    ],
+    "options": [
+      {
+        "en": "Scream as loud as you can to surprise her",
+        "ja": "思い切り高らかに叫んで驚かしてやる",
+        "zh": "大声尖叫吓她一跳"
+      },
+      {
+        "en": "Resign yourself to taking a konnyaku hit to the face",
+        "ja": "甘んじてそのコンニャクを顔面で受け止める",
+        "zh": "用脸接下那片魔芋"
+      }
+    ],
+    "prompt": {
+      "en": "@Voice@❝One...❞",
+      "ja": "@声@「1…」",
+      "zh": "@声音@“1……”"
+    }
+  },
+  "seen090+81768": {
+    "date": {
+      "day": 9,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 81550,
+        "serial": 520,
+        "sha256": "aa3989d8ba055fa5fb58d97db4192477792627dc9592643b09539cf801780b21"
+      }
+    ],
+    "options": [
+      {
+        "en": "Who did you come here to meet?",
+        "ja": "誰に会いに来たんだ？",
+        "zh": "你是来见谁的？"
+      },
+      {
+        "en": "How long have you been here?",
+        "ja": "いつからここにいたんだ？",
+        "zh": "你是从什么时候开始在这里的？"
+      }
+    ],
+    "prompt": {
+      "en": "She puts her finger to her mouth and lowers her voice to insinuate that this is just between us.",
+      "ja": "口元に指をあてて、内緒話をするように声を小さくする。",
+      "zh": "她将手指放在嘴边，像是在讲秘密一样轻声说道。"
+    }
+  },
+  "seen110+107814": {
+    "date": {
+      "day": 11,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 107616,
+        "serial": 657,
+        "sha256": "4dcaef593fdc8dd5dea81fefdb55fcc61924c7f8dec3d24dbde99ca260057813"
+      }
+    ],
+    "options": [
+      {
+        "en": "Apologize sincerely",
+        "ja": "素直に謝る",
+        "zh": "老实道歉"
+      },
+      {
+        "en": "Admit defeat sincerely",
+        "ja": "素直に負けを認める",
+        "zh": "老实认输"
+      }
+    ],
+    "prompt": {
+      "en": "I seem to have overdone it, as she continues to look off to the side.",
+      "ja": "さすがにからかい過ぎたらしく、横を向いたままだった。",
+      "zh": "可能是玩笑开得有点过火了，她还是扭着身子不转回来。"
+    }
+  },
+  "seen110+119078": {
+    "date": {
+      "day": 11,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 118928,
+        "serial": 737,
+        "sha256": "b951235868ce58eff371073b3180d33b28ed5dfd54693687f9040d02530d97aa"
+      }
+    ],
+    "options": [
+      {
+        "en": "Join her in her search",
+        "ja": "探し物につき合ってやる",
+        "zh": "陪她一起找"
+      },
+      {
+        "en": "Offer encouragement only",
+        "ja": "応援だけはしてやる",
+        "zh": "口头给她打打气"
+      }
+    ],
+    "prompt": {
+      "en": "@Ayu@❝And that's why I'm going to try to find it.❞",
+      "ja": "@あゆ@「だから、ボク、探してみるよ」",
+      "zh": "@亚由@“所以，我要去找找看。”"
+    }
+  },
+  "seen110+157182": {
+    "date": {
+      "day": 11,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 157038,
+        "serial": 985,
+        "sha256": "25d25b2fe9ba9bb9a0a39d39b8da4ab67f844e8cb553d23c003a3a1abe2b3c38"
+      }
+    ],
+    "options": [
+      {
+        "en": "Spend time in a daze",
+        "ja": "ぼ～っとして過ごす",
+        "zh": "呆坐着消磨时光"
+      },
+      {
+        "en": "Visit Makoto's room",
+        "ja": "真琴の部屋にお邪魔する",
+        "zh": "去真琴的房间串个门"
+      }
+    ],
+    "prompt": {
+      "en": "Maybe it'd be nice to just space out for a bit.",
+      "ja": "このままぼ～っとして過ごすのもいいが…",
+      "zh": "虽然就这样发会儿呆也不是不行……"
+    }
+  },
+  "seen110+173686": {
+    "date": {
+      "day": 11,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 173544,
+        "serial": 1086,
+        "sha256": "d2b98475554ae8e122110d060d418e0bbad7d935f163e4d4f438d59ba251bf1f"
+      }
+    ],
+    "options": [
+      {
+        "en": "Go to school and get the notebook",
+        "ja": "学校にいってノートをとってこいと言うんだな",
+        "zh": "去学校取笔记本吗"
+      },
+      {
+        "en": "Take a bath and go to bed before I get cold",
+        "ja": "風呂入って湯冷めしないうちに寝ろと言うんだな",
+        "zh": "去洗澡然后趁身体还没冷掉睡觉吗"
+      }
+    ],
+    "prompt": {
+      "en": "@Yuichi@❝Hmm. So you're saying that I should...❞",
+      "ja": "@祐一@「じゃあ、俺に今から…」",
+      "zh": "@祐一@“那你是要我现在就……”"
+    }
+  },
+  "seen110+17372": {
+    "date": {
+      "day": 11,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 17224,
+        "serial": 106,
+        "sha256": "979cfdc2b33e0d8d335577b4ba320dada10489a987013c6040b558e9e920d86f"
+      }
+    ],
+    "options": [
+      {
+        "en": "Give up on it",
+        "ja": "やめる",
+        "zh": "放弃"
+      },
+      {
+        "en": "Give it a try",
+        "ja": "試しに入ってみる",
+        "zh": "走进去试试"
+      }
+    ],
+    "prompt": {
+      "en": "@Nayuki@❝I don't think that's a good idea.❞",
+      "ja": "@名雪@「…やめた方がいいと思うよ」",
+      "zh": "@名雪@“……我觉得还是不要去为妙。”"
+    }
+  },
+  "seen110+206122": {
+    "date": {
+      "day": 11,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 206028,
+        "serial": 1291,
+        "sha256": "a85459c585ab527df40551413ad5e00eadae2a5d862c559cd2353e4bab310b41"
+      }
+    ],
+    "options": [
+      {
+        "en": "Punish her",
+        "ja": "懲りさせてやろう",
+        "zh": "一定要惩罚她"
+      },
+      {
+        "en": "Let her off the hook",
+        "ja": "いや、放っておこう",
+        "zh": "算了，还是不计较了"
+      }
+    ],
+    "prompt": {
+      "en": "@Yuichi@❝Darn her...❞",
+      "ja": "@祐一@「あいつ…」",
+      "zh": "@祐一@“那家伙……”"
+    }
+  },
+  "seen110+49486": {
+    "date": {
+      "day": 11,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 49358,
+        "serial": 291,
+        "sha256": "e3c6e1d54db97e42ef98146b8dc56f6a0fbec6c209a25d32cf3662707cbdd703"
+      }
+    ],
+    "options": [
+      {
+        "en": "I'll wait, too",
+        "ja": "俺も待ってる",
+        "zh": "我也等你"
+      },
+      {
+        "en": "I'll go on ahead",
+        "ja": "俺は先に戻ってる",
+        "zh": "我先回去了"
+      }
+    ],
+    "prompt": {
+      "en": "@Kaori@❝You really don't have to.❞",
+      "ja": "@香里@「別に待ってなくていいわよ」",
+      "zh": "@香里@“倒是也不用等啦。”"
+    }
+  },
+  "seen110+62772": {
+    "date": {
+      "day": 11,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 62588,
+        "serial": 374,
+        "sha256": "13b1c869de57d3b543b1de57631d8e803d2cef43db8d3a47ed18a39ab9a67a82"
+      }
+    ],
+    "options": [
+      {
+        "en": "Ask about why she's here",
+        "ja": "何をしに来たのか訊ねる",
+        "zh": "询问她来这里做什么"
+      },
+      {
+        "en": "Send her home immediately",
+        "ja": "すぐに帰らせる",
+        "zh": "让她尽快回家"
+      }
+    ],
+    "prompt": {
+      "en": "When I look at her up close, I can see that her skin is indeed pure white.",
+      "ja": "間近で見ると、本当に真っ白な肌だった。",
+      "zh": "在近距离观察过后，我发现她的肌肤真的是雪白的。"
+    }
+  },
+  "seen120+104858": {
+    "date": {
+      "day": 12,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 104720,
+        "serial": 657,
+        "sha256": "c02b8e2e01330c802485e24ce31f05f0631a989d35d14fe880b402a7afc18dd7"
+      }
+    ],
+    "options": [
+      {
+        "en": "Try something",
+        "ja": "試してみる",
+        "zh": "试一试"
+      },
+      {
+        "en": "Eat politely",
+        "ja": "行儀良く食べている",
+        "zh": "规规矩矩吃吧"
+      }
+    ],
+    "prompt": {
+      "en": "The situation makes me think of something.",
+      "ja": "その様子を見て、俺はあることを思いついた。",
+      "zh": "见她这副模样，我灵光一闪――"
+    }
+  },
+  "seen120+116064": {
+    "date": {
+      "day": 12,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 115966,
+        "serial": 732,
+        "sha256": "0d4b2a01c6af9e33a20427f8be492b94ed206353321653b4d84e07db67eb49d4"
+      }
+    ],
+    "options": [
+      {
+        "en": "I'll stop at the shopping district before heading home",
+        "ja": "商店街に寄って帰る",
+        "zh": "去商店街逛逛再回"
+      },
+      {
+        "en": "I'm going straight home",
+        "ja": "まっすぐ帰る",
+        "zh": "直接回家"
+      }
+    ],
+    "prompt": {
+      "en": "@Yuichi@❝Well, I...❞",
+      "ja": "@祐一@「そうだな、俺は…」",
+      "zh": "@祐一@“我嘛……”"
+    }
+  },
+  "seen120+117788": {
+    "date": {
+      "day": 12,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 117656,
+        "serial": 740,
+        "sha256": "dcd0cc723baf1a272b2eef80e68d07464471fbc732d8d8ab00cbac0fe0fc7b14"
+      }
+    ],
+    "options": [
+      {
+        "en": "Of course, I was joking",
+        "ja": "もちろん冗談だ",
+        "zh": "当然是开玩笑了"
+      },
+      {
+        "en": "Maybe I was serious about it",
+        "ja": "たぶん本気だ",
+        "zh": "大概是真的"
+      }
+    ],
+    "prompt": {
+      "en": "@Nayuki@❝Were you serious about that?❞",
+      "ja": "@名雪@「あれって、本気だよね？」",
+      "zh": "@名雪@“你应该是认真的吧？”"
+    }
+  },
+  "seen120+123378": {
+    "date": {
+      "day": 12,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 123286,
+        "serial": 774,
+        "sha256": "8602552b57e4ca87cdd8ded4730110ac40242cf46e7f105215e73d523b483ac8"
+      }
+    ],
+    "options": [
+      {
+        "en": "Ask for erotic books",
+        "ja": "ついでにエロ本も頼む",
+        "zh": "让她帮忙带小黄书"
+      },
+      {
+        "en": "Ask for cigarettes",
+        "ja": "ついでにタバコも頼む",
+        "zh": "让她帮忙带烟"
+      }
+    ],
+    "prompt": {
+      "en": "@Yuichi@❝Okay, then...❞",
+      "ja": "@祐一@「じゃあ…」",
+      "zh": "@祐一@“那……”"
+    }
+  },
+  "seen120+137448": {
+    "date": {
+      "day": 12,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 137306,
+        "serial": 859,
+        "sha256": "5116aafa8d57c806997f20d6b55b031f533378830d49c235cc07a717e9693ed5"
+      }
+    ],
+    "options": [
+      {
+        "en": "Help her",
+        "ja": "手伝ってやる",
+        "zh": "帮助她"
+      },
+      {
+        "en": "See her off",
+        "ja": "そのまま見送る",
+        "zh": "目送她离开"
+      }
+    ],
+    "prompt": {
+      "en": "@Ayu@❝I'll do my best to find it, then.❞",
+      "ja": "@あゆ@「それじゃあ、ボク頑張って探すね」",
+      "zh": "@亚由@“那我继续努力找啦。”"
+    }
+  },
+  "seen120+168118": {
+    "date": {
+      "day": 12,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 167870,
+        "serial": 1055,
+        "sha256": "9a63ed71fb8026225d53fd5a5f65ea662f1462ee26068d04baf6b07498be0837"
+      }
+    ],
+    "options": [
+      {
+        "en": "Look for something to snack on",
+        "ja": "腹ごしらえのあてを探す",
+        "zh": "找些东西垫肚子"
+      },
+      {
+        "en": "Be patient",
+        "ja": "我慢する",
+        "zh": "忍忍"
+      }
+    ],
+    "prompt": {
+      "en": "Dinner is coming soon, but I don't think I'll be able to last unless I have a little to eat.",
+      "ja": "もうすぐ夕飯だが、少しぐらい腹ごしらえしておかないと、持ちそうもなかった。",
+      "zh": "其实也快到晚饭时间了，但我有点坚持不住，得吃点东西垫垫。"
+    }
+  },
+  "seen120+18118": {
+    "date": {
+      "day": 12,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 18026,
+        "serial": 115,
+        "sha256": "9bd1ad97b2cdab68ddb4b7604cdba29869c6531d888b7947ff1cf4c7033e210f"
+      }
+    ],
+    "options": [
+      {
+        "en": "Don't sleep",
+        "ja": "寝るな",
+        "zh": "别睡了"
+      },
+      {
+        "en": "Stay the night at school",
+        "ja": "学校に泊まれ",
+        "zh": "住学校"
+      }
+    ],
+    "prompt": {
+      "en": "@Yuichi@❝Yeah...❞",
+      "ja": "@祐一@「そうだな…」",
+      "zh": "@祐一@“我想想……”"
+    }
+  },
+  "seen120+187676": {
+    "date": {
+      "day": 12,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 186632,
+        "serial": 1168,
+        "sha256": "f254e363c1266b1108eacc261b0e8c826d59eba14bbacb0d24e5819b35962df9"
+      },
+      {
+        "offset": 187538,
+        "serial": 1174,
+        "sha256": "9064950ab29405551ad194d06205f5abc49efe3087120d212fc43b429d362252"
+      }
+    ],
+    "options": [
+      {
+        "en": "Interrogate her now",
+        "ja": "今、この場で追及する",
+        "zh": "当场追究"
+      },
+      {
+        "en": "Leave the rest to Akiko",
+        "ja": "秋子さんに後は委ねる",
+        "zh": "交给秋子阿姨处理"
+      }
+    ],
+    "prompt": {
+      "en": "Then, there's only one place the money could be.",
+      "ja": "となると、金の行き場はひとつだ。",
+      "zh": "如此一来，钱的去处就显而易见了。"
+    }
+  },
+  "seen120+201484": {
+    "date": {
+      "day": 12,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 201418,
+        "serial": 1256,
+        "sha256": "174cfe2eec73b3748ffaedbf401cac23edcf1e87664135d7b0fb73d80c1592f6"
+      }
+    ],
+    "options": [
+      {
+        "en": "Open my notebook at my desk",
+        "ja": "机に向かってノートを広げた",
+        "zh": "坐到桌前打开笔记"
+      },
+      {
+        "en": "Grab my change of clothes and leave the room",
+        "ja": "着替えを持って部屋を出た",
+        "zh": "带着换洗衣服离开房间"
+      }
+    ],
+    "prompt": {
+      "en": "Immediately I...",
+      "ja": "すぐさま俺は…",
+      "zh": "我立刻……"
+    }
+  },
+  "seen120+223352": {
+    "date": {
+      "day": 12,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 223108,
+        "serial": 1404,
+        "sha256": "285a1dc2df4adde7c2845a634eb5d4390baea8406e18bf939522862e6bfe03b2"
+      }
+    ],
+    "options": [
+      {
+        "en": "Go to school",
+        "ja": "夜の校舎に赴く",
+        "zh": "前往夜里的学校"
+      },
+      {
+        "en": "Let's not",
+        "ja": "やめておく",
+        "zh": "还是算了"
+      }
+    ]
+  },
+  "seen120+235240": {
+    "date": {
+      "day": 12,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 235156,
+        "serial": 1480,
+        "sha256": "9a81aae28164cf232e9712f2bbedac7b631134df52a677851dc1274e3c1af25a"
+      }
+    ],
+    "options": [
+      {
+        "en": "Wait for Mai to figure out what's up",
+        "ja": "舞が気づいてくれるまで待つ",
+        "zh": "等舞发现它"
+      },
+      {
+        "en": "Run away as fast as I can",
+        "ja": "ひとりで逃げ出す",
+        "zh": "独自逃跑"
+      }
+    ],
+    "prompt": {
+      "en": "What to do?",
+      "ja": "なんなんだ、その状況は…。",
+      "zh": "这到底是什么情况……"
+    }
+  },
+  "seen120+252090": {
+    "date": {
+      "day": 12,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 251944,
+        "serial": 1591,
+        "sha256": "b24491f4e323aeec204c13e009a67a2ace3d67d0feca74aaed4fec2784e194cc"
+      }
+    ],
+    "options": [
+      {
+        "en": "Stay in bed",
+        "ja": "寝たままでいる",
+        "zh": "装睡"
+      },
+      {
+        "en": "Get up reluctantly",
+        "ja": "渋々体を起こす",
+        "zh": "蹑手蹑脚地起身"
+      }
+    ],
+    "prompt": {
+      "en": "I can't think it's anybody other than Makoto.",
+      "ja": "となると、それは真琴以外に考えられない。",
+      "zh": "能干出这种事的，我只能想到真琴了。"
+    }
+  },
+  "seen120+29808": {
+    "date": {
+      "day": 12,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 29696,
+        "serial": 186,
+        "sha256": "8e1352b58cb46635cf1cc935690aeede8ed9b38ba51161bf764f92175fbdad38"
+      }
+    ],
+    "options": [
+      {
+        "en": "Tell her to go home now",
+        "ja": "今すぐ帰らせる",
+        "zh": "让她马上离开"
+      },
+      {
+        "en": "Leave her alone for now",
+        "ja": "とりあえず放っておく",
+        "zh": "暂时不管"
+      }
+    ]
+  },
+  "seen120+49718": {
+    "date": {
+      "day": 12,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 49608,
+        "serial": 313,
+        "sha256": "ba0015a8db1b6c30a93124d30e88c453d13563918bcd89de8c2427b38441abb3"
+      }
+    ],
+    "options": [
+      {
+        "en": "Send her home immediately",
+        "ja": "すぐに帰らせる",
+        "zh": "让她马上回家"
+      },
+      {
+        "en": "Buy her something",
+        "ja": "何か買ってきてやる",
+        "zh": "买些东西吃"
+      }
+    ],
+    "prompt": {
+      "en": "Her stomach growls again.",
+      "ja": "く～～、ともう一度お腹が鳴った。",
+      "zh": "‘咕’――她的肚子又响了。"
+    }
+  },
+  "seen120+81382": {
+    "date": {
+      "day": 12,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 81106,
+        "serial": 514,
+        "sha256": "a2514c2e1378fd6a6506fd235df89a4757fa802195e1b74c4fcb566c5528a528"
+      }
+    ],
+    "options": [
+      {
+        "en": "What are these monsters you speak of?",
+        "ja": "魔物ってなに？",
+        "zh": "魔物是什么？"
+      },
+      {
+        "en": "We met the other night, didn't we?",
+        "ja": "夕べ、会ったよな？",
+        "zh": "我们昨晚见过的吧？"
+      }
+    ]
+  },
+  "seen120+91126": {
+    "date": {
+      "day": 12,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 90964,
+        "serial": 577,
+        "sha256": "0eeab25a3af105f9cd5013e816367fe9e38a7fb3ba7d2dd91103344d3bcbd319"
+      }
+    ],
+    "options": [
+      {
+        "en": "Have lunch together",
+        "ja": "一緒に昼食をとる",
+        "zh": "一起吃午饭"
+      },
+      {
+        "en": "Don't involve yourself",
+        "ja": "これ以上関わらない",
+        "zh": "不再牵扯"
+      }
+    ],
+    "prompt": {
+      "en": "Is it really that rare for people to talk to her?",
+      "ja": "よっぽど舞と話している人間が珍しかったのだろうか。",
+      "zh": "也可能是因为很少有人愿意和舞说话吧。"
+    }
+  },
+  "seen130+107744": {
+    "date": {
+      "day": 13,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 107634,
+        "serial": 677,
+        "sha256": "80572b5e3ed3e86775f83b4d4c76152174781dbbd988b8fc8211c95da62ec9c8"
+      }
+    ],
+    "options": [
+      {
+        "en": "Ask Shiori about Kaori",
+        "ja": "香里のことを栞に訊ねる",
+        "zh": "向栞询问香里的事"
+      },
+      {
+        "en": "Stay silent",
+        "ja": "黙っている",
+        "zh": "不提这件事"
+      }
+    ],
+    "prompt": {
+      "en": "They really stick with me.",
+      "ja": "それが、どうしても引っかかっていた。",
+      "zh": "有种挥之不去的违和感。"
+    }
+  },
+  "seen130+134856": {
+    "date": {
+      "day": 13,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 134730,
+        "serial": 847,
+        "sha256": "decfd795a5393a7f1ebc4e9e8a97b2018ab880879693ee4e40c0ddd4eff7bbfe"
+      }
+    ],
+    "options": [
+      {
+        "en": "Have her make lunches",
+        "ja": "弁当を作ってもらう",
+        "zh": "让名雪做便当"
+      },
+      {
+        "en": "Refuse",
+        "ja": "きっぱりと断る",
+        "zh": "明确拒绝"
+      }
+    ],
+    "prompt": {
+      "en": "@Nayuki@❝It'll be okay this time.❞",
+      "ja": "@名雪@「今度こそ大丈夫だよ」",
+      "zh": "@名雪@“这一次肯定没关系的。”"
+    }
+  },
+  "seen130+147994": {
+    "date": {
+      "day": 13,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 147798,
+        "serial": 923,
+        "sha256": "6e482450cebbf59664f40e05c51393441aa8004451978163ab9030591cbf3b58"
+      }
+    ],
+    "options": [
+      {
+        "en": "Put on a brave face and go home",
+        "ja": "突っ切って帰る",
+        "zh": "直接冲回去"
+      },
+      {
+        "en": "Stop at the shopping district and buy an umbrella",
+        "ja": "途中で商店街に寄って傘を買って帰る",
+        "zh": "中途绕道去商店街买了伞再回去"
+      }
+    ],
+    "prompt": {
+      "en": "And it doesn't look like waiting for it to stop is going to do me any good.",
+      "ja": "しばらく待っていても、とてもやみそうにはなかった。",
+      "zh": "就算等一段时间，这雪看起来也不像能停的样子。"
+    }
+  },
+  "seen130+158864": {
+    "date": {
+      "day": 13,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 158732,
+        "serial": 991,
+        "sha256": "4d4b25aaedcf931b7aa78d42b5d42d85d717933ddb846e32f5acd1f8922b02b8"
+      }
+    ],
+    "options": [
+      {
+        "en": "Maybe you should just give up?",
+        "ja": "諦めた方がいいんじゃないか？",
+        "zh": "还是放弃比较好吧？"
+      },
+      {
+        "en": "Will you look for it again today?",
+        "ja": "今日も探すのか？",
+        "zh": "今天也要找吗？"
+      }
+    ],
+    "prompt": {
+      "en": "Every time she nods, her voice gets quieter.",
+      "ja": "頷く度に、声が小さくなっていく。",
+      "zh": "每点一次头，亚由的声音就越小。"
+    }
+  },
+  "seen130+213916": {
+    "date": {
+      "day": 13,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 213818,
+        "serial": 1351,
+        "sha256": "6bc90166eaabac4b953c947247c64e6206a314ff0688e419dcfdb4e80b87a194"
+      }
+    ],
+    "options": [
+      {
+        "en": "Pick them up and throw them into the hallway",
+        "ja": "拾って、廊下に投げ放つ",
+        "zh": "捡起来扔到走廊"
+      },
+      {
+        "en": "Give up and throw yourself onto the fireworks",
+        "ja": "甘んじてその花火の中に身を投じる",
+        "zh": "甘愿扑向烟花"
+      }
+    ],
+    "prompt": {
+      "en": "@Yuichi@❝What the...?!❞",
+      "ja": "@祐一@「どわっ…！」",
+      "zh": "@祐一@“呜哇……！”"
+    }
+  },
+  "seen130+34642": {
+    "date": {
+      "day": 13,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 34478,
+        "serial": 221,
+        "sha256": "16c96ea59dbe2845af7831ffe4ffcd1a1e82d7a4e0943e0bee23a9aae0c27245"
+      }
+    ],
+    "options": [
+      {
+        "en": "I guess I can help depending on what needs to be done",
+        "ja": "条件次第で手伝ってもいい",
+        "zh": "看条件帮帮她也行"
+      },
+      {
+        "en": "I really don't want to help out with this",
+        "ja": "やっぱり嫌だ",
+        "zh": "还是不想帮"
+      }
+    ],
+    "prompt": {
+      "en": "She poses with her hands together in front of her face.",
+      "ja": "両手を顔の前で合わせるポーズ。",
+      "zh": "名雪双手合掌摆在面前。"
+    }
+  },
+  "seen130+42828": {
+    "date": {
+      "day": 13,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 42634,
+        "serial": 274,
+        "sha256": "e32e1f52a8c30c230cc17144dcd7ee6bba4e43c9a0a56f39b1555c1c39ded7db"
+      }
+    ],
+    "options": [
+      {
+        "en": "Ask her about Shiori",
+        "ja": "栞のことを訊ねる",
+        "zh": "询问栞的事情"
+      },
+      {
+        "en": "Stay silent",
+        "ja": "香里には黙っておく",
+        "zh": "不对香里提及"
+      }
+    ],
+    "prompt": {
+      "en": "That Shiori is sneaking out of the house and coming to school every day...?",
+      "ja": "栞が家を抜け出して、毎日のように学校に来ていることを…。",
+      "zh": "栞溜出家门，几乎每天都来学校的事……"
+    }
+  },
+  "seen130+47746": {
+    "date": {
+      "day": 13,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 47574,
+        "serial": 309,
+        "sha256": "565dec22d026c33d5cdf211bc29391449a8f1f17a8ca8402a4e25f44fc9ce5de"
+      }
+    ],
+    "options": [
+      {
+        "en": "Speak the truth",
+        "ja": "本当のことを言う",
+        "zh": "说真话"
+      },
+      {
+        "en": "Say something that sounds right",
+        "ja": "適当なことを言う",
+        "zh": "随便扯点"
+      }
+    ],
+    "prompt": {
+      "en": "She probably won't be satisfied unless I give her some kind of reason.",
+      "ja": "何か答えないと、香里も納得しないだろう。",
+      "zh": "要是不回答些什么，香里也不会接受吧。"
+    }
+  },
+  "seen130+51480": {
+    "date": {
+      "day": 13,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 51310,
+        "serial": 331,
+        "sha256": "b27a43fff86bb4818360875823770ebd2f000f22d8f33d92cbd81583252d3874"
+      }
+    ],
+    "options": [
+      {
+        "en": "Talk about Shiori",
+        "ja": "栞のことを話す",
+        "zh": "提及栞的事情"
+      },
+      {
+        "en": "Stay silent",
+        "ja": "黙っている",
+        "zh": "不提这件事"
+      }
+    ],
+    "prompt": {
+      "en": "I haven't talked to Kaori about her at all yet.",
+      "ja": "そう言えば、今までに栞のことを香里に話したことはなかった。",
+      "zh": "说起来至今为止都没和香里说过栞的事情。"
+    }
+  },
+  "seen130+53158": {
+    "date": {
+      "day": 13,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 34478,
+        "serial": 221,
+        "sha256": "16c96ea59dbe2845af7831ffe4ffcd1a1e82d7a4e0943e0bee23a9aae0c27245"
+      }
+    ],
+    "options": [
+      {
+        "en": "I guess I can help depending on what needs to be done",
+        "ja": "条件次第で手伝ってもいい",
+        "zh": "看条件帮帮她也行"
+      },
+      {
+        "en": "I really don't want to help out",
+        "ja": "やっぱり嫌だ",
+        "zh": "还是不想帮"
+      }
+    ],
+    "prompt": {
+      "en": "She poses with her hands together in front of her face.",
+      "ja": "両手を顔の前で合わせるポーズ。",
+      "zh": "名雪双手合掌摆在面前。"
+    }
+  },
+  "seen130+8942": {
+    "date": {
+      "day": 13,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 8862,
+        "serial": 53,
+        "sha256": "7b1dab422e4409a872267cf8816a7fdcc1f085417b0aa9de19b0107707135e3d"
+      }
+    ],
+    "options": [
+      {
+        "en": "Follow after Nayuki",
+        "ja": "俺も名雪の後を追いかける",
+        "zh": "我也追着名雪出门"
+      },
+      {
+        "en": "Finish eating first",
+        "ja": "食べてから行く",
+        "zh": "吃完再走"
+      }
+    ],
+    "prompt": {
+      "en": "I really have no idea.",
+      "ja": "さっぱり分からない。",
+      "zh": "完全搞不懂。"
+    }
+  },
+  "seen130+94106": {
+    "date": {
+      "day": 13,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 93978,
+        "serial": 592,
+        "sha256": "5ce1ed94b4a0a2a736b49ee1849594a99f4c60ce9916dc6e759cbfa29060a2ca"
+      }
+    ],
+    "options": [
+      {
+        "en": "I guess I'll eat it",
+        "ja": "やっぱり食べる…",
+        "zh": "还是吃吧……"
+      },
+      {
+        "en": "No way am I gonna eat it",
+        "ja": "絶対に食べない",
+        "zh": "绝对不吃"
+      }
+    ],
+    "prompt": {
+      "en": "@Shiori@❝You're really not going to eat?❞",
+      "ja": "@栞@「本当に食べないんですか？」",
+      "zh": "@栞@“真的不吃吗？”"
+    }
+  },
+  "seen140+111786": {
+    "date": {
+      "day": 14,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 111624,
+        "serial": 682,
+        "sha256": "ac5c79c5524977fb77cfc07e64d070e0a825f024d121e8e54a40df439c69912c"
+      }
+    ],
+    "options": [
+      {
+        "en": "Go to her defense",
+        "ja": "弁護に向かう",
+        "zh": "去为她辩护"
+      },
+      {
+        "en": "Wait here",
+        "ja": "ここで待つ",
+        "zh": "在这里等待"
+      }
+    ],
+    "prompt": {
+      "en": "It's so easy to imagine her like that that it drives me crazy.",
+      "ja": "その姿が嫌なほど容易に想像できてしまう。",
+      "zh": "我很轻易地就能想象到她的这幅样子。"
+    }
+  },
+  "seen140+134176": {
+    "date": {
+      "day": 14,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 133962,
+        "serial": 828,
+        "sha256": "bd8bff26e4e8c9c65518fc22a0cc58d38d20cfdd617c558b7c8ca744a2303137"
+      }
+    ],
+    "options": [
+      {
+        "en": "Go eat something",
+        "ja": "何か食っていくか",
+        "zh": "去吃点什么吧"
+      },
+      {
+        "en": "Wait until we get home",
+        "ja": "家に帰るまで我慢",
+        "zh": "忍到回家再吃"
+      }
+    ],
+    "prompt": {
+      "en": "Of course I'd eaten lunch, but it's about time for me to get hungry again.",
+      "ja": "もちろん昼は食べたのだが、そろそろ小腹が空いてもおかしくない頃合いだ。",
+      "zh": "虽然中午有吃午饭，但这个点儿也差不多该饿了。"
+    }
+  },
+  "seen140+139206": {
+    "date": {
+      "day": 14,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 139044,
+        "serial": 861,
+        "sha256": "6a3a0406373007d68fe100e7e7261e17c28bf9db5a7ddb9242d96460bb88c8f5"
+      }
+    ],
+    "options": [
+      {
+        "en": "Wrap this up",
+        "ja": "切り上げさせる",
+        "zh": "让她别吃了"
+      },
+      {
+        "en": "I guess one won't hurt...",
+        "ja": "それくらいなら…",
+        "zh": "只是一碗的话……"
+      }
+    ],
+    "prompt": {
+      "en": "@Nayuki@❝...Yuichi, can I have one more at least?❞",
+      "ja": "@名雪@「…祐一、あと1杯だけいいかな？」",
+      "zh": "@名雪@“……祐一，我再吃一碗可以吗？”"
+    }
+  },
+  "seen140+171428": {
+    "date": {
+      "day": 14,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 171264,
+        "serial": 1067,
+        "sha256": "3134fec44e7da7cff5892c0b56a141b6360418f8cfe933665688eab744c5329c"
+      }
+    ],
+    "options": [
+      {
+        "en": "I'll stay with Mai",
+        "ja": "舞と一緒にいる",
+        "zh": "陪舞在一起"
+      },
+      {
+        "en": "I can't stay with Mai anymore",
+        "ja": "もう舞とは一緒にいない",
+        "zh": "今后不会再来找舞了"
+      }
+    ],
+    "prompt": {
+      "en": "I think about it for a while before making a decision.",
+      "ja": "俺はしばし考えを巡らした。そして、ある決意をした。",
+      "zh": "我沉思了一会儿，然后下了一个决心。"
+    }
+  },
+  "seen140+183112": {
+    "date": {
+      "day": 14,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 183018,
+        "serial": 1136,
+        "sha256": "551ca6c35b77c0267dd962702fdabbb567ecd5956b3b3b639b3cc7fb1dd97677"
+      }
+    ],
+    "options": [
+      {
+        "en": "Rearrange the room",
+        "ja": "部屋の模様替えをする",
+        "zh": "重新布置房间"
+      },
+      {
+        "en": "Leave her be",
+        "ja": "放っておく",
+        "zh": "放着不管"
+      }
+    ],
+    "prompt": {
+      "en": "Well, what should I do?",
+      "ja": "さて、どうしたものか。",
+      "zh": "那么，现在该怎么办呢。"
+    }
+  },
+  "seen140+206818": {
+    "date": {
+      "day": 15,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 206572,
+        "serial": 1276,
+        "sha256": "225dbdda235c32a1632853cbd996cad6293f726e93fc6db233659ac0cf65b344"
+      }
+    ],
+    "options": [
+      {
+        "en": "It could potentially happen",
+        "ja": "そういうこともあるかもしれない",
+        "zh": "可能也有这样的机会"
+      },
+      {
+        "en": "That's never going to happen",
+        "ja": "絶対にありえない",
+        "zh": "绝对不可能"
+      }
+    ],
+    "prompt": {
+      "en": "But I do wonder if it'll really be possible for me to eat Ayu's cooking in the future.",
+      "ja": "しかし、俺があゆの手料理を食べるなんてことが、果たしてこの先に起こり得るのだろうか…。",
+      "zh": "可是在将来，我真的有机会吃到亚由亲手做的菜吗……"
+    }
+  },
+  "seen140+220496": {
+    "date": {
+      "day": 15,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 220356,
+        "serial": 1352,
+        "sha256": "cbbfed21955540ad29cea39fb420c5d7a4c4d96dc632e6528a056bf5f8e432f8"
+      }
+    ],
+    "options": [
+      {
+        "en": "I'll go out, too",
+        "ja": "俺も出かける",
+        "zh": "我也出门"
+      },
+      {
+        "en": "I think I'll relax here",
+        "ja": "このままじっとしている",
+        "zh": "就在家静静地待着"
+      }
+    ],
+    "prompt": {
+      "en": "Nayuki and Akiko still haven't come back.",
+      "ja": "名雪も秋子さんも、なかなか戻ってこなかった。",
+      "zh": "名雪和秋子阿姨迟迟没有回来。"
+    }
+  },
+  "seen140+221824": {
+    "date": {
+      "day": 15,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 221694,
+        "serial": 1358,
+        "sha256": "f38f5614ace2307515bbc73f79de7b56dd676915ed9e994ad97bdd47c7ba6f53"
+      }
+    ],
+    "options": [
+      {
+        "en": "Head to the shopping district",
+        "ja": "商店街に向かう",
+        "zh": "向商店街走去"
+      },
+      {
+        "en": "Walk to school",
+        "ja": "学校の方へ歩いてみる",
+        "zh": "向学校方向走走看"
+      }
+    ],
+    "prompt": {
+      "en": "@Yuichi@(...Well, where should I go?)",
+      "ja": "@祐一@（…さて、どこに行くか）",
+      "zh": "@祐一@（……那么，去哪里好呢。）"
+    }
+  },
+  "seen140+23484": {
+    "date": {
+      "day": 14,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 23264,
+        "serial": 145,
+        "sha256": "45bb13ca0521ba01d5dbff6338cdb8dedd07f004dc43669d1275702e8ff4c2fd"
+      }
+    ],
+    "options": [
+      {
+        "en": "Let her do as she pleases",
+        "ja": "好きにさせる",
+        "zh": "随便她了"
+      },
+      {
+        "en": "Keep her from going",
+        "ja": "力ずくでも引き留める",
+        "zh": "拦住不让她去"
+      }
+    ],
+    "prompt": {
+      "en": "Nayuki's moist eyes make it look like she's about to run to the stray cat at any moment.",
+      "ja": "名雪は潤んだ瞳で今にもノラの元に駆け寄りそうな気配だ。",
+      "zh": "名雪的眼睛闪闪发光着，看样子一会儿就要冲向那只猫了。"
+    }
+  },
+  "seen140+277410": {
+    "date": {
+      "day": 15,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 277184,
+        "serial": 1730,
+        "sha256": "cf019df2fa1e0de966270a40a856ff391dae2ce4d729fe8d1222c5902d9221c9"
+      }
+    ],
+    "options": [
+      {
+        "en": "Leave the beef bowls and run",
+        "ja": "牛丼を置いて逃げる",
+        "zh": "放下牛肉饭逃跑"
+      },
+      {
+        "en": "Run with the beef bowls in hand",
+        "ja": "牛丼を持って逃げる",
+        "zh": "带着牛肉饭逃跑"
+      }
+    ],
+    "prompt": {
+      "en": "Or maybe I'd be better off abandoning the beef bowls and running for my life while I still can?",
+      "ja": "それとも今、牛丼を捨てて逃げ出せば、逃げ切れるだろうか。",
+      "zh": "或者，如果我现在丢下牛肉饭逃跑，我能逃脱得了吗？"
+    }
+  },
+  "seen140+324570": {
+    "date": {
+      "day": 15,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 324478,
+        "serial": 2015,
+        "sha256": "cf8c1d8a38a1cc5c720d5b5c4f5665ba2d993361cf51b261cde048f4a9a9a54b"
+      }
+    ],
+    "options": [
+      {
+        "en": "I think I'll eat some",
+        "ja": "食べることにした",
+        "zh": "吃掉"
+      },
+      {
+        "en": "Tell her to put them back in the fridge",
+        "ja": "冷蔵庫に戻しておくよう指示した",
+        "zh": "让她放回冰箱里去"
+      }
+    ],
+    "prompt": {
+      "en": "As for the noodles...",
+      "ja": "そこで俺は中華そばを…",
+      "zh": "于是我决定把中华面……"
+    }
+  },
+  "seen140+47686": {
+    "date": {
+      "day": 14,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 47566,
+        "serial": 290,
+        "sha256": "75dd9609352204ddd1e61797015c02f9faa513f89f6d972f8ee6c55b8fb42ee8"
+      }
+    ],
+    "options": [
+      {
+        "en": "I guess I'll eat it",
+        "ja": "仕方ないので食ってやる",
+        "zh": "没办法，只好吃了"
+      },
+      {
+        "en": "I have no time for that",
+        "ja": "そんな時間ない",
+        "zh": "没有做这种事的时间"
+      }
+    ],
+    "prompt": {
+      "en": "She then offers me a piece.",
+      "ja": "はいっと、ほかほかのたい焼きを差し出す。",
+      "zh": "她递过来一个热乎乎鲷鱼烧。"
+    }
+  },
+  "seen140+81280": {
+    "date": {
+      "day": 14,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 79806,
+        "serial": 477,
+        "sha256": "283018f37158131dec2c0ebd7c4787ff9497929b7c90c4a6b30ccf058a962448"
+      }
+    ],
+    "options": [
+      {
+        "en": "Keep waiting",
+        "ja": "このまま待っている",
+        "zh": "就这样等着"
+      },
+      {
+        "en": "Go back inside the school building",
+        "ja": "校舎の中に引き返す",
+        "zh": "回到教学楼里"
+      }
+    ],
+    "prompt": {
+      "en": "It's so cold that I can no longer feel my fingers.",
+      "ja": "冷たいを通り越して、すでに指の感覚がなかった。",
+      "zh": "已经不仅是冷，连手指的感觉都没有了。"
+    }
+  },
+  "seen160+10176": {
+    "date": {
+      "day": 16,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 10090,
+        "serial": 62,
+        "sha256": "25ad368eacdd6517d91bc5cec8b3a18352a2f2be3470ee76acdcdb0f62b71feb"
+      }
+    ],
+    "options": [
+      {
+        "en": "Strategy No. 1",
+        "ja": "作戦その1",
+        "zh": "1号作战"
+      },
+      {
+        "en": "Strategy No. 2",
+        "ja": "作戦その2",
+        "zh": "2号作战"
+      }
+    ],
+    "prompt": {
+      "en": "What am I going to do?",
+      "ja": "さて、どうするか…。",
+      "zh": "现在该怎么办呢……"
+    }
+  },
+  "seen160+116530": {
+    "date": {
+      "day": 16,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 116458,
+        "serial": 714,
+        "sha256": "bbf50a1e7fe23aaf6a36c0b6305ae65102c8d78b8131a3b841141fccfcba37c2"
+      }
+    ],
+    "options": [
+      {
+        "en": "I promise",
+        "ja": "約束する",
+        "zh": "我们约好了"
+      },
+      {
+        "en": "I'd rather not",
+        "ja": "やっぱりやめておく",
+        "zh": "果然还是算了"
+      }
+    ]
+  },
+  "seen160+134504": {
+    "date": {
+      "day": 16,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 134222,
+        "serial": 818,
+        "sha256": "3d7d2f7bc435271bb8e86c7f7737252a6e9732691673e2ec7ba1a60c0a4b661e"
+      }
+    ],
+    "options": [
+      {
+        "en": "Head to the usual place",
+        "ja": "いつもの場所に向かう",
+        "zh": "去老地方"
+      },
+      {
+        "en": "Go home",
+        "ja": "帰る",
+        "zh": "回家"
+      }
+    ]
+  },
+  "seen160+165324": {
+    "date": {
+      "day": 16,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 165104,
+        "serial": 1015,
+        "sha256": "f75364391e4202a2f2ee29a6875df444eedbb614f46591dca9d063110077d368"
+      }
+    ],
+    "options": [
+      {
+        "en": "Go home",
+        "ja": "帰る",
+        "zh": "回家"
+      },
+      {
+        "en": "Walk next to me",
+        "ja": "隣、歩けよ",
+        "zh": "到我旁边来走"
+      }
+    ],
+    "prompt": {
+      "en": "After scratching my head and pretending to think about it for a while, I make a proposal.",
+      "ja": "ぼりぼりと頭を掻きむしり、少し考えた振りをした後、提案した。",
+      "zh": "我挠了挠头，假装思考了一会儿后，向她提议道。"
+    }
+  },
+  "seen160+192752": {
+    "date": {
+      "day": 16,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 192630,
+        "serial": 1185,
+        "sha256": "4afd11fe3a4473857c5eb155a91d4c30c066408af238578f9a82d94e42c8ddf5"
+      }
+    ],
+    "options": [
+      {
+        "en": "Touch her chest",
+        "ja": "胸を触ってみる",
+        "zh": "摸摸她的胸部"
+      },
+      {
+        "en": "Go home without doing anything stupid",
+        "ja": "馬鹿なことを考えていないで帰る",
+        "zh": "别胡思乱想了，赶紧回家"
+      }
+    ],
+    "prompt": {
+      "en": "She seriously shows zero emotions.",
+      "ja": "本当に、感情を表に出さない奴である。",
+      "zh": "真是个不爱表露感情的家伙。"
+    }
+  },
+  "seen160+210736": {
+    "date": {
+      "day": 17,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 210572,
+        "serial": 1291,
+        "sha256": "e0db3fc69cb126b410d0f758cc404514b9cd866100fc4312153e93f7a7b62534"
+      }
+    ],
+    "options": [
+      {
+        "en": "Evade the question by saying whatever",
+        "ja": "適当なことを言って話をはぐらかす",
+        "zh": "随便说些什么岔开话题"
+      },
+      {
+        "en": "Answer normally",
+        "ja": "普通に答える",
+        "zh": "正常回答"
+      }
+    ],
+    "prompt": {
+      "en": "@Ayu@❝Yuichi, what are you going to do today?❞",
+      "ja": "@あゆ@「祐一君、今日はこれからどうするの？」",
+      "zh": "@亚由@“祐一，你今天接下来有什么打算？”"
+    }
+  },
+  "seen160+213314": {
+    "date": {
+      "day": 17,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 213160,
+        "serial": 1305,
+        "sha256": "aebc89e4bf7cc37f0cc6a51cbab75be4163fbf4f42fc602dc0c48d83dd6177ac"
+      }
+    ],
+    "options": [
+      {
+        "en": "We can do that",
+        "ja": "一緒に遊んでもいい",
+        "zh": "也可以陪她一起玩"
+      },
+      {
+        "en": "I'd rather not",
+        "ja": "やっぱり遠慮しておく",
+        "zh": "果然还是算了吧"
+      }
+    ],
+    "prompt": {
+      "en": "@Ayu@❝It's Sunday. We should have some fun.❞",
+      "ja": "@あゆ@「日曜日だもん。遊ばないと」",
+      "zh": "@亚由@“毕竟是星期天嘛，当然要出去玩了。”"
+    }
+  },
+  "seen160+286570": {
+    "date": {
+      "day": 17,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 286480,
+        "serial": 1764,
+        "sha256": "122aaf42bd3c507aec5a6bfb8695cde134d63b179818fc55bc96da6f191a8ebd"
+      }
+    ],
+    "options": [
+      {
+        "en": "Invite Mai somewhere",
+        "ja": "舞をどこかに誘ってみる",
+        "zh": "问舞要不要去别处"
+      },
+      {
+        "en": "Return home alone",
+        "ja": "ひとりで帰る",
+        "zh": "独自回家"
+      }
+    ],
+    "prompt": {
+      "en": "@Yuichi@❝I see...❞",
+      "ja": "@祐一@「そうか…」",
+      "zh": "@祐一@“这样啊……”"
+    }
+  },
+  "seen160+41300": {
+    "date": {
+      "day": 16,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 41098,
+        "serial": 260,
+        "sha256": "0c89973665a798c27001f355949e1a154b8533cd696e32d6d32f963310bef1b1"
+      }
+    ],
+    "options": [
+      {
+        "en": "Watch P.E. teacher VS wild dog",
+        "ja": "体育教諭と山犬の一戦を観戦する",
+        "zh": "观看体育教师与野狗的对决"
+      },
+      {
+        "en": "Search for Mai",
+        "ja": "舞を探す",
+        "zh": "去找舞"
+      }
+    ],
+    "prompt": {
+      "en": "Just as I'm about to watch from the sidelines, I notice that Mai is nowhere to be found.",
+      "ja": "傍観を決め込もうとすると、舞がいないのに気づいた。",
+      "zh": "正当我决定作壁上观时，注意到舞不见了。"
+    }
+  },
+  "seen160+85256": {
+    "date": {
+      "day": 16,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 85162,
+        "serial": 525,
+        "sha256": "e83729bbf5100c6d4d8ecd816479ad2785b9d223aff0b9245ae3b8bf6c612750"
+      }
+    ],
+    "options": [
+      {
+        "en": "Let's go to the shopping district",
+        "ja": "商店街にする",
+        "zh": "去商店街"
+      },
+      {
+        "en": "Let's go to a place you know",
+        "ja": "栞の知ってる場所にする",
+        "zh": "去栞知道的地方"
+      }
+    ],
+    "prompt": {
+      "en": "@Yuichi@❝Okay, then...❞",
+      "ja": "@祐一@「だったら…」",
+      "zh": "@祐一@“那……”"
+    }
+  },
+  "seen166+129518": {
+    "date": {
+      "day": 18,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 129342,
+        "serial": 788,
+        "sha256": "caa35510d3a8cca0ccb49708ce391215d595b90e64307423b7c752c812f8d08f"
+      }
+    ],
+    "options": [
+      {
+        "en": "Go in",
+        "ja": "一緒に入る",
+        "zh": "进去一起洗"
+      },
+      {
+        "en": "Turn back",
+        "ja": "引き返す",
+        "zh": "回房间"
+      }
+    ],
+    "prompt": {
+      "en": "That must mean that Makoto is in the bath.",
+      "ja": "ということは、中に入っているのは真琴である。",
+      "zh": "这也就是说，在里面洗澡的人是真琴。"
+    }
+  },
+  "seen166+152180": {
+    "date": {
+      "day": 18,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 151976,
+        "serial": 929,
+        "sha256": "176fa2be3314856ba245a91a7edf52ad0bb6bef9d79565f69f4afd84197ec4d6"
+      }
+    ],
+    "options": [
+      {
+        "en": "Prepare to retaliate",
+        "ja": "返り討ちの準備をする",
+        "zh": "准备反击"
+      },
+      {
+        "en": "Stay asleep",
+        "ja": "寝たままで居る",
+        "zh": "就这样躺着"
+      }
+    ],
+    "prompt": {
+      "en": "Ultimately, I'm only allowed to sleep peacefully when Makoto is away.",
+      "ja": "結局安眠が許されたのは、真琴のいなかった間だけ、ということか。",
+      "zh": "结果能好好睡觉的，还是真琴不在家的那段时间啊。"
+    }
+  },
+  "seen166+173214": {
+    "date": {
+      "day": 19,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 173040,
+        "serial": 1063,
+        "sha256": "869fd1aa3eb1f6cb117a51af49a3dc7a76040d54d7a645ab9e266aa95c777dc1"
+      }
+    ],
+    "options": [
+      {
+        "en": "Ah, yeah",
+        "ja": "ああ、そうだよ",
+        "zh": "是的，没错"
+      },
+      {
+        "en": "Nah, I have no idea",
+        "ja": "いや、あんな奴は知らないぞ",
+        "zh": "不，我可不认识那种人"
+      }
+    ],
+    "prompt": {
+      "en": "@Female Student@❝Umm... The girl waiting down by the gate.❞",
+      "ja": "@女子生徒@「あの…校門で待っている子です」",
+      "zh": "@女学生@“那个……在校门等着的女生。”"
+    }
+  },
+  "seen166+237624": {
+    "date": {
+      "day": 20,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 237478,
+        "serial": 1441,
+        "sha256": "bc2eb97a8c6160c2d2883445c913d9849463a0566c7976cd6587b7c891f9361a"
+      }
+    ],
+    "options": [
+      {
+        "en": "Don't you have any friends, Amano?",
+        "ja": "天野は友達とかいないの？",
+        "zh": "天野你没有朋友吗？"
+      },
+      {
+        "en": "I only recently transferred here",
+        "ja": "俺、最近転校してきたんだよ",
+        "zh": "我是最近才转学来的"
+      }
+    ],
+    "prompt": {
+      "en": "I can't jump straight to the point right off the bat.",
+      "ja": "いきなり本題に入るのは唐突すぎるだろう。",
+      "zh": "直接切入主题似乎太突兀了。"
+    }
+  },
+  "seen166+261490": {
+    "date": {
+      "day": 20,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 228436,
+        "serial": 1387,
+        "sha256": "b093329a2f44d6d41d2b09549903e1c282c849cc976ded3e4df6243a6eeddfdb"
+      }
+    ],
+    "options": [
+      {
+        "en": "Trying calling out",
+        "ja": "声をかけてみる",
+        "zh": "尝试搭话"
+      },
+      {
+        "en": "Ignore",
+        "ja": "無視する",
+        "zh": "忽略"
+      }
+    ],
+    "prompt": {
+      "en": "She's all alone again today with no friends.",
+      "ja": "今日もひとりきりで、友達はいない。",
+      "zh": "她今天也是一个人，没有和朋友在一起。"
+    }
+  },
+  "seen166+37308": {
+    "date": {
+      "day": 17,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 37158,
+        "serial": 227,
+        "sha256": "026a61e857c54e2180c09361d60b4a86d0c84496fcc20c4d0145275c3c58d992"
+      }
+    ],
+    "options": [
+      {
+        "en": "Leave with peace of mind",
+        "ja": "安心して、立ち去る",
+        "zh": "感到放心，准备离开"
+      },
+      {
+        "en": "Watch her for a bit",
+        "ja": "しばらく眺めている",
+        "zh": "观察一下情况"
+      }
+    ],
+    "prompt": {
+      "en": "Her house is probably close to the shopping district.",
+      "ja": "家もこの商店街の近くにあるに違いなかった。",
+      "zh": "她家肯定也在这条商店街附近。"
+    }
+  },
+  "seen166+86984": {
+    "date": {
+      "day": 18,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 86848,
+        "serial": 528,
+        "sha256": "283ce15df7b8719f8f02940c75404456d6c9faeebae4524a4b82b822b00a508b"
+      }
+    ],
+    "options": [
+      {
+        "en": "Imagine how it'd go down",
+        "ja": "その様子を想像する",
+        "zh": "想象那种情形"
+      },
+      {
+        "en": "Don't bother",
+        "ja": "想像しない",
+        "zh": "不去想象"
+      }
+    ],
+    "prompt": {
+      "en": "@Makoto@❝Is it a problem?❞",
+      "ja": "@真琴@「やっかいなこと？」",
+      "zh": "@真琴@“很麻烦？”"
+    }
+  },
+  "seen166+94086": {
+    "date": {
+      "day": 18,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 93960,
+        "serial": 572,
+        "sha256": "4537f73037dc1307601535bb3d7b8c0be221bd45aac6527abfb499f43aabf299"
+      }
+    ],
+    "options": [
+      {
+        "en": "Cat Ito",
+        "ja": "キャット伊藤",
+        "zh": "猫伊藤"
+      },
+      {
+        "en": "Catso Nekozuka",
+        "ja": "猫塚ネコ夫",
+        "zh": "猫冢猫夫"
+      },
+      {
+        "en": "Yasuda's Cat",
+        "ja": "安田のネコ",
+        "zh": "安田的猫"
+      }
+    ],
+    "prompt": {
+      "en": "The name that immediately comes to mind is...",
+      "ja": "即座に思い浮かんだ名前は…",
+      "zh": "立刻浮现在脑海中的名字是……"
+    }
+  },
+  "seen180+126268": {
+    "date": {
+      "day": 18,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 126036,
+        "serial": 779,
+        "sha256": "c07ee02cfea3fd4d2f610ec56d50eea2aab4ac22c0198accc987308f8c679114"
+      }
+    ],
+    "options": [
+      {
+        "en": "I'm in the way, aren't I?",
+        "ja": "俺、邪魔してるよな",
+        "zh": "我……是不是给你添麻烦了"
+      },
+      {
+        "en": "Try harder, okay?",
+        "ja": "もっと頑張れよ",
+        "zh": "再多加把劲啊"
+      }
+    ],
+    "prompt": {
+      "en": "There's something I can't help but say to Mai, who took an unusually long time.",
+      "ja": "俺はいつになく手間取っていた舞に対して、言わずにはいられないことがあった。",
+      "zh": "舞今天比平时似乎费了更大力气，我忍不住开口向她说道。"
+    }
+  },
+  "seen180+141946": {
+    "date": {
+      "day": 19,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 141786,
+        "serial": 874,
+        "sha256": "8af12cab9fb25656e69c9c401617e2ac689f738001a0faf4e14d4d759f747b11"
+      }
+    ],
+    "options": [
+      {
+        "en": "Sure thing",
+        "ja": "そうだな",
+        "zh": "好啊"
+      },
+      {
+        "en": "Let's not",
+        "ja": "やめておく",
+        "zh": "还是算了"
+      }
+    ],
+    "prompt": {
+      "en": "@Nayuki@❝Yeah, we can both go together.❞",
+      "ja": "@名雪@「うん。祐一も一緒に行こうよ、商店街」",
+      "zh": "@名雪@“嗯，那祐一也陪我一起去商店街吧。”"
+    }
+  },
+  "seen180+150326": {
+    "date": {
+      "day": 19,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 150140,
+        "serial": 926,
+        "sha256": "1f7102adb2070ab64501e35403da44bcd4fe2b488eed36970cb2067cd6977576"
+      }
+    ],
+    "options": [
+      {
+        "en": "Leave her be",
+        "ja": "放っておく",
+        "zh": "不管她"
+      },
+      {
+        "en": "Wake her up",
+        "ja": "起こしてやる",
+        "zh": "叫醒她"
+      }
+    ],
+    "prompt": {
+      "en": "I do my best to focus on the lesson and stave off my sleepiness.",
+      "ja": "それでも眠らないように、一生懸命授業に集中している。",
+      "zh": "即使如此她还是没睡着，拼命集中注意力听着课。"
+    }
+  },
+  "seen180+183238": {
+    "date": {
+      "day": 19,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 183142,
+        "serial": 1139,
+        "sha256": "bd738013f6b8215b0312435c03b33e0a9934af52ba9d2ba88873f6dd1d6c9e64"
+      }
+    ],
+    "options": [
+      {
+        "en": "Side with Nayuki",
+        "ja": "名雪に加勢する",
+        "zh": "赞成名雪"
+      },
+      {
+        "en": "Side against Nayuki",
+        "ja": "名雪に反対する",
+        "zh": "反对名雪"
+      }
+    ],
+    "prompt": {
+      "en": "Nayuki seeks my opinion.",
+      "ja": "名雪が、俺に意見を求める。",
+      "zh": "名雪在征求我的意见。"
+    }
+  },
+  "seen180+229770": {
+    "date": {
+      "day": 20,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 229680,
+        "serial": 1436,
+        "sha256": "9c9c3cf9fcbded7e2db771f12dcb0efe59b0b1ac5a3e4c141038ed2764b750a8"
+      }
+    ],
+    "options": [
+      {
+        "en": "Return home alone",
+        "ja": "ひとりで帰る",
+        "zh": "一个人回家"
+      },
+      {
+        "en": "Return with Nayuki",
+        "ja": "名雪と一緒に帰る",
+        "zh": "和名雪一起回家"
+      }
+    ],
+    "prompt": {
+      "en": "@Yuichi@❝I see...❞",
+      "ja": "@祐一@「そうか…」",
+      "zh": "@祐一@“这样啊……”"
+    }
+  },
+  "seen180+38766": {
+    "date": {
+      "day": 18,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 38644,
+        "serial": 232,
+        "sha256": "085b7cf8b5fe6cebd30a23b21ef62a4756a19d5f7dc615d6d1b8da1e43bdb23f"
+      }
+    ],
+    "options": [
+      {
+        "en": "Answer honestly",
+        "ja": "正直に答える",
+        "zh": "老实回答"
+      },
+      {
+        "en": "Deceive her",
+        "ja": "ごまかしておく",
+        "zh": "糊弄过去"
+      }
+    ],
+    "prompt": {
+      "en": "@Nayuki@❝So, is she cute, then?❞",
+      "ja": "@名雪@「それなら、可愛いの？」",
+      "zh": "@名雪@“那么，她可爱吗？”"
+    }
+  },
+  "seen180+80504": {
+    "date": {
+      "day": 18,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 80402,
+        "serial": 487,
+        "sha256": "a66deba08c9f453dc597d562314d6f877474d27648804c05278ebbddb056cf29"
+      }
+    ],
+    "options": [
+      {
+        "en": "Try tickling her instead",
+        "ja": "かわりにくすぐってみる",
+        "zh": "改成挠她痒痒"
+      },
+      {
+        "en": "Don't do anything at all",
+        "ja": "やっぱり何もしない",
+        "zh": "还是什么都不做吧"
+      }
+    ],
+    "prompt": {
+      "en": "@Yuichi@❝Okay, then...❞",
+      "ja": "@祐一@「だったら…」",
+      "zh": "@祐一@“那么我就要……”"
+    }
+  },
+  "seen198+139704": {
+    "date": {
+      "day": 20,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 139612,
+        "serial": 894,
+        "sha256": "33fb4e6e3fd930926fee3ec5a4aaf7c75830a3a34f1b51a03594491b5eb1fdcd"
+      }
+    ],
+    "options": [
+      {
+        "en": "Change locations",
+        "ja": "じゃ、急いで場所を変えよう",
+        "zh": "那我们赶紧去别的地方吧"
+      },
+      {
+        "en": "Look for Sayuri",
+        "ja": "佐祐理さんを探そう",
+        "zh": "去找佐祐理吧"
+      }
+    ],
+    "prompt": {
+      "en": "@Mai@❝...I know.❞",
+      "ja": "@舞@「…わかってる」",
+      "zh": "@舞@“……我知道。”"
+    }
+  },
+  "seen198+151766": {
+    "date": {
+      "day": 21,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 151632,
+        "serial": 975,
+        "sha256": "b5c9dc2b582ef43ff5cd756da446fa1ddffaf0006fea2ea9610fb02d8ceffa81"
+      }
+    ],
+    "options": [
+      {
+        "en": "I liked her",
+        "ja": "好きだった",
+        "zh": "喜欢过她"
+      },
+      {
+        "en": "I felt nothing at all",
+        "ja": "なんでもなかった",
+        "zh": "没有什么特别的"
+      }
+    ],
+    "prompt": {
+      "en": "How I ultimately felt about her.",
+      "ja": "結局俺はあいつのことをどう思っていたのだろう。",
+      "zh": "结果，我到底对她是什么感觉呢？"
+    }
+  },
+  "seen198+176092": {
+    "date": {
+      "day": 22,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 176028,
+        "serial": 1135,
+        "sha256": "5f607739faec52ef0620c88fbb04de0380b25f1e062408d1436321469ceedfa5"
+      }
+    ],
+    "options": [
+      {
+        "en": "Collecting signatures",
+        "ja": "署名を募る",
+        "zh": "收集署名"
+      },
+      {
+        "en": "Raid the staff room",
+        "ja": "職員室になぐり込みをかける",
+        "zh": "冲进教职员办公室"
+      }
+    ],
+    "prompt": {
+      "en": "And that plan is...",
+      "ja": "それは…",
+      "zh": "那就是……"
+    }
+  },
+  "seen198+178342": {
+    "date": {
+      "day": 22,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 178244,
+        "serial": 1147,
+        "sha256": "eb67eee9eae3726df7fc268e9b45ac572f00669aeb3494534af3a1d6f728a8d0"
+      }
+    ],
+    "options": [
+      {
+        "en": "Collecting signatures",
+        "ja": "署名を募る",
+        "zh": "收集署名"
+      },
+      {
+        "en": "Sayuri seduces the principal",
+        "ja": "佐祐理さんが色仕掛けで校長に迫る",
+        "zh": "让佐祐理色诱校长"
+      }
+    ],
+    "prompt": {
+      "en": "I've gotta think up something else.",
+      "ja": "別の案を考えよう。",
+      "zh": "再想个别的办法吧。"
+    }
+  },
+  "seen198+182060": {
+    "date": {
+      "day": 22,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 181832,
+        "serial": 1167,
+        "sha256": "7c44bc9ba5e4ac9c594f2624ba07a0aacc60f6650b5bffc0b8aac5b671fab779"
+      }
+    ],
+    "options": [
+      {
+        "en": "Collecting signatures",
+        "ja": "署名を募る",
+        "zh": "收集署名"
+      },
+      {
+        "en": "I seduce the principle",
+        "ja": "俺が色仕掛けで校長に迫る",
+        "zh": "由我来色诱校长"
+      }
+    ],
+    "prompt": {
+      "en": "How stupid do I have to be to have suggested that out loud? I've gotta think up something else.",
+      "ja": "こんな案を口にした俺のほうが馬鹿である。別の案を考えよう。",
+      "zh": "我真蠢，就不该提出这个方案的。再想个别的办法吧。"
+    }
+  },
+  "seen198+220698": {
+    "date": {
+      "day": 22,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 220462,
+        "serial": 1373,
+        "sha256": "2bd1a19a1081a0b933692ada903bccb29d6195dac2299502a58dcbb09e9f40b0"
+      }
+    ],
+    "options": [
+      {
+        "en": "Interject",
+        "ja": "口を挟む",
+        "zh": "插入对话"
+      },
+      {
+        "en": "Remain hidden",
+        "ja": "隠れたままでいる",
+        "zh": "继续躲在外面"
+      }
+    ],
+    "prompt": {
+      "en": "@Kuze@❝No matter what the truth is, the student council will never come to her aid.❞",
+      "ja": "@久瀬@「どんな真実があろうと、生徒会は彼女を弁護しないよ」",
+      "zh": "@久濑@“不管真相如何，学生会都是不会为她辩护的。”"
+    }
+  },
+  "seen198+256796": {
+    "date": {
+      "day": 23,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 256662,
+        "serial": 1580,
+        "sha256": "f19ec8ad53a9f06692014f143895c9884539f16b5211a28ee9aa7fb33c6ddd3f"
+      }
+    ],
+    "options": [
+      {
+        "en": "Look at the number of lunch boxes",
+        "ja": "弁当箱の数を見た",
+        "zh": "看了一眼便当盒的数量"
+      },
+      {
+        "en": "Pinch Mai's cheek",
+        "ja": "舞の頬を引っ張った",
+        "zh": "拽了拽舞的脸颊"
+      }
+    ],
+    "prompt": {
+      "en": "I decide to calm down for the time being.",
+      "ja": "俺もとりあえず腰を落ち着ける。そして…",
+      "zh": "我也只好先坐了下来。然后……"
+    }
+  },
+  "seen198+312924": {
+    "date": {
+      "day": 23,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 312786,
+        "serial": 1918,
+        "sha256": "ad445cf1907339b32f3e9c5f9e4ee6c0bafc13c6d51f10bf0b4d434dee32c875"
+      }
+    ],
+    "options": [
+      {
+        "en": "Who asks that?",
+        "ja": "訊くか、そういうこと？",
+        "zh": "这种事还要问吗？"
+      },
+      {
+        "en": "That you like me, plain and simple",
+        "ja": "ずばり『好き』だ",
+        "zh": "就是想听你说‘喜欢’"
+      }
+    ],
+    "prompt": {
+      "en": "@Mai@❝...What were you hoping to hear?❞",
+      "ja": "@舞@「…何て言えば期待通りだったの」",
+      "zh": "@舞@“……你期待我说什么？”"
+    }
+  },
+  "seen198+42084": {
+    "date": {
+      "day": 19,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 41962,
+        "serial": 253,
+        "sha256": "c2dfc36215881c51bdcbb5764ee60907ae7e6d8c891bdbbb089103c6a2741b30"
+      }
+    ],
+    "options": [
+      {
+        "en": "Toss the natto rice aside and run to pick up the sword",
+        "ja": "納豆ごはんを捨て、剣を拾いに走る",
+        "zh": "扔掉纳豆饭，冲过去拿剑"
+      },
+      {
+        "en": "Grab the natto rice and run",
+        "ja": "納豆ごはんを持って逃げる",
+        "zh": "带着纳豆饭逃跑"
+      }
+    ],
+    "prompt": {
+      "en": "Isn't there something I can do?",
+      "ja": "俺に今、できることがあるのではないか。",
+      "zh": "或许我此时此刻能做些什么。"
+    }
+  },
+  "seen198+44548": {
+    "date": {
+      "day": 19,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 44420,
+        "serial": 265,
+        "sha256": "4dd236ae1e58e1e41fb5ce5d027b4f16c1eae69267a141a44bf11eb481ccb2bf"
+      }
+    ],
+    "options": [
+      {
+        "en": "She wants me to throw the sword at it.",
+        "ja": "そこに向け、剣を投てきした",
+        "zh": "朝那里把剑投掷出去"
+      },
+      {
+        "en": "I look up at the ceiling directly above me.",
+        "ja": "真上の天井を見上げた",
+        "zh": "抬头望向正上方的天花板"
+      }
+    ],
+    "prompt": {
+      "en": "I understand the meaning of it immediately...",
+      "ja": "俺はその意図を瞬間的に理解し…",
+      "zh": "我瞬间就理解了她的意图……"
+    }
+  },
+  "seen198+85700": {
+    "date": {
+      "day": 20,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 85524,
+        "serial": 533,
+        "sha256": "62ab8553d3380e988daa05bf90dd1cde63f187c8cb86d706a76e3acdfaf5eb5a"
+      }
+    ],
+    "options": [
+      {
+        "en": "Agree",
+        "ja": "頼む",
+        "zh": "拜托她"
+      },
+      {
+        "en": "Refuse",
+        "ja": "断る",
+        "zh": "拒绝"
+      }
+    ],
+    "prompt": {
+      "en": "@Sayuri@❝It's tough coming all the way up here.❞",
+      "ja": "@佐祐理@「ここまで階段上ってくるのって大変ですからね」",
+      "zh": "@佐祐理@“因为爬楼梯走上来会很累的嘛。”"
+    }
+  },
+  "seen236+10306": {
+    "date": {
+      "day": 23,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 10222,
+        "serial": 65,
+        "sha256": "7791cd2189cb3a30f8a37fcd9ee20b4b64f70b2b32f04419954bbbba7cb2fb32"
+      }
+    ],
+    "options": [
+      {
+        "en": "Look for Amano",
+        "ja": "天野を探していた",
+        "zh": "寻找天野"
+      },
+      {
+        "en": "Lose myself in thought",
+        "ja": "ひとり物思いに耽っていた",
+        "zh": "独自沉浸在思绪中"
+      }
+    ],
+    "prompt": {
+      "en": "At lunchtime, I...",
+      "ja": "昼休みになると俺は…",
+      "zh": "到了午休时间，我……"
+    }
+  },
+  "seen236+115026": {
+    "date": {
+      "day": 25,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 114950,
+        "serial": 723,
+        "sha256": "ac7a0c248dc161bd13a65ae63605ed15b32c60bbfcad6d746b45c5392b2f7666"
+      }
+    ],
+    "options": [
+      {
+        "en": "Return to the school gate",
+        "ja": "校門まで戻る",
+        "zh": "回到校门口"
+      },
+      {
+        "en": "Wait a bit",
+        "ja": "しばらく待ってみる",
+        "zh": "再等一会儿"
+      }
+    ]
+  },
+  "seen236+14444": {
+    "date": {
+      "day": 23,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 14354,
+        "serial": 87,
+        "sha256": "6befad6ea9ce35c1ddacc26ce8387e6ff042eee589e3a73234cd5f281b92f410"
+      }
+    ],
+    "options": [
+      {
+        "en": "Leave quietly",
+        "ja": "大人しく立ち去る",
+        "zh": "老实离开"
+      },
+      {
+        "en": "Forcefully enter the classroom",
+        "ja": "強引に教室に踏み入る",
+        "zh": "强行闯入教室"
+      }
+    ],
+    "prompt": {
+      "en": "@Yuichi@❝I see...❞",
+      "ja": "@祐一@「そうか…」",
+      "zh": "@祐一@“这样啊……”"
+    }
+  },
+  "seen236+165626": {
+    "date": {
+      "day": 26,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 165564,
+        "serial": 1054,
+        "sha256": "f3f449924a1408c2f9bed1e5ae7159314a7d23a02206b3811ef8fcd3e915bad2"
+      }
+    ],
+    "options": [
+      {
+        "en": "Definitely Nayuki",
+        "ja": "名雪に違いない",
+        "zh": "一定是名雪"
+      },
+      {
+        "en": "Definitely Amano",
+        "ja": "天野に違いない",
+        "zh": "一定是天野"
+      }
+    ],
+    "prompt": {
+      "en": "And that person is...",
+      "ja": "それは…",
+      "zh": "她……"
+    }
+  },
+  "seen236+87966": {
+    "date": {
+      "day": 24,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 87888,
+        "serial": 542,
+        "sha256": "7d1eab585fbd93cadc1a3072ba2093ebd42eaecb60802dc4d768b518436f8c35"
+      }
+    ],
+    "options": [
+      {
+        "en": "Return",
+        "ja": "帰る",
+        "zh": "回家"
+      },
+      {
+        "en": "Stay here a little longer",
+        "ja": "もう少しここに居る",
+        "zh": "再在这里待一会儿"
+      }
+    ],
+    "prompt": {
+      "en": "That's my conclusion.",
+      "ja": "それが結論だった。",
+      "zh": "这就是结论。"
+    }
+  },
+  "seen248+107036": {
+    "date": {
+      "day": 26,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 106870,
+        "serial": 728,
+        "sha256": "070a169a6654dcce895df637e95636b2c57948a510e7c61b140eec1f5b5d422e"
+      }
+    ],
+    "options": [
+      {
+        "en": "Ask her",
+        "ja": "訊いてみる",
+        "zh": "问问她"
+      },
+      {
+        "en": "Don't ask her",
+        "ja": "訊かない",
+        "zh": "不问"
+      }
+    ],
+    "prompt": {
+      "en": "I can't help but be bothered by that thought.",
+      "ja": "そのことを考え始めると、気になって仕方がなくなってきた。",
+      "zh": "一旦开始思考这个问题，就在意得不得了。"
+    }
+  },
+  "seen248+19188": {
+    "date": {
+      "day": 24,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 19116,
+        "serial": 124,
+        "sha256": "5e878052740b92f5c78b6e85fb1fdfbfb2b90fbed86b908c3887962a3778e7f7"
+      }
+    ],
+    "options": [
+      {
+        "en": "Take Mai's place in the fight",
+        "ja": "舞に代わって打って出る",
+        "zh": "代替舞冲上前去"
+      },
+      {
+        "en": "Run after the sword to retrieve it",
+        "ja": "剣を拾いに走る",
+        "zh": "跑过去捡起地上的剑"
+      }
+    ]
+  },
+  "seen248+262496": {
+    "date": {
+      "day": 27,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 262386,
+        "serial": 1726,
+        "sha256": "8e78d0b048b7b74ace09038eed953c663238c6dc6e50359c6b3652f304e8daac"
+      }
+    ],
+    "options": [
+      {
+        "en": "That it's important to dodge",
+        "ja": "よけることの大切さ",
+        "zh": "闪避攻击的重要"
+      },
+      {
+        "en": "That it's important to attack first",
+        "ja": "先手を打つことの大切さ",
+        "zh": "先手致胜的重要"
+      },
+      {
+        "en": "That it's important to be compassionate",
+        "ja": "相手を思いやる心の大切さ",
+        "zh": "体察对手的重要"
+      }
+    ],
+    "prompt": {
+      "en": "What was she trying to tell me?",
+      "ja": "舞は何を言いたかったのだろう。",
+      "zh": "舞到底想对我说什么呢。"
+    }
+  },
+  "seen248+283000": {
+    "date": {
+      "day": 27,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 282812,
+        "serial": 1858,
+        "sha256": "cd2733dc3cfd302fe69d2f9dd70b45b8952e8169cce14fde93d746d9292f6a7f"
+      }
+    ],
+    "options": [
+      {
+        "en": "Let her join",
+        "ja": "入れてやる",
+        "zh": "让她加入"
+      },
+      {
+        "en": "Ask Mai",
+        "ja": "舞に訊く",
+        "zh": "问问舞"
+      }
+    ],
+    "prompt": {
+      "en": "@Sayuri@❝It looks so fun. Can Sayuri please join in as well?❞",
+      "ja": "@佐祐理@「楽しそう。佐祐理も仲間に入れて欲しいなぁ」",
+      "zh": "@佐祐理@“好像很有趣，我也想要加入呢。”"
+    }
+  },
+  "seen248+46054": {
+    "date": {
+      "day": 25,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 45944,
+        "serial": 309,
+        "sha256": "b4892d70fde6b5696b89bc6a7feff5398b8f4afe9b1bb2fd0c7168bc68f09d8d"
+      }
+    ],
+    "options": [
+      {
+        "en": "Eat at the school cafeteria",
+        "ja": "学食で食べる",
+        "zh": "在学生食堂吃"
+      },
+      {
+        "en": "Sleep in the nurse's office",
+        "ja": "保健室で寝る",
+        "zh": "去医务室睡觉"
+      }
+    ],
+    "prompt": {
+      "en": "Now then...what to do for lunch?",
+      "ja": "さて…すると昼はどうしよう。",
+      "zh": "那么……午饭该怎么吃呢。"
+    }
+  },
+  "seen248+95380": {
+    "date": {
+      "day": 25,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 95284,
+        "serial": 646,
+        "sha256": "249a231b3b8b7b9acc6280eab92714a695f65c04a22935aa97188ce1ae850cdb"
+      }
+    ],
+    "options": [
+      {
+        "en": "Go right",
+        "ja": "右",
+        "zh": "右边"
+      },
+      {
+        "en": "Go left",
+        "ja": "左",
+        "zh": "左边"
+      }
+    ],
+    "prompt": {
+      "en": "@Yuichi@(It moved!)",
+      "ja": "@祐一@（移動した…！）",
+      "zh": "@祐一@（它移动了……！）"
+    }
+  },
+  "seen288+128970": {
+    "date": {
+      "day": 30
+    },
+    "messages": [
+      {
+        "offset": 128924,
+        "serial": 855,
+        "sha256": "751e123ce6b7c8d83cd1ae622211896059cda29561409766592b1765c205c751"
+      }
+    ],
+    "options": [
+      {
+        "en": "Jump in front of her",
+        "ja": "舞の懐に飛び込んだ",
+        "zh": "扑进了舞的怀里"
+      },
+      {
+        "en": "Keep shouting for her to stop",
+        "ja": "制止の声をあげ続けた",
+        "zh": "不停叫喊阻止她"
+      }
+    ],
+    "prompt": {
+      "en": "So I...",
+      "ja": "俺は…",
+      "zh": "我……"
+    }
+  },
+  "seen288+14626": {
+    "date": {
+      "day": 28,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 14508,
+        "serial": 101,
+        "sha256": "52a390534599804cf23970fb7a00da058d40a01cac5665c77896cfc525fbefe0"
+      }
+    ],
+    "options": [
+      {
+        "en": "Kurata",
+        "ja": "倉田",
+        "zh": "仓田"
+      },
+      {
+        "en": "Yamakura",
+        "ja": "山倉",
+        "zh": "山仓"
+      },
+      {
+        "en": "Bush Saito",
+        "ja": "ブッシュ斉藤",
+        "zh": "布什斋藤"
+      }
+    ],
+    "prompt": {
+      "en": "What was Sayuri's surname again?",
+      "ja": "佐祐理さんの名字ってなんだったっけ…",
+      "zh": "佐祐理的姓是什么来着……"
+    }
+  },
+  "seen288+154606": {
+    "date": {
+      "day": 30
+    },
+    "messages": [
+      {
+        "offset": 154510,
+        "serial": 1029,
+        "sha256": "9666499028799cc6d6a992e13d17729a3d93afe6d9faf3f12ca86e435fa79f1a"
+      }
+    ],
+    "options": [
+      {
+        "en": "Attack",
+        "ja": "攻撃",
+        "zh": "攻击"
+      },
+      {
+        "en": "Dodge",
+        "ja": "よける",
+        "zh": "躲开"
+      }
+    ],
+    "prompt": {
+      "en": "It's on my right!",
+      "ja": "…右かっ！",
+      "zh": "……在右边！"
+    }
+  },
+  "seen288+168092": {
+    "date": {
+      "day": 30
+    },
+    "messages": [
+      {
+        "offset": 167960,
+        "serial": 1114,
+        "sha256": "1667326848e8af8ec94d337dd7f43bffebd934cd37f11c05b21af6c352ab91a0"
+      }
+    ],
+    "options": [
+      {
+        "en": "Make use of my momentum for a jump",
+        "ja": "勢いに任せて地を蹴る",
+        "zh": "借势蹬地而起"
+      },
+      {
+        "en": "Just keep running",
+        "ja": "走り抜ける",
+        "zh": "一路狂奔"
+      }
+    ],
+    "prompt": {
+      "en": "I have to catch it before it reaches that corner.",
+      "ja": "ならば、その角までに追いつく。",
+      "zh": "那么，就要在转角前追上它。"
+    }
+  },
+  "seen288+177128": {
+    "date": {
+      "day": 30
+    },
+    "messages": [
+      {
+        "offset": 177026,
+        "serial": 1174,
+        "sha256": "f607ef50ca3d191dd7d6a3e556434778001876ffbcae7e712ea690c1fdb7faeb"
+      }
+    ],
+    "options": [
+      {
+        "en": "Raise my sword",
+        "ja": "剣を掲げる",
+        "zh": "举起剑"
+      },
+      {
+        "en": "Roll on the ground",
+        "ja": "床を転がる",
+        "zh": "在地上翻滚"
+      }
+    ],
+    "prompt": {
+      "en": "The light above us breaks.",
+      "ja": "パリンッ！と蛍光灯が割れた。",
+      "zh": "啪嚓！日光灯碎裂开来。"
+    }
+  },
+  "seen288+225202": {
+    "date": {
+      "day": 30
+    },
+    "messages": [
+      {
+        "offset": 221022,
+        "serial": 1489,
+        "sha256": "2efdee532fa9443b9fcd5f58650747cc78274821be040728ef36a4fee85f39c7"
+      }
+    ],
+    "options": [
+      {
+        "en": "Slash down",
+        "ja": "斬りつける",
+        "zh": "挥剑斩击"
+      },
+      {
+        "en": "Block with back of sword",
+        "ja": "剣の背で受ける",
+        "zh": "用剑背接住"
+      }
+    ]
+  },
+  "seen288+58430": {
+    "date": {
+      "day": 28,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 58358,
+        "serial": 364,
+        "sha256": "94536530c5999e8607ab9e575be2a19f095e6a44b10d8b3030813ad6eedadd1a"
+      }
+    ],
+    "options": [
+      {
+        "en": "Suddenly recall something silly",
+        "ja": "俺はくだらないことを思いついた",
+        "zh": "我想到了一件无聊的事"
+      },
+      {
+        "en": "Continue staying still",
+        "ja": "じっとしていよう",
+        "zh": "还是老实点吧"
+      }
+    ]
+  },
+  "seen288+64960": {
+    "date": {
+      "day": 28,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 64872,
+        "serial": 412,
+        "sha256": "74cf4e9b01db631e78f868f70aee634484ea8b07ce36a34574fac7489ceea9a3"
+      }
+    ],
+    "options": [
+      {
+        "en": "Go check things out",
+        "ja": "様子を見てくる",
+        "zh": "去看看情况"
+      },
+      {
+        "en": "Ask Mai what to do",
+        "ja": "舞に訊いてみる",
+        "zh": "问问舞的意见"
+      }
+    ],
+    "prompt": {
+      "en": "Mai refuses to budge.",
+      "ja": "舞は頑として動かない。",
+      "zh": "舞坚决地一动不动。"
+    }
+  },
+  "seen401+10482": {
+    "date": {
+      "day": 21,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 10310,
+        "serial": 74,
+        "sha256": "08ebe5b9aaaa8cd517a4642da1a64493a661dca772aea60bcdac1bd587321ff0"
+      }
+    ],
+    "options": [
+      {
+        "en": "❝Nayuki❞ is a strange name",
+        "ja": "『名雪』って変わった名前だよな",
+        "zh": "名雪真是个奇怪的名字啊"
+      },
+      {
+        "en": "❝Nayuki❞ is a good name",
+        "ja": "『名雪』っていい名前だよな",
+        "zh": "名雪真是个好名字啊"
+      }
+    ],
+    "prompt": {
+      "en": "I look at Nayuki and tell her what suddenly came to my mind.",
+      "ja": "名雪の方を向いて、ふと思ったことを口にする。",
+      "zh": "我转向名雪那边，把随心想到的事情说出了口。"
+    }
+  },
+  "seen401+120402": {
+    "date": {
+      "day": 23,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 120246,
+        "serial": 812,
+        "sha256": "43d3c8207474af92d12fdea5c3ab4390375e3e07c6ce47f0ffd5f577d3010de4"
+      }
+    ],
+    "options": [
+      {
+        "en": "Ask her for her birthday",
+        "ja": "誕生日を訊く",
+        "zh": "问她生日"
+      },
+      {
+        "en": "Not interested to know",
+        "ja": "別に知りたくない",
+        "zh": "其实也没有很想知道"
+      }
+    ],
+    "prompt": {
+      "en": "Come to think, when was Nayuki's birthday again?",
+      "ja": "そういえば、名雪の誕生日っていつだっただろう？",
+      "zh": "这么说来，名雪的生日是什么时候来着？"
+    }
+  },
+  "seen401+140088": {
+    "date": {
+      "day": 23,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 139172,
+        "serial": 936,
+        "sha256": "7b080700569535abe6c578d65fe160932657341c67aa50a4f42ad055e3b259a4"
+      }
+    ],
+    "options": [
+      {
+        "en": "Go to Nayuki's room",
+        "ja": "名雪の部屋に行く",
+        "zh": "去名雪的房间"
+      },
+      {
+        "en": "Study by myself",
+        "ja": "ひとりで勉強する",
+        "zh": "一个人学习"
+      }
+    ],
+    "prompt": {
+      "en": "And tomorrow will be English. Once that's all done, I should be able to handle the exams.",
+      "ja": "そして、明日英語を勉強して、これで何とか試験は大丈夫なはずだ。",
+      "zh": "然后明天再复习一下英语，就可以凑合应付考试了。"
+    }
+  },
+  "seen401+196278": {
+    "date": {
+      "day": 25,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 196178,
+        "serial": 1330,
+        "sha256": "0362a3d73bf1b69b4fc5b0346c9f9411f78cfaa29758733689f508d54e08d9ce"
+      }
+    ],
+    "options": [
+      {
+        "en": "Ask for a magazine",
+        "ja": "雑誌を頼む",
+        "zh": "让她帮忙买杂志"
+      },
+      {
+        "en": "Don't need anything",
+        "ja": "何もいらない",
+        "zh": "什么也不需要"
+      }
+    ],
+    "prompt": {
+      "en": "@Yuichi@❝Let me think...❞",
+      "ja": "@祐一@「そうだな…」",
+      "zh": "@祐一@“这样啊……”"
+    }
+  },
+  "seen401+227342": {
+    "date": {
+      "day": 26,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 227240,
+        "serial": 1544,
+        "sha256": "5d97253cf5fd4648e01b5e80fea3cb506405f1ac392029bbbc161940e9813861"
+      }
+    ],
+    "options": [
+      {
+        "en": "Eat here",
+        "ja": "ここで食べる",
+        "zh": "就在这里吃"
+      },
+      {
+        "en": "Eat in the cafeteria",
+        "ja": "学食で食べる",
+        "zh": "去食堂吃"
+      }
+    ],
+    "prompt": {
+      "en": "@Nayuki@❝What's the matter?❞",
+      "ja": "@名雪@「どうしたの？」",
+      "zh": "@名雪@“怎么了？”"
+    }
+  },
+  "seen401+237978": {
+    "date": {
+      "day": 26,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 237792,
+        "serial": 1613,
+        "sha256": "81473ddec38dc21b0f11720b8e49842816a06354209426371ce565e51e1879b6"
+      }
+    ],
+    "options": [
+      {
+        "en": "Buy her something",
+        "ja": "何か買ってやる",
+        "zh": "给她买点什么"
+      },
+      {
+        "en": "Buy something next time",
+        "ja": "今度買ってやる",
+        "zh": "下次再买吧"
+      }
+    ],
+    "prompt": {
+      "en": "@Nayuki@❝I don't mind belated birthday presents.❞",
+      "ja": "@名雪@「わたしは、1ヶ月くらい遅れても全然気にしないよ」",
+      "zh": "@名雪@“就算过了一个月，我也完全不介意的哦。”"
+    }
+  },
+  "seen401+275512": {
+    "date": {
+      "day": 28,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 275404,
+        "serial": 1861,
+        "sha256": "9bccb4fdce0b03cb8e4951f479ac9a7efdb41e0ab6d6a11b0d8a1e44216cb8cb"
+      }
+    ],
+    "options": [
+      {
+        "en": "Knock on the door",
+        "ja": "ドアをノックする",
+        "zh": "敲门"
+      },
+      {
+        "en": "Give her space",
+        "ja": "そっとしておく",
+        "zh": "让她一个人静一静"
+      }
+    ],
+    "prompt": {
+      "en": "Even if it's merely superficial...",
+      "ja": "せめて、表面上だけでも…。",
+      "zh": "即使只是表面上也好……"
+    }
+  },
+  "seen401+39282": {
+    "date": {
+      "day": 21,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 39134,
+        "serial": 251,
+        "sha256": "e327fa6eef3c10626a79e72f88c3d46d0a6c9017ab6465c5cb28da1a846de48a"
+      }
+    ],
+    "options": [
+      {
+        "en": "Terribly",
+        "ja": "さっぱり",
+        "zh": "一塌糊涂"
+      },
+      {
+        "en": "Smoothly",
+        "ja": "順調だ",
+        "zh": "非常顺利"
+      }
+    ],
+    "prompt": {
+      "en": "@Nayuki@❝How's your studying coming along?❞",
+      "ja": "@名雪@「…テスト勉強、はかどってる？」",
+      "zh": "@名雪@“……考试准备得怎么样？”"
+    }
+  },
+  "seen401+40910": {
+    "date": {
+      "day": 21,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 40806,
+        "serial": 262,
+        "sha256": "771fc729a0540095c2a12fc64cae9bc9621a4d876e2c9ca3c7b0f9ef6d16db65"
+      }
+    ],
+    "options": [
+      {
+        "en": "Turn her down",
+        "ja": "遠慮しておく",
+        "zh": "谢绝"
+      },
+      {
+        "en": "Agree to study together",
+        "ja": "一緒に勉強する",
+        "zh": "一起学习"
+      }
+    ],
+    "prompt": {
+      "en": "This is an unexpected proposal.",
+      "ja": "思いがけない申し出だった。",
+      "zh": "完全意料之外的请求。"
+    }
+  },
+  "seen401+74122": {
+    "date": {
+      "day": 22,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 74032,
+        "serial": 497,
+        "sha256": "ede3f3fc5cdf064dc9164fb140974c36244c9c7a08d45d99e79239b414e5f170"
+      }
+    ],
+    "options": [
+      {
+        "en": "Say something comforting",
+        "ja": "慰めの言葉をかける",
+        "zh": "安慰她"
+      },
+      {
+        "en": "Continue on to school wordlessly",
+        "ja": "無言で学校に向かう",
+        "zh": "保持沉默去学校"
+      }
+    ],
+    "prompt": {
+      "en": "She laughs weakly again.",
+      "ja": "もう一度、力なく笑う。",
+      "zh": "她无力地又笑了笑。"
+    }
+  },
+  "seen401+94478": {
+    "date": {
+      "day": 22,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 93730,
+        "serial": 627,
+        "sha256": "fdf99028c49c3a1d0dfa2d5cbb5b417b84a60ba73675d94605e496326a1fb147"
+      }
+    ],
+    "options": [
+      {
+        "en": "Study with Nayuki today as well",
+        "ja": "今日も名雪と勉強する",
+        "zh": "今天也要和名雪一起学习"
+      },
+      {
+        "en": "Study by myself today",
+        "ja": "今日はひとりで勉強する",
+        "zh": "今天一个人学习"
+      }
+    ],
+    "prompt": {
+      "en": "My study subject for today is Japanese.",
+      "ja": "今日の目標は、国語だった。",
+      "zh": "今天的目标是国语。"
+    }
+  },
+  "seen410+147614": {
+    "date": {
+      "day": 20,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 147486,
+        "serial": 1039,
+        "sha256": "2a5d38e3c4ce77fb934afe469b06b2c30ae332c8c0b56b470df5423f564dfc90"
+      }
+    ],
+    "options": [
+      {
+        "en": "Tease her some more",
+        "ja": "もっとからかってみる",
+        "zh": "继续逗她"
+      },
+      {
+        "en": "Spare her",
+        "ja": "これくらいでやめておく",
+        "zh": "就此打住"
+      }
+    ],
+    "prompt": {
+      "en": "Her responses to my teasing are also so fun.",
+      "ja": "相変わらず、からかうと面白かった。",
+      "zh": "她捉弄起来还是这么有趣。"
+    }
+  },
+  "seen410+16002": {
+    "date": {
+      "day": 19,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 15896,
+        "serial": 110,
+        "sha256": "e34ddd025208c7574fc09dc455e659e6032a92bee4ec3c470ad87f1d9308e0ec"
+      }
+    ],
+    "options": [
+      {
+        "en": "Explain what you mean",
+        "ja": "フォローする",
+        "zh": "安慰她"
+      },
+      {
+        "en": "Drop the subject",
+        "ja": "放っておく",
+        "zh": "不管"
+      }
+    ],
+    "prompt": {
+      "en": "@Ayu@❝Uguu... But...❞",
+      "ja": "@あゆ@「うぐぅ…でも…」",
+      "zh": "@亚由@“呜咕……可是……”"
+    }
+  },
+  "seen410+65986": {
+    "date": {
+      "day": 19,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 65844,
+        "serial": 460,
+        "sha256": "fc3db85f668ab0123543768a592af6df93884b6405650e60dd1cd04f2116d938"
+      }
+    ],
+    "options": [
+      {
+        "en": "Let her cook",
+        "ja": "あゆに頼む",
+        "zh": "拜托亚由"
+      },
+      {
+        "en": "Bear with the hunger and go back to sleep",
+        "ja": "我慢して寝る",
+        "zh": "挨饿睡觉"
+      }
+    ],
+    "prompt": {
+      "en": "Oh yeah, she did brag about it before.",
+      "ja": "そういや、前も自信たっぷりに豪語してたな。",
+      "zh": "说起来，她之前还很有自信地夸下海口。"
+    }
+  },
+  "seen411+126388": {
+    "date": {
+      "day": 23,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 126278,
+        "serial": 855,
+        "sha256": "5f69a8e6f08f12926b67c27f911727d88d1e49f6f2e241a418e2da29dada86d6"
+      }
+    ],
+    "options": [
+      {
+        "en": "Go back with Ayu",
+        "ja": "あゆと一緒に戻る",
+        "zh": "跟亚由一起回去"
+      },
+      {
+        "en": "Console her and tell her everything is fine",
+        "ja": "大丈夫だから、とあゆをなだめる",
+        "zh": "安慰亚由，让她放心"
+      }
+    ],
+    "prompt": {
+      "en": "@Ayu@❝Please save Akiko!❞",
+      "ja": "@あゆ@「秋子さん、助けて！」",
+      "zh": "@亚由@“去救救阿姨！”"
+    }
+  },
+  "seen411+191974": {
+    "date": {
+      "day": 24,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 191816,
+        "serial": 1291,
+        "sha256": "ef1f04dd0f2707c4a5b46f5e06dd47338005c52f565978024ddae31456228075"
+      }
+    ],
+    "options": [
+      {
+        "en": "Yes",
+        "ja": "そうだ",
+        "zh": "对"
+      },
+      {
+        "en": "No",
+        "ja": "そんなことはない",
+        "zh": "不是"
+      }
+    ],
+    "prompt": {
+      "en": "@Ayu@❝Are you...worried about me?❞",
+      "ja": "@あゆ@「…もしかして、ボクのこと心配してくれてるの？」",
+      "zh": "@亚由@“……难道，你是在担心我吗？”"
+    }
+  },
+  "seen411+39560": {
+    "date": {
+      "day": 21,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 39418,
+        "serial": 261,
+        "sha256": "084d78ec20b88a49f9f53f9db5528786baea3ed2909aa4bce18bfd2ba64621dc"
+      }
+    ],
+    "options": [
+      {
+        "en": "Yes, you're a nuisance",
+        "ja": "迷惑だ、と答える",
+        "zh": "回答‘很麻烦’"
+      },
+      {
+        "en": "You liven things up",
+        "ja": "賑やかで楽しい、と答える",
+        "zh": "回答‘家里更热闹了，过得很开心’"
+      }
+    ],
+    "prompt": {
+      "en": "@Ayu@❝Am I a nuisance to be around?❞",
+      "ja": "@あゆ@「ボクがいると、やっぱり迷惑かな？」",
+      "zh": "@亚由@“你会觉得我很麻烦吗？”"
+    }
+  },
+  "seen411+8322": {
+    "date": {
+      "day": 21,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 8214,
+        "serial": 54,
+        "sha256": "78ad8ab617e896e7d2f5c060353770ac34aef43e85b7dd8aec1741e65aabfe4b"
+      }
+    ],
+    "options": [
+      {
+        "en": "I'll drink it for you",
+        "ja": "俺が飲んでやる",
+        "zh": "我帮她喝"
+      },
+      {
+        "en": "Just pour some out",
+        "ja": "少し捨てる",
+        "zh": "倒掉一点"
+      }
+    ],
+    "prompt": {
+      "en": "@Ayu@❝I can't drink it...❞",
+      "ja": "@あゆ@「ボク、飲めない…」",
+      "zh": "@亚由@“我喝不了……”"
+    }
+  },
+  "seen412+107102": {
+    "date": {
+      "day": 27,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 107046,
+        "serial": 735,
+        "sha256": "f29126121f5617d4f029cc1a5e4881ed01951bb60b21a98a931c98ae75c933e4"
+      }
+    ],
+    "options": [
+      {
+        "en": "Give chase immediately",
+        "ja": "すぐに後を追いかける",
+        "zh": "立刻追上去"
+      },
+      {
+        "en": "Stay here for a while",
+        "ja": "この場所にしばらくいる",
+        "zh": "再停留一会"
+      }
+    ],
+    "prompt": {
+      "en": "And then...",
+      "ja": "そして…。",
+      "zh": "然后……"
+    }
+  },
+  "seen412+13584": {
+    "date": {
+      "day": 25,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 13474,
+        "serial": 83,
+        "sha256": "4fb60e3ad0fa7123ef94d54c473766ac40938a3de7574d2862c9ab1f8c17b282"
+      }
+    ],
+    "options": [
+      {
+        "en": "❝I'm a big, strong man.❞",
+        "ja": "『オレ』",
+        "zh": "豪迈的语气"
+      },
+      {
+        "en": "❝I'm a dignified lady.❞",
+        "ja": "『私』",
+        "zh": "正经的语气"
+      },
+      {
+        "en": "❝I'm the cutest girl in the world.❞",
+        "ja": "『あたし』",
+        "zh": "娇柔的语气"
+      }
+    ],
+    "prompt": {
+      "en": "@Yuichi@❝For example, try saying...❞",
+      "ja": "@祐一@「例えばだな…」",
+      "zh": "@祐一@“比如……”"
+    }
+  },
+  "seen412+57466": {
+    "date": {
+      "day": 26,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 57374,
+        "serial": 376,
+        "sha256": "2429c495ec6cf2db60118d4995a65063f01b0b7fa3f6352321d8b28891892808"
+      }
+    ],
+    "options": [
+      {
+        "en": "Open the curtain",
+        "ja": "カーテンを開ける",
+        "zh": "打开窗帘"
+      },
+      {
+        "en": "Ignore it for now",
+        "ja": "とりあえず放っておく",
+        "zh": "先不去管"
+      }
+    ],
+    "prompt": {
+      "en": "The window? From outside?",
+      "ja": "窓？　窓の外か？",
+      "zh": "敲的是窗户？有人在窗外？"
+    }
+  },
+  "seen412+62080": {
+    "date": {
+      "day": 26,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 61950,
+        "serial": 410,
+        "sha256": "8628bb0d02a33e2dac377b9cf0670a72faa33cf58df439b7eee40611692676bd"
+      }
+    ],
+    "options": [
+      {
+        "en": "Open the window",
+        "ja": "窓を開ける",
+        "zh": "开窗"
+      },
+      {
+        "en": "Wait for a bit more",
+        "ja": "もう少し様子を見る",
+        "zh": "再观察观察"
+      }
+    ],
+    "prompt": {
+      "en": "The knocking happens again, as if to hurry me.",
+      "ja": "急かすように、もう一度音が響く。",
+      "zh": "声音又一次响起，似乎很急。"
+    }
+  },
+  "seen420+107992": {
+    "date": {
+      "day": 20,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 107916,
+        "serial": 674,
+        "sha256": "efae2641c3fe0e7b32afb685c95b6cb85c8352e969e3f2eb457bc7306d696931"
+      }
+    ],
+    "options": [
+      {
+        "en": "I think I love her",
+        "ja": "好きだと思う",
+        "zh": "应该是喜欢的"
+      },
+      {
+        "en": "I'm concerned, that's all",
+        "ja": "気になるだけだ",
+        "zh": "只是有些在意"
+      }
+    ]
+  },
+  "seen420+152696": {
+    "date": {
+      "day": 20,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 152614,
+        "serial": 968,
+        "sha256": "f7fc0fb59d69e5fcdb7d23b21f02eaa1f26b47eecd0db967fc14df7d8b8023e8"
+      }
+    ],
+    "options": [
+      {
+        "en": "Apologize",
+        "ja": "謝る",
+        "zh": "道歉"
+      },
+      {
+        "en": "Watch her leave silently",
+        "ja": "そのまま見送る",
+        "zh": "就这么看着"
+      }
+    ],
+    "prompt": {
+      "en": "And then she starts running.",
+      "ja": "そして、走り出す。",
+      "zh": "跑了出去。"
+    }
+  },
+  "seen420+166492": {
+    "date": {
+      "day": 21,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 166398,
+        "serial": 1055,
+        "sha256": "d968275994149adf9fa1fadd93b3273a38702dfa450d8dc5ac2bfab255f0529f"
+      }
+    ],
+    "options": [
+      {
+        "en": "Go to the cafeteria with Nayuki",
+        "ja": "名雪と一緒に学食に行く",
+        "zh": "跟名雪一起去食堂"
+      },
+      {
+        "en": "Go to the usual place",
+        "ja": "いつもと同じ場所に行く",
+        "zh": "去往常那个地方"
+      }
+    ],
+    "prompt": {
+      "en": "@Yuichi@❝Today...❞",
+      "ja": "@祐一@「…今日は」",
+      "zh": "@祐一@“……今天的话。”"
+    }
+  },
+  "seen420+187914": {
+    "date": {
+      "day": 22,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 187830,
+        "serial": 1196,
+        "sha256": "2140e7063f087cf31da103ec07ff4f5ddebdd11281555a42af6c15d022a51384"
+      }
+    ],
+    "options": [
+      {
+        "en": "Go to the cafeteria today",
+        "ja": "今日は学食に行く",
+        "zh": "今天去食堂"
+      },
+      {
+        "en": "Don't go to the cafeteria",
+        "ja": "学食には行かない",
+        "zh": "不去食堂"
+      }
+    ],
+    "prompt": {
+      "en": "@Yuichi@❝I...❞",
+      "ja": "@祐一@「…俺は」",
+      "zh": "@祐一@“……我啊。”"
+    }
+  },
+  "seen420+209758": {
+    "date": {
+      "day": 23,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 209606,
+        "serial": 1331,
+        "sha256": "293400ecf49daf7f68860a427d8dd47e41b5362e53b50d157c1b0422e9dace81"
+      }
+    ],
+    "options": [
+      {
+        "en": "Yeah...",
+        "ja": "そうだな…",
+        "zh": "这个嘛……"
+      },
+      {
+        "en": "Maybe not...",
+        "ja": "来ないかもしれない",
+        "zh": "可能真的不会来"
+      }
+    ],
+    "prompt": {
+      "en": "@Nayuki@❝She'll be here on Monday, right?❞",
+      "ja": "@名雪@「月曜日になったら、来るよね？」",
+      "zh": "@名雪@“等到了星期一，应该会来的吧？”"
+    }
+  },
+  "seen420+285014": {
+    "date": {
+      "day": 24,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 284770,
+        "serial": 1867,
+        "sha256": "3b7b3a82b7dd70601d70ca3bd9f0e7bedb77dd9201ca8907c6556aee7dc2251d"
+      }
+    ],
+    "options": [
+      {
+        "en": "I promise",
+        "ja": "約束する",
+        "zh": "一言为定"
+      },
+      {
+        "en": "I can't",
+        "ja": "約束はできない",
+        "zh": "我做不到"
+      }
+    ],
+    "prompt": {
+      "en": "@Shiori@❝Can you really laugh and talk with me like I'm a normal girl?❞",
+      "ja": "@栞@「本当に、私のことを、普通の女の子として……笑って話しかけてくれますか？」",
+      "zh": "@栞@“真的能够，把我当做一个普通的女孩子……来笑着搭话吗？”"
+    }
+  },
+  "seen420+30192": {
+    "date": {
+      "day": 19,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 30096,
+        "serial": 183,
+        "sha256": "608d4eea8401ba2068b73e5fe8c66de2032bd45d51bc451550afbb72970efe91"
+      }
+    ],
+    "options": [
+      {
+        "en": "Have a snowball fight",
+        "ja": "雪合戦につき合う",
+        "zh": "陪她打雪仗"
+      },
+      {
+        "en": "Do something else",
+        "ja": "他のことをする",
+        "zh": "做别的"
+      }
+    ],
+    "prompt": {
+      "en": "@Shiori@❝Not a good idea?❞",
+      "ja": "@栞@「ダメですか？」",
+      "zh": "@栞@“不行吗？”"
+    }
+  },
+  "seen420+57856": {
+    "date": {
+      "day": 19,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 57734,
+        "serial": 350,
+        "sha256": "32fa1e26c329548e752bd243eb6f541744d761a7beb75af8174e84db7f465410"
+      }
+    ],
+    "options": [
+      {
+        "en": "I really want to see it",
+        "ja": "どうしても見たい",
+        "zh": "可我真的很想看"
+      },
+      {
+        "en": "Then show me your portrait art",
+        "ja": "だったら、似顔絵を見たい",
+        "zh": "那就看看肖像画吧"
+      }
+    ],
+    "prompt": {
+      "en": "She blushes brightly and looks down at her feet.",
+      "ja": "顔を赤くして、足下を見る。",
+      "zh": "她有些腼腆地看着脚下。"
+    }
+  },
+  "seen422+120840": {
+    "date": {
+      "day": 27,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 120738,
+        "serial": 796,
+        "sha256": "b3a8eb898dd2f9e49b7c6a3cd317844b5d5479194a72fc9c83abe596accfbea5"
+      }
+    ],
+    "options": [
+      {
+        "en": "Lovers",
+        "ja": "恋人だ",
+        "zh": "恋人"
+      },
+      {
+        "en": "Blood siblings",
+        "ja": "実の兄妹だ",
+        "zh": "亲兄妹"
+      }
+    ],
+    "prompt": {
+      "en": "@Yuichi@❝We're actually...❞",
+      "ja": "@祐一@「俺たちは…」",
+      "zh": "@祐一@“我们是……”"
+    }
+  },
+  "seen422+170446": {
+    "date": {
+      "day": 29,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 170402,
+        "serial": 1127,
+        "sha256": "1b0d285835d4a1e311029cfb284cce87711f666f1ca04ec89ab49dacf7577fbe"
+      }
+    ],
+    "options": [
+      {
+        "en": "Call them to our table",
+        "ja": "ふたりを自分のテーブルに呼んだ",
+        "zh": "把她们俩叫到自己这桌"
+      },
+      {
+        "en": "Look away from them",
+        "ja": "そのまま、視線を逸らした",
+        "zh": "就这么别过眼神"
+      }
+    ],
+    "prompt": {
+      "en": "I...",
+      "ja": "俺は…。",
+      "zh": "我……"
+    }
+  },
+  "seen422+236812": {
+    "date": {
+      "day": 30,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 236626,
+        "serial": 1562,
+        "sha256": "744b5035f2922360ed13c3591b3516cd24eea105b0fdcb1ffea4d87f4beedd9d"
+      }
+    ],
+    "options": [
+      {
+        "en": "I'm not",
+        "ja": "考えてない",
+        "zh": "一点没想"
+      },
+      {
+        "en": "Maybe",
+        "ja": "考えてるかもしれない",
+        "zh": "可能在想"
+      }
+    ],
+    "prompt": {
+      "en": "@Shiori@❝You're not thinking about doing anything weird, are you?❞",
+      "ja": "@栞@「祐一さん、変なこと考えてませんよね？」",
+      "zh": "@栞@“祐一，你不会在想什么奇怪的事情吧？”"
+    }
+  },
+  "seen422+36618": {
+    "date": {
+      "day": 25,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 36454,
+        "serial": 241,
+        "sha256": "e4ff3e3a5abe8bbaa336feac7a990e62a1481f3b2652b94f7eee8f443b63215d"
+      }
+    ],
+    "options": [
+      {
+        "en": "I can't wait",
+        "ja": "期待してるぞ",
+        "zh": "我很期待"
+      },
+      {
+        "en": "Don't overwork yourself",
+        "ja": "あんまり無理するなよ",
+        "zh": "不要太勉强了哦"
+      }
+    ],
+    "prompt": {
+      "en": "@Shiori@❝Yes. And I'll make one for you too.❞",
+      "ja": "@栞@「はい。ちゃんと祐一さんの分も作りますからね」",
+      "zh": "@栞@“嗯，我也会做好祐一那份的。”"
+    }
+  },
+  "seen422+84368": {
+    "date": {
+      "day": 26,
+      "month": 1
+    },
+    "messages": [
+      {
+        "offset": 84130,
+        "serial": 552,
+        "sha256": "2cb3195bd2af0c75c5231c76fded0a7a9d0717c7c4c43afe0fea1cad355d6f41"
+      }
+    ],
+    "options": [
+      {
+        "en": "Exercise self﹣control and decline",
+        "ja": "ほどほどでやめておく",
+        "zh": "差不多可以了"
+      },
+      {
+        "en": "Force yourself to eat",
+        "ja": "無茶をしてでも食う",
+        "zh": "逼自己吃下去"
+      }
+    ],
+    "prompt": {
+      "en": "@Shiori@❝As punishment for saying something so bad, you have to at least eat the rabbits.❞",
+      "ja": "@栞@「ひどいこと言った罰です。せめてうさぎさんだけは食べてください」",
+      "zh": "@栞@“作为说错话的惩罚，至少把小兔子吃掉吧。”"
+    }
+  }
+}

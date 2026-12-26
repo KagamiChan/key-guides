@@ -1,6 +1,0 @@
-{
-  "semi": false,
-  "singleQuote": true,
-  "printWidth": 120,
-  "ignorePatterns": ["routeTree.gen.ts", "paraglide/**", "*.css", "*.json"]
-}

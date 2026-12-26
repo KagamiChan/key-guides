@@ -1,0 +1,3719 @@
+{
+  "seen163+242864": {
+    "date": {
+      "day": 19,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 242714,
+        "serial": 1773,
+        "sha256": "612dbecd46e58200e38290a2e4d43983933bd09df2fc42a6bf252156877c5b5c"
+      }
+    ],
+    "options": [
+      {
+        "en": "Go with the man",
+        "ja": "男についてゆく",
+        "zh": "跟着男人走"
+      },
+      {
+        "en": "Go with Misuzu",
+        "ja": "みすずについてゆく",
+        "zh": "跟着观铃走"
+      }
+    ],
+    "prompt": {
+      "en": "It might be best to keep an eye on him for the day.",
+      "ja": "今日は男をみはっておくのもいいかもしれない。",
+      "zh": "或许今天跟踪一下男人也不错。"
+    }
+  },
+  "seen163+245570": {
+    "date": {
+      "day": 19,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 245484,
+        "serial": 1790,
+        "sha256": "219a72ba8cf15e38562ec3e04dc43a67e406d49b55f8cc5870b4921036b81258"
+      }
+    ],
+    "options": [
+      {
+        "en": "Try going in",
+        "ja": "中に入ってみる",
+        "zh": "进去看看"
+      },
+      {
+        "en": "Keep waiting",
+        "ja": "待ち続ける",
+        "zh": "继续等待"
+      }
+    ],
+    "prompt": {
+      "en": "She doesn't come out.",
+      "ja": "彼女は出てこない。",
+      "zh": "她还没有从里面出来。"
+    }
+  },
+  "seen163+315372": {
+    "date": {
+      "day": 19,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 315232,
+        "serial": 2270,
+        "sha256": "ec60715af97a021c4ca759d1f82556f8a2e217903514cf3304bcca326efa60a0"
+      }
+    ],
+    "options": [
+      {
+        "en": "Go outside",
+        "ja": "外にでる",
+        "zh": "出去"
+      },
+      {
+        "en": "Rest",
+        "ja": "休む",
+        "zh": "休息"
+      }
+    ],
+    "prompt": {
+      "en": "I might get a better view from outside.",
+      "ja": "外に出れば、もっとよく見えるだろう。",
+      "zh": "如果到外面去的话，应该能看得更清楚吧。"
+    }
+  },
+  "seen163+322080": {
+    "date": {
+      "day": 19,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 322016,
+        "serial": 2325,
+        "sha256": "3fb5d655abcb371526a7cbc18dcd9cda504f5587e46bf71c78c3409071f11967"
+      }
+    ],
+    "options": [
+      {
+        "en": "Fight",
+        "ja": "戦う",
+        "zh": "战斗"
+      },
+      {
+        "en": "Defend",
+        "ja": "防御",
+        "zh": "防御"
+      },
+      {
+        "en": "Run",
+        "ja": "逃げ出す",
+        "zh": "逃跑"
+      }
+    ],
+    "prompt": {
+      "en": "I hear a voice.",
+      "ja": "声がする。",
+      "zh": "有声音传来。"
+    }
+  },
+  "seen163+68600": {
+    "date": {
+      "day": 17,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 68536,
+        "serial": 529,
+        "sha256": "c5983d41324909a8e410114eaff7d9c722149063989d86e288269bca53675056"
+      }
+    ],
+    "options": [
+      {
+        "en": "Fight",
+        "ja": "戦う",
+        "zh": "战斗"
+      },
+      {
+        "en": "Defend",
+        "ja": "防御",
+        "zh": "防御"
+      },
+      {
+        "en": "Run",
+        "ja": "逃げ出す",
+        "zh": "逃跑"
+      }
+    ],
+    "prompt": {
+      "en": "What do I do...?",
+      "ja": "どうしよう…",
+      "zh": "怎么办……"
+    }
+  },
+  "seen163+9072": {
+    "date": {
+      "day": 16
+    },
+    "messages": [
+      {
+        "offset": 8976,
+        "serial": 82,
+        "sha256": "0299ab9f21bed42ba99e71240a2419f42bf99b16af086a9d7d4ab1ffdae90b12"
+      }
+    ],
+    "options": [
+      {
+        "en": "Follow the girl",
+        "ja": "女の子を追う",
+        "zh": "跟上女孩子"
+      },
+      {
+        "en": "Stay still",
+        "ja": "じっとしている",
+        "zh": "站着不动"
+      }
+    ],
+    "prompt": {
+      "en": "The girl vanishes to somewhere.",
+      "ja": "女の子がどこかに消えた。",
+      "zh": "女孩子不见了。"
+    }
+  },
+  "seen170+112668": {
+    "date": {
+      "day": 18,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 112516,
+        "serial": 774,
+        "sha256": "f37cd2e1444ca3a6957d2afa4ca6280857a126b1c1625db3237eaeb4730b6e17"
+      }
+    ],
+    "options": [
+      {
+        "en": "Act hurt",
+        "ja": "痛い振りをする",
+        "zh": "假装很痛"
+      },
+      {
+        "en": "Transfer it onto the girl",
+        "ja": "さらに少女に移す",
+        "zh": "再把疼痛转移给女孩"
+      }
+    ],
+    "prompt": {
+      "en": "@Yukito@(I guess I have to do something now...)",
+      "ja": "@往人@（何かしないといけないのだろうか…）",
+      "zh": "@往人@（我是不是该做点什么……）"
+    }
+  },
+  "seen170+136824": {
+    "date": {
+      "day": 18,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 136696,
+        "serial": 945,
+        "sha256": "bcb4508e95073235d461465da4ef9a9f3318f8f3f0a30acc21f865edad6b2592"
+      }
+    ],
+    "options": [
+      {
+        "en": "Try making a call",
+        "ja": "試しにかけてみる",
+        "zh": "打一次试试"
+      },
+      {
+        "en": "Don't mess with it",
+        "ja": "大人しくしておく",
+        "zh": "老实等着"
+      }
+    ],
+    "prompt": {
+      "en": "@Yukito@❝Does this phone work?❞",
+      "ja": "@往人@「かかるのか、こんな電話」",
+      "zh": "@往人@“这种电话还打得通吗？”"
+    }
+  },
+  "seen170+151270": {
+    "date": {
+      "day": 18,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 151138,
+        "serial": 1054,
+        "sha256": "eeae581deecc5355862d69b4d93157c73920f9f98365018ab57bb397b348acbb"
+      }
+    ],
+    "options": [
+      {
+        "en": "Call the ramen place again",
+        "ja": "もう一度ラーメン屋に電話する",
+        "zh": "再给拉面店打个电话"
+      },
+      {
+        "en": "Be mature and wait",
+        "ja": "大人しく待っておく",
+        "zh": "老实等着"
+      }
+    ],
+    "prompt": {
+      "en": "@Yukito@❝There's nothing to do...❞",
+      "ja": "@往人@「暇だ…」",
+      "zh": "@往人@“好无聊……”"
+    }
+  },
+  "seen170+159814": {
+    "date": {
+      "day": 18,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 151138,
+        "serial": 1054,
+        "sha256": "eeae581deecc5355862d69b4d93157c73920f9f98365018ab57bb397b348acbb"
+      }
+    ],
+    "options": [
+      {
+        "en": "Try calling a friend",
+        "ja": "友達に電話をかけてみる",
+        "zh": "给朋友打个电话试试"
+      },
+      {
+        "en": "Be mature and wait",
+        "ja": "大人しく待っておく",
+        "zh": "老实等着"
+      }
+    ],
+    "prompt": {
+      "en": "@Yukito@❝There's nothing to do...❞",
+      "ja": "@往人@「暇だ…」",
+      "zh": "@往人@“好无聊……”"
+    }
+  },
+  "seen170+206732": {
+    "date": {
+      "day": 18,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 206492,
+        "serial": 1425,
+        "sha256": "7aca93465b49b44d7046778a1425c8f27d563073beac81bd1ad4cafb0de8ca38"
+      }
+    ],
+    "options": [
+      {
+        "en": "Nod obligingly",
+        "ja": "素直に頷く",
+        "zh": "老实点头"
+      },
+      {
+        "en": "Try pushing back",
+        "ja": "反抗してみせる",
+        "zh": "反抗一下"
+      }
+    ],
+    "prompt": {
+      "en": "@Misuzu's Mom@❝And the door's broke, so if you don't mind fixin' that, Tabuchi?❞",
+      "ja": "@観鈴の母@「ついでに戸が壊れてるから、直したってや、田淵さん」",
+      "zh": "@观铃的母亲@“对了，仓库的门还坏了，你顺便帮忙修一下吧，田渊。”"
+    }
+  },
+  "seen170+230136": {
+    "date": {
+      "day": 18,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 230046,
+        "serial": 1569,
+        "sha256": "43866a96e732636e5b67186158c20f92c0230c77a1adbf07687332c12d9f4f34"
+      }
+    ],
+    "options": [
+      {
+        "en": "Play it off",
+        "ja": "ごまかす",
+        "zh": "搪塞过去"
+      },
+      {
+        "en": "Tell the truth",
+        "ja": "正直に答える",
+        "zh": "老实回答"
+      }
+    ],
+    "prompt": {
+      "en": "She says with narrowed eyes.",
+      "ja": "彼女の目が細められた。",
+      "zh": "她眯起了眼睛。"
+    }
+  },
+  "seen170+256524": {
+    "date": {
+      "day": 18,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 256330,
+        "serial": 1723,
+        "sha256": "d68639d6dad25930a051ae1a72ac3f05e65e3adf7f0e8efa6197505d23510567"
+      }
+    ],
+    "options": [
+      {
+        "en": "Drink",
+        "ja": "飲める",
+        "zh": "能喝"
+      },
+      {
+        "en": "Don't drink",
+        "ja": "飲めない",
+        "zh": "不能喝"
+      }
+    ],
+    "prompt": {
+      "en": "@Haruko@❝But yer a grown man. You can stomach a drink or two, right?❞",
+      "ja": "@晴子@「でもあんたは大人の男や。飲めるわな？」",
+      "zh": "@晴子@“但你是成年男子就没事了。能喝的吧？”"
+    }
+  },
+  "seen170+259766": {
+    "date": {
+      "day": 18,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 259562,
+        "serial": 1742,
+        "sha256": "4f76617cbb1a20dae4a56f9c2af0572698394e5c34c50b06267a03e501823237"
+      }
+    ],
+    "options": [
+      {
+        "en": "Yes, please",
+        "ja": "お願いします",
+        "zh": "请务必"
+      },
+      {
+        "en": "Stop joking around",
+        "ja": "冗談じゃない",
+        "zh": "别开玩笑了"
+      }
+    ],
+    "prompt": {
+      "en": "@Haruko@❝Oh, fine, then... Here, I'll spit it inta yer mouth for ya.❞",
+      "ja": "@晴子@「しゃあないなぁ…ほな、うちが口移しで飲ませたろ」",
+      "zh": "@晴子@“真拿你没辙……那我就用嘴喂你喝吧。”"
+    }
+  },
+  "seen170+266408": {
+    "date": {
+      "day": 18,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 266262,
+        "serial": 1782,
+        "sha256": "fd5e949db05d6c154b1b97d5ea292cc180dc9cdf25bfaa3c2f355d23cc1f02d2"
+      }
+    ],
+    "options": [
+      {
+        "en": "Collapse",
+        "ja": "ぶっ倒れる",
+        "zh": "倒在地上"
+      },
+      {
+        "en": "Pick a fight with Haruko",
+        "ja": "晴子に絡む",
+        "zh": "纠缠晴子"
+      }
+    ],
+    "prompt": {
+      "en": "That much isn't enough to really affect me, but...",
+      "ja": "別にこれぐらいで酔うことはないんだが…。",
+      "zh": "虽然这点酒量我还不至于会醉……"
+    }
+  },
+  "seen170+28458": {
+    "date": {
+      "day": 18,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 28256,
+        "serial": 197,
+        "sha256": "081975db2258c24c431f22dd61351258d4e857f556793d21d9e1f29e887abdf7"
+      }
+    ],
+    "options": [
+      {
+        "en": "Try something else",
+        "ja": "別の手を考える",
+        "zh": "想想别的办法"
+      },
+      {
+        "en": "Look for the doll",
+        "ja": "人形を探し歩く",
+        "zh": "继续寻找人偶"
+      }
+    ],
+    "prompt": {
+      "en": "@Yukito@(I can try making money some other way for the time being...)",
+      "ja": "@往人@（とりあえず別の手で、収入を得る、というのもアリだな…）",
+      "zh": "@往人@（先用别的办法赚钱也不是不行……）"
+    }
+  },
+  "seen170+49474": {
+    "date": {
+      "day": 18,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 49180,
+        "serial": 343,
+        "sha256": "5a19898d93eaebe95b13a7ae69047cbe015379e5ffd48063068619a5222dce4f"
+      }
+    ],
+    "options": [
+      {
+        "en": "Start walking",
+        "ja": "歩き出す",
+        "zh": "走开"
+      },
+      {
+        "en": "Start running",
+        "ja": "走り出す",
+        "zh": "跑开"
+      }
+    ]
+  },
+  "seen170+81448": {
+    "date": {
+      "day": 18,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 81286,
+        "serial": 561,
+        "sha256": "dd30a04f27cbdd9700b2187b114440359c2608da301005e2e6adc80f0c109e84"
+      }
+    ],
+    "options": [
+      {
+        "en": "Try to explain",
+        "ja": "話してみる",
+        "zh": "说出来"
+      },
+      {
+        "en": "Keep silent",
+        "ja": "黙っておく",
+        "zh": "保持沉默"
+      }
+    ],
+    "prompt": {
+      "en": "Do I have to explain the humiliating way I lost it?",
+      "ja": "あの屈辱的ななくしかたを説明しろと言うのだろうか。",
+      "zh": "这是让我告诉她那耻辱的前因后果吗？"
+    }
+  },
+  "seen170+96962": {
+    "date": {
+      "day": 18,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 96774,
+        "serial": 664,
+        "sha256": "db85777ad00e81bb15afba23194a8066ce87a79986953db0e168b85fb87ae950"
+      }
+    ],
+    "options": [
+      {
+        "en": "Tell the truth",
+        "ja": "正直に答える",
+        "zh": "老实回答"
+      },
+      {
+        "en": "Lie",
+        "ja": "嘘を答える",
+        "zh": "编个谎话"
+      },
+      {
+        "en": "Start running",
+        "ja": "走り出す",
+        "zh": "跑开"
+      }
+    ],
+    "prompt": {
+      "en": "@Yukito@(But I really can't answer that with a straight face...)",
+      "ja": "@往人@（とは、とてもじゃないが正直に答えられないぞ…）",
+      "zh": "@往人@（这种话可真是相当的难以启齿……）"
+    }
+  },
+  "seen190+102110": {
+    "date": {
+      "day": 19,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 102036,
+        "serial": 696,
+        "sha256": "956b78a9b57cce29022b6f5bae8c479ae104b32e0a03a1f4b1faeb23750e570f"
+      }
+    ],
+    "options": [
+      {
+        "en": "The cabinets",
+        "ja": "戸棚",
+        "zh": "橱柜"
+      },
+      {
+        "en": "The counter",
+        "ja": "食卓",
+        "zh": "餐桌"
+      },
+      {
+        "en": "The refrigerator",
+        "ja": "冷蔵庫",
+        "zh": "冰箱"
+      }
+    ],
+    "prompt": {
+      "en": "Where should I search?",
+      "ja": "どこを探すか。",
+      "zh": "要找哪里呢？"
+    }
+  },
+  "seen190+131730": {
+    "date": {
+      "day": 19,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 131538,
+        "serial": 894,
+        "sha256": "c34141bffc860ea45710d8c749f1da02b965bae250a12795dffc235358e6a310"
+      }
+    ],
+    "options": [
+      {
+        "en": "Ignore her",
+        "ja": "無視する",
+        "zh": "不理她"
+      },
+      {
+        "en": "Give a serious answer",
+        "ja": "まともに答える",
+        "zh": "认真回答"
+      }
+    ],
+    "prompt": {
+      "en": "@Misuzu@❝You wouldn't use a lot of math unless you go into academics.❞",
+      "ja": "@観鈴@「学者にでもならないと、使うことないよね」",
+      "zh": "@观铃@“除非想做研究，不然用不到的吧。”"
+    }
+  },
+  "seen190+147776": {
+    "date": {
+      "day": 19,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 147696,
+        "serial": 1005,
+        "sha256": "5ce88a8f2b918054212109b013873a6cf9544ccb14cf458f9e637389aa276b9b"
+      }
+    ],
+    "options": [
+      {
+        "en": "Help out",
+        "ja": "手伝う",
+        "zh": "帮忙"
+      },
+      {
+        "en": "Refuse",
+        "ja": "断る",
+        "zh": "拒绝"
+      }
+    ]
+  },
+  "seen190+152814": {
+    "date": {
+      "day": 19,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 152656,
+        "serial": 1036,
+        "sha256": "e1a2b05099d8d9ca36cf756c84bfdb242e8034ff991a2f1034ada2601f71f0ad"
+      }
+    ],
+    "options": [
+      {
+        "en": "❝Yeah, he's cute.❞",
+        "ja": "「かわいいな」",
+        "zh": "“真可爱。”"
+      },
+      {
+        "en": "❝He's real cute.❞",
+        "ja": "「激プリチーだな」",
+        "zh": "“超可爱。”"
+      },
+      {
+        "en": "❝No, he's not that cute.❞",
+        "ja": "「かわいくない」",
+        "zh": "“不可爱。”"
+      }
+    ],
+    "prompt": {
+      "en": "@Misuzu@❝You think he's cute too, right, Yukito?❞",
+      "ja": "@観鈴@「往人さんも、かわいいって思うよね」",
+      "zh": "@观铃@“往人肯定也觉得可爱吧。”"
+    }
+  },
+  "seen190+180382": {
+    "date": {
+      "day": 19,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 180302,
+        "serial": 1203,
+        "sha256": "545f483d2b2324df5cb796f6a7adbf8177677896712ddb4d05890f1b3bf2a980"
+      }
+    ],
+    "options": [
+      {
+        "en": "Show them",
+        "ja": "見せる",
+        "zh": "表演"
+      },
+      {
+        "en": "Don't show them",
+        "ja": "見せない",
+        "zh": "不表演"
+      }
+    ]
+  },
+  "seen190+183028": {
+    "date": {
+      "day": 19,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 182914,
+        "serial": 1219,
+        "sha256": "8c9c2fe896ad510767e8a7d5d0176d1048021ef22f376107f0204b950c6f28d4"
+      }
+    ],
+    "options": [
+      {
+        "en": "Ask for the story",
+        "ja": "聞く",
+        "zh": "听"
+      },
+      {
+        "en": "Don't ask",
+        "ja": "聞かない",
+        "zh": "不听"
+      }
+    ],
+    "prompt": {
+      "en": "That's what my intuition is telling me.",
+      "ja": "そう俺の直感が判断していた。",
+      "zh": "直觉是这样告诉我的。"
+    }
+  },
+  "seen190+208084": {
+    "date": {
+      "day": 19,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 207868,
+        "serial": 1371,
+        "sha256": "09574400db3f272d2bf0abf7ccb54f3fc175861272058f14dea11b67b5fab3c8"
+      }
+    ],
+    "options": [
+      {
+        "en": "Alright then...",
+        "ja": "そっか…",
+        "zh": "是吗……"
+      },
+      {
+        "en": "What do you mean by punishments?",
+        "ja": "お仕置きってなんだ",
+        "zh": "什么样的惩罚"
+      }
+    ],
+    "prompt": {
+      "en": "@Misuzu@❝But she gets mad and gives me punishments just like any parent.❞",
+      "ja": "@観鈴@「でも、ちゃんと怒られたりお仕置きされたりしてるよ」",
+      "zh": "@观铃@“不过，我也有被妈妈骂过，她还惩罚过我呀。”"
+    }
+  },
+  "seen190+44446": {
+    "date": {
+      "day": 19,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 44272,
+        "serial": 302,
+        "sha256": "afabcde6fce1d1c41692a507ddbf4f07226182c44af9f3bacc8744aa754c10ca"
+      }
+    ],
+    "options": [
+      {
+        "en": "Go back to the road",
+        "ja": "道を戻る",
+        "zh": "顺着原路往回走"
+      },
+      {
+        "en": "Go into the school",
+        "ja": "学校の中に入る",
+        "zh": "进到学校里去"
+      }
+    ],
+    "prompt": {
+      "en": "This place is deserted, so I have to try somewhere else.",
+      "ja": "とりあえずこの場には人気がなかったから、動くべきだった。",
+      "zh": "总之这里没什么人来，我要先换个地方。"
+    }
+  },
+  "seen190+52190": {
+    "date": {
+      "day": 19,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 52096,
+        "serial": 352,
+        "sha256": "71958dee2bc71537251ab22c4a0713282d8ff14ddbd490015fa2a05b4b21ff91"
+      }
+    ],
+    "options": [
+      {
+        "en": "Act like it's nothing",
+        "ja": "なんでもない振りをする",
+        "zh": "装作若无其事"
+      },
+      {
+        "en": "Pester them",
+        "ja": "せがむ",
+        "zh": "央求他们"
+      }
+    ]
+  },
+  "seen190+5614": {
+    "date": {
+      "day": 19,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 5534,
+        "serial": 43,
+        "sha256": "8bd61de5fdacf2114b8006d799c2dd00f20c990c320f519beb377d7c4e3b24a5"
+      }
+    ],
+    "options": [
+      {
+        "en": "Try again",
+        "ja": "リトライ",
+        "zh": "再试一次"
+      },
+      {
+        "en": "Give up",
+        "ja": "ギブアップ",
+        "zh": "放弃"
+      }
+    ]
+  },
+  "seen200+116674": {
+    "date": {
+      "day": 20,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 116492,
+        "serial": 769,
+        "sha256": "278111c9fb590beaa98d381bbdd0f5c8594c3aae0bc94ddcd1c1d2bd9166a1af"
+      }
+    ],
+    "options": [
+      {
+        "en": "Give it a shot",
+        "ja": "実践してみる",
+        "zh": "试试看"
+      },
+      {
+        "en": "Better not",
+        "ja": "やめておく",
+        "zh": "还是算了"
+      }
+    ],
+    "prompt": {
+      "en": "I take my trusty old partner out of my back pocket and look at it.",
+      "ja": "俺は相棒をポケットから取り出して、それへ視線を落とす。",
+      "zh": "我把搭档从口袋里掏出来，低头看着它。"
+    }
+  },
+  "seen200+136832": {
+    "date": {
+      "day": 20,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 136634,
+        "serial": 899,
+        "sha256": "1d5db4fea29c8f764770db8d139135e1a0e83fe6ec3d1c9e66d98e6df3b3c499"
+      }
+    ],
+    "options": [
+      {
+        "en": "Takeda Mart",
+        "ja": "武田商店",
+        "zh": "武田商店"
+      },
+      {
+        "en": "Bridge",
+        "ja": "橋",
+        "zh": "桥"
+      }
+    ],
+    "prompt": {
+      "en": "So, where to next? I'm close to Takeda Mart and the bridge.",
+      "ja": "さて、どこまで出向くか。ここからだと、武田商店と橋が近い。",
+      "zh": "那么，要去哪里呢？从这里出发的话，武田商店和桥都很近。"
+    }
+  },
+  "seen200+156408": {
+    "date": {
+      "day": 20,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 156300,
+        "serial": 1029,
+        "sha256": "1cefef232ba99af69248935a4e0dba99f4559d801d08102ed238e19f5a6056eb"
+      }
+    ],
+    "options": [
+      {
+        "en": "Do the puppet show",
+        "ja": "人形芸を見せてやる",
+        "zh": "给它看人偶表演"
+      },
+      {
+        "en": "Try to play it off and leave",
+        "ja": "ごまかしてこの場を退散する",
+        "zh": "找个理由溜走"
+      }
+    ],
+    "prompt": {
+      "en": "I desperately want to avoid that.",
+      "ja": "…それは、ものすごく嫌だ。",
+      "zh": "……那还真是挺要命的。"
+    }
+  },
+  "seen200+177668": {
+    "date": {
+      "day": 20,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 177592,
+        "serial": 1171,
+        "sha256": "5db038207dd069d77b684a5af8ee374c99ed39078990a88a53dc220e2eebfad5"
+      }
+    ],
+    "options": [
+      {
+        "en": "I'll probably have to",
+        "ja": "たぶんそうなるだろう",
+        "zh": "大概会的吧"
+      },
+      {
+        "en": "I want out of this town immediately",
+        "ja": "こんな町は今すぐ出ていく",
+        "zh": "这种小镇一刻都不想多待"
+      }
+    ],
+    "prompt": {
+      "en": "@Yukito@❝Huh?❞",
+      "ja": "@往人@「ん？」",
+      "zh": "@往人@“嗯？”"
+    }
+  },
+  "seen200+181794": {
+    "date": {
+      "day": 20,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 181714,
+        "serial": 1196,
+        "sha256": "8e9b4c41811b0512d80d5ff572fcf59862651b90c10113024e9b7796308be8e0"
+      }
+    ],
+    "options": [
+      {
+        "en": "Reject it",
+        "ja": "お断りだ",
+        "zh": "拒绝"
+      },
+      {
+        "en": "I'll think about it",
+        "ja": "考えておく",
+        "zh": "考虑一下"
+      }
+    ]
+  },
+  "seen200+21408": {
+    "date": {
+      "day": 20,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 21300,
+        "serial": 137,
+        "sha256": "eb3b90a9a6333cc9d5ab329837f646f49d3182c35a88598b0cb832fceb809467"
+      }
+    ],
+    "options": [
+      {
+        "en": "Bread",
+        "ja": "パン",
+        "zh": "面包"
+      },
+      {
+        "en": "Candy",
+        "ja": "駄菓子",
+        "zh": "粗点心"
+      },
+      {
+        "en": "Jump Rope",
+        "ja": "なわとび",
+        "zh": "跳绳"
+      }
+    ],
+    "prompt": {
+      "en": "@Misuzu@❝What do you want?❞",
+      "ja": "@観鈴@「なにが欲しい？」",
+      "zh": "@观铃@“你想要什么？”"
+    }
+  },
+  "seen200+229806": {
+    "date": {
+      "day": 20,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 229726,
+        "serial": 1499,
+        "sha256": "a069931b37b5dbf71e768e8a0770326e4f2c5ba7fa110aac11b71ae60cb07dbc"
+      }
+    ],
+    "options": [
+      {
+        "en": "Have her set something up",
+        "ja": "紹介してもらう",
+        "zh": "接受介绍"
+      },
+      {
+        "en": "Decline",
+        "ja": "断る",
+        "zh": "拒绝"
+      }
+    ]
+  },
+  "seen200+55450": {
+    "date": {
+      "day": 20,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 55226,
+        "serial": 348,
+        "sha256": "ed2aecbe29cbb8e86fd449eb43373b5cc7636ae247e77fd28d0a6190baf27351"
+      }
+    ],
+    "options": [
+      {
+        "en": "Go to the top parts of the map",
+        "ja": "地図の上へ",
+        "zh": "往地图上方走"
+      },
+      {
+        "en": "Go to the right side of the map",
+        "ja": "地図の右へ",
+        "zh": "往地图右边走"
+      }
+    ],
+    "prompt": {
+      "en": "But...past that, I can't tell what anything else means without going there to check...",
+      "ja": "しかし…後は、行って確かめないことにはなんなのかわからない…。",
+      "zh": "但其他的地方……就得亲自去看一看才知道是什么了……"
+    }
+  },
+  "seen200+60318": {
+    "date": {
+      "day": 20,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 60172,
+        "serial": 379,
+        "sha256": "e51c7e3e3b4ef3bf7a27de09cdbdc9e3c84bd210e4f9884c56f34816952d494a"
+      }
+    ],
+    "options": [
+      {
+        "en": "Try saying something to it",
+        "ja": "とりあえず、声をかけてみる",
+        "zh": "先试着跟它说句话"
+      },
+      {
+        "en": "Ignore the creepy thing",
+        "ja": "気味が悪いので無視する",
+        "zh": "觉得瘆得慌，还是别理它了"
+      }
+    ],
+    "prompt": {
+      "en": "No, it can't be. This feels too mundane for that.",
+      "ja": "いや、それにしては緊張感がなさすぎる。",
+      "zh": "不，那样的话我应该感到紧张才对。"
+    }
+  },
+  "seen200+65778": {
+    "date": {
+      "day": 20,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 65698,
+        "serial": 422,
+        "sha256": "cf41cbe7c38e895a843ec19c720185cef7102e74f4d31277ce1ce4cc9658f0b1"
+      }
+    ],
+    "options": [
+      {
+        "en": "Put it in your debt one way or another",
+        "ja": "何でもいいから恩を売っておく",
+        "zh": "随便做点什么卖个人情"
+      },
+      {
+        "en": "Leave it be, it seems like trouble",
+        "ja": "面倒くさいので放っておく",
+        "zh": "太麻烦了，不管它"
+      }
+    ]
+  },
+  "seen200+83088": {
+    "date": {
+      "day": 20,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 82912,
+        "serial": 547,
+        "sha256": "e925da05b937250c256cf288fd1915d7eeef8d1c679f093be4a7b12028c5f76e"
+      }
+    ],
+    "options": [
+      {
+        "en": "Ask about the bandana",
+        "ja": "バンダナのことを訊いてみる",
+        "zh": "问一下丝带的事"
+      },
+      {
+        "en": "Deliberately avoid the topic",
+        "ja": "あえて触れずにおく",
+        "zh": "还是不要提了吧"
+      }
+    ],
+    "prompt": {
+      "en": "It looks like it would get in the way a lot for an accessory.",
+      "ja": "ただのアクセサリーにしては、邪魔なような気がする。",
+      "zh": "单纯作为装饰品的话，感觉多少有点碍事。"
+    }
+  },
+  "seen200+85280": {
+    "date": {
+      "day": 20,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 85162,
+        "serial": 563,
+        "sha256": "32c81d4761bc799ea9f12bbc5ab3d8ff9342b178a8f2f210b45f94e3947c0af1"
+      }
+    ],
+    "options": [
+      {
+        "en": "Yeah, tell me",
+        "ja": "教えてほしいぞ",
+        "zh": "想知道"
+      },
+      {
+        "en": "I don't actually care",
+        "ja": "どうでもいいぞ",
+        "zh": "无所谓"
+      }
+    ],
+    "prompt": {
+      "en": "@Girl@❝Do you want to hear the story?❞",
+      "ja": "@少女@「教えてほしいっ？」",
+      "zh": "@女孩@“想知道吗？”"
+    }
+  },
+  "seen200+98192": {
+    "date": {
+      "day": 20,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 98102,
+        "serial": 654,
+        "sha256": "b33c32aadddfc86dd8f1ff3f4a6378e117239125918ab178a7f20be7b8b65ae9"
+      }
+    ],
+    "options": [
+      {
+        "en": "Refuse outright",
+        "ja": "おごらない",
+        "zh": "不请"
+      },
+      {
+        "en": "Ignore her",
+        "ja": "無視",
+        "zh": "不理她"
+      }
+    ],
+    "prompt": {
+      "en": "This is getting annoying...",
+      "ja": "また鬱陶しい…。",
+      "zh": "她又弄得我很心烦……"
+    }
+  },
+  "seen203+130550": {
+    "date": {
+      "day": 20,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 130456,
+        "serial": 894,
+        "sha256": "2d2f2791244abc0df862d0273a62e60b3e6f992e9406270821a365398c05fef3"
+      }
+    ],
+    "options": [
+      {
+        "en": "Go and find out",
+        "ja": "確かめにいく",
+        "zh": "去弄清楚"
+      },
+      {
+        "en": "Stay with her",
+        "ja": "彼女のそばにいる",
+        "zh": "留在她的身边"
+      }
+    ],
+    "prompt": {
+      "en": "What should I do?",
+      "ja": "どうすればいいのだろうか…ぼくは。",
+      "zh": "我该怎么办呢……"
+    }
+  },
+  "seen203+1384": {
+    "date": {
+      "day": 20,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 1266,
+        "serial": 12,
+        "sha256": "54b9397b90239500403cc17d4fae5f6bab0460680504474e271b7c61a6a6e778"
+      }
+    ],
+    "options": [
+      {
+        "en": "Go out for a walk",
+        "ja": "散歩に出る",
+        "zh": "出去散步"
+      },
+      {
+        "en": "Sit there and wait",
+        "ja": "じっと待つ",
+        "zh": "静静等待"
+      }
+    ],
+    "prompt": {
+      "en": "What should I do until she gets up?",
+      "ja": "彼女が起きるまでどうしよう…",
+      "zh": "在她起床之前该做些什么呢……"
+    }
+  },
+  "seen203+150904": {
+    "date": {
+      "day": 21,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 150722,
+        "serial": 1034,
+        "sha256": "97b499bfde3d20141e205d62b2484367a223c353f186594d2c301152aeee0be6"
+      }
+    ],
+    "options": [
+      {
+        "en": "Go with the man",
+        "ja": "男についてゆく",
+        "zh": "跟着男人走"
+      },
+      {
+        "en": "Wait here",
+        "ja": "じっと待っている",
+        "zh": "在这里等候"
+      }
+    ],
+    "prompt": {
+      "en": "@Misuzu@❝Oh, but he has to work. So don't bother him.❞",
+      "ja": "@みすず@「でも、仕事だからねー。邪魔したらダメだよ」",
+      "zh": "@观铃@“不过他要去工作，不可以打扰他哦。”"
+    }
+  },
+  "seen203+197560": {
+    "date": {
+      "day": 21,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 197452,
+        "serial": 1362,
+        "sha256": "e276ab93e9efa4dd27ed863185bf194252326b9c5a012b621701d4b2a7e07fcd"
+      }
+    ],
+    "options": [
+      {
+        "en": "Seize the paper",
+        "ja": "紙切れを奪う",
+        "zh": "夺走纸片"
+      },
+      {
+        "en": "Be good",
+        "ja": "大人しくしている",
+        "zh": "保持安静"
+      }
+    ],
+    "prompt": {
+      "en": "And that's why she's sad.",
+      "ja": "だから彼女は悲しそうにしているんだ。",
+      "zh": "所以她看起来很伤心。"
+    }
+  },
+  "seen203+236596": {
+    "date": {
+      "day": 22,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 236546,
+        "serial": 1618,
+        "sha256": "c7a947012562e25bdaa1b60c4c83ef1d88a00d20d85bfa8c0f1f88bcdeb01a6c"
+      }
+    ],
+    "options": [
+      {
+        "en": "Go to sleep",
+        "ja": "もう休む",
+        "zh": "该休息了"
+      },
+      {
+        "en": "Think about long﹣ago days some more",
+        "ja": "もう一度遠い日のことを考える",
+        "zh": "再次回忆遥远的过去"
+      }
+    ]
+  },
+  "seen203+72298": {
+    "date": {
+      "day": 20,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 72216,
+        "serial": 471,
+        "sha256": "e3446539ce20d243ea93f4ff8a2f9420b7286411345438f549f56be46af9a99e"
+      }
+    ],
+    "options": [
+      {
+        "en": "Go back into the nest",
+        "ja": "ねぐらの中に帰る",
+        "zh": "回到巢里"
+      },
+      {
+        "en": "Try going down the narrow road",
+        "ja": "せまい道に入ってみる",
+        "zh": "试着进入狭窄的小路"
+      }
+    ],
+    "prompt": {
+      "en": "I'm not familiar with it.",
+      "ja": "知らない道だ。",
+      "zh": "这是条陌生的路。"
+    }
+  },
+  "seen203+75234": {
+    "date": {
+      "day": 20,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 75130,
+        "serial": 496,
+        "sha256": "9dad0fb3790d50b96240c852179cf96aff0f7537ac432d55e5c0700942cadf0f"
+      }
+    ],
+    "options": [
+      {
+        "en": "Fight",
+        "ja": "戦う",
+        "zh": "战斗"
+      },
+      {
+        "en": "Defend",
+        "ja": "防御",
+        "zh": "防御"
+      },
+      {
+        "en": "Run",
+        "ja": "逃げ出す",
+        "zh": "逃跑"
+      }
+    ],
+    "prompt": {
+      "en": "It's time to fight or run away.",
+      "ja": "戦うか、逃げるか。",
+      "zh": "要战斗，还是逃跑？"
+    }
+  },
+  "seen203+76456": {
+    "date": {
+      "day": 20,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 76380,
+        "serial": 508,
+        "sha256": "4f8271e604d88b765e1ac5ea003d370c4a8241d5d6300a9e74872b5d38a9964a"
+      }
+    ],
+    "options": [
+      {
+        "en": "Go for a one﹣hit KO",
+        "ja": "一撃必殺",
+        "zh": "一击必杀"
+      },
+      {
+        "en": "Circle around",
+        "ja": "迂回する",
+        "zh": "绕到后面"
+      },
+      {
+        "en": "Run",
+        "ja": "逃げ出す",
+        "zh": "逃跑"
+      }
+    ],
+    "prompt": {
+      "en": "Under the circumstances...",
+      "ja": "こうなれば…",
+      "zh": "既然如此……"
+    }
+  },
+  "seen210+15394": {
+    "date": {
+      "day": 21,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 15292,
+        "serial": 95,
+        "sha256": "116fa66430220bb6d507af5f9ba2e36626a0850ae16caa319ec88be7adbf41d4"
+      }
+    ],
+    "options": [
+      {
+        "en": "Say it's no problem at all",
+        "ja": "ばっちりだ、と答える",
+        "zh": "回答说没问题"
+      },
+      {
+        "en": "Show off your incredible strength",
+        "ja": "力自慢なところを見せつける",
+        "zh": "展示一下自己的力气"
+      }
+    ],
+    "prompt": {
+      "en": "@Misuzu@❝You can, right?❞",
+      "ja": "@観鈴@「いけるよね」",
+      "zh": "@观铃@“他可以的吧。”"
+    }
+  },
+  "seen210+187066": {
+    "date": {
+      "day": 21,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 186940,
+        "serial": 1274,
+        "sha256": "1228a4ed4aba890e563025ec0c15edbc7cbd3acb374da04527e0e7765a8d29d9"
+      }
+    ],
+    "options": [
+      {
+        "en": "Yeah",
+        "ja": "その通りだ",
+        "zh": "没错"
+      },
+      {
+        "en": "Absolutely not",
+        "ja": "断じて違う",
+        "zh": "绝对不是"
+      }
+    ],
+    "prompt": {
+      "en": "Misuzu waves the idea aside behind me.",
+      "ja": "俺の後ろで、観鈴が手をぱたぱたと振る。",
+      "zh": "在我身后，观铃慌忙摆手。"
+    }
+  },
+  "seen210+30504": {
+    "date": {
+      "day": 21,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 30264,
+        "serial": 185,
+        "sha256": "81ed747d2ae4c70f651837b2e1ee2495f8413df4a210357c83d64c858bf86d2f"
+      }
+    ],
+    "options": [
+      {
+        "en": "Let her add details",
+        "ja": "書き足してもらう",
+        "zh": "让她补充"
+      },
+      {
+        "en": "Decline",
+        "ja": "遠慮する",
+        "zh": "还是别了吧"
+      }
+    ],
+    "prompt": {
+      "en": "The map is already as weird as it is. I doubt she'll add anything normal, but...",
+      "ja": "すでに地図があの状態だ。こいつがまともなことを書き足すとは思えないが…。",
+      "zh": "地图已经是那个鬼样子了，我不觉得她能补充上什么有意义的东西……"
+    }
+  },
+  "seen210+38530": {
+    "date": {
+      "day": 21,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 38414,
+        "serial": 241,
+        "sha256": "94a395ae7b7869a231178f5eaba91fc125a4553cdc1191f8269e13ff0020729e"
+      }
+    ],
+    "options": [
+      {
+        "en": "Visit houses on your own initiative",
+        "ja": "自力で家を回ることにする",
+        "zh": "自己挨家挨户走访"
+      },
+      {
+        "en": "Trust Misuzu's notes",
+        "ja": "観鈴を信じる",
+        "zh": "相信观铃"
+      }
+    ],
+    "prompt": {
+      "en": "@Yukito@❝This is useless...❞",
+      "ja": "@往人@「まったく使えねぇ…」",
+      "zh": "@往人@“一点用都没有……”"
+    }
+  },
+  "seen210+42956": {
+    "date": {
+      "day": 21,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 42770,
+        "serial": 269,
+        "sha256": "6f3bf771e65af2cdb25798a4289d9057514b6caccbce8d588a0a705c60ca22fe"
+      }
+    ],
+    "options": [
+      {
+        "en": "Get on the bike",
+        "ja": "バイクに乗る",
+        "zh": "坐上摩托车"
+      },
+      {
+        "en": "Get in the cart",
+        "ja": "リヤカーに乗る",
+        "zh": "坐上拖车"
+      }
+    ],
+    "prompt": {
+      "en": "@Haruko@❝Well, I said I would. So hurry up an' get on.❞",
+      "ja": "@晴子@「約束やしな。紹介したるから、はよ乗り」",
+      "zh": "@晴子@“咱们都约好了。我这就来给你介绍，快上车。”"
+    }
+  },
+  "seen210+4398": {
+    "date": {
+      "day": 21,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 4304,
+        "serial": 25,
+        "sha256": "fc641b5653c9c16ff7ebe1f5723ed4891f145103ca180b64c8a168fc92b6e769"
+      }
+    ],
+    "options": [
+      {
+        "en": "I'll give it to you when I pay for it",
+        "ja": "買い取ったら観鈴にやる",
+        "zh": "买下来后送给观铃"
+      },
+      {
+        "en": "I'll think about giving it to you",
+        "ja": "考えておく",
+        "zh": "让我考虑一下"
+      }
+    ],
+    "prompt": {
+      "en": "@Yukito@❝Well, yeah...❞",
+      "ja": "@往人@「そうだな…」",
+      "zh": "@往人@“那……”"
+    }
+  },
+  "seen220+15510": {
+    "date": {
+      "day": 22,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 15202,
+        "serial": 102,
+        "sha256": "3f68f143d2440c334cf433853396fe436127087664bca3244152a7abfd477570"
+      }
+    ],
+    "options": [
+      {
+        "en": "Fine, then",
+        "ja": "わかったよ",
+        "zh": "知道了"
+      },
+      {
+        "en": "Hang out with your other friends",
+        "ja": "友達と遊べ",
+        "zh": "和朋友玩吧"
+      }
+    ],
+    "prompt": {
+      "en": "@Misuzu@❝But I want something to look forward to after this...❞",
+      "ja": "@観鈴@「なんか終わった後に楽しみ欲しいな…」",
+      "zh": "@观铃@“就是想上完课之后有点值得期待的事……”"
+    }
+  },
+  "seen220+161060": {
+    "date": {
+      "day": 22,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 160976,
+        "serial": 1099,
+        "sha256": "a28343ffabb38b2f14fbfa8e57163adf11e2f756bea3590d488e74cd77b554cd"
+      }
+    ],
+    "options": [
+      {
+        "en": "Yeah, I would",
+        "ja": "ああ、そうする",
+        "zh": "嗯，当然"
+      },
+      {
+        "en": "Actually, I still have something to do",
+        "ja": "いや、まだ用が残っている",
+        "zh": "不，我还有事要做"
+      }
+    ],
+    "prompt": {
+      "en": "Misuzu repeats her question.",
+      "ja": "観鈴は繰り返す。",
+      "zh": "观铃重复问道。"
+    }
+  },
+  "seen220+181998": {
+    "date": {
+      "day": 22,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 181884,
+        "serial": 1236,
+        "sha256": "68c7d5384749280e34eb00235ecaa0945f2af07c093bb7c48ffdb641b104bc70"
+      }
+    ],
+    "options": [
+      {
+        "en": "Go out for a walk",
+        "ja": "散歩に出かける",
+        "zh": "出去散步"
+      },
+      {
+        "en": "Go to bed",
+        "ja": "寝てしまう",
+        "zh": "睡觉"
+      }
+    ],
+    "prompt": {
+      "en": "That's the kind of thought the view inspires.",
+      "ja": "そんなことを思わせた。",
+      "zh": "我不禁想到这么件事。"
+    }
+  },
+  "seen220+208156": {
+    "date": {
+      "day": 22,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 208066,
+        "serial": 1431,
+        "sha256": "df158ae2b862f264fe8dc024fbcbb08602b9184af29e064126573a09184e1e17"
+      }
+    ],
+    "options": [
+      {
+        "en": "I'm not into them",
+        "ja": "興味ない",
+        "zh": "没兴趣"
+      },
+      {
+        "en": "They're not bad",
+        "ja": "嫌いじゃない",
+        "zh": "不讨厌"
+      }
+    ],
+    "prompt": {
+      "en": "How should I answer that?",
+      "ja": "どう答えるべきだろうか。",
+      "zh": "该怎么回答呢？"
+    }
+  },
+  "seen220+236156": {
+    "date": {
+      "day": 22,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 236042,
+        "serial": 1640,
+        "sha256": "a1870e1574f3ee41ce3a9c6c66547e5d046e313243332fd04667173cb67cea02"
+      }
+    ],
+    "options": [
+      {
+        "en": "Go out for a walk",
+        "ja": "散歩に出かける",
+        "zh": "出去散步"
+      },
+      {
+        "en": "Go to bed",
+        "ja": "寝てしまう",
+        "zh": "睡觉"
+      }
+    ],
+    "prompt": {
+      "en": "That's the kind of thought the view inspires.",
+      "ja": "そんなことを思わせた。",
+      "zh": "我不禁想到这么件事。"
+    }
+  },
+  "seen220+239686": {
+    "date": {
+      "day": 22,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 239040,
+        "serial": 1657,
+        "sha256": "39d16b39b8ff76d4907068187f71a58f418d1400530bd010d0bc7c93d9ee8e43"
+      }
+    ],
+    "options": [
+      {
+        "en": "Time to go home",
+        "ja": "そろそろ戻る",
+        "zh": "差不多该回去了"
+      },
+      {
+        "en": "Go a bit further",
+        "ja": "先に進んでみる",
+        "zh": "再往前走走看"
+      }
+    ],
+    "prompt": {
+      "en": "A light breeze started up at some point, and carries the smell of petrichor with it.",
+      "ja": "不意に流れた風に、わずかに湿った匂いを感じた。",
+      "zh": "从突然吹来的风中，能感受到些许湿润的气味。"
+    }
+  },
+  "seen220+243102": {
+    "date": {
+      "day": 22,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 243022,
+        "serial": 1683,
+        "sha256": "058d78e2539c68dd801ae25942c79d924264046f13d185ff439dbc41731f9d74"
+      }
+    ],
+    "options": [
+      {
+        "en": "Run",
+        "ja": "逃げ出す",
+        "zh": "逃跑"
+      },
+      {
+        "en": "Wait to see what happens",
+        "ja": "様子を見る",
+        "zh": "观察情况"
+      }
+    ]
+  },
+  "seen220+281950": {
+    "date": {
+      "day": 22,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 281870,
+        "serial": 1965,
+        "sha256": "7644954de91649359cceb56bac0bd28af61805338b6f3567237608ff7f6b70d2"
+      }
+    ],
+    "options": [
+      {
+        "en": "Try to play it all off and run",
+        "ja": "ごまかして逃げる",
+        "zh": "蒙混过关"
+      },
+      {
+        "en": "Try to explain somehow",
+        "ja": "どうにか説明する",
+        "zh": "想办法解释"
+      }
+    ]
+  },
+  "seen220+30610": {
+    "date": {
+      "day": 22,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 30530,
+        "serial": 203,
+        "sha256": "6d81aaadb084f5263f48f59c15520c962fda432eefbcaad73d11d41cb4c8d14d"
+      }
+    ],
+    "options": [
+      {
+        "en": "See what she can do",
+        "ja": "胸を貸してやる",
+        "zh": "借她胸部玩玩"
+      },
+      {
+        "en": "Push back",
+        "ja": "反撃する",
+        "zh": "反击"
+      }
+    ]
+  },
+  "seen220+37846": {
+    "date": {
+      "day": 22,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 37724,
+        "serial": 261,
+        "sha256": "59fbad0c6869e1bbe844eacb69f34330e67d6ce37a7d7e2176e5280d1fe95e42"
+      }
+    ],
+    "options": [
+      {
+        "en": "Throw her to the ground",
+        "ja": "豪快に投げ飛ばす",
+        "zh": "豪爽地将她投掷出去"
+      },
+      {
+        "en": "Finish her with a final blow",
+        "ja": "とどめのひと突き",
+        "zh": "给她最后一击"
+      }
+    ],
+    "prompt": {
+      "en": "Her feet are at the edge of the ring.",
+      "ja": "少女の足は、すでに徳俵の上だ。",
+      "zh": "她的脚已经踩到擂台的边缘了。"
+    }
+  },
+  "seen220+47592": {
+    "date": {
+      "day": 22,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 47510,
+        "serial": 333,
+        "sha256": "8c13cdd897aedf1f084aa592a22c8924d743b86d0e7c6c27654c60c56f37b160"
+      }
+    ],
+    "options": [
+      {
+        "en": "I don't have anything to do",
+        "ja": "ヒマを持て余している",
+        "zh": "闲得要死"
+      },
+      {
+        "en": "I'm waiting for Misuzu",
+        "ja": "観鈴を待っている",
+        "zh": "在等观铃"
+      }
+    ],
+    "prompt": {
+      "en": "@Yukito@❝I'm...❞",
+      "ja": "@往人@「俺は…」",
+      "zh": "@往人@“我……”"
+    }
+  },
+  "seen220+64196": {
+    "date": {
+      "day": 22,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 63970,
+        "serial": 446,
+        "sha256": "edfccba79e452dc660d642234668bfae78cd579d0c9931c2c7abf3170ffb7c77"
+      }
+    ],
+    "options": [
+      {
+        "en": "Do the puppet show",
+        "ja": "人形芸を見せてやる",
+        "zh": "给她看人偶表演"
+      },
+      {
+        "en": "Brush it off, it sounds like too much work",
+        "ja": "面倒なので適当にごまかす",
+        "zh": "太麻烦了，随便糊弄过去"
+      }
+    ],
+    "prompt": {
+      "en": "It might be good to show her some of my pride as a street performer here.",
+      "ja": "ここらで一発、大道芸人としての意地を見せておくのもいいかもしれない。",
+      "zh": "趁这会儿给她见识一下街头艺人的骨气，可能也是个不错的主意。"
+    }
+  },
+  "seen220+83774": {
+    "date": {
+      "day": 22,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 83632,
+        "serial": 586,
+        "sha256": "67052cea00886ae7893830889536e4ef9d8e636e604aa1e0e5dc2545d072c8ee"
+      }
+    ],
+    "options": [
+      {
+        "en": "Go to the school",
+        "ja": "学校へ",
+        "zh": "去学校"
+      },
+      {
+        "en": "Go to the Kamios' house",
+        "ja": "神尾家へ",
+        "zh": "去神尾家"
+      }
+    ],
+    "prompt": {
+      "en": "I should probably have her redraw it again...",
+      "ja": "また書き直してもらったほうがよさそうだ…。",
+      "zh": "感觉还是得让她重新画一遍……"
+    }
+  },
+  "seen230+102030": {
+    "date": {
+      "day": 23,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 101924,
+        "serial": 677,
+        "sha256": "c0f45d88e6238f5dea09321c6bea4450990600082ffb17d4bf962eadc9768267"
+      }
+    ],
+    "options": [
+      {
+        "en": "Walk toward the embankment",
+        "ja": "堤防のほうへ歩いてゆく",
+        "zh": "朝堤坝方向走去"
+      },
+      {
+        "en": "Walk toward the train station",
+        "ja": "駅のほうへ歩いていく",
+        "zh": "朝车站方向走去"
+      }
+    ],
+    "prompt": {
+      "en": "I decide to leave the map closed.",
+      "ja": "地図は封印することにした。",
+      "zh": "我决定封印这张地图。"
+    }
+  },
+  "seen230+103286": {
+    "date": {
+      "day": 23,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 103126,
+        "serial": 684,
+        "sha256": "e96a90c450d59779323d1a02a5b2d118ad07ecbff31135dd57cd452877095eb3"
+      }
+    ],
+    "options": [
+      {
+        "en": "Go to the bus stop",
+        "ja": "バス停へ",
+        "zh": "去公交车站"
+      },
+      {
+        "en": "Go back",
+        "ja": "戻る",
+        "zh": "返回"
+      }
+    ],
+    "prompt": {
+      "en": "It's the way I got into this town, and the only way I'm getting out.",
+      "ja": "この町の入り口であり、唯一の出口。",
+      "zh": "这个小镇的入口，也是唯一的出口。"
+    }
+  },
+  "seen230+104486": {
+    "date": {
+      "day": 23,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 104392,
+        "serial": 690,
+        "sha256": "80a27c13056988d1d6f98e016acd0207f1c05e4194dd55129a56620b66004fb6"
+      }
+    ],
+    "options": [
+      {
+        "en": "Leave town",
+        "ja": "町を出ることにする",
+        "zh": "决定离开小镇"
+      },
+      {
+        "en": "Go back",
+        "ja": "戻る",
+        "zh": "返回"
+      }
+    ],
+    "prompt": {
+      "en": "I could just start walking.",
+      "ja": "歩いていけばよかった。",
+      "zh": "只要用走的就行了。"
+    }
+  },
+  "seen230+11592": {
+    "date": {
+      "day": 23,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 11488,
+        "serial": 72,
+        "sha256": "78033f18c73340e81b645addddce87e4912449f7336d6fea6b456bd20deb8480"
+      }
+    ],
+    "options": [
+      {
+        "en": "Take the wet one",
+        "ja": "濡れているのでいい",
+        "zh": "穿湿的就行"
+      },
+      {
+        "en": "Look for another shirt",
+        "ja": "代わりのTシャツを探す",
+        "zh": "找件别的T恤"
+      },
+      {
+        "en": "Borrow the stegosaurus shirt",
+        "ja": "敢えてステゴザウルスTシャツを借りる",
+        "zh": "偏偏就要这件剑龙T恤"
+      }
+    ],
+    "prompt": {
+      "en": "@Misuzu@❝What do you think?❞",
+      "ja": "@観鈴@「ね、どうする？」",
+      "zh": "@观铃@“怎么样？”"
+    }
+  },
+  "seen230+144176": {
+    "date": {
+      "day": 23,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 144086,
+        "serial": 974,
+        "sha256": "c74f673d316413dc532e3cf3584570b97d452d1d6decc18a9d9b66b364449ea6"
+      }
+    ],
+    "options": [
+      {
+        "en": "Pick up the straw and give it back to her",
+        "ja": "拾って、返してやる",
+        "zh": "捡起来还给她"
+      },
+      {
+        "en": "Stomp on it",
+        "ja": "踏みつける",
+        "zh": "踩一脚"
+      }
+    ],
+    "prompt": {
+      "en": "So, what should I do?",
+      "ja": "さて、どうしてやろうか。",
+      "zh": "那么，该怎么办呢？"
+    }
+  },
+  "seen230+145892": {
+    "date": {
+      "day": 23,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 145746,
+        "serial": 985,
+        "sha256": "4df349033805ee5e5046e07daf15f250ff0fb80847643720dfe597720e4774ca"
+      }
+    ],
+    "options": [
+      {
+        "en": "Do it",
+        "ja": "やっちゃう",
+        "zh": "干吧"
+      },
+      {
+        "en": "Do it",
+        "ja": "やっちゃう",
+        "zh": "干吧"
+      },
+      {
+        "en": "Do it",
+        "ja": "やっちゃう",
+        "zh": "干吧"
+      }
+    ],
+    "prompt": {
+      "en": "Something bubbles up within me upon seeing that.",
+      "ja": "その姿を見て、俺の中でなにかが疼いた。",
+      "zh": "看到她这样，我忽然心思活络了起来。"
+    }
+  },
+  "seen230+196096": {
+    "date": {
+      "day": 23,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 195900,
+        "serial": 1330,
+        "sha256": "ead06a6981bf60197e466a6d7dbf816d950f6ba21d5f6f9bfa2b3061a38ba35c"
+      }
+    ],
+    "options": [
+      {
+        "en": "❝It's solar powered!❞",
+        "ja": "『ソーラーパワーで動いてます』",
+        "zh": "‘由太阳能驱动。’"
+      },
+      {
+        "en": "❝This is an alien life﹣form.❞",
+        "ja": "『宇宙からやってきた生き物です』",
+        "zh": "‘来自宇宙的生物。’"
+      },
+      {
+        "en": "❝The perfect companion for teatime.❞",
+        "ja": "『お茶のお供に最適です』",
+        "zh": "‘喝茶时的最佳伴侣。’"
+      }
+    ],
+    "prompt": {
+      "en": "So what sort of explanation would make the doll seem natural...?",
+      "ja": "さて、なんて説明書きすれば、人形は自然に見られるだろうか…。",
+      "zh": "那么，该怎么写说明才能让人偶看起来更自然呢……"
+    }
+  },
+  "seen230+20734": {
+    "date": {
+      "day": 23,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 20634,
+        "serial": 136,
+        "sha256": "0a9c7b725d4b89ae61584b0858bb3c820db3d5b7f2d63d1c25c169231ee12815"
+      }
+    ],
+    "options": [
+      {
+        "en": "Change into the wet shirt",
+        "ja": "濡れたTシャツに着替える",
+        "zh": "换上湿T恤"
+      },
+      {
+        "en": "Keep it on",
+        "ja": "敢えて着続けてみる",
+        "zh": "偏偏就要继续穿着"
+      }
+    ],
+    "prompt": {
+      "en": "That...just makes me depressed.",
+      "ja": "…ブルーになる。",
+      "zh": "……忧郁了起来。"
+    }
+  },
+  "seen230+220762": {
+    "date": {
+      "day": 23,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 220610,
+        "serial": 1490,
+        "sha256": "9318ee44e5e0c904f6e817410cc71916a1b01a35a666b2a5364665d5a865f4e9"
+      }
+    ],
+    "options": [
+      {
+        "en": "The shopping district",
+        "ja": "商店街",
+        "zh": "商店街"
+      },
+      {
+        "en": "The station",
+        "ja": "駅",
+        "zh": "车站"
+      },
+      {
+        "en": "The shrine",
+        "ja": "神社",
+        "zh": "神社"
+      }
+    ],
+    "prompt": {
+      "en": "@Yukito@(The perspective is a mess, though.)",
+      "ja": "@往人@（…遠近感は無茶苦茶だけどな）",
+      "zh": "@往人@（……虽然远近感还是一团糟就是了。）"
+    }
+  },
+  "seen230+252540": {
+    "date": {
+      "day": 23,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 252428,
+        "serial": 1704,
+        "sha256": "d0450fd12e42b9362f0907447232092defba73de6ffbf9bed07e006b4c247d8d"
+      }
+    ],
+    "options": [
+      {
+        "en": "Go in",
+        "ja": "中に入る",
+        "zh": "进入房间"
+      },
+      {
+        "en": "Wait for Misuzu to come out",
+        "ja": "観鈴が出てくるまで待つ",
+        "zh": "等观铃出来"
+      }
+    ],
+    "prompt": {
+      "en": "@Yukito@(Oh, so she's studying...)",
+      "ja": "@往人@（勉強してんのか…）",
+      "zh": "@往人@（在学习吗……）"
+    }
+  },
+  "seen230+26258": {
+    "date": {
+      "day": 23,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 26178,
+        "serial": 171,
+        "sha256": "7278cbc523850db66ea04990a02b71f3a02cf212542bc860f4e93a217d50773b"
+      }
+    ],
+    "options": [
+      {
+        "en": "I want a ramen combo",
+        "ja": "ラーメンセットがいい",
+        "zh": "想吃拉面套餐"
+      },
+      {
+        "en": "I'll treat you",
+        "ja": "俺のおごりだ",
+        "zh": "我来请客"
+      }
+    ],
+    "prompt": {
+      "en": "I turn back to Misuzu.",
+      "ja": "俺は観鈴へ向き直る。",
+      "zh": "我看向观铃。"
+    }
+  },
+  "seen230+284388": {
+    "date": {
+      "day": 23,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 284218,
+        "serial": 1910,
+        "sha256": "41d31b762f732eede631424abbd150da1127f47655bbb0853daae95f4587f57b"
+      }
+    ],
+    "options": [
+      {
+        "en": "Give it a shot",
+        "ja": "試してみる",
+        "zh": "试一试"
+      },
+      {
+        "en": "Decide against it",
+        "ja": "やめておく",
+        "zh": "还是算了"
+      }
+    ],
+    "prompt": {
+      "en": "I tried before but got interrupted.",
+      "ja": "この前は試そうとして、誰かの登場によって中断されていた。",
+      "zh": "上次想付诸实践的时候，被某个突然冒出来的人给打断了。"
+    }
+  },
+  "seen230+292644": {
+    "date": {
+      "day": 23,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 292538,
+        "serial": 1966,
+        "sha256": "225a834e3fab16681c47d2dd5552e931e4ef024dabf7a30bb37f07a0c553e3f2"
+      }
+    ],
+    "options": [
+      {
+        "en": "Give it a shot",
+        "ja": "試してみる",
+        "zh": "试一试"
+      },
+      {
+        "en": "Decide against it",
+        "ja": "やめておく",
+        "zh": "还是算了"
+      }
+    ],
+    "prompt": {
+      "en": "It could be worth a try.",
+      "ja": "試してみる価値はあるのではないだろうか。",
+      "zh": "说不定值得一试。"
+    }
+  },
+  "seen230+317108": {
+    "date": {
+      "day": 23,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 316888,
+        "serial": 2137,
+        "sha256": "0c99b1af7fbad968c00c100b17c9cc22e8341ed96d0c786d28682bfb2c039f2d"
+      }
+    ],
+    "options": [
+      {
+        "en": "Go home",
+        "ja": "帰る",
+        "zh": "回家去"
+      },
+      {
+        "en": "Hang out",
+        "ja": "遊ぶ",
+        "zh": "跟她玩"
+      }
+    ],
+    "prompt": {
+      "en": "@Yukito@❝I just said I was going to stay cool from now on.❞",
+      "ja": "@往人@「たった今、これからはクールに生きようと決めたところなんだぞ、俺は…」",
+      "zh": "@往人@“我刚刚才下定决心，以后要活得酷一点呢……”"
+    }
+  },
+  "seen230+31900": {
+    "date": {
+      "day": 23,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 31788,
+        "serial": 204,
+        "sha256": "f9ab9193a249c4e23eec3b7b404df8b2e9021c24f52251beb501dcf1b3af5f6d"
+      }
+    ],
+    "options": [
+      {
+        "en": "The shopping district",
+        "ja": "商店街",
+        "zh": "商店街"
+      },
+      {
+        "en": "The station",
+        "ja": "駅",
+        "zh": "车站"
+      },
+      {
+        "en": "The shrine",
+        "ja": "神社",
+        "zh": "神社"
+      }
+    ],
+    "prompt": {
+      "en": "So...where do I work today?",
+      "ja": "さて…今日はどこで稼ぐとするか。",
+      "zh": "那么……今天去哪里赚钱呢？"
+    }
+  },
+  "seen230+75052": {
+    "date": {
+      "day": 23,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 74944,
+        "serial": 487,
+        "sha256": "fc7b71ca1f24814a623bf2932685a2365e2b68ac36e0fbcd662959df79491c45"
+      }
+    ],
+    "options": [
+      {
+        "en": "Inside the clinic",
+        "ja": "診療所の中",
+        "zh": "诊所里面"
+      },
+      {
+        "en": "Takeda Mart",
+        "ja": "武田商店",
+        "zh": "武田商店"
+      }
+    ],
+    "prompt": {
+      "en": "@Yukito@(Where should I go...?)",
+      "ja": "@往人@（どこに行こう…）",
+      "zh": "@往人@（去哪里呢……）"
+    }
+  },
+  "seen230+93886": {
+    "date": {
+      "day": 23,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 93748,
+        "serial": 623,
+        "sha256": "ea35e6c8365bf6a7f7125318751e3842dccac674c336c6135c1a7485f7923ea2"
+      }
+    ],
+    "options": [
+      {
+        "en": "Find something to do",
+        "ja": "意味もなく間を埋める",
+        "zh": "无谓地找点事做"
+      },
+      {
+        "en": "Be mature and wait",
+        "ja": "大人しく待つ",
+        "zh": "老实等一会"
+      }
+    ],
+    "prompt": {
+      "en": "I ended up meandering pointlessly to the kitchen.",
+      "ja": "台所に、無意味に立つ男がひとり。",
+      "zh": "一个男人毫无意义地站在厨房里。"
+    }
+  },
+  "seen230+96480": {
+    "date": {
+      "day": 23,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 96376,
+        "serial": 641,
+        "sha256": "299ed044f7d5ed2260f34dd393e90fc2751aab83b6b347cba815c0044075db8c"
+      }
+    ],
+    "options": [
+      {
+        "en": "Go to Misuzu's room",
+        "ja": "観鈴の部屋にいく",
+        "zh": "去观铃的房间"
+      },
+      {
+        "en": "Go outside",
+        "ja": "外に出る",
+        "zh": "出门去外面"
+      }
+    ],
+    "prompt": {
+      "en": "@Misuzu@❝I have cards.❞",
+      "ja": "@観鈴@「トランプあるよ」",
+      "zh": "@观铃@“有扑克牌哦。”"
+    }
+  },
+  "seen233+31358": {
+    "date": {
+      "day": 23,
+      "month": 7
+    },
+    "options": [
+      {
+        "en": "Flap your wings",
+        "ja": "ばさばさと翼を振る",
+        "zh": "扑棱扑棱地挥动翅膀"
+      },
+      {
+        "en": "Fall down on the ground",
+        "ja": "ぱたりと地面に倒れ込む",
+        "zh": "啪嗒一声倒在地上"
+      }
+    ]
+  },
+  "seen233+78340": {
+    "date": {
+      "day": 23,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 78216,
+        "serial": 486,
+        "sha256": "f45d58954175e32bed696c8d95dfa091e81002cd638fc6e3b514bbe2e3c14460"
+      }
+    ],
+    "options": [
+      {
+        "en": "Stay with her",
+        "ja": "彼女のそばにいる",
+        "zh": "留在她身边"
+      },
+      {
+        "en": "Wander around the nest",
+        "ja": "ねぐらの中をさまよう",
+        "zh": "在巢里溜达"
+      }
+    ],
+    "prompt": {
+      "en": "I think she means to keep my distance.",
+      "ja": "離れていて、という意味のようだった。",
+      "zh": "好像是让我离远点的意思。"
+    }
+  },
+  "seen233+84552": {
+    "date": {
+      "day": 23,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 84262,
+        "serial": 529,
+        "sha256": "956db1312a0c45f99ec8eea8c9debb77613573930985276c562f42560427049c"
+      },
+      {
+        "offset": 84396,
+        "serial": 530,
+        "sha256": "86a8ada3ea28b10045ab98619e7c0bee26d41cceaf7ac11b010f46237fe96c0d"
+      }
+    ],
+    "options": [
+      {
+        "en": "Go straight ahead",
+        "ja": "真っ直ぐいく",
+        "zh": "直走"
+      },
+      {
+        "en": "Turn right",
+        "ja": "右にいく",
+        "zh": "向右走"
+      }
+    ]
+  },
+  "seen233+93710": {
+    "date": {
+      "day": 23,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 93616,
+        "serial": 598,
+        "sha256": "f229a8bb4ac26cebe8254496466b513c3d106a55b7b4a06556babe65887bc9a0"
+      }
+    ],
+    "options": [
+      {
+        "en": "Turn right",
+        "ja": "右にいく",
+        "zh": "往右走"
+      },
+      {
+        "en": "Turn left",
+        "ja": "左にいく",
+        "zh": "往左走"
+      }
+    ],
+    "prompt": {
+      "en": "I hop out into the narrow hallway.",
+      "ja": "狭い通路にでる。",
+      "zh": "来到了狭窄的通道。"
+    }
+  },
+  "seen240+169316": {
+    "date": {
+      "day": 25,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 169236,
+        "serial": 1212,
+        "sha256": "2edad550cf9d9339a275487fb901df79e831eec319764f2d7a2f8124468bab66"
+      }
+    ],
+    "options": [
+      {
+        "en": "Leave her to it",
+        "ja": "放っておく",
+        "zh": "置之不理"
+      },
+      {
+        "en": "Offer help",
+        "ja": "手を貸す",
+        "zh": "伸出援手"
+      }
+    ]
+  },
+  "seen240+20706": {
+    "date": {
+      "day": 24,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 20530,
+        "serial": 148,
+        "sha256": "9d60ba1ff52da727404e10004863d76b9b630d6ebc2265157a34f7bb3635eca1"
+      }
+    ],
+    "options": [
+      {
+        "en": "Try putting the bone in your mouth",
+        "ja": "骨を味わってみる",
+        "zh": "尝尝骨头的味道"
+      },
+      {
+        "en": "Don't do it",
+        "ja": "それだけはダメだ",
+        "zh": "绝对不能这么做"
+      }
+    ],
+    "prompt": {
+      "en": "Maybe I can get used to sucking on bones for food. It could work.",
+      "ja": "しゃぶり慣れれば、骨も案外いけるのかもしれない。",
+      "zh": "啃习惯了的话，说不定骨头也蛮美味的。"
+    }
+  },
+  "seen240+252110": {
+    "date": {
+      "day": 25,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 252018,
+        "serial": 1818,
+        "sha256": "9f58d2be559212b7412c0e65ec5a37d8b88ee55ce76ae2b30a32d6caca03f1d7"
+      }
+    ],
+    "options": [
+      {
+        "en": "Hand over the doll",
+        "ja": "人形を渡す",
+        "zh": "把人偶交给她"
+      },
+      {
+        "en": "Don't hand over the doll",
+        "ja": "人形を渡さない",
+        "zh": "不把人偶交给她"
+      }
+    ],
+    "prompt": {
+      "en": "She holds out her hand.",
+      "ja": "すっ、と右手を差し出す。",
+      "zh": "她轻轻地伸出右手。"
+    }
+  },
+  "seen240+328104": {
+    "date": {
+      "day": 25,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 328024,
+        "serial": 2372,
+        "sha256": "2109b308fddacbb67a5ecc4705aa510c2ec26047be622359d73cb37890051b9e"
+      }
+    ],
+    "options": [
+      {
+        "en": "Stick with her to the end",
+        "ja": "こうなったらとことんつき合う",
+        "zh": "既然如此就奉陪到底"
+      },
+      {
+        "en": "It's too hot. Plead for a break",
+        "ja": "暑いからやめようと懇願する",
+        "zh": "太热了，求她回家"
+      }
+    ]
+  },
+  "seen240+343848": {
+    "date": {
+      "day": 25,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 343742,
+        "serial": 2482,
+        "sha256": "e4d8df85646c88e87c9a35be17fbad9f81987818a69688a0d029a8e23f899bb4"
+      }
+    ],
+    "options": [
+      {
+        "en": "Tease her a little more",
+        "ja": "もう少しからかう",
+        "zh": "再多捉弄她几下"
+      },
+      {
+        "en": "Call her to come on up",
+        "ja": "上がってこいと言う",
+        "zh": "让她回到岸上"
+      }
+    ],
+    "prompt": {
+      "en": "I guess I teased her too much.",
+      "ja": "からかいすぎたかもしれない。",
+      "zh": "也许我捉弄得太过分了。"
+    }
+  },
+  "seen240+356356": {
+    "date": {
+      "day": 25,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 356222,
+        "serial": 2577,
+        "sha256": "04aabe74733fd8bd75c88d639992bd886a5866e7a48451093a5e74ebd6b3a1f2"
+      }
+    ],
+    "options": [
+      {
+        "en": "Don't ask about the bandana",
+        "ja": "バンダナにはもう触れない",
+        "zh": "不再提及丝巾的事"
+      },
+      {
+        "en": "Tell her to take the bandana off",
+        "ja": "バンダナを外してみろと言う",
+        "zh": "让她摘下丝巾看看"
+      }
+    ],
+    "prompt": {
+      "en": "For some reason, I hesitate to ask.",
+      "ja": "それを訊くのは、なぜだかためらわれた。",
+      "zh": "不知道为什么，我犹豫着没有问出口。"
+    }
+  },
+  "seen240+47128": {
+    "date": {
+      "day": 24,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 46976,
+        "serial": 324,
+        "sha256": "3e518ab7632ed386ae074898e41fdbe9781247fdbacc7683ae1288b7034057d6"
+      }
+    ],
+    "options": [
+      {
+        "en": "Eat before leaving",
+        "ja": "食べていく",
+        "zh": "吃"
+      },
+      {
+        "en": "Better not",
+        "ja": "やめておく",
+        "zh": "还是算了"
+      }
+    ],
+    "prompt": {
+      "en": "@Hijiri@❝We're having somen noodles. Want some?❞",
+      "ja": "@聖@「ソーメンだが、食べていくか？」",
+      "zh": "@圣@“我们打算吃挂面，你要吃吗？”"
+    }
+  },
+  "seen241+131190": {
+    "date": {
+      "day": 26,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 131056,
+        "serial": 862,
+        "sha256": "5e219d7c45419995cf3fd94905ab54acfb1efd9177c28f5da479a3ee02b6ce30"
+      }
+    ],
+    "options": [
+      {
+        "en": "Stay there",
+        "ja": "ここにいる",
+        "zh": "留在这里"
+      },
+      {
+        "en": "Leave the room",
+        "ja": "部屋から出る",
+        "zh": "离开房间"
+      }
+    ],
+    "prompt": {
+      "en": "I can't be sure what I'd tell her.",
+      "ja": "この女に何を言ってしまうかわからなかった。",
+      "zh": "不知道自己会对这个女人说些什么。"
+    }
+  },
+  "seen241+205452": {
+    "date": {
+      "day": 27,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 205354,
+        "serial": 1378,
+        "sha256": "c41d8c8cb92c5424c2f13188af347ab54babe29d96549e5e12b704b89af4e8da"
+      }
+    ],
+    "options": [
+      {
+        "en": "Okay",
+        "ja": "…わかった",
+        "zh": "……我明白了"
+      },
+      {
+        "en": "I don't know",
+        "ja": "…わからない",
+        "zh": "……我不明白"
+      }
+    ],
+    "prompt": {
+      "en": "How should I respond?",
+      "ja": "俺はなんて答えるべきなのだろうか。",
+      "zh": "我该如何回答呢？"
+    }
+  },
+  "seen260+1196": {
+    "date": {
+      "day": 26,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 1104,
+        "serial": 6,
+        "sha256": "305d897d3df45e7ed920c7129eb76c8c0d6902de0c1fd1950226baec8c2d44f7"
+      }
+    ],
+    "options": [
+      {
+        "en": "Go to meet up with Misuzu",
+        "ja": "観鈴を迎えに行く",
+        "zh": "去接观铃"
+      },
+      {
+        "en": "Go to the shopping district to make money",
+        "ja": "金を稼ぎに商店街へ",
+        "zh": "去商店街赚钱"
+      }
+    ],
+    "prompt": {
+      "en": "@Yukito@❝Now then...❞",
+      "ja": "@往人@「さてと…」",
+      "zh": "@往人@“那么……”"
+    }
+  },
+  "seen260+278604": {
+    "date": {
+      "day": 27,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 278470,
+        "serial": 1943,
+        "sha256": "822f65e9a5c94578a4297129d3bf7b7b934636c8868a0a95c4cd0a55de602baf"
+      }
+    ],
+    "options": [
+      {
+        "en": "Accept it obligingly",
+        "ja": "素直に受け取る",
+        "zh": "老实接受"
+      },
+      {
+        "en": "Decline politely",
+        "ja": "丁重にお断りする",
+        "zh": "礼貌拒绝"
+      }
+    ],
+    "prompt": {
+      "en": "@Yukito@(Don't make that face at me...)",
+      "ja": "@往人@（そんな目で見るなよ…）",
+      "zh": "@往人@（别用那种眼神看着我啊……）"
+    }
+  },
+  "seen260+29606": {
+    "date": {
+      "day": 26,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 29476,
+        "serial": 213,
+        "sha256": "1fae55047087ac5e149479b5b00db6c05cac93c4ab397e2e201d25d49be8d651"
+      }
+    ],
+    "options": [
+      {
+        "en": "Ask someone",
+        "ja": "訊いてみる",
+        "zh": "问一问"
+      },
+      {
+        "en": "Search on your own",
+        "ja": "自力で探す",
+        "zh": "自己找"
+      }
+    ],
+    "prompt": {
+      "en": "I have no idea where I should deliver this.",
+      "ja": "どこに届けたらいいか、わからない。",
+      "zh": "却不知道该把东西送到哪里。"
+    }
+  },
+  "seen260+92388": {
+    "date": {
+      "day": 26,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 92338,
+        "serial": 637,
+        "sha256": "f166e9f02426ec21f9d34cf9783ed73a24cd3979ec5607ad238fae0a6cd76661"
+      }
+    ],
+    "options": [
+      {
+        "en": "Go to sleep",
+        "ja": "寝る",
+        "zh": "睡觉"
+      },
+      {
+        "en": "Practice puppet shows",
+        "ja": "人形劇の練習",
+        "zh": "练习人偶剧"
+      }
+    ]
+  },
+  "seen285+116090": {
+    "date": {
+      "day": 29,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 115868,
+        "serial": 733,
+        "sha256": "ad83d070b682ce6a4701fc443b2f41873fd0abbf16264441c24a799d73997806"
+      }
+    ],
+    "options": [
+      {
+        "en": "Say you'll help her look",
+        "ja": "一緒に探してやると言う",
+        "zh": "跟她说一起去找"
+      },
+      {
+        "en": "Stay silent, this all sounds like a drag",
+        "ja": "面倒くさいので黙っている",
+        "zh": "太麻烦了，保持沉默"
+      }
+    ],
+    "prompt": {
+      "en": "But at the same time, I also wouldn't be surprised if it has telepathic powers.",
+      "ja": "その一方で、あいつならテレパシーぐらい使えてもおかしくない気もする。",
+      "zh": "另一方面，我感觉那家伙就算会用心灵感应也不为奇。"
+    }
+  },
+  "seen285+224846": {
+    "date": {
+      "day": 30,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 224766,
+        "serial": 1448,
+        "sha256": "c41364c13409c1941cd47b38f9bfb91f91715ac3f8a5494ceae1b83b0c59ebdb"
+      }
+    ],
+    "options": [
+      {
+        "en": "Blood pressure cuff",
+        "ja": "血圧計",
+        "zh": "血压计"
+      },
+      {
+        "en": "Lab coat",
+        "ja": "白衣",
+        "zh": "白大褂"
+      },
+      {
+        "en": "Medical charts",
+        "ja": "カルテ",
+        "zh": "病历"
+      }
+    ]
+  },
+  "seen285+239440": {
+    "date": {
+      "day": 30,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 239278,
+        "serial": 1554,
+        "sha256": "e849403e6225116d534404cbbdc0d94c8f9df33d310e34fde08cf22cba116705"
+      }
+    ],
+    "options": [
+      {
+        "en": "❝Doctor, they've stolen the time machine!❞",
+        "ja": "『博士、タイムマシンが盗まれました！』",
+        "zh": "‘博士，时光机器被偷了！’"
+      },
+      {
+        "en": "❝The cyborg has escaped!❞",
+        "ja": "『改造人間が基地から逃げ出しました！』",
+        "zh": "‘改造人从基地逃跑了！’"
+      },
+      {
+        "en": "❝It's on a collision course with Earth!❞",
+        "ja": "『このままでは地球に衝突します！』",
+        "zh": "‘再这样下去就要撞上地球了！’"
+      }
+    ],
+    "prompt": {
+      "en": "It makes me want to have a catchphrase.",
+      "ja": "決めゼリフのひとつも言いたくなるのが人情だ。",
+      "zh": "穿上它，我就忍不住想说几句帅气台词，这也是人之常情。"
+    }
+  },
+  "seen285+241838": {
+    "date": {
+      "day": 30,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 241672,
+        "serial": 1568,
+        "sha256": "d722ca9e7b02bf131fc1ec7af131d63363a92cef9a41332032ca4bd86304e738"
+      }
+    ],
+    "options": [
+      {
+        "en": "Try opening it",
+        "ja": "開けてみる",
+        "zh": "打开看看"
+      },
+      {
+        "en": "Better not",
+        "ja": "やめておく",
+        "zh": "还是算了"
+      }
+    ],
+    "prompt": {
+      "en": "I'll bet the secrets of the Kirishima Clinic are hidden in there.",
+      "ja": "霧島診療所の秘密は、ここにあると見た。",
+      "zh": "我认为雾岛诊所的秘密就藏在这个地方。"
+    }
+  },
+  "seen285+273502": {
+    "date": {
+      "day": 30,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 273340,
+        "serial": 1772,
+        "sha256": "96fbb70327cdd83b3141bd5b0d31d3ffad624e55488720a1719e0c382f0597ef"
+      }
+    ],
+    "options": [
+      {
+        "en": "I'm only interested in younger women",
+        "ja": "年下でないと嫌だ",
+        "zh": "只喜欢比我小的"
+      },
+      {
+        "en": "I actually do like them, yes",
+        "ja": "実は、割と好みだ",
+        "zh": "其实还挺喜欢的"
+      },
+      {
+        "en": "I have my limits",
+        "ja": "限度があるだろ",
+        "zh": "年长也要有个限度吧"
+      }
+    ],
+    "prompt": {
+      "en": "@Hijiri@❝You're not into older women, Kunisaki?❞",
+      "ja": "@聖@「国崎君は、年上は好みではないのか…」",
+      "zh": "@圣@“国崎，你不喜欢年长的女性啊……”"
+    }
+  },
+  "seen285+328244": {
+    "date": {
+      "day": 30,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 328110,
+        "serial": 2142,
+        "sha256": "e588054437041d0e22bd5f0767537cffa7ecfb189fae2ec237125ec8ab894932"
+      }
+    ],
+    "options": [
+      {
+        "en": "Go back to bed",
+        "ja": "もう寝る",
+        "zh": "回去睡觉"
+      },
+      {
+        "en": "Eavesdrop a while longer",
+        "ja": "まだ盗み聞きをする",
+        "zh": "再偷听一会儿"
+      }
+    ],
+    "prompt": {
+      "en": "So she really was just checking Kano for a cold.",
+      "ja": "どうやら、ただの診察らしかった。",
+      "zh": "看来，只是普通地在看病而已。"
+    }
+  },
+  "seen285+333224": {
+    "date": {
+      "day": 30,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 333108,
+        "serial": 2178,
+        "sha256": "7f80e905f034f271513b9bee1dc01ff73074fd2591b02e840ea55771bcad6124"
+      }
+    ],
+    "options": [
+      {
+        "en": "Keep listening",
+        "ja": "まだ聞き耳を立てる",
+        "zh": "继续竖起耳朵偷听"
+      },
+      {
+        "en": "Impersonate a cat meowing",
+        "ja": "猫の鳴き真似をしてみる",
+        "zh": "学猫叫几声"
+      }
+    ],
+    "prompt": {
+      "en": "It seems like they haven't noticed me.",
+      "ja": "どうやら、気づかれなかったらしい。",
+      "zh": "看来没被她们发现。"
+    }
+  },
+  "seen285+37748": {
+    "date": {
+      "day": 28,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 37668,
+        "serial": 237,
+        "sha256": "321dc0e0f7d27c74c06174003e60f1150758d37338e5f794de0b98d70bc6fe3f"
+      }
+    ],
+    "options": [
+      {
+        "en": "Agree",
+        "ja": "承諾する",
+        "zh": "接受"
+      },
+      {
+        "en": "Refuse",
+        "ja": "断る",
+        "zh": "拒绝"
+      }
+    ],
+    "prompt": {
+      "en": "What do I do...?",
+      "ja": "どうしたものだろうか…。",
+      "zh": "该怎么办呢……"
+    }
+  },
+  "seen285+39938": {
+    "date": {
+      "day": 28,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 39854,
+        "serial": 253,
+        "sha256": "6326cabdbee161af8a7d14ca39d9c34614212c047f6ac89e3d355487e083e132"
+      }
+    ],
+    "options": [
+      {
+        "en": "...Just kidding!",
+        "ja": "…なーんちゃって",
+        "zh": "……开玩笑的啦"
+      },
+      {
+        "en": "I appreciate the sentiment, though",
+        "ja": "気持ちだけは受け取っておく",
+        "zh": "你们的心意我心领了"
+      }
+    ],
+    "prompt": {
+      "en": "@Yukito@❝Yeah...❞",
+      "ja": "@往人@「ああ…」",
+      "zh": "@往人@“嗯……”"
+    }
+  },
+  "seen287+125524": {
+    "date": {
+      "day": 29,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 125436,
+        "serial": 853,
+        "sha256": "83e440957dd8fa80a8d914d55fcb7c0bfccef03c7778207a6b46b005f324cc13"
+      }
+    ],
+    "options": [
+      {
+        "en": "Well, good luck",
+        "ja": "まあ、がんばれよ",
+        "zh": "好，加油啊"
+      },
+      {
+        "en": "I'm jealous",
+        "ja": "嫉妬してみる",
+        "zh": "表现出嫉妒"
+      }
+    ],
+    "prompt": {
+      "en": "What should I say?",
+      "ja": "なんとこたえるべきだろうか。",
+      "zh": "我该如何回答呢？"
+    }
+  },
+  "seen287+57576": {
+    "date": {
+      "day": 29,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 57422,
+        "serial": 391,
+        "sha256": "2b50cff74f0fcb4b801c9c25a8936a4efeef9790dd22451ea0bf7bd191c1565f"
+      }
+    ],
+    "options": [
+      {
+        "en": "Start with the ❝A❞ words",
+        "ja": "ア行",
+        "zh": "A卷"
+      },
+      {
+        "en": "Start with the ❝S❞ words",
+        "ja": "タ行",
+        "zh": "H卷"
+      },
+      {
+        "en": "Start with the ❝H❞ words",
+        "ja": "マ行",
+        "zh": "B卷"
+      }
+    ],
+    "prompt": {
+      "en": "Regardless, I flip through the pages idly.",
+      "ja": "それでも、何気なしにいちおうページをめくってみる。",
+      "zh": "尽管如此，我还是随意地翻了几页看看。"
+    }
+  },
+  "seen287+59318": {
+    "date": {
+      "day": 29,
+      "month": 7
+    },
+    "messages": [
+      {
+        "offset": 59256,
+        "serial": 405,
+        "sha256": "6b55cb36053f60a35a3da7c7c13e31efbcb488e875ae307f7759ed7d629998ea"
+      }
+    ],
+    "options": [
+      {
+        "en": "It's a dictionary, though",
+        "ja": "それでも辞書",
+        "zh": "但还是继续翻字典"
+      },
+      {
+        "en": "Time to stop and eat",
+        "ja": "そろそろご飯",
+        "zh": "差不多该吃饭了"
+      }
+    ],
+    "prompt": {
+      "en": "I'm bored.",
+      "ja": "…暇だった。",
+      "zh": "……无聊死了。"
+    }
+  },
+  "seen501+142928": {
+    "date": {
+      "day": 2,
+      "month": 8
+    },
+    "messages": [
+      {
+        "offset": 142748,
+        "serial": 978,
+        "sha256": "f22936ad1edda8d069b911c9bb174790d06da85f5eacfd9d0184763e9bbebba0"
+      }
+    ],
+    "options": [
+      {
+        "en": "Use Houjutsu to open the lock",
+        "ja": "法術を使って錠前を外す",
+        "zh": "用法术打开锁"
+      },
+      {
+        "en": "Think of another way",
+        "ja": "別の方法を考える",
+        "zh": "考虑其他方法"
+      }
+    ],
+    "prompt": {
+      "en": "It's a trivial matter, but also a real one that I can't just set aside.",
+      "ja": "ベタなネタだが、本当だからしょうがない。",
+      "zh": "虽然是老套的桥段，但这是真的，我也没办法。"
+    }
+  },
+  "seen501+256488": {
+    "date": {
+      "day": 3,
+      "month": 8
+    },
+    "messages": [
+      {
+        "offset": 256346,
+        "serial": 1807,
+        "sha256": "0d156177eb8e5d7375d885cb8752ed1e2cf29645dc5e27c136438e7b7892c296"
+      }
+    ],
+    "options": [
+      {
+        "en": "Get on",
+        "ja": "乗る",
+        "zh": "上车"
+      },
+      {
+        "en": "Don't get on",
+        "ja": "乗らない",
+        "zh": "不上"
+      }
+    ],
+    "prompt": {
+      "en": "@Driver@❝Are you getting on or not?❞",
+      "ja": "@運転手@「乗るのかい、乗らないのかい？」",
+      "zh": "@驾驶员@“要上车吗，还是不上？”"
+    }
+  },
+  "seen501+280262": {
+    "date": {
+      "day": 3,
+      "month": 8
+    },
+    "messages": [
+      {
+        "offset": 280106,
+        "serial": 1959,
+        "sha256": "890145afb98f277e817c95e38d5bd5485e9c7b55d2d8444633dc6985faa471e7"
+      }
+    ],
+    "options": [
+      {
+        "en": "I'll stay with Kano from now on",
+        "ja": "これからも佳乃の側にいる",
+        "zh": "今后也要留在佳乃身边"
+      },
+      {
+        "en": "I shouldn't be around Kano anymore",
+        "ja": "もう佳乃には関わらない",
+        "zh": "和佳乃断绝联系"
+      }
+    ],
+    "prompt": {
+      "en": "@Hijiri@❝Or should you be around her at all?❞",
+      "ja": "@聖@「それとももう、佳乃には関わらないか」",
+      "zh": "@圣@“或者是从此和佳乃断绝联系。”"
+    }
+  },
+  "seen501+292662": {
+    "date": {
+      "day": 3,
+      "month": 8
+    },
+    "messages": [
+      {
+        "offset": 292562,
+        "serial": 2046,
+        "sha256": "65efe3fc5e38bd1b0cec957899fb5ebf129b0f6aa4a6a3082a8bca94e231400d"
+      }
+    ],
+    "options": [
+      {
+        "en": "The bus stop",
+        "ja": "バス停",
+        "zh": "公交站"
+      },
+      {
+        "en": "The school",
+        "ja": "学校",
+        "zh": "学校"
+      },
+      {
+        "en": "The shrine",
+        "ja": "神社",
+        "zh": "神社"
+      }
+    ],
+    "prompt": {
+      "en": "Where should I look for her?",
+      "ja": "俺は、どこを探せばいいのか？",
+      "zh": "我应该去哪里找她？"
+    }
+  },
+  "seen501+305410": {
+    "date": {
+      "day": 3,
+      "month": 8
+    },
+    "messages": [
+      {
+        "offset": 298350,
+        "serial": 2091,
+        "sha256": "1f75798bfc6562759040fba7a649b90451744ee780388972346566548ba24530"
+      }
+    ],
+    "options": [
+      {
+        "en": "The bus stop",
+        "ja": "バス停",
+        "zh": "公交站"
+      },
+      {
+        "en": "The school",
+        "ja": "学校",
+        "zh": "学校"
+      }
+    ],
+    "prompt": {
+      "en": "I know that, somehow.",
+      "ja": "そんな予感がしていた。",
+      "zh": "我的内心弥漫着这种不安。"
+    }
+  },
+  "seen501+318248": {
+    "date": {
+      "day": 3,
+      "month": 8
+    },
+    "messages": [
+      {
+        "offset": 311774,
+        "serial": 2189,
+        "sha256": "e72fc3e2d18ebc0e56d3f5c32dcfcdf5985f005a346fbcffa524b7ecf2e9b713"
+      }
+    ],
+    "options": [
+      {
+        "en": "The bus stop",
+        "ja": "バス停",
+        "zh": "公交站"
+      },
+      {
+        "en": "The shrine",
+        "ja": "神社",
+        "zh": "神社"
+      }
+    ],
+    "prompt": {
+      "en": "Where is she trying to go?",
+      "ja": "どこに行こうとしていた。",
+      "zh": "她到底会去哪里。"
+    }
+  },
+  "seen501+330448": {
+    "date": {
+      "day": 3,
+      "month": 8
+    },
+    "messages": [
+      {
+        "offset": 324002,
+        "serial": 2275,
+        "sha256": "bef119f826db71d3b77be3ed5743ab5352f10edd71a42a28f3099ee26e075dae"
+      }
+    ],
+    "options": [
+      {
+        "en": "The school",
+        "ja": "学校",
+        "zh": "学校"
+      },
+      {
+        "en": "The shrine",
+        "ja": "神社",
+        "zh": "神社"
+      }
+    ],
+    "prompt": {
+      "en": "That's the feeling I get, anyway.",
+      "ja": "そんな気がした。",
+      "zh": "至少我说这么觉得的。"
+    }
+  },
+  "seen607+1908": {
+    "date": {
+      "day": 7,
+      "month": 8
+    },
+    "messages": [
+      {
+        "offset": 1796,
+        "serial": 10,
+        "sha256": "d8b94477019965b4a11a3a886f439d116c688f1f13f589883f830ed1f02b564d"
+      }
+    ],
+    "options": [
+      {
+        "en": "Give me a good morning kiss",
+        "ja": "おはようのキスをしてくれ",
+        "zh": "给我个早安的吻吧"
+      },
+      {
+        "en": "Better luck tomorrow",
+        "ja": "明日まで我慢してくれ",
+        "zh": "忍到明天吧"
+      }
+    ],
+    "prompt": {
+      "en": "@Yukito@❝Well, then...❞",
+      "ja": "@往人@「そっか。なら…」",
+      "zh": "@往人@“是吗，那这样的话……”"
+    }
+  }
+}

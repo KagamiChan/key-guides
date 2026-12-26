@@ -1,0 +1,8630 @@
+{
+  "entries": [
+    {
+      "history": 0,
+      "offset": 0,
+      "registers": {
+        "12001": 0,
+        "12002": 0
+      },
+      "scene": "seen050",
+      "target": "seen050+10610"
+    },
+    {
+      "history": 1,
+      "offset": 0,
+      "registers": {
+        "12001": 1,
+        "12002": 0
+      },
+      "scene": "seen050",
+      "target": "seen050+10610"
+    },
+    {
+      "history": 2,
+      "offset": 0,
+      "registers": {
+        "12001": 0,
+        "12002": 1
+      },
+      "scene": "seen050",
+      "target": "seen050+10610"
+    },
+    {
+      "history": 3,
+      "offset": 0,
+      "registers": {
+        "12001": 1,
+        "12002": 1
+      },
+      "scene": "seen050",
+      "target": "seen050+10610"
+    }
+  ],
+  "nodes": {
+    "event000+11044": {
+      "kind": "return",
+      "offset": 11044,
+      "scene": "event000"
+    },
+    "event000+12362": {
+      "kind": "return",
+      "offset": 12362,
+      "scene": "event000"
+    },
+    "event000+13552": {
+      "kind": "return",
+      "offset": 13552,
+      "scene": "event000"
+    },
+    "event000+14538": {
+      "kind": "return",
+      "offset": 14538,
+      "scene": "event000"
+    },
+    "event000+15524": {
+      "kind": "return",
+      "offset": 15524,
+      "scene": "event000"
+    },
+    "event000+16510": {
+      "kind": "return",
+      "offset": 16510,
+      "scene": "event000"
+    },
+    "event000+18302": {
+      "kind": "return",
+      "offset": 18302,
+      "scene": "event000"
+    },
+    "event000+20094": {
+      "kind": "return",
+      "offset": 20094,
+      "scene": "event000"
+    },
+    "event000+20100": {
+      "kind": "stop",
+      "offset": 20100,
+      "scene": "event000"
+    },
+    "event000+4220": {
+      "kind": "return",
+      "offset": 4220,
+      "scene": "event000"
+    },
+    "event000+5564": {
+      "kind": "return",
+      "offset": 5564,
+      "scene": "event000"
+    },
+    "event000+6862": {
+      "kind": "return",
+      "offset": 6862,
+      "scene": "event000"
+    },
+    "event000+8494": {
+      "kind": "return",
+      "offset": 8494,
+      "scene": "event000"
+    },
+    "event000+9736": {
+      "kind": "return",
+      "offset": 9736,
+      "scene": "event000"
+    },
+    "event269+616": {
+      "kind": "return",
+      "offset": 616,
+      "scene": "event269"
+    },
+    "event269+622": {
+      "kind": "return",
+      "offset": 622,
+      "scene": "event269"
+    },
+    "event414+2452": {
+      "kind": "return",
+      "offset": 2452,
+      "scene": "event414"
+    },
+    "event414+2458": {
+      "kind": "return",
+      "offset": 2458,
+      "scene": "event414"
+    },
+    "event415+1122": {
+      "kind": "return",
+      "offset": 1122,
+      "scene": "event415"
+    },
+    "event415+1128": {
+      "kind": "return",
+      "offset": 1128,
+      "scene": "event415"
+    },
+    "event424+454": {
+      "kind": "return",
+      "offset": 454,
+      "scene": "event424"
+    },
+    "event424+460": {
+      "kind": "return",
+      "offset": 460,
+      "scene": "event424"
+    },
+    "event511+1990": {
+      "kind": "return",
+      "offset": 1990,
+      "scene": "event511"
+    },
+    "event511+1996": {
+      "kind": "return",
+      "offset": 1996,
+      "scene": "event511"
+    },
+    "event512+2888": {
+      "kind": "return",
+      "offset": 2888,
+      "scene": "event512"
+    },
+    "event512+2894": {
+      "kind": "return",
+      "offset": 2894,
+      "scene": "event512"
+    },
+    "event513+1438": {
+      "kind": "return",
+      "offset": 1438,
+      "scene": "event513"
+    },
+    "event513+1444": {
+      "kind": "stop",
+      "offset": 1444,
+      "scene": "event513"
+    },
+    "event514+1038": {
+      "kind": "return",
+      "offset": 1038,
+      "scene": "event514"
+    },
+    "event514+1044": {
+      "kind": "return",
+      "offset": 1044,
+      "scene": "event514"
+    },
+    "seen050+10610": {
+      "continuation": "seen050+14070",
+      "kind": "call",
+      "offset": 10610,
+      "scene": "seen050",
+      "target": "event000+4220"
+    },
+    "seen050+106832": {
+      "kind": "menu",
+      "offset": 106832,
+      "options": [
+        {
+          "offset": 107126,
+          "score": 0,
+          "target": "seen050+121510"
+        },
+        {
+          "offset": 110708,
+          "score": 0,
+          "target": "seen050+121510"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen050"
+    },
+    "seen050+121510": {
+      "kind": "menu",
+      "offset": 121510,
+      "options": [
+        {
+          "offset": 121724,
+          "score": 0,
+          "target": "seen050+132606"
+        },
+        {
+          "offset": 124520,
+          "score": 1,
+          "target": "seen050+126736"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen050"
+    },
+    "seen050+126736": {
+      "kind": "add",
+      "offset": 126736,
+      "register": 6002,
+      "scene": "seen050",
+      "target": "seen050+126748",
+      "value": 1
+    },
+    "seen050+126748": {
+      "kind": "add",
+      "offset": 126748,
+      "register": 6005,
+      "scene": "seen050",
+      "target": "seen050+132606",
+      "value": 1
+    },
+    "seen050+132606": {
+      "kind": "menu",
+      "offset": 132606,
+      "options": [
+        {
+          "offset": 132826,
+          "score": 1,
+          "target": "seen050+134762"
+        },
+        {
+          "offset": 134796,
+          "score": 0,
+          "target": "seen050+141334"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen050"
+    },
+    "seen050+134762": {
+      "kind": "add",
+      "offset": 134762,
+      "register": 6002,
+      "scene": "seen050",
+      "target": "seen050+134774",
+      "value": 1
+    },
+    "seen050+134774": {
+      "kind": "add",
+      "offset": 134774,
+      "register": 6005,
+      "scene": "seen050",
+      "target": "seen050+141334",
+      "value": 1
+    },
+    "seen050+14070": {
+      "kind": "menu",
+      "offset": 14070,
+      "options": [
+        {
+          "offset": 14256,
+          "score": 0,
+          "target": "seen050+40286"
+        },
+        {
+          "offset": 16986,
+          "score": 0,
+          "target": "seen050+40286"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen050"
+    },
+    "seen050+141334": {
+      "kind": "menu",
+      "offset": 141334,
+      "options": [
+        {
+          "offset": 141538,
+          "score": 1,
+          "target": "seen050+146596"
+        },
+        {
+          "offset": 146630,
+          "score": 0,
+          "target": "seen050+162444"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen050"
+    },
+    "seen050+146596": {
+      "kind": "add",
+      "offset": 146596,
+      "register": 6002,
+      "scene": "seen050",
+      "target": "seen050+146608",
+      "value": 1
+    },
+    "seen050+146608": {
+      "kind": "add",
+      "offset": 146608,
+      "register": 6005,
+      "scene": "seen050",
+      "target": "seen050+162444",
+      "value": 1
+    },
+    "seen050+162444": {
+      "kind": "menu",
+      "offset": 162444,
+      "options": [
+        {
+          "offset": 162602,
+          "score": 1,
+          "target": "seen050+163696"
+        },
+        {
+          "offset": 163740,
+          "score": 0,
+          "target": "seen050+172044"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen050"
+    },
+    "seen050+163696": {
+      "kind": "set",
+      "offset": 163696,
+      "register": 3,
+      "scene": "seen050",
+      "target": "seen050+163706",
+      "value": 1
+    },
+    "seen050+163706": {
+      "kind": "add",
+      "offset": 163706,
+      "register": 6002,
+      "scene": "seen050",
+      "target": "seen050+163718",
+      "value": 1
+    },
+    "seen050+163718": {
+      "kind": "add",
+      "offset": 163718,
+      "register": 6005,
+      "scene": "seen050",
+      "target": "seen050+172044",
+      "value": 1
+    },
+    "seen050+172044": {
+      "kind": "gate",
+      "no": "seen050+173766",
+      "offset": 172044,
+      "predicate": {
+        "left": {
+          "register": 2
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen050",
+      "yes": "seen050+173766"
+    },
+    "seen050+173766": {
+      "kind": "gate",
+      "no": "seen050+186376",
+      "offset": 173766,
+      "predicate": {
+        "left": {
+          "register": 2
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen050",
+      "yes": "seen050+186376"
+    },
+    "seen050+186376": {
+      "kind": "gate",
+      "no": "seen050+186436",
+      "offset": 186376,
+      "predicate": {
+        "left": {
+          "register": 2
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen050",
+      "yes": "seen050+186436"
+    },
+    "seen050+186436": {
+      "kind": "gate",
+      "no": "seen050+187324",
+      "offset": 186436,
+      "predicate": {
+        "left": {
+          "register": 2
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen050",
+      "yes": "seen050+187324"
+    },
+    "seen050+187324": {
+      "kind": "gate",
+      "no": "seen050+187384",
+      "offset": 187324,
+      "predicate": {
+        "left": {
+          "register": 2
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen050",
+      "yes": "seen050+187384"
+    },
+    "seen050+187384": {
+      "kind": "gate",
+      "no": "seen050+188464",
+      "offset": 187384,
+      "predicate": {
+        "left": {
+          "register": 2
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen050",
+      "yes": "seen050+188464"
+    },
+    "seen050+188464": {
+      "kind": "gate",
+      "no": "seen050+188496",
+      "offset": 188464,
+      "predicate": {
+        "left": {
+          "register": 6002
+        },
+        "op": "<=",
+        "right": 2
+      },
+      "scene": "seen050",
+      "yes": "seen080+236"
+    },
+    "seen050+188496": {
+      "kind": "add",
+      "offset": 188496,
+      "register": 6002,
+      "scene": "seen050",
+      "target": "seen050+188508",
+      "value": -3
+    },
+    "seen050+188508": {
+      "continuation": "seen080+236",
+      "kind": "call",
+      "offset": 188508,
+      "scene": "seen050",
+      "target": "seen500+42"
+    },
+    "seen050+188546": {
+      "kind": "stop",
+      "offset": 188546,
+      "scene": "seen050"
+    },
+    "seen050+40286": {
+      "kind": "menu",
+      "offset": 40286,
+      "options": [
+        {
+          "offset": 40638,
+          "score": 0,
+          "target": "seen050+42934"
+        },
+        {
+          "offset": 42954,
+          "score": 0,
+          "target": "seen050+46182"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen050"
+    },
+    "seen050+42934": {
+      "kind": "set",
+      "offset": 42934,
+      "register": 2,
+      "scene": "seen050",
+      "target": "seen050+58966",
+      "value": 0
+    },
+    "seen050+46182": {
+      "kind": "set",
+      "offset": 46182,
+      "register": 2,
+      "scene": "seen050",
+      "target": "seen050+58966",
+      "value": 1
+    },
+    "seen050+58966": {
+      "kind": "gate",
+      "no": "seen050+66504",
+      "offset": 58966,
+      "predicate": {
+        "left": {
+          "register": 2
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen050",
+      "yes": "seen050+89354"
+    },
+    "seen050+66504": {
+      "kind": "menu",
+      "offset": 66504,
+      "options": [
+        {
+          "offset": 66696,
+          "score": 0,
+          "target": "seen050+81658"
+        },
+        {
+          "offset": 68742,
+          "score": 0,
+          "target": "seen050+81658"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen050"
+    },
+    "seen050+81658": {
+      "kind": "menu",
+      "offset": 81658,
+      "options": [
+        {
+          "offset": 81882,
+          "score": 0,
+          "target": "seen050+106832"
+        },
+        {
+          "offset": 84464,
+          "score": 0,
+          "target": "seen050+106832"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen050"
+    },
+    "seen050+89354": {
+      "kind": "gate",
+      "no": "seen050+106832",
+      "offset": 89354,
+      "predicate": {
+        "left": {
+          "register": 2
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen050",
+      "yes": "seen050+106832"
+    },
+    "seen080+12510": {
+      "kind": "menu",
+      "offset": 12510,
+      "options": [
+        {
+          "offset": 12692,
+          "score": 0,
+          "target": "seen080+84664"
+        },
+        {
+          "offset": 20334,
+          "score": 0,
+          "target": "seen080+84664"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen080"
+    },
+    "seen080+139744": {
+      "kind": "gate",
+      "no": "seen080+150440",
+      "offset": 139744,
+      "predicate": {
+        "left": {
+          "register": 3
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen080",
+      "yes": "seen080+140068"
+    },
+    "seen080+140068": {
+      "kind": "gate",
+      "no": "seen080+150440",
+      "offset": 140068,
+      "predicate": {
+        "left": {
+          "register": 3
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen080",
+      "yes": "seen080+150440"
+    },
+    "seen080+150440": {
+      "kind": "gate",
+      "no": "seen080+205946",
+      "offset": 150440,
+      "predicate": {
+        "left": {
+          "register": 3
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen080",
+      "yes": "seen080+156068"
+    },
+    "seen080+156068": {
+      "kind": "gate",
+      "no": "seen080+156498",
+      "offset": 156068,
+      "predicate": {
+        "left": {
+          "register": 3
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen080",
+      "yes": "seen080+205946"
+    },
+    "seen080+156498": {
+      "kind": "menu",
+      "offset": 156498,
+      "options": [
+        {
+          "offset": 156716,
+          "score": 1,
+          "target": "seen080+161948"
+        },
+        {
+          "offset": 161982,
+          "score": 0,
+          "target": "seen080+163532"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen080"
+    },
+    "seen080+161948": {
+      "kind": "add",
+      "offset": 161948,
+      "register": 6002,
+      "scene": "seen080",
+      "target": "seen080+161960",
+      "value": 1
+    },
+    "seen080+161960": {
+      "kind": "add",
+      "offset": 161960,
+      "register": 6005,
+      "scene": "seen080",
+      "target": "seen080+205946",
+      "value": 1
+    },
+    "seen080+163532": {
+      "kind": "set",
+      "offset": 163532,
+      "register": 6,
+      "scene": "seen080",
+      "target": "seen080+205946",
+      "value": 1
+    },
+    "seen080+205946": {
+      "kind": "menu",
+      "offset": 205946,
+      "options": [
+        {
+          "offset": 206122,
+          "score": 2,
+          "target": "seen080+208448"
+        },
+        {
+          "offset": 208482,
+          "score": 0,
+          "target": "seen080+214200"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen080"
+    },
+    "seen080+208448": {
+      "kind": "add",
+      "offset": 208448,
+      "register": 6002,
+      "scene": "seen080",
+      "target": "seen080+208460",
+      "value": 2
+    },
+    "seen080+208460": {
+      "kind": "add",
+      "offset": 208460,
+      "register": 6005,
+      "scene": "seen080",
+      "target": "seen080+214200",
+      "value": 2
+    },
+    "seen080+214200": {
+      "kind": "gate",
+      "no": "seen080+215826",
+      "offset": 214200,
+      "predicate": {
+        "left": {
+          "register": 6
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen080",
+      "yes": "seen080+215826"
+    },
+    "seen080+215826": {
+      "kind": "gate",
+      "no": "seen080+217948",
+      "offset": 215826,
+      "predicate": {
+        "left": {
+          "register": 6
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen080",
+      "yes": "seen080+217948"
+    },
+    "seen080+217948": {
+      "kind": "gate",
+      "no": "seen080+218008",
+      "offset": 217948,
+      "predicate": {
+        "left": {
+          "register": 2
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen080",
+      "yes": "seen080+218008"
+    },
+    "seen080+218008": {
+      "kind": "gate",
+      "no": "seen080+219420",
+      "offset": 218008,
+      "predicate": {
+        "left": {
+          "register": 2
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen080",
+      "yes": "seen080+219420"
+    },
+    "seen080+219420": {
+      "kind": "gate",
+      "no": "seen080+219480",
+      "offset": 219420,
+      "predicate": {
+        "left": {
+          "register": 2
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen080",
+      "yes": "seen080+219480"
+    },
+    "seen080+219480": {
+      "kind": "gate",
+      "no": "seen080+220356",
+      "offset": 219480,
+      "predicate": {
+        "left": {
+          "register": 2
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen080",
+      "yes": "seen080+220356"
+    },
+    "seen080+220356": {
+      "kind": "gate",
+      "no": "seen080+220388",
+      "offset": 220356,
+      "predicate": {
+        "left": {
+          "register": 6002
+        },
+        "op": "<=",
+        "right": 2
+      },
+      "scene": "seen080",
+      "yes": "seen090+242"
+    },
+    "seen080+220388": {
+      "kind": "add",
+      "offset": 220388,
+      "register": 6002,
+      "scene": "seen080",
+      "target": "seen080+220400",
+      "value": -3
+    },
+    "seen080+220400": {
+      "continuation": "seen090+242",
+      "kind": "call",
+      "offset": 220400,
+      "scene": "seen080",
+      "target": "seen500+42"
+    },
+    "seen080+220438": {
+      "kind": "stop",
+      "offset": 220438,
+      "scene": "seen080"
+    },
+    "seen080+236": {
+      "continuation": "seen080+508",
+      "kind": "call",
+      "offset": 236,
+      "scene": "seen080",
+      "target": "event000+5564"
+    },
+    "seen080+4572": {
+      "kind": "gate",
+      "no": "seen080+4622",
+      "offset": 4572,
+      "predicate": {
+        "left": {
+          "register": 2
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen080",
+      "yes": "seen080+4622"
+    },
+    "seen080+4622": {
+      "kind": "gate",
+      "no": "seen080+8574",
+      "offset": 4622,
+      "predicate": {
+        "left": {
+          "register": 2
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen080",
+      "yes": "seen080+8574"
+    },
+    "seen080+508": {
+      "kind": "gate",
+      "no": "seen080+566",
+      "offset": 508,
+      "predicate": {
+        "left": {
+          "register": 2
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen080",
+      "yes": "seen080+566"
+    },
+    "seen080+566": {
+      "kind": "gate",
+      "no": "seen080+4572",
+      "offset": 566,
+      "predicate": {
+        "left": {
+          "register": 2
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen080",
+      "yes": "seen080+4572"
+    },
+    "seen080+84664": {
+      "kind": "menu",
+      "offset": 84664,
+      "options": [
+        {
+          "offset": 84896,
+          "score": 0,
+          "target": "seen080+88500"
+        },
+        {
+          "offset": 105296,
+          "score": 0,
+          "target": "seen080+139744"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen080"
+    },
+    "seen080+8574": {
+      "kind": "menu",
+      "offset": 8574,
+      "options": [
+        {
+          "offset": 8762,
+          "score": 0,
+          "target": "seen080+12510"
+        },
+        {
+          "offset": 35040,
+          "score": 0,
+          "target": "seen080+84664"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen080"
+    },
+    "seen080+88500": {
+      "kind": "menu",
+      "offset": 88500,
+      "options": [
+        {
+          "offset": 88736,
+          "score": 0,
+          "target": "seen080+93430"
+        },
+        {
+          "offset": 90202,
+          "score": 0,
+          "target": "seen080+93430"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen080"
+    },
+    "seen080+93430": {
+      "kind": "menu",
+      "offset": 93430,
+      "options": [
+        {
+          "offset": 93702,
+          "score": 0,
+          "target": "seen080+139744"
+        },
+        {
+          "offset": 94412,
+          "score": 0,
+          "target": "seen080+96200"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen080"
+    },
+    "seen080+96200": {
+      "kind": "set",
+      "offset": 96200,
+      "register": 5,
+      "scene": "seen080",
+      "target": "seen080+139744",
+      "value": 1
+    },
+    "seen090+116086": {
+      "kind": "menu",
+      "offset": 116086,
+      "options": [
+        {
+          "offset": 116256,
+          "score": 0,
+          "target": "seen090+139824"
+        },
+        {
+          "offset": 117864,
+          "score": 0,
+          "target": "seen090+139824"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen090"
+    },
+    "seen090+13314": {
+      "kind": "menu",
+      "offset": 13314,
+      "options": [
+        {
+          "offset": 13558,
+          "score": 0,
+          "target": "seen090+15930"
+        },
+        {
+          "offset": 21222,
+          "score": 0,
+          "target": "seen090+81768"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen090"
+    },
+    "seen090+139824": {
+      "kind": "gate",
+      "no": "seen090+139884",
+      "offset": 139824,
+      "predicate": {
+        "left": {
+          "register": 2
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen090",
+      "yes": "seen090+139884"
+    },
+    "seen090+139884": {
+      "kind": "gate",
+      "no": "seen090+153518",
+      "offset": 139884,
+      "predicate": {
+        "left": {
+          "register": 2
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen090",
+      "yes": "seen090+153518"
+    },
+    "seen090+153518": {
+      "kind": "gate",
+      "no": "seen090+153578",
+      "offset": 153518,
+      "predicate": {
+        "left": {
+          "register": 2
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen090",
+      "yes": "seen090+153578"
+    },
+    "seen090+153578": {
+      "kind": "gate",
+      "no": "seen090+154212",
+      "offset": 153578,
+      "predicate": {
+        "left": {
+          "register": 2
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen090",
+      "yes": "seen090+154212"
+    },
+    "seen090+154212": {
+      "kind": "gate",
+      "no": "seen090+154244",
+      "offset": 154212,
+      "predicate": {
+        "left": {
+          "register": 6002
+        },
+        "op": "<=",
+        "right": 2
+      },
+      "scene": "seen090",
+      "yes": "seen090+154480"
+    },
+    "seen090+154244": {
+      "kind": "add",
+      "offset": 154244,
+      "register": 6002,
+      "scene": "seen090",
+      "target": "seen090+154256",
+      "value": -3
+    },
+    "seen090+154256": {
+      "continuation": "seen090+154480",
+      "kind": "call",
+      "offset": 154256,
+      "scene": "seen090",
+      "target": "seen500+42"
+    },
+    "seen090+154480": {
+      "continuation": "seen090+154972",
+      "kind": "call",
+      "offset": 154480,
+      "scene": "seen090",
+      "target": "event000+8494"
+    },
+    "seen090+154972": {
+      "kind": "gate",
+      "no": "seen090+155030",
+      "offset": 154972,
+      "predicate": {
+        "left": {
+          "register": 2
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen090",
+      "yes": "seen090+155030"
+    },
+    "seen090+155030": {
+      "kind": "gate",
+      "no": "seen090+155368",
+      "offset": 155030,
+      "predicate": {
+        "left": {
+          "register": 2
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen090",
+      "yes": "seen090+155368"
+    },
+    "seen090+155368": {
+      "kind": "gate",
+      "no": "seen090+155428",
+      "offset": 155368,
+      "predicate": {
+        "left": {
+          "register": 2
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen090",
+      "yes": "seen090+155428"
+    },
+    "seen090+155428": {
+      "kind": "gate",
+      "no": "seen090+156614",
+      "offset": 155428,
+      "predicate": {
+        "left": {
+          "register": 2
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen090",
+      "yes": "seen090+156614"
+    },
+    "seen090+156614": {
+      "kind": "gate",
+      "no": "seen090+159050",
+      "offset": 156614,
+      "predicate": {
+        "left": {
+          "register": 2
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen090",
+      "yes": "seen090+159050"
+    },
+    "seen090+159050": {
+      "kind": "gate",
+      "no": "seen090+159110",
+      "offset": 159050,
+      "predicate": {
+        "left": {
+          "register": 2
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen090",
+      "yes": "seen090+159110"
+    },
+    "seen090+159110": {
+      "kind": "gate",
+      "no": "seen090+159788",
+      "offset": 159110,
+      "predicate": {
+        "left": {
+          "register": 2
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen090",
+      "yes": "seen090+159788"
+    },
+    "seen090+15930": {
+      "kind": "menu",
+      "offset": 15930,
+      "options": [
+        {
+          "offset": 16166,
+          "score": 0,
+          "target": "seen090+81768"
+        },
+        {
+          "offset": 18872,
+          "score": 0,
+          "target": "seen090+81768"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen090"
+    },
+    "seen090+159788": {
+      "kind": "gate",
+      "no": "seen090+159846",
+      "offset": 159788,
+      "predicate": {
+        "left": {
+          "register": 2
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen090",
+      "yes": "seen090+159846"
+    },
+    "seen090+159846": {
+      "kind": "gate",
+      "no": "seen090+173082",
+      "offset": 159846,
+      "predicate": {
+        "left": {
+          "register": 2
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen090",
+      "yes": "seen090+173082"
+    },
+    "seen090+173082": {
+      "kind": "menu",
+      "offset": 173082,
+      "options": [
+        {
+          "offset": 173394,
+          "score": 0,
+          "target": "seen090+221388"
+        },
+        {
+          "offset": 176744,
+          "score": 0,
+          "target": "seen090+221388"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen090"
+    },
+    "seen090+221388": {
+      "kind": "gate",
+      "no": "seen090+253938",
+      "offset": 221388,
+      "predicate": {
+        "left": {
+          "register": 2
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen090",
+      "yes": "seen090+223244"
+    },
+    "seen090+223244": {
+      "kind": "gate",
+      "no": "seen090+224514",
+      "offset": 223244,
+      "predicate": {
+        "left": {
+          "register": 2
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen090",
+      "yes": "seen090+253938"
+    },
+    "seen090+224514": {
+      "kind": "menu",
+      "offset": 224514,
+      "options": [
+        {
+          "offset": 224696,
+          "score": 0,
+          "target": "seen090+238408"
+        },
+        {
+          "offset": 249330,
+          "score": 0,
+          "target": "seen090+253938"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen090"
+    },
+    "seen090+238408": {
+      "kind": "menu",
+      "offset": 238408,
+      "options": [
+        {
+          "offset": 238628,
+          "score": 2,
+          "target": "seen090+239796"
+        },
+        {
+          "offset": 239830,
+          "score": 1,
+          "target": "seen090+242980"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen090"
+    },
+    "seen090+239796": {
+      "kind": "add",
+      "offset": 239796,
+      "register": 6002,
+      "scene": "seen090",
+      "target": "seen090+239808",
+      "value": 2
+    },
+    "seen090+239808": {
+      "kind": "add",
+      "offset": 239808,
+      "register": 6005,
+      "scene": "seen090",
+      "target": "seen090+243004",
+      "value": 2
+    },
+    "seen090+242": {
+      "continuation": "seen090+792",
+      "kind": "call",
+      "offset": 242,
+      "scene": "seen090",
+      "target": "event000+6862"
+    },
+    "seen090+242980": {
+      "kind": "add",
+      "offset": 242980,
+      "register": 6002,
+      "scene": "seen090",
+      "target": "seen090+242992",
+      "value": 1
+    },
+    "seen090+242992": {
+      "kind": "add",
+      "offset": 242992,
+      "register": 6005,
+      "scene": "seen090",
+      "target": "seen090+243004",
+      "value": 1
+    },
+    "seen090+243004": {
+      "kind": "set",
+      "offset": 243004,
+      "register": 72,
+      "scene": "seen090",
+      "target": "seen090+253938",
+      "value": 1
+    },
+    "seen090+253938": {
+      "kind": "gate",
+      "no": "seen090+267412",
+      "offset": 253938,
+      "predicate": {
+        "left": {
+          "register": 72
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen090",
+      "yes": "seen090+267412"
+    },
+    "seen090+267412": {
+      "kind": "menu",
+      "offset": 267412,
+      "options": [
+        {
+          "offset": 267810,
+          "score": 0,
+          "target": "seen090+275306"
+        },
+        {
+          "offset": 275326,
+          "score": 0,
+          "target": "seen090+277534"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen090"
+    },
+    "seen090+275306": {
+      "kind": "set",
+      "offset": 275306,
+      "register": 7,
+      "scene": "seen090",
+      "target": "seen090+277534",
+      "value": 1
+    },
+    "seen090+277534": {
+      "kind": "gate",
+      "no": "seen090+277566",
+      "offset": 277534,
+      "predicate": {
+        "left": {
+          "register": 6002
+        },
+        "op": "<=",
+        "right": 2
+      },
+      "scene": "seen090",
+      "yes": "seen110+234"
+    },
+    "seen090+277566": {
+      "kind": "add",
+      "offset": 277566,
+      "register": 6002,
+      "scene": "seen090",
+      "target": "seen090+277578",
+      "value": -3
+    },
+    "seen090+277578": {
+      "continuation": "seen110+234",
+      "kind": "call",
+      "offset": 277578,
+      "scene": "seen090",
+      "target": "seen500+42"
+    },
+    "seen090+277616": {
+      "kind": "stop",
+      "offset": 277616,
+      "scene": "seen090"
+    },
+    "seen090+792": {
+      "kind": "gate",
+      "no": "seen090+850",
+      "offset": 792,
+      "predicate": {
+        "left": {
+          "register": 2
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen090",
+      "yes": "seen090+850"
+    },
+    "seen090+81768": {
+      "kind": "menu",
+      "offset": 81768,
+      "options": [
+        {
+          "offset": 82076,
+          "score": 0,
+          "target": "seen090+116086"
+        },
+        {
+          "offset": 84852,
+          "score": 0,
+          "target": "seen090+116086"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen090"
+    },
+    "seen090+850": {
+      "kind": "gate",
+      "no": "seen090+13314",
+      "offset": 850,
+      "predicate": {
+        "left": {
+          "register": 2
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen090",
+      "yes": "seen090+13314"
+    },
+    "seen110+107814": {
+      "kind": "menu",
+      "offset": 107814,
+      "options": [
+        {
+          "offset": 108046,
+          "score": 1,
+          "target": "seen110+109138"
+        },
+        {
+          "offset": 109172,
+          "score": 0,
+          "target": "seen110+119078"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen110"
+    },
+    "seen110+109138": {
+      "kind": "add",
+      "offset": 109138,
+      "register": 6002,
+      "scene": "seen110",
+      "target": "seen110+109150",
+      "value": 1
+    },
+    "seen110+109150": {
+      "kind": "add",
+      "offset": 109150,
+      "register": 6005,
+      "scene": "seen110",
+      "target": "seen110+119078",
+      "value": 1
+    },
+    "seen110+119078": {
+      "kind": "menu",
+      "offset": 119078,
+      "options": [
+        {
+          "offset": 119340,
+          "score": 2,
+          "target": "seen110+137986"
+        },
+        {
+          "offset": 138030,
+          "score": 0,
+          "target": "seen110+157182"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen110"
+    },
+    "seen110+137986": {
+      "kind": "set",
+      "offset": 137986,
+      "register": 9,
+      "scene": "seen110",
+      "target": "seen110+137996",
+      "value": 1
+    },
+    "seen110+137996": {
+      "kind": "add",
+      "offset": 137996,
+      "register": 6002,
+      "scene": "seen110",
+      "target": "seen110+138008",
+      "value": 2
+    },
+    "seen110+138008": {
+      "kind": "add",
+      "offset": 138008,
+      "register": 6005,
+      "scene": "seen110",
+      "target": "seen110+157182",
+      "value": 2
+    },
+    "seen110+157182": {
+      "kind": "menu",
+      "offset": 157182,
+      "options": [
+        {
+          "offset": 157438,
+          "score": 0,
+          "target": "seen110+173686"
+        },
+        {
+          "offset": 158070,
+          "score": 0,
+          "target": "seen110+165908"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen110"
+    },
+    "seen110+165908": {
+      "kind": "set",
+      "offset": 165908,
+      "register": 10,
+      "scene": "seen110",
+      "target": "seen110+173686",
+      "value": 1
+    },
+    "seen110+173686": {
+      "kind": "menu",
+      "offset": 173686,
+      "options": [
+        {
+          "offset": 174076,
+          "score": 0,
+          "target": "seen110+176884"
+        },
+        {
+          "offset": 176904,
+          "score": 0,
+          "target": "seen110+203112"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen110"
+    },
+    "seen110+17372": {
+      "kind": "menu",
+      "offset": 17372,
+      "options": [
+        {
+          "offset": 17566,
+          "score": 0,
+          "target": "seen110+22712"
+        },
+        {
+          "offset": 22760,
+          "score": 0,
+          "target": "seen110+107814"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen110"
+    },
+    "seen110+1740": {
+      "kind": "gate",
+      "no": "seen110+17372",
+      "offset": 1740,
+      "predicate": {
+        "left": {
+          "register": 7
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen110",
+      "yes": "seen110+17372"
+    },
+    "seen110+176884": {
+      "kind": "set",
+      "offset": 176884,
+      "register": 11,
+      "scene": "seen110",
+      "target": "seen110+203112",
+      "value": 1
+    },
+    "seen110+203112": {
+      "kind": "gate",
+      "no": "seen110+206122",
+      "offset": 203112,
+      "predicate": {
+        "left": {
+          "register": 7
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen110",
+      "yes": "seen110+206122"
+    },
+    "seen110+206122": {
+      "kind": "menu",
+      "offset": 206122,
+      "options": [
+        {
+          "offset": 206352,
+          "score": 0,
+          "target": "seen110+210424"
+        },
+        {
+          "offset": 216446,
+          "score": 0,
+          "target": "seen110+217958"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen110"
+    },
+    "seen110+210424": {
+      "kind": "gate",
+      "no": "seen110+216426",
+      "offset": 210424,
+      "predicate": {
+        "left": {
+          "register": 7
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen110",
+      "yes": "seen110+210604"
+    },
+    "seen110+210604": {
+      "kind": "gate",
+      "no": "seen110+216426",
+      "offset": 210604,
+      "predicate": {
+        "left": {
+          "register": 7
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen110",
+      "yes": "seen110+216426"
+    },
+    "seen110+216426": {
+      "kind": "set",
+      "offset": 216426,
+      "register": 12,
+      "scene": "seen110",
+      "target": "seen110+217958",
+      "value": 1
+    },
+    "seen110+217958": {
+      "kind": "gate",
+      "no": "seen110+217990",
+      "offset": 217958,
+      "predicate": {
+        "left": {
+          "register": 6002
+        },
+        "op": "<=",
+        "right": 2
+      },
+      "scene": "seen110",
+      "yes": "seen120+236"
+    },
+    "seen110+217990": {
+      "kind": "add",
+      "offset": 217990,
+      "register": 6002,
+      "scene": "seen110",
+      "target": "seen110+218002",
+      "value": -3
+    },
+    "seen110+218002": {
+      "continuation": "seen120+236",
+      "kind": "call",
+      "offset": 218002,
+      "scene": "seen110",
+      "target": "seen500+42"
+    },
+    "seen110+218040": {
+      "kind": "stop",
+      "offset": 218040,
+      "scene": "seen110"
+    },
+    "seen110+22712": {
+      "kind": "gate",
+      "no": "seen110+36408",
+      "offset": 22712,
+      "predicate": {
+        "left": {
+          "register": 24007
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen110",
+      "yes": "seen110+36408"
+    },
+    "seen110+234": {
+      "continuation": "seen110+1740",
+      "kind": "call",
+      "offset": 234,
+      "scene": "seen110",
+      "target": "event000+9736"
+    },
+    "seen110+36408": {
+      "kind": "gate",
+      "no": "seen110+49486",
+      "offset": 36408,
+      "predicate": {
+        "left": {
+          "register": 24007
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen110",
+      "yes": "seen110+49486"
+    },
+    "seen110+49486": {
+      "kind": "menu",
+      "offset": 49486,
+      "options": [
+        {
+          "offset": 49698,
+          "score": 0,
+          "target": "seen110+107814"
+        },
+        {
+          "offset": 52066,
+          "score": 0,
+          "target": "seen110+62772"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen110"
+    },
+    "seen110+62772": {
+      "kind": "menu",
+      "offset": 62772,
+      "options": [
+        {
+          "offset": 63042,
+          "score": 0,
+          "target": "seen110+97294"
+        },
+        {
+          "offset": 65788,
+          "score": 0,
+          "target": "seen110+97294"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen110"
+    },
+    "seen110+97294": {
+      "kind": "set",
+      "offset": 97294,
+      "register": 8,
+      "scene": "seen110",
+      "target": "seen110+107814",
+      "value": 1
+    },
+    "seen120+104858": {
+      "kind": "menu",
+      "offset": 104858,
+      "options": [
+        {
+          "offset": 105060,
+          "score": 0,
+          "target": "seen120+116064"
+        },
+        {
+          "offset": 109330,
+          "score": 0,
+          "target": "seen120+116064"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen120"
+    },
+    "seen120+116064": {
+      "kind": "menu",
+      "offset": 116064,
+      "options": [
+        {
+          "offset": 116378,
+          "score": 0,
+          "target": "seen120+116884"
+        },
+        {
+          "offset": 153050,
+          "score": 0,
+          "target": "seen120+156444"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen120"
+    },
+    "seen120+116884": {
+      "kind": "gate",
+      "no": "seen120+117788",
+      "offset": 116884,
+      "predicate": {
+        "left": {
+          "register": 5
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen120",
+      "yes": "seen120+120644"
+    },
+    "seen120+117788": {
+      "kind": "menu",
+      "offset": 117788,
+      "options": [
+        {
+          "offset": 118046,
+          "score": 0,
+          "target": "seen120+120644"
+        },
+        {
+          "offset": 119264,
+          "score": 0,
+          "target": "seen120+120634"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen120"
+    },
+    "seen120+120634": {
+      "kind": "set",
+      "offset": 120634,
+      "register": 5,
+      "scene": "seen120",
+      "target": "seen120+120644",
+      "value": 2
+    },
+    "seen120+120644": {
+      "kind": "gate",
+      "no": "seen120+123378",
+      "offset": 120644,
+      "predicate": {
+        "left": {
+          "register": 5
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen120",
+      "yes": "seen120+123378"
+    },
+    "seen120+123378": {
+      "kind": "menu",
+      "offset": 123378,
+      "options": [
+        {
+          "offset": 123628,
+          "score": 0,
+          "target": "seen120+126170"
+        },
+        {
+          "offset": 126190,
+          "score": 0,
+          "target": "seen120+136196"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen120"
+    },
+    "seen120+126170": {
+      "kind": "set",
+      "offset": 126170,
+      "register": 14,
+      "scene": "seen120",
+      "target": "seen120+136196",
+      "value": 1
+    },
+    "seen120+136196": {
+      "kind": "gate",
+      "no": "seen120+137448",
+      "offset": 136196,
+      "predicate": {
+        "left": {
+          "register": 9
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen120",
+      "yes": "seen120+149730"
+    },
+    "seen120+137448": {
+      "kind": "menu",
+      "offset": 137448,
+      "options": [
+        {
+          "offset": 137634,
+          "score": 2,
+          "target": "seen120+147672"
+        },
+        {
+          "offset": 147716,
+          "score": 0,
+          "target": "seen120+149730"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen120"
+    },
+    "seen120+1464": {
+      "kind": "gate",
+      "no": "seen120+4192",
+      "offset": 1464,
+      "predicate": {
+        "left": {
+          "register": 12
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen120",
+      "yes": "seen120+4192"
+    },
+    "seen120+147672": {
+      "kind": "add",
+      "offset": 147672,
+      "register": 6002,
+      "scene": "seen120",
+      "target": "seen120+147684",
+      "value": 2
+    },
+    "seen120+147684": {
+      "kind": "add",
+      "offset": 147684,
+      "register": 6005,
+      "scene": "seen120",
+      "target": "seen120+147696",
+      "value": 2
+    },
+    "seen120+147696": {
+      "kind": "set",
+      "offset": 147696,
+      "register": 15,
+      "scene": "seen120",
+      "target": "seen120+149730",
+      "value": 1
+    },
+    "seen120+149730": {
+      "kind": "gate",
+      "no": "seen120+161252",
+      "offset": 149730,
+      "predicate": {
+        "left": {
+          "register": 9
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen120",
+      "yes": "seen120+161252"
+    },
+    "seen120+156444": {
+      "kind": "gate",
+      "no": "seen120+168118",
+      "offset": 156444,
+      "predicate": {
+        "left": {
+          "register": 14
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen120",
+      "yes": "seen120+168118"
+    },
+    "seen120+161252": {
+      "kind": "gate",
+      "no": "seen120+162784",
+      "offset": 161252,
+      "predicate": {
+        "left": {
+          "register": 15
+        },
+        "op": "==",
+        "right": 1
+      },
+      "scene": "seen120",
+      "yes": "seen120+162784"
+    },
+    "seen120+162784": {
+      "kind": "gate",
+      "no": "seen120+168118",
+      "offset": 162784,
+      "predicate": {
+        "left": {
+          "register": 14
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen120",
+      "yes": "seen120+168118"
+    },
+    "seen120+168118": {
+      "kind": "menu",
+      "offset": 168118,
+      "options": [
+        {
+          "offset": 168352,
+          "score": 0,
+          "target": "seen120+168352"
+        },
+        {
+          "offset": 183586,
+          "score": 0,
+          "target": "seen120+185904"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen120"
+    },
+    "seen120+168352": {
+      "kind": "gate",
+      "no": "seen120+175614",
+      "offset": 168352,
+      "predicate": {
+        "left": {
+          "register": 10
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen120",
+      "yes": "seen120+175624"
+    },
+    "seen120+175614": {
+      "kind": "set",
+      "offset": 175614,
+      "register": 16,
+      "scene": "seen120",
+      "target": "seen120+175624",
+      "value": 1
+    },
+    "seen120+175624": {
+      "kind": "gate",
+      "no": "seen120+183556",
+      "offset": 175624,
+      "predicate": {
+        "left": {
+          "register": 10
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen120",
+      "yes": "seen120+185904"
+    },
+    "seen120+18118": {
+      "kind": "menu",
+      "offset": 18118,
+      "options": [
+        {
+          "offset": 18324,
+          "score": 0,
+          "target": "seen120+26812"
+        },
+        {
+          "offset": 20364,
+          "score": 0,
+          "target": "seen120+26812"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen120"
+    },
+    "seen120+183556": {
+      "kind": "set",
+      "offset": 183556,
+      "register": 10,
+      "scene": "seen120",
+      "target": "seen120+183566",
+      "value": 1
+    },
+    "seen120+183566": {
+      "kind": "set",
+      "offset": 183566,
+      "register": 16,
+      "scene": "seen120",
+      "target": "seen120+185904",
+      "value": 1
+    },
+    "seen120+185904": {
+      "kind": "gate",
+      "no": "seen120+186770",
+      "offset": 185904,
+      "predicate": {
+        "left": {
+          "register": 16
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen120",
+      "yes": "seen120+186770"
+    },
+    "seen120+186770": {
+      "kind": "gate",
+      "no": "seen120+187676",
+      "offset": 186770,
+      "predicate": {
+        "left": {
+          "register": 16
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen120",
+      "yes": "seen120+187676"
+    },
+    "seen120+187676": {
+      "kind": "menu",
+      "offset": 187676,
+      "options": [
+        {
+          "offset": 187930,
+          "score": 0,
+          "target": "seen120+189668"
+        },
+        {
+          "offset": 193224,
+          "score": 0,
+          "target": "seen120+194652"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen120"
+    },
+    "seen120+189668": {
+      "kind": "gate",
+      "no": "seen120+193204",
+      "offset": 189668,
+      "predicate": {
+        "left": {
+          "register": 14
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen120",
+      "yes": "seen120+193204"
+    },
+    "seen120+193204": {
+      "kind": "set",
+      "offset": 193204,
+      "register": 17,
+      "scene": "seen120",
+      "target": "seen120+194652",
+      "value": 1
+    },
+    "seen120+194652": {
+      "kind": "gate",
+      "no": "seen120+194682",
+      "offset": 194652,
+      "predicate": {
+        "left": {
+          "register": 17
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen120",
+      "yes": "seen120+218928"
+    },
+    "seen120+194682": {
+      "kind": "gate",
+      "no": "seen120+223352",
+      "offset": 194682,
+      "predicate": {
+        "left": {
+          "register": 11
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen120",
+      "yes": "seen120+194722"
+    },
+    "seen120+194722": {
+      "kind": "gate",
+      "no": "seen120+201484",
+      "offset": 194722,
+      "predicate": {
+        "left": {
+          "register": 21
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen120",
+      "yes": "seen120+201484"
+    },
+    "seen120+201484": {
+      "kind": "menu",
+      "offset": 201484,
+      "options": [
+        {
+          "offset": 201818,
+          "score": 0,
+          "target": "seen120+252090"
+        },
+        {
+          "offset": 203114,
+          "score": 0,
+          "target": "seen120+212272"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen120"
+    },
+    "seen120+212272": {
+      "kind": "set",
+      "offset": 212272,
+      "register": 18,
+      "scene": "seen120",
+      "target": "seen120+218908",
+      "value": 1
+    },
+    "seen120+218908": {
+      "kind": "set",
+      "offset": 218908,
+      "register": 19,
+      "scene": "seen120",
+      "target": "seen120+259774",
+      "value": 1
+    },
+    "seen120+218928": {
+      "kind": "gate",
+      "no": "seen120+222904",
+      "offset": 218928,
+      "predicate": {
+        "left": {
+          "register": 17
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen120",
+      "yes": "seen120+222904"
+    },
+    "seen120+222904": {
+      "kind": "gate",
+      "no": "seen120+252090",
+      "offset": 222904,
+      "predicate": {
+        "left": {
+          "register": 11
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen120",
+      "yes": "seen120+223352"
+    },
+    "seen120+223352": {
+      "kind": "menu",
+      "offset": 223352,
+      "options": [
+        {
+          "offset": 224430,
+          "score": 0,
+          "target": "seen120+235240"
+        },
+        {
+          "offset": 223546,
+          "score": 0,
+          "target": "seen120+224410"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen120"
+    },
+    "seen120+224410": {
+      "kind": "set",
+      "offset": 224410,
+      "register": 11,
+      "scene": "seen120",
+      "target": "seen120+252090",
+      "value": 0
+    },
+    "seen120+235240": {
+      "kind": "menu",
+      "offset": 235240,
+      "options": [
+        {
+          "offset": 235528,
+          "score": 0,
+          "target": "seen120+244662"
+        },
+        {
+          "offset": 244682,
+          "score": 0,
+          "target": "seen120+246422"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen120"
+    },
+    "seen120+236": {
+      "continuation": "seen120+1464",
+      "kind": "call",
+      "offset": 236,
+      "scene": "seen120",
+      "target": "event000+11044"
+    },
+    "seen120+244662": {
+      "kind": "set",
+      "offset": 244662,
+      "register": 20,
+      "scene": "seen120",
+      "target": "seen120+246422",
+      "value": 1
+    },
+    "seen120+246422": {
+      "kind": "gate",
+      "no": "seen120+246452",
+      "offset": 246422,
+      "predicate": {
+        "left": {
+          "register": 17
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen120",
+      "yes": "seen120+249828"
+    },
+    "seen120+246452": {
+      "kind": "gate",
+      "no": "seen120+248476",
+      "offset": 246452,
+      "predicate": {
+        "left": {
+          "register": 20
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen120",
+      "yes": "seen120+248496"
+    },
+    "seen120+248476": {
+      "kind": "set",
+      "offset": 248476,
+      "register": 21,
+      "scene": "seen120",
+      "target": "seen120+194722",
+      "value": 1
+    },
+    "seen120+248496": {
+      "kind": "gate",
+      "no": "seen120+194722",
+      "offset": 248496,
+      "predicate": {
+        "left": {
+          "register": 20
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen120",
+      "yes": "seen120+194722"
+    },
+    "seen120+249828": {
+      "kind": "gate",
+      "no": "seen120+252090",
+      "offset": 249828,
+      "predicate": {
+        "left": {
+          "register": 17
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen120",
+      "yes": "seen120+252090"
+    },
+    "seen120+252090": {
+      "kind": "menu",
+      "offset": 252090,
+      "options": [
+        {
+          "offset": 252300,
+          "score": 0,
+          "target": "seen120+259774"
+        },
+        {
+          "offset": 254170,
+          "score": 0,
+          "target": "seen120+259720"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen120"
+    },
+    "seen120+259720": {
+      "kind": "set",
+      "offset": 259720,
+      "register": 19,
+      "scene": "seen120",
+      "target": "seen120+259774",
+      "value": 1
+    },
+    "seen120+259774": {
+      "kind": "gate",
+      "no": "seen120+259806",
+      "offset": 259774,
+      "predicate": {
+        "left": {
+          "register": 6002
+        },
+        "op": "<=",
+        "right": 2
+      },
+      "scene": "seen120",
+      "yes": "seen130+240"
+    },
+    "seen120+259806": {
+      "kind": "add",
+      "offset": 259806,
+      "register": 6002,
+      "scene": "seen120",
+      "target": "seen120+259818",
+      "value": -3
+    },
+    "seen120+259818": {
+      "continuation": "seen130+240",
+      "kind": "call",
+      "offset": 259818,
+      "scene": "seen120",
+      "target": "seen500+42"
+    },
+    "seen120+259856": {
+      "kind": "stop",
+      "offset": 259856,
+      "scene": "seen120"
+    },
+    "seen120+26812": {
+      "kind": "gate",
+      "no": "seen120+29768",
+      "offset": 26812,
+      "predicate": {
+        "left": {
+          "register": 8
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen120",
+      "yes": "seen120+67348"
+    },
+    "seen120+29768": {
+      "kind": "gate",
+      "no": "seen120+67348",
+      "offset": 29768,
+      "predicate": {
+        "left": {
+          "register": 11
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen120",
+      "yes": "seen120+29808"
+    },
+    "seen120+29808": {
+      "kind": "menu",
+      "offset": 29808,
+      "options": [
+        {
+          "offset": 30060,
+          "score": 0,
+          "target": "seen120+67348"
+        },
+        {
+          "offset": 38018,
+          "score": 0,
+          "target": "seen120+49718"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen120"
+    },
+    "seen120+4192": {
+      "kind": "gate",
+      "no": "seen120+18118",
+      "offset": 4192,
+      "predicate": {
+        "left": {
+          "register": 12
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen120",
+      "yes": "seen120+18118"
+    },
+    "seen120+49718": {
+      "kind": "menu",
+      "offset": 49718,
+      "options": [
+        {
+          "offset": 49962,
+          "score": 0,
+          "target": "seen120+67338"
+        },
+        {
+          "offset": 54150,
+          "score": 0,
+          "target": "seen120+67338"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen120"
+    },
+    "seen120+67338": {
+      "kind": "set",
+      "offset": 67338,
+      "register": 13,
+      "scene": "seen120",
+      "target": "seen120+67348",
+      "value": 1
+    },
+    "seen120+67348": {
+      "kind": "gate",
+      "no": "seen120+69372",
+      "offset": 67348,
+      "predicate": {
+        "left": {
+          "register": 8
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen120",
+      "yes": "seen120+69402"
+    },
+    "seen120+69372": {
+      "kind": "gate",
+      "no": "seen120+69402",
+      "offset": 69372,
+      "predicate": {
+        "left": {
+          "register": 13
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen120",
+      "yes": "seen120+78116"
+    },
+    "seen120+69402": {
+      "kind": "gate",
+      "no": "seen120+116064",
+      "offset": 69402,
+      "predicate": {
+        "left": {
+          "register": 13
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen120",
+      "yes": "seen120+78116"
+    },
+    "seen120+78116": {
+      "kind": "gate",
+      "no": "seen120+116064",
+      "offset": 78116,
+      "predicate": {
+        "left": {
+          "register": 11
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen120",
+      "yes": "seen120+78562"
+    },
+    "seen120+78562": {
+      "kind": "gate",
+      "no": "seen120+81382",
+      "offset": 78562,
+      "predicate": {
+        "left": {
+          "register": 11
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen120",
+      "yes": "seen120+116064"
+    },
+    "seen120+81382": {
+      "kind": "menu",
+      "offset": 81382,
+      "options": [
+        {
+          "offset": 81692,
+          "score": 0,
+          "target": "seen120+91126"
+        },
+        {
+          "offset": 82846,
+          "score": 0,
+          "target": "seen120+91126"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen120"
+    },
+    "seen120+91126": {
+      "kind": "menu",
+      "offset": 91126,
+      "options": [
+        {
+          "offset": 91366,
+          "score": 0,
+          "target": "seen120+104858"
+        },
+        {
+          "offset": 92504,
+          "score": 0,
+          "target": "seen120+94618"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen120"
+    },
+    "seen120+94618": {
+      "kind": "set",
+      "offset": 94618,
+      "register": 11,
+      "scene": "seen120",
+      "target": "seen120+116064",
+      "value": 0
+    },
+    "seen130+102852": {
+      "kind": "set",
+      "offset": 102852,
+      "register": 24,
+      "scene": "seen130",
+      "target": "seen130+107242",
+      "value": 1
+    },
+    "seen130+107242": {
+      "kind": "gate",
+      "no": "seen130+107744",
+      "offset": 107242,
+      "predicate": {
+        "left": {
+          "register": 23
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen130",
+      "yes": "seen130+116008"
+    },
+    "seen130+107744": {
+      "kind": "menu",
+      "offset": 107744,
+      "options": [
+        {
+          "offset": 107974,
+          "score": 0,
+          "target": "seen130+111474"
+        },
+        {
+          "offset": 113964,
+          "score": 0,
+          "target": "seen130+122586"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen130"
+    },
+    "seen130+111474": {
+      "kind": "set",
+      "offset": 111474,
+      "register": 25,
+      "scene": "seen130",
+      "target": "seen130+122586",
+      "value": 1
+    },
+    "seen130+116008": {
+      "kind": "gate",
+      "no": "seen130+122586",
+      "offset": 116008,
+      "predicate": {
+        "left": {
+          "register": 23
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen130",
+      "yes": "seen130+122586"
+    },
+    "seen130+122586": {
+      "kind": "gate",
+      "no": "seen130+122616",
+      "offset": 122586,
+      "predicate": {
+        "left": {
+          "register": 13
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen130",
+      "yes": "seen130+138694"
+    },
+    "seen130+122616": {
+      "kind": "gate",
+      "no": "seen130+128806",
+      "offset": 122616,
+      "predicate": {
+        "left": {
+          "register": 11
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen130",
+      "yes": "seen130+128806"
+    },
+    "seen130+128806": {
+      "kind": "gate",
+      "no": "seen130+134856",
+      "offset": 128806,
+      "predicate": {
+        "left": {
+          "register": 11
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen130",
+      "yes": "seen130+134856"
+    },
+    "seen130+134856": {
+      "kind": "menu",
+      "offset": 134856,
+      "options": [
+        {
+          "offset": 135068,
+          "score": 0,
+          "target": "seen130+138694"
+        },
+        {
+          "offset": 136846,
+          "score": 0,
+          "target": "seen130+138694"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen130"
+    },
+    "seen130+138694": {
+      "kind": "gate",
+      "no": "seen130+139362",
+      "offset": 138694,
+      "predicate": {
+        "left": {
+          "register": 13
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen130",
+      "yes": "seen130+147994"
+    },
+    "seen130+139362": {
+      "kind": "gate",
+      "no": "seen130+139560",
+      "offset": 139362,
+      "predicate": {
+        "left": {
+          "register": 24
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen130",
+      "yes": "seen130+139560"
+    },
+    "seen130+139560": {
+      "kind": "gate",
+      "no": "seen130+142024",
+      "offset": 139560,
+      "predicate": {
+        "left": {
+          "register": 24
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen130",
+      "yes": "seen130+142024"
+    },
+    "seen130+142024": {
+      "kind": "gate",
+      "no": "seen130+142230",
+      "offset": 142024,
+      "predicate": {
+        "left": {
+          "register": 24
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen130",
+      "yes": "seen130+142230"
+    },
+    "seen130+142230": {
+      "kind": "gate",
+      "no": "seen130+147994",
+      "offset": 142230,
+      "predicate": {
+        "left": {
+          "register": 24
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen130",
+      "yes": "seen130+147994"
+    },
+    "seen130+147994": {
+      "kind": "menu",
+      "offset": 147994,
+      "options": [
+        {
+          "offset": 148346,
+          "score": 0,
+          "target": "seen130+197058"
+        },
+        {
+          "offset": 150338,
+          "score": 0,
+          "target": "seen130+151446"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen130"
+    },
+    "seen130+151446": {
+      "kind": "gate",
+      "no": "seen130+158864",
+      "offset": 151446,
+      "predicate": {
+        "left": {
+          "register": 15
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen130",
+      "yes": "seen130+197058"
+    },
+    "seen130+158864": {
+      "kind": "menu",
+      "offset": 158864,
+      "options": [
+        {
+          "offset": 159172,
+          "score": 1,
+          "target": "seen130+166938"
+        },
+        {
+          "offset": 166972,
+          "score": 2,
+          "target": "seen130+189102"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen130"
+    },
+    "seen130+166938": {
+      "kind": "add",
+      "offset": 166938,
+      "register": 6002,
+      "scene": "seen130",
+      "target": "seen130+166950",
+      "value": 1
+    },
+    "seen130+166950": {
+      "kind": "add",
+      "offset": 166950,
+      "register": 6005,
+      "scene": "seen130",
+      "target": "seen130+197058",
+      "value": 1
+    },
+    "seen130+189102": {
+      "kind": "add",
+      "offset": 189102,
+      "register": 6002,
+      "scene": "seen130",
+      "target": "seen130+189114",
+      "value": 2
+    },
+    "seen130+189114": {
+      "kind": "add",
+      "offset": 189114,
+      "register": 6005,
+      "scene": "seen130",
+      "target": "seen130+189126",
+      "value": 2
+    },
+    "seen130+189126": {
+      "kind": "set",
+      "offset": 189126,
+      "register": 27,
+      "scene": "seen130",
+      "target": "seen130+197058",
+      "value": 1
+    },
+    "seen130+197058": {
+      "kind": "gate",
+      "no": "seen130+213916",
+      "offset": 197058,
+      "predicate": {
+        "left": {
+          "register": 11
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen130",
+      "yes": "seen130+213916"
+    },
+    "seen130+213916": {
+      "kind": "menu",
+      "offset": 213916,
+      "options": [
+        {
+          "offset": 214280,
+          "score": 0,
+          "target": "seen130+219994"
+        },
+        {
+          "offset": 220014,
+          "score": 0,
+          "target": "seen130+226048"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen130"
+    },
+    "seen130+219994": {
+      "kind": "set",
+      "offset": 219994,
+      "register": 29,
+      "scene": "seen130",
+      "target": "seen130+226048",
+      "value": 1
+    },
+    "seen130+226048": {
+      "kind": "gate",
+      "no": "seen130+226080",
+      "offset": 226048,
+      "predicate": {
+        "left": {
+          "register": 6002
+        },
+        "op": "<=",
+        "right": 2
+      },
+      "scene": "seen130",
+      "yes": "seen140+238"
+    },
+    "seen130+226080": {
+      "kind": "add",
+      "offset": 226080,
+      "register": 6002,
+      "scene": "seen130",
+      "target": "seen130+226092",
+      "value": -3
+    },
+    "seen130+226092": {
+      "continuation": "seen140+238",
+      "kind": "call",
+      "offset": 226092,
+      "scene": "seen130",
+      "target": "seen500+42"
+    },
+    "seen130+226130": {
+      "kind": "stop",
+      "offset": 226130,
+      "scene": "seen130"
+    },
+    "seen130+240": {
+      "continuation": "seen130+360",
+      "kind": "call",
+      "offset": 240,
+      "scene": "seen130",
+      "target": "event000+12362"
+    },
+    "seen130+28380": {
+      "kind": "set",
+      "offset": 28380,
+      "register": 22,
+      "scene": "seen130",
+      "target": "seen130+34612",
+      "value": 1
+    },
+    "seen130+34612": {
+      "kind": "gate",
+      "no": "seen130+34642",
+      "offset": 34612,
+      "predicate": {
+        "left": {
+          "register": 13
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen130",
+      "yes": "seen130+53128"
+    },
+    "seen130+34642": {
+      "kind": "menu",
+      "offset": 34642,
+      "options": [
+        {
+          "offset": 34998,
+          "score": 0,
+          "target": "seen130+42828"
+        },
+        {
+          "offset": 49328,
+          "score": 0,
+          "target": "seen130+51480"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen130"
+    },
+    "seen130+360": {
+      "kind": "gate",
+      "no": "seen130+3770",
+      "offset": 360,
+      "predicate": {
+        "left": {
+          "register": 19
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen130",
+      "yes": "seen130+3770"
+    },
+    "seen130+3770": {
+      "kind": "gate",
+      "no": "seen130+8942",
+      "offset": 3770,
+      "predicate": {
+        "left": {
+          "register": 19
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen130",
+      "yes": "seen130+8942"
+    },
+    "seen130+42828": {
+      "kind": "menu",
+      "offset": 42828,
+      "options": [
+        {
+          "offset": 43054,
+          "score": 0,
+          "target": "seen130+46688"
+        },
+        {
+          "offset": 46708,
+          "score": 0,
+          "target": "seen130+47746"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen130"
+    },
+    "seen130+46688": {
+      "kind": "set",
+      "offset": 46688,
+      "register": 23,
+      "scene": "seen130",
+      "target": "seen130+53128",
+      "value": 1
+    },
+    "seen130+47746": {
+      "kind": "menu",
+      "offset": 47746,
+      "options": [
+        {
+          "offset": 47990,
+          "score": 0,
+          "target": "seen130+46688"
+        },
+        {
+          "offset": 48000,
+          "score": 0,
+          "target": "seen130+53128"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen130"
+    },
+    "seen130+51480": {
+      "kind": "menu",
+      "offset": 51480,
+      "options": [
+        {
+          "offset": 51688,
+          "score": 0,
+          "target": "seen130+46688"
+        },
+        {
+          "offset": 51698,
+          "score": 0,
+          "target": "seen130+53128"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen130"
+    },
+    "seen130+53128": {
+      "kind": "gate",
+      "no": "seen130+53158",
+      "offset": 53128,
+      "predicate": {
+        "left": {
+          "register": 13
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen130",
+      "yes": "seen130+62010"
+    },
+    "seen130+53158": {
+      "kind": "menu",
+      "offset": 53158,
+      "options": [
+        {
+          "offset": 53494,
+          "score": 0,
+          "target": "seen130+57666"
+        },
+        {
+          "offset": 59920,
+          "score": 0,
+          "target": "seen130+62010"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen130"
+    },
+    "seen130+57666": {
+      "kind": "gate",
+      "no": "seen130+58656",
+      "offset": 57666,
+      "predicate": {
+        "left": {
+          "register": 11
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen130",
+      "yes": "seen130+58656"
+    },
+    "seen130+58656": {
+      "kind": "gate",
+      "no": "seen130+62010",
+      "offset": 58656,
+      "predicate": {
+        "left": {
+          "register": 11
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen130",
+      "yes": "seen130+62010"
+    },
+    "seen130+62010": {
+      "kind": "gate",
+      "no": "seen130+62040",
+      "offset": 62010,
+      "predicate": {
+        "left": {
+          "register": 13
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen130",
+      "yes": "seen130+79796"
+    },
+    "seen130+62040": {
+      "kind": "gate",
+      "no": "seen130+77878",
+      "offset": 62040,
+      "predicate": {
+        "left": {
+          "register": 11
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen130",
+      "yes": "seen130+77878"
+    },
+    "seen130+77878": {
+      "kind": "gate",
+      "no": "seen130+79796",
+      "offset": 77878,
+      "predicate": {
+        "left": {
+          "register": 11
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen130",
+      "yes": "seen130+79796"
+    },
+    "seen130+79796": {
+      "kind": "gate",
+      "no": "seen130+94106",
+      "offset": 79796,
+      "predicate": {
+        "left": {
+          "register": 13
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen130",
+      "yes": "seen130+122586"
+    },
+    "seen130+8942": {
+      "kind": "menu",
+      "offset": 8942,
+      "options": [
+        {
+          "offset": 9186,
+          "score": 0,
+          "target": "seen130+34612"
+        },
+        {
+          "offset": 16686,
+          "score": 0,
+          "target": "seen130+28380"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen130"
+    },
+    "seen130+94106": {
+      "kind": "menu",
+      "offset": 94106,
+      "options": [
+        {
+          "offset": 94348,
+          "score": 0,
+          "target": "seen130+102852"
+        },
+        {
+          "offset": 102872,
+          "score": 0,
+          "target": "seen130+107242"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen130"
+    },
+    "seen140+104934": {
+      "kind": "gate",
+      "no": "seen140+105474",
+      "offset": 104934,
+      "predicate": {
+        "left": {
+          "register": 11
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen140",
+      "yes": "seen140+105474"
+    },
+    "seen140+105474": {
+      "kind": "gate",
+      "no": "seen140+111786",
+      "offset": 105474,
+      "predicate": {
+        "left": {
+          "register": 11
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen140",
+      "yes": "seen140+134176"
+    },
+    "seen140+111786": {
+      "kind": "menu",
+      "offset": 111786,
+      "options": [
+        {
+          "offset": 111986,
+          "score": 0,
+          "target": "seen140+134176"
+        },
+        {
+          "offset": 116418,
+          "score": 0,
+          "target": "seen140+134176"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen140"
+    },
+    "seen140+134176": {
+      "kind": "menu",
+      "offset": 134176,
+      "options": [
+        {
+          "offset": 134414,
+          "score": 0,
+          "target": "seen140+139206"
+        },
+        {
+          "offset": 151980,
+          "score": 0,
+          "target": "seen140+160738"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen140"
+    },
+    "seen140+139206": {
+      "kind": "menu",
+      "offset": 139206,
+      "options": [
+        {
+          "offset": 139442,
+          "score": 0,
+          "target": "seen140+160738"
+        },
+        {
+          "offset": 140294,
+          "score": 0,
+          "target": "seen140+142146"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen140"
+    },
+    "seen140+142146": {
+      "kind": "gate",
+      "no": "seen140+150056",
+      "offset": 142146,
+      "predicate": {
+        "left": {
+          "register": 25
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen140",
+      "yes": "seen140+150056"
+    },
+    "seen140+150056": {
+      "kind": "gate",
+      "no": "seen140+160738",
+      "offset": 150056,
+      "predicate": {
+        "left": {
+          "register": 25
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen140",
+      "yes": "seen140+160738"
+    },
+    "seen140+160738": {
+      "kind": "gate",
+      "no": "seen140+167600",
+      "offset": 160738,
+      "predicate": {
+        "left": {
+          "register": 14
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen140",
+      "yes": "seen140+167600"
+    },
+    "seen140+167600": {
+      "kind": "gate",
+      "no": "seen140+183112",
+      "offset": 167600,
+      "predicate": {
+        "left": {
+          "register": 11
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen140",
+      "yes": "seen140+171428"
+    },
+    "seen140+171428": {
+      "kind": "menu",
+      "offset": 171428,
+      "options": [
+        {
+          "offset": 171692,
+          "score": 0,
+          "target": "seen140+180262"
+        },
+        {
+          "offset": 176974,
+          "score": 0,
+          "target": "seen140+179510"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen140"
+    },
+    "seen140+179510": {
+      "kind": "set",
+      "offset": 179510,
+      "register": 11,
+      "scene": "seen140",
+      "target": "seen140+180262",
+      "value": 0
+    },
+    "seen140+180262": {
+      "kind": "gate",
+      "no": "seen140+181246",
+      "offset": 180262,
+      "predicate": {
+        "left": {
+          "register": 11
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen140",
+      "yes": "seen140+181246"
+    },
+    "seen140+181246": {
+      "kind": "gate",
+      "no": "seen140+183112",
+      "offset": 181246,
+      "predicate": {
+        "left": {
+          "register": 11
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen140",
+      "yes": "seen140+183112"
+    },
+    "seen140+183112": {
+      "kind": "menu",
+      "offset": 183112,
+      "options": [
+        {
+          "offset": 183328,
+          "score": 0,
+          "target": "seen140+184704"
+        },
+        {
+          "offset": 184724,
+          "score": 0,
+          "target": "seen140+186770"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen140"
+    },
+    "seen140+184704": {
+      "kind": "set",
+      "offset": 184704,
+      "register": 31,
+      "scene": "seen140",
+      "target": "seen140+186770",
+      "value": 1
+    },
+    "seen140+186770": {
+      "kind": "gate",
+      "no": "seen140+186818",
+      "offset": 186770,
+      "predicate": {
+        "left": {
+          "register": 31
+        },
+        "op": "==",
+        "right": 0
+      },
+      "scene": "seen140",
+      "yes": "seen140+186818"
+    },
+    "seen140+186818": {
+      "kind": "gate",
+      "no": "seen140+186866",
+      "offset": 186818,
+      "predicate": {
+        "left": {
+          "register": 31
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen140",
+      "yes": "seen140+186866"
+    },
+    "seen140+186866": {
+      "kind": "gate",
+      "no": "seen140+186898",
+      "offset": 186866,
+      "predicate": {
+        "left": {
+          "register": 6002
+        },
+        "op": "<=",
+        "right": 2
+      },
+      "scene": "seen140",
+      "yes": "seen140+187214"
+    },
+    "seen140+186898": {
+      "kind": "add",
+      "offset": 186898,
+      "register": 6002,
+      "scene": "seen140",
+      "target": "seen140+186910",
+      "value": -3
+    },
+    "seen140+186910": {
+      "continuation": "seen140+187214",
+      "kind": "call",
+      "offset": 186910,
+      "scene": "seen140",
+      "target": "seen500+42"
+    },
+    "seen140+187214": {
+      "kind": "gate",
+      "no": "seen140+187274",
+      "offset": 187214,
+      "predicate": {
+        "left": {
+          "register": 31
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen140",
+      "yes": "seen140+187274"
+    },
+    "seen140+187274": {
+      "kind": "gate",
+      "no": "seen140+192748",
+      "offset": 187274,
+      "predicate": {
+        "left": {
+          "register": 31
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen140",
+      "yes": "seen140+192748"
+    },
+    "seen140+192748": {
+      "kind": "gate",
+      "no": "seen140+206818",
+      "offset": 192748,
+      "predicate": {
+        "left": {
+          "register": 31
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen140",
+      "yes": "seen140+206818"
+    },
+    "seen140+206818": {
+      "kind": "menu",
+      "offset": 206818,
+      "options": [
+        {
+          "offset": 207108,
+          "score": 1,
+          "target": "seen140+210846"
+        },
+        {
+          "offset": 210880,
+          "score": 0,
+          "target": "seen140+220496"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen140"
+    },
+    "seen140+210846": {
+      "kind": "add",
+      "offset": 210846,
+      "register": 6002,
+      "scene": "seen140",
+      "target": "seen140+210858",
+      "value": 1
+    },
+    "seen140+210858": {
+      "kind": "add",
+      "offset": 210858,
+      "register": 6005,
+      "scene": "seen140",
+      "target": "seen140+220496",
+      "value": 1
+    },
+    "seen140+220496": {
+      "kind": "menu",
+      "offset": 220496,
+      "options": [
+        {
+          "offset": 220738,
+          "score": 0,
+          "target": "seen140+221824"
+        },
+        {
+          "offset": 243138,
+          "score": 0,
+          "target": "seen140+244424"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen140"
+    },
+    "seen140+221824": {
+      "kind": "menu",
+      "offset": 221824,
+      "options": [
+        {
+          "offset": 222078,
+          "score": 1,
+          "target": "seen140+225708"
+        },
+        {
+          "offset": 225742,
+          "score": 0,
+          "target": "seen140+226414"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen140"
+    },
+    "seen140+225708": {
+      "kind": "add",
+      "offset": 225708,
+      "register": 6002,
+      "scene": "seen140",
+      "target": "seen140+225720",
+      "value": 1
+    },
+    "seen140+225720": {
+      "kind": "add",
+      "offset": 225720,
+      "register": 6005,
+      "scene": "seen140",
+      "target": "seen140+261002",
+      "value": 1
+    },
+    "seen140+226414": {
+      "kind": "gate",
+      "no": "seen140+241882",
+      "offset": 226414,
+      "predicate": {
+        "left": {
+          "register": 30
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen140",
+      "yes": "seen140+241892"
+    },
+    "seen140+23484": {
+      "kind": "menu",
+      "offset": 23484,
+      "options": [
+        {
+          "offset": 23730,
+          "score": 0,
+          "target": "seen140+47686"
+        },
+        {
+          "offset": 26394,
+          "score": 0,
+          "target": "seen140+47686"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen140"
+    },
+    "seen140+238": {
+      "continuation": "seen140+23484",
+      "kind": "call",
+      "offset": 238,
+      "scene": "seen140",
+      "target": "event000+13552"
+    },
+    "seen140+241882": {
+      "kind": "set",
+      "offset": 241882,
+      "register": 32,
+      "scene": "seen140",
+      "target": "seen140+241892",
+      "value": 1
+    },
+    "seen140+241892": {
+      "kind": "gate",
+      "no": "seen140+261002",
+      "offset": 241892,
+      "predicate": {
+        "left": {
+          "register": 30
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen140",
+      "yes": "seen140+261002"
+    },
+    "seen140+244424": {
+      "kind": "gate",
+      "no": "seen140+261002",
+      "offset": 244424,
+      "predicate": {
+        "left": {
+          "register": 30
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen140",
+      "yes": "seen140+261002"
+    },
+    "seen140+261002": {
+      "kind": "gate",
+      "no": "seen140+302760",
+      "offset": 261002,
+      "predicate": {
+        "left": {
+          "register": 11
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen140",
+      "yes": "seen140+277410"
+    },
+    "seen140+277410": {
+      "kind": "menu",
+      "offset": 277410,
+      "options": [
+        {
+          "offset": 277698,
+          "score": 0,
+          "target": "seen140+302760"
+        },
+        {
+          "offset": 288530,
+          "score": 0,
+          "target": "seen140+302760"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen140"
+    },
+    "seen140+302760": {
+      "kind": "set",
+      "offset": 302760,
+      "register": 6006,
+      "scene": "seen140",
+      "target": "seen140+302770",
+      "value": 0
+    },
+    "seen140+302770": {
+      "kind": "gate",
+      "no": "seen140+302798",
+      "offset": 302770,
+      "predicate": {
+        "left": {
+          "register": 7
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen140",
+      "yes": "seen140+302810"
+    },
+    "seen140+302798": {
+      "kind": "add",
+      "offset": 302798,
+      "register": 6006,
+      "scene": "seen140",
+      "target": "seen140+302810",
+      "value": 1
+    },
+    "seen140+302810": {
+      "kind": "gate",
+      "no": "seen140+302840",
+      "offset": 302810,
+      "predicate": {
+        "left": {
+          "register": 12
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen140",
+      "yes": "seen140+302852"
+    },
+    "seen140+302840": {
+      "kind": "add",
+      "offset": 302840,
+      "register": 6006,
+      "scene": "seen140",
+      "target": "seen140+302852",
+      "value": 1
+    },
+    "seen140+302852": {
+      "kind": "gate",
+      "no": "seen140+302882",
+      "offset": 302852,
+      "predicate": {
+        "left": {
+          "register": 19
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen140",
+      "yes": "seen140+302894"
+    },
+    "seen140+302882": {
+      "kind": "add",
+      "offset": 302882,
+      "register": 6006,
+      "scene": "seen140",
+      "target": "seen140+302894",
+      "value": 1
+    },
+    "seen140+302894": {
+      "kind": "gate",
+      "no": "seen140+302924",
+      "offset": 302894,
+      "predicate": {
+        "left": {
+          "register": 29
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen140",
+      "yes": "seen140+302924"
+    },
+    "seen140+302924": {
+      "kind": "gate",
+      "no": "seen140+302954",
+      "offset": 302924,
+      "predicate": {
+        "left": {
+          "register": 31
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen140",
+      "yes": "seen140+302966"
+    },
+    "seen140+302954": {
+      "kind": "add",
+      "offset": 302954,
+      "register": 6006,
+      "scene": "seen140",
+      "target": "seen140+302966",
+      "value": 1
+    },
+    "seen140+302966": {
+      "kind": "gate",
+      "no": "seen140+308516",
+      "offset": 302966,
+      "predicate": {
+        "left": {
+          "register": 6006
+        },
+        "op": "<=",
+        "right": 0
+      },
+      "scene": "seen140",
+      "yes": "seen140+308516"
+    },
+    "seen140+308516": {
+      "kind": "gate",
+      "no": "seen140+314210",
+      "offset": 308516,
+      "predicate": {
+        "left": {
+          "register": 6006
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen140",
+      "yes": "seen140+314210"
+    },
+    "seen140+314210": {
+      "kind": "gate",
+      "no": "seen140+324570",
+      "offset": 314210,
+      "predicate": {
+        "left": {
+          "register": 31
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen140",
+      "yes": "seen140+316142"
+    },
+    "seen140+316142": {
+      "kind": "gate",
+      "no": "seen140+324570",
+      "offset": 316142,
+      "predicate": {
+        "left": {
+          "register": 6006
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen140",
+      "yes": "seen140+318362"
+    },
+    "seen140+318362": {
+      "kind": "gate",
+      "no": "seen140+324570",
+      "offset": 318362,
+      "predicate": {
+        "left": {
+          "register": 31
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen140",
+      "yes": "seen140+324570"
+    },
+    "seen140+324570": {
+      "kind": "menu",
+      "offset": 324570,
+      "options": [
+        {
+          "offset": 324862,
+          "score": 0,
+          "target": "seen140+339698"
+        },
+        {
+          "offset": 339718,
+          "score": 0,
+          "target": "seen140+342082"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen140"
+    },
+    "seen140+339698": {
+      "kind": "set",
+      "offset": 339698,
+      "register": 33,
+      "scene": "seen140",
+      "target": "seen140+342082",
+      "value": 1
+    },
+    "seen140+342082": {
+      "kind": "gate",
+      "no": "seen140+342142",
+      "offset": 342082,
+      "predicate": {
+        "left": {
+          "register": 33
+        },
+        "op": "==",
+        "right": 0
+      },
+      "scene": "seen140",
+      "yes": "seen140+342142"
+    },
+    "seen140+342142": {
+      "kind": "gate",
+      "no": "seen140+342202",
+      "offset": 342142,
+      "predicate": {
+        "left": {
+          "register": 33
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen140",
+      "yes": "seen140+342202"
+    },
+    "seen140+342202": {
+      "kind": "gate",
+      "no": "seen140+342234",
+      "offset": 342202,
+      "predicate": {
+        "left": {
+          "register": 6002
+        },
+        "op": "<=",
+        "right": 2
+      },
+      "scene": "seen140",
+      "yes": "seen160+1482"
+    },
+    "seen140+342234": {
+      "kind": "add",
+      "offset": 342234,
+      "register": 6002,
+      "scene": "seen140",
+      "target": "seen140+342246",
+      "value": -3
+    },
+    "seen140+342246": {
+      "continuation": "seen160+1482",
+      "kind": "call",
+      "offset": 342246,
+      "scene": "seen140",
+      "target": "seen500+42"
+    },
+    "seen140+342284": {
+      "kind": "stop",
+      "offset": 342284,
+      "scene": "seen140"
+    },
+    "seen140+47686": {
+      "kind": "menu",
+      "offset": 47686,
+      "options": [
+        {
+          "offset": 47946,
+          "score": 2,
+          "target": "seen140+52970"
+        },
+        {
+          "offset": 53004,
+          "score": 0,
+          "target": "seen140+64288"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen140"
+    },
+    "seen140+52970": {
+      "kind": "add",
+      "offset": 52970,
+      "register": 6002,
+      "scene": "seen140",
+      "target": "seen140+52982",
+      "value": 2
+    },
+    "seen140+52982": {
+      "kind": "add",
+      "offset": 52982,
+      "register": 6005,
+      "scene": "seen140",
+      "target": "seen140+64288",
+      "value": 2
+    },
+    "seen140+64288": {
+      "kind": "gate",
+      "no": "seen140+64318",
+      "offset": 64288,
+      "predicate": {
+        "left": {
+          "register": 13
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen140",
+      "yes": "seen140+71474"
+    },
+    "seen140+64318": {
+      "kind": "gate",
+      "no": "seen140+67334",
+      "offset": 64318,
+      "predicate": {
+        "left": {
+          "register": 11
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen140",
+      "yes": "seen140+67334"
+    },
+    "seen140+67334": {
+      "kind": "gate",
+      "no": "seen140+71474",
+      "offset": 67334,
+      "predicate": {
+        "left": {
+          "register": 11
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen140",
+      "yes": "seen140+71474"
+    },
+    "seen140+71474": {
+      "kind": "gate",
+      "no": "seen140+79964",
+      "offset": 71474,
+      "predicate": {
+        "left": {
+          "register": 13
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen140",
+      "yes": "seen140+104934"
+    },
+    "seen140+79964": {
+      "kind": "gate",
+      "no": "seen140+81250",
+      "offset": 79964,
+      "predicate": {
+        "left": {
+          "register": 25
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen140",
+      "yes": "seen140+81250"
+    },
+    "seen140+81250": {
+      "kind": "gate",
+      "no": "seen140+81280",
+      "offset": 81250,
+      "predicate": {
+        "left": {
+          "register": 25
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen140",
+      "yes": "seen140+104934"
+    },
+    "seen140+81280": {
+      "kind": "menu",
+      "offset": 81280,
+      "options": [
+        {
+          "offset": 81536,
+          "score": 0,
+          "target": "seen140+97118"
+        },
+        {
+          "offset": 97138,
+          "score": 0,
+          "target": "seen140+104934"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen140"
+    },
+    "seen140+97118": {
+      "kind": "set",
+      "offset": 97118,
+      "register": 30,
+      "scene": "seen140",
+      "target": "seen140+104934",
+      "value": 1
+    },
+    "seen160+10176": {
+      "kind": "menu",
+      "offset": 10176,
+      "options": [
+        {
+          "offset": 10374,
+          "score": 0,
+          "target": "seen160+24004"
+        },
+        {
+          "offset": 12870,
+          "score": 0,
+          "target": "seen160+24004"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen160"
+    },
+    "seen160+107954": {
+      "kind": "add",
+      "offset": 107954,
+      "register": 6002,
+      "scene": "seen160",
+      "target": "seen160+107966",
+      "value": 1
+    },
+    "seen160+107966": {
+      "kind": "add",
+      "offset": 107966,
+      "register": 6005,
+      "scene": "seen160",
+      "target": "seen160+116530",
+      "value": 1
+    },
+    "seen160+116530": {
+      "kind": "menu",
+      "offset": 116530,
+      "options": [
+        {
+          "offset": 116730,
+          "score": 0,
+          "target": "seen160+121896"
+        },
+        {
+          "offset": 121916,
+          "score": 0,
+          "target": "seen160+180666"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen160"
+    },
+    "seen160+121896": {
+      "kind": "set",
+      "offset": 121896,
+      "register": 35,
+      "scene": "seen160",
+      "target": "seen160+180666",
+      "value": 1
+    },
+    "seen160+126724": {
+      "kind": "set",
+      "offset": 126724,
+      "register": 36,
+      "scene": "seen160",
+      "target": "seen160+107954",
+      "value": 1
+    },
+    "seen160+129296": {
+      "kind": "gate",
+      "no": "seen160+129358",
+      "offset": 129296,
+      "predicate": {
+        "left": {
+          "register": 32
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen160",
+      "yes": "seen160+180666"
+    },
+    "seen160+129358": {
+      "kind": "gate",
+      "no": "seen160+133980",
+      "offset": 129358,
+      "predicate": {
+        "left": {
+          "register": 11
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen160",
+      "yes": "seen160+133980"
+    },
+    "seen160+133980": {
+      "kind": "gate",
+      "no": "seen160+134504",
+      "offset": 133980,
+      "predicate": {
+        "left": {
+          "register": 11
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen160",
+      "yes": "seen160+154572"
+    },
+    "seen160+134504": {
+      "kind": "menu",
+      "offset": 134504,
+      "options": [
+        {
+          "offset": 134706,
+          "score": 0,
+          "target": "seen160+180666"
+        },
+        {
+          "offset": 150438,
+          "score": 0,
+          "target": "seen160+154572"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen160"
+    },
+    "seen160+1482": {
+      "kind": "gate",
+      "no": "seen160+8834",
+      "offset": 1482,
+      "predicate": {
+        "left": {
+          "register": 33
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen160",
+      "yes": "seen160+8834"
+    },
+    "seen160+154572": {
+      "kind": "gate",
+      "no": "seen160+165324",
+      "offset": 154572,
+      "predicate": {
+        "left": {
+          "register": 24006
+        },
+        "op": "==",
+        "right": 0
+      },
+      "scene": "seen160",
+      "yes": "seen160+165324"
+    },
+    "seen160+165324": {
+      "kind": "menu",
+      "offset": 165324,
+      "options": [
+        {
+          "offset": 165504,
+          "score": 0,
+          "target": "seen160+177354"
+        },
+        {
+          "offset": 169714,
+          "score": 0,
+          "target": "seen160+177354"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen160"
+    },
+    "seen160+177354": {
+      "kind": "set",
+      "offset": 177354,
+      "register": 38,
+      "scene": "seen160",
+      "target": "seen160+177364",
+      "value": 1
+    },
+    "seen160+177364": {
+      "kind": "gate",
+      "no": "seen160+177394",
+      "offset": 177364,
+      "predicate": {
+        "left": {
+          "register": 11
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen160",
+      "yes": "seen160+177404"
+    },
+    "seen160+177394": {
+      "kind": "set",
+      "offset": 177394,
+      "register": 38,
+      "scene": "seen160",
+      "target": "seen160+177404",
+      "value": 0
+    },
+    "seen160+177404": {
+      "kind": "gate",
+      "no": "seen160+177434",
+      "offset": 177404,
+      "predicate": {
+        "left": {
+          "register": 27
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen160",
+      "yes": "seen160+177476"
+    },
+    "seen160+177434": {
+      "kind": "gate",
+      "no": "seen160+177466",
+      "offset": 177434,
+      "predicate": {
+        "left": {
+          "register": 6005
+        },
+        "op": "<=",
+        "right": 14
+      },
+      "scene": "seen160",
+      "yes": "seen160+177476"
+    },
+    "seen160+177466": {
+      "kind": "set",
+      "offset": 177466,
+      "register": 38,
+      "scene": "seen160",
+      "target": "seen160+177476",
+      "value": 0
+    },
+    "seen160+177476": {
+      "kind": "gate",
+      "no": "seen166+37308",
+      "offset": 177476,
+      "predicate": {
+        "left": {
+          "register": 38
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen160",
+      "yes": "seen160+180666"
+    },
+    "seen160+180666": {
+      "kind": "gate",
+      "no": "seen160+181842",
+      "offset": 180666,
+      "predicate": {
+        "left": {
+          "register": 11
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen160",
+      "yes": "seen160+181842"
+    },
+    "seen160+181842": {
+      "kind": "gate",
+      "no": "seen160+192752",
+      "offset": 181842,
+      "predicate": {
+        "left": {
+          "register": 11
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen160",
+      "yes": "seen160+200368"
+    },
+    "seen160+192752": {
+      "kind": "menu",
+      "offset": 192752,
+      "options": [
+        {
+          "offset": 193040,
+          "score": 0,
+          "target": "seen160+200368"
+        },
+        {
+          "offset": 198352,
+          "score": 0,
+          "target": "seen160+200368"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen160"
+    },
+    "seen160+200368": {
+      "kind": "gate",
+      "no": "seen160+200400",
+      "offset": 200368,
+      "predicate": {
+        "left": {
+          "register": 6002
+        },
+        "op": "<=",
+        "right": 2
+      },
+      "scene": "seen160",
+      "yes": "seen160+210736"
+    },
+    "seen160+200400": {
+      "kind": "add",
+      "offset": 200400,
+      "register": 6002,
+      "scene": "seen160",
+      "target": "seen160+200412",
+      "value": -3
+    },
+    "seen160+200412": {
+      "continuation": "seen160+210736",
+      "kind": "call",
+      "offset": 200412,
+      "scene": "seen160",
+      "target": "seen500+42"
+    },
+    "seen160+210736": {
+      "kind": "menu",
+      "offset": 210736,
+      "options": [
+        {
+          "offset": 211018,
+          "score": 0,
+          "target": "seen160+213314"
+        },
+        {
+          "offset": 221562,
+          "score": 2,
+          "target": "seen160+226912"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen160"
+    },
+    "seen160+213314": {
+      "kind": "menu",
+      "offset": 213314,
+      "options": [
+        {
+          "offset": 213544,
+          "score": 2,
+          "target": "seen160+226912"
+        },
+        {
+          "offset": 217986,
+          "score": 0,
+          "target": "seen160+221542"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen160"
+    },
+    "seen160+221542": {
+      "kind": "set",
+      "offset": 221542,
+      "register": 40,
+      "scene": "seen160",
+      "target": "seen160+226912",
+      "value": 1
+    },
+    "seen160+226912": {
+      "kind": "gate",
+      "no": "seen160+228930",
+      "offset": 226912,
+      "predicate": {
+        "left": {
+          "register": 40
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen160",
+      "yes": "seen160+228930"
+    },
+    "seen160+228930": {
+      "kind": "gate",
+      "no": "seen160+240996",
+      "offset": 228930,
+      "predicate": {
+        "left": {
+          "register": 40
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen160",
+      "yes": "seen160+240996"
+    },
+    "seen160+24004": {
+      "kind": "gate",
+      "no": "seen160+24520",
+      "offset": 24004,
+      "predicate": {
+        "left": {
+          "register": 11
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen160",
+      "yes": "seen160+24520"
+    },
+    "seen160+240996": {
+      "kind": "gate",
+      "no": "seen160+241348",
+      "offset": 240996,
+      "predicate": {
+        "left": {
+          "register": 40
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen160",
+      "yes": "seen160+241348"
+    },
+    "seen160+241348": {
+      "kind": "gate",
+      "no": "seen160+274110",
+      "offset": 241348,
+      "predicate": {
+        "left": {
+          "register": 40
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen160",
+      "yes": "seen160+274176"
+    },
+    "seen160+24520": {
+      "kind": "gate",
+      "no": "seen160+41300",
+      "offset": 24520,
+      "predicate": {
+        "left": {
+          "register": 11
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen160",
+      "yes": "seen160+69098"
+    },
+    "seen160+274110": {
+      "kind": "set",
+      "offset": 274110,
+      "register": 41,
+      "scene": "seen160",
+      "target": "seen160+274120",
+      "value": 1
+    },
+    "seen160+274120": {
+      "kind": "add",
+      "offset": 274120,
+      "register": 6002,
+      "scene": "seen160",
+      "target": "seen160+274132",
+      "value": 2
+    },
+    "seen160+274132": {
+      "kind": "add",
+      "offset": 274132,
+      "register": 6005,
+      "scene": "seen160",
+      "target": "seen160+274176",
+      "value": 2
+    },
+    "seen160+274176": {
+      "kind": "gate",
+      "no": "seen160+299286",
+      "offset": 274176,
+      "predicate": {
+        "left": {
+          "register": 11
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen160",
+      "yes": "seen160+286570"
+    },
+    "seen160+286570": {
+      "kind": "menu",
+      "offset": 286570,
+      "options": [
+        {
+          "offset": 286808,
+          "score": 0,
+          "target": "seen160+299286"
+        },
+        {
+          "offset": 290746,
+          "score": 0,
+          "target": "seen160+299286"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen160"
+    },
+    "seen160+299286": {
+      "kind": "gate",
+      "no": "seen160+299318",
+      "offset": 299286,
+      "predicate": {
+        "left": {
+          "register": 6002
+        },
+        "op": "<=",
+        "right": 2
+      },
+      "scene": "seen160",
+      "yes": "seen180+16376"
+    },
+    "seen160+299318": {
+      "kind": "add",
+      "offset": 299318,
+      "register": 6002,
+      "scene": "seen160",
+      "target": "seen160+299330",
+      "value": -3
+    },
+    "seen160+299330": {
+      "continuation": "seen180+16376",
+      "kind": "call",
+      "offset": 299330,
+      "scene": "seen160",
+      "target": "seen500+42"
+    },
+    "seen160+299368": {
+      "kind": "stop",
+      "offset": 299368,
+      "scene": "seen160"
+    },
+    "seen160+41300": {
+      "kind": "menu",
+      "offset": 41300,
+      "options": [
+        {
+          "offset": 41562,
+          "score": 0,
+          "target": "seen160+69098"
+        },
+        {
+          "offset": 47806,
+          "score": 0,
+          "target": "seen160+69098"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen160"
+    },
+    "seen160+69098": {
+      "kind": "gate",
+      "no": "seen160+85256",
+      "offset": 69098,
+      "predicate": {
+        "left": {
+          "register": 32
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen160",
+      "yes": "seen160+129296"
+    },
+    "seen160+85256": {
+      "kind": "menu",
+      "offset": 85256,
+      "options": [
+        {
+          "offset": 85540,
+          "score": 1,
+          "target": "seen160+85540"
+        },
+        {
+          "offset": 126724,
+          "score": 1,
+          "target": "seen160+126724"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen160"
+    },
+    "seen160+85540": {
+      "kind": "set",
+      "offset": 85540,
+      "register": 34,
+      "scene": "seen160",
+      "target": "seen160+107954",
+      "value": 1
+    },
+    "seen160+8834": {
+      "kind": "gate",
+      "no": "seen160+10176",
+      "offset": 8834,
+      "predicate": {
+        "left": {
+          "register": 33
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen160",
+      "yes": "seen160+10176"
+    },
+    "seen166+129488": {
+      "kind": "gate",
+      "no": "seen166+129518",
+      "offset": 129488,
+      "predicate": {
+        "left": {
+          "register": 18
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen166",
+      "yes": "seen166+137840"
+    },
+    "seen166+129518": {
+      "kind": "menu",
+      "offset": 129518,
+      "options": [
+        {
+          "offset": 129686,
+          "score": 0,
+          "target": "seen166+137354"
+        },
+        {
+          "offset": 137374,
+          "score": 0,
+          "target": "seen166+137840"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen166"
+    },
+    "seen166+137354": {
+      "kind": "set",
+      "offset": 137354,
+      "register": 43,
+      "scene": "seen166",
+      "target": "seen166+137840",
+      "value": 1
+    },
+    "seen166+137840": {
+      "kind": "gate",
+      "no": "seen166+138154",
+      "offset": 137840,
+      "predicate": {
+        "left": {
+          "register": 18
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen166",
+      "yes": "seen166+138154"
+    },
+    "seen166+138154": {
+      "kind": "gate",
+      "no": "seen166+140638",
+      "offset": 138154,
+      "predicate": {
+        "left": {
+          "register": 43
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen166",
+      "yes": "seen166+140638"
+    },
+    "seen166+140638": {
+      "kind": "gate",
+      "no": "seen166+143514",
+      "offset": 140638,
+      "predicate": {
+        "left": {
+          "register": 43
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen166",
+      "yes": "seen166+143514"
+    },
+    "seen166+143514": {
+      "kind": "gate",
+      "no": "seen166+152180",
+      "offset": 143514,
+      "predicate": {
+        "left": {
+          "register": 43
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen166",
+      "yes": "seen166+152180"
+    },
+    "seen166+152180": {
+      "kind": "menu",
+      "offset": 152180,
+      "options": [
+        {
+          "offset": 152400,
+          "score": 0,
+          "target": "seen166+173214"
+        },
+        {
+          "offset": 155258,
+          "score": 0,
+          "target": "seen166+173214"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen166"
+    },
+    "seen166+173214": {
+      "kind": "menu",
+      "offset": 173214,
+      "options": [
+        {
+          "offset": 173444,
+          "score": 0,
+          "target": "seen166+228576"
+        },
+        {
+          "offset": 177532,
+          "score": 0,
+          "target": "seen166+180340"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen166"
+    },
+    "seen166+180340": {
+      "kind": "set",
+      "offset": 180340,
+      "register": 45,
+      "scene": "seen166",
+      "target": "seen166+228576",
+      "value": 1
+    },
+    "seen166+228576": {
+      "kind": "gate",
+      "no": "seen166+237624",
+      "offset": 228576,
+      "predicate": {
+        "left": {
+          "register": 45
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen166",
+      "yes": "seen166+261460"
+    },
+    "seen166+237624": {
+      "kind": "menu",
+      "offset": 237624,
+      "options": [
+        {
+          "offset": 237948,
+          "score": 0,
+          "target": "seen166+261460"
+        },
+        {
+          "offset": 242752,
+          "score": 0,
+          "target": "seen166+261460"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen166"
+    },
+    "seen166+261460": {
+      "kind": "gate",
+      "no": "seen166+261490",
+      "offset": 261460,
+      "predicate": {
+        "left": {
+          "register": 45
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen166",
+      "yes": "seen166+264222"
+    },
+    "seen166+261490": {
+      "kind": "menu",
+      "offset": 261490,
+      "options": [
+        {
+          "offset": 261678,
+          "score": 0,
+          "target": "seen166+264222"
+        },
+        {
+          "offset": 262940,
+          "score": 0,
+          "target": "seen166+264222"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen166"
+    },
+    "seen166+264222": {
+      "kind": "gate",
+      "no": "seen166+264716",
+      "offset": 264222,
+      "predicate": {
+        "left": {
+          "register": 45
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen166",
+      "yes": "seen166+264716"
+    },
+    "seen166+264716": {
+      "kind": "gate",
+      "no": "seen166+275030",
+      "offset": 264716,
+      "predicate": {
+        "left": {
+          "register": 24006
+        },
+        "op": "==",
+        "right": 0
+      },
+      "scene": "seen166",
+      "yes": "seen166+275030"
+    },
+    "seen166+275030": {
+      "kind": "gate",
+      "no": "seen166+279602",
+      "offset": 275030,
+      "predicate": {
+        "left": {
+          "register": 45
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen166",
+      "yes": "seen166+279602"
+    },
+    "seen166+279602": {
+      "kind": "gate",
+      "no": "seen166+288762",
+      "offset": 279602,
+      "predicate": {
+        "left": {
+          "register": 45
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen166",
+      "yes": "seen166+288762"
+    },
+    "seen166+288762": {
+      "kind": "gate",
+      "no": "seen166+295872",
+      "offset": 288762,
+      "predicate": {
+        "left": {
+          "register": 45
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen166",
+      "yes": "seen166+295872"
+    },
+    "seen166+295872": {
+      "kind": "gate",
+      "no": "seen166+296728",
+      "offset": 295872,
+      "predicate": {
+        "left": {
+          "register": 45
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen166",
+      "yes": "seen166+296728"
+    },
+    "seen166+296728": {
+      "kind": "gate",
+      "no": "seen166+296860",
+      "offset": 296728,
+      "predicate": {
+        "left": {
+          "register": 45
+        },
+        "op": "==",
+        "right": 0
+      },
+      "scene": "seen166",
+      "yes": "seen166+296860"
+    },
+    "seen166+296860": {
+      "kind": "gate",
+      "no": "seen166+299056",
+      "offset": 296860,
+      "predicate": {
+        "left": {
+          "register": 45
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen166",
+      "yes": "seen166+299056"
+    },
+    "seen166+299056": {
+      "kind": "gate",
+      "no": "seen166+300262",
+      "offset": 299056,
+      "predicate": {
+        "left": {
+          "register": 45
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen166",
+      "yes": "seen166+300262"
+    },
+    "seen166+300262": {
+      "kind": "gate",
+      "no": "seen166+323120",
+      "offset": 300262,
+      "predicate": {
+        "left": {
+          "register": 45
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen166",
+      "yes": "seen166+323120"
+    },
+    "seen166+323120": {
+      "kind": "gate",
+      "no": "seen166+328312",
+      "offset": 323120,
+      "predicate": {
+        "left": {
+          "register": 45
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen166",
+      "yes": "seen166+328312"
+    },
+    "seen166+328312": {
+      "kind": "gate",
+      "no": "seen166+332648",
+      "offset": 328312,
+      "predicate": {
+        "left": {
+          "register": 45
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen166",
+      "yes": "seen166+332648"
+    },
+    "seen166+332648": {
+      "kind": "gate",
+      "no": "seen166+342064",
+      "offset": 332648,
+      "predicate": {
+        "left": {
+          "register": 45
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen166",
+      "yes": "seen166+342064"
+    },
+    "seen166+342064": {
+      "kind": "gate",
+      "no": "seen166+351618",
+      "offset": 342064,
+      "predicate": {
+        "left": {
+          "register": 45
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen166",
+      "yes": "seen166+351618"
+    },
+    "seen166+351618": {
+      "kind": "gate",
+      "no": "seen166+362990",
+      "offset": 351618,
+      "predicate": {
+        "left": {
+          "register": 45
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen166",
+      "yes": "seen166+362990"
+    },
+    "seen166+362990": {
+      "kind": "gate",
+      "no": "seen166+368310",
+      "offset": 362990,
+      "predicate": {
+        "left": {
+          "register": 45
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen166",
+      "yes": "seen166+368310"
+    },
+    "seen166+368310": {
+      "kind": "gate",
+      "no": "seen236+10148",
+      "offset": 368310,
+      "predicate": {
+        "left": {
+          "register": 45
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen166",
+      "yes": "seen236+10148"
+    },
+    "seen166+370398": {
+      "kind": "stop",
+      "offset": 370398,
+      "scene": "seen166"
+    },
+    "seen166+37308": {
+      "kind": "menu",
+      "offset": 37308,
+      "options": [
+        {
+          "offset": 37566,
+          "score": 0,
+          "target": "seen180+16376"
+        },
+        {
+          "offset": 39618,
+          "score": 0,
+          "target": "seen166+86952"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen166"
+    },
+    "seen166+86952": {
+      "kind": "gate",
+      "no": "seen166+86984",
+      "offset": 86952,
+      "predicate": {
+        "left": {
+          "register": 12001
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen166",
+      "yes": "seen166+94086"
+    },
+    "seen166+86984": {
+      "kind": "menu",
+      "offset": 86984,
+      "options": [
+        {
+          "offset": 87210,
+          "score": 0,
+          "target": "seen166+94086"
+        },
+        {
+          "offset": 88436,
+          "score": 0,
+          "target": "seen166+94086"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen166"
+    },
+    "seen166+94086": {
+      "kind": "menu",
+      "offset": 94086,
+      "options": [
+        {
+          "offset": 94356,
+          "score": 0,
+          "target": "seen166+129488"
+        },
+        {
+          "offset": 95604,
+          "score": 0,
+          "target": "seen166+129488"
+        },
+        {
+          "offset": 96878,
+          "score": 0,
+          "target": "seen166+129488"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen166"
+    },
+    "seen180+110472": {
+      "kind": "gate",
+      "no": "seen180+110516",
+      "offset": 110472,
+      "predicate": {
+        "left": {
+          "register": 11
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen180",
+      "yes": "seen180+110516"
+    },
+    "seen180+110516": {
+      "kind": "gate",
+      "no": "seen180+110578",
+      "offset": 110516,
+      "predicate": {
+        "left": {
+          "register": 11
+        },
+        "op": "==",
+        "right": 0
+      },
+      "scene": "seen180",
+      "yes": "seen180+110578"
+    },
+    "seen180+110578": {
+      "kind": "gate",
+      "no": "seen180+110640",
+      "offset": 110578,
+      "predicate": {
+        "left": {
+          "register": 11
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen180",
+      "yes": "seen180+110640"
+    },
+    "seen180+110640": {
+      "kind": "gate",
+      "no": "seen180+111688",
+      "offset": 110640,
+      "predicate": {
+        "left": {
+          "register": 11
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen180",
+      "yes": "seen180+111688"
+    },
+    "seen180+111688": {
+      "kind": "gate",
+      "no": "seen180+126268",
+      "offset": 111688,
+      "predicate": {
+        "left": {
+          "register": 11
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen180",
+      "yes": "seen180+135008"
+    },
+    "seen180+126268": {
+      "kind": "menu",
+      "offset": 126268,
+      "options": [
+        {
+          "offset": 126526,
+          "score": 0,
+          "target": "seen180+135008"
+        },
+        {
+          "offset": 131568,
+          "score": 0,
+          "target": "seen180+134492"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen180"
+    },
+    "seen180+134492": {
+      "kind": "set",
+      "offset": 134492,
+      "register": 42,
+      "scene": "seen180",
+      "target": "seen180+135008",
+      "value": 1
+    },
+    "seen180+135008": {
+      "kind": "gate",
+      "no": "seen180+135040",
+      "offset": 135008,
+      "predicate": {
+        "left": {
+          "register": 6002
+        },
+        "op": "<=",
+        "right": 2
+      },
+      "scene": "seen180",
+      "yes": "seen180+135074"
+    },
+    "seen180+135040": {
+      "kind": "add",
+      "offset": 135040,
+      "register": 6002,
+      "scene": "seen180",
+      "target": "seen180+135052",
+      "value": -3
+    },
+    "seen180+135052": {
+      "continuation": "seen180+135074",
+      "kind": "call",
+      "offset": 135052,
+      "scene": "seen180",
+      "target": "seen500+42"
+    },
+    "seen180+135074": {
+      "kind": "gate",
+      "no": "seen420+17972",
+      "offset": 135074,
+      "predicate": {
+        "left": {
+          "register": 35
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen180",
+      "yes": "seen180+135120"
+    },
+    "seen180+135120": {
+      "kind": "gate",
+      "no": "seen198+34468",
+      "offset": 135120,
+      "predicate": {
+        "left": {
+          "register": 11
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen180",
+      "yes": "seen180+141946"
+    },
+    "seen180+141946": {
+      "kind": "menu",
+      "offset": 141946,
+      "options": [
+        {
+          "offset": 142120,
+          "score": 0,
+          "target": "seen180+144314"
+        },
+        {
+          "offset": 144334,
+          "score": 0,
+          "target": "seen180+150326"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen180"
+    },
+    "seen180+144314": {
+      "kind": "set",
+      "offset": 144314,
+      "register": 44,
+      "scene": "seen180",
+      "target": "seen180+150326",
+      "value": 1
+    },
+    "seen180+150326": {
+      "kind": "menu",
+      "offset": 150326,
+      "options": [
+        {
+          "offset": 150512,
+          "score": 0,
+          "target": "seen180+156178"
+        },
+        {
+          "offset": 153666,
+          "score": 0,
+          "target": "seen180+156178"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen180"
+    },
+    "seen180+156178": {
+      "kind": "gate",
+      "no": "seen180+157686",
+      "offset": 156178,
+      "predicate": {
+        "left": {
+          "register": 44
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen180",
+      "yes": "seen180+157686"
+    },
+    "seen180+157686": {
+      "kind": "gate",
+      "no": "seen259+128",
+      "offset": 157686,
+      "predicate": {
+        "left": {
+          "register": 44
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen180",
+      "yes": "seen180+176414"
+    },
+    "seen180+16376": {
+      "kind": "gate",
+      "no": "seen180+18186",
+      "offset": 16376,
+      "predicate": {
+        "left": {
+          "register": 11
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen180",
+      "yes": "seen180+18186"
+    },
+    "seen180+176414": {
+      "kind": "gate",
+      "no": "seen180+183238",
+      "offset": 176414,
+      "predicate": {
+        "left": {
+          "register": 27
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen180",
+      "yes": "seen180+189524"
+    },
+    "seen180+18186": {
+      "kind": "gate",
+      "no": "seen180+38766",
+      "offset": 18186,
+      "predicate": {
+        "left": {
+          "register": 11
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen180",
+      "yes": "seen180+55378"
+    },
+    "seen180+183238": {
+      "kind": "menu",
+      "offset": 183238,
+      "options": [
+        {
+          "offset": 183458,
+          "score": 0,
+          "target": "seen180+184000"
+        },
+        {
+          "offset": 187076,
+          "score": 0,
+          "target": "seen180+229770"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen180"
+    },
+    "seen180+184000": {
+      "kind": "gate",
+      "no": "seen180+184030",
+      "offset": 184000,
+      "predicate": {
+        "left": {
+          "register": 27
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen180",
+      "yes": "seen180+229770"
+    },
+    "seen180+184030": {
+      "kind": "gate",
+      "no": "seen180+184062",
+      "offset": 184030,
+      "predicate": {
+        "left": {
+          "register": 6005
+        },
+        "op": "<=",
+        "right": 18
+      },
+      "scene": "seen180",
+      "yes": "seen180+229770"
+    },
+    "seen180+184062": {
+      "kind": "gate",
+      "no": "seen410+16002",
+      "offset": 184062,
+      "predicate": {
+        "left": {
+          "register": 41
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen180",
+      "yes": "seen180+229770"
+    },
+    "seen180+189524": {
+      "kind": "gate",
+      "no": "seen180+229770",
+      "offset": 189524,
+      "predicate": {
+        "left": {
+          "register": 27
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen180",
+      "yes": "seen180+229770"
+    },
+    "seen180+229770": {
+      "kind": "menu",
+      "offset": 229770,
+      "options": [
+        {
+          "offset": 229998,
+          "score": 0,
+          "target": "seen180+235104"
+        },
+        {
+          "offset": 233740,
+          "score": 0,
+          "target": "seen180+235094"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen180"
+    },
+    "seen180+235094": {
+      "kind": "set",
+      "offset": 235094,
+      "register": 55,
+      "scene": "seen180",
+      "target": "seen180+235104",
+      "value": 1
+    },
+    "seen180+235104": {
+      "kind": "gate",
+      "no": "seen401+10482",
+      "offset": 235104,
+      "predicate": {
+        "left": {
+          "register": 55
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen180",
+      "yes": "seen180+245372"
+    },
+    "seen180+245372": {
+      "kind": "gate",
+      "no": "seen401+10482",
+      "offset": 245372,
+      "predicate": {
+        "left": {
+          "register": 55
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen180",
+      "yes": "seen401+10482"
+    },
+    "seen180+247336": {
+      "kind": "stop",
+      "offset": 247336,
+      "scene": "seen180"
+    },
+    "seen180+38766": {
+      "kind": "menu",
+      "offset": 38766,
+      "options": [
+        {
+          "offset": 38966,
+          "score": 0,
+          "target": "seen180+110472"
+        },
+        {
+          "offset": 41508,
+          "score": 0,
+          "target": "seen180+110472"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen180"
+    },
+    "seen180+55378": {
+      "kind": "gate",
+      "no": "seen180+63532",
+      "offset": 55378,
+      "predicate": {
+        "left": {
+          "register": 35
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen180",
+      "yes": "seen180+63532"
+    },
+    "seen180+63532": {
+      "kind": "gate",
+      "no": "seen180+80504",
+      "offset": 63532,
+      "predicate": {
+        "left": {
+          "register": 35
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen180",
+      "yes": "seen180+110472"
+    },
+    "seen180+80504": {
+      "kind": "menu",
+      "offset": 80504,
+      "options": [
+        {
+          "offset": 80774,
+          "score": 0,
+          "target": "seen180+110472"
+        },
+        {
+          "offset": 82640,
+          "score": 0,
+          "target": "seen180+110472"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen180"
+    },
+    "seen198+139704": {
+      "kind": "menu",
+      "offset": 139704,
+      "options": [
+        {
+          "offset": 139950,
+          "score": 0,
+          "target": "seen198+151766"
+        },
+        {
+          "offset": 140794,
+          "score": 0,
+          "target": "seen198+151766"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen198"
+    },
+    "seen198+151766": {
+      "kind": "menu",
+      "offset": 151766,
+      "options": [
+        {
+          "offset": 151984,
+          "score": 0,
+          "target": "seen198+152270"
+        },
+        {
+          "offset": 152290,
+          "score": 0,
+          "target": "seen198+161440"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen198"
+    },
+    "seen198+152270": {
+      "kind": "set",
+      "offset": 152270,
+      "register": 48,
+      "scene": "seen198",
+      "target": "seen198+161440",
+      "value": 1
+    },
+    "seen198+161440": {
+      "kind": "gate",
+      "no": "seen198+162542",
+      "offset": 161440,
+      "predicate": {
+        "left": {
+          "register": 48
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen198",
+      "yes": "seen198+176092"
+    },
+    "seen198+162542": {
+      "kind": "set",
+      "offset": 162542,
+      "register": 11,
+      "scene": "seen198",
+      "target": "seen259+128",
+      "value": 0
+    },
+    "seen198+176092": {
+      "kind": "menu",
+      "offset": 176092,
+      "options": [
+        {
+          "offset": 186142,
+          "score": 0,
+          "target": "seen198+220688"
+        },
+        {
+          "offset": 176338,
+          "score": 0,
+          "target": "seen198+178342"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen198"
+    },
+    "seen198+178342": {
+      "kind": "menu",
+      "offset": 178342,
+      "options": [
+        {
+          "offset": 186142,
+          "score": 0,
+          "target": "seen198+220688"
+        },
+        {
+          "offset": 178612,
+          "score": 0,
+          "target": "seen198+182060"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen198"
+    },
+    "seen198+182060": {
+      "kind": "menu",
+      "offset": 182060,
+      "options": [
+        {
+          "offset": 186142,
+          "score": 0,
+          "target": "seen198+220688"
+        },
+        {
+          "offset": 182308,
+          "score": 0,
+          "target": "seen198+220688"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen198"
+    },
+    "seen198+220688": {
+      "kind": "set",
+      "offset": 220688,
+      "register": 6006,
+      "scene": "seen198",
+      "target": "seen198+220698",
+      "value": 0
+    },
+    "seen198+220698": {
+      "kind": "menu",
+      "offset": 220698,
+      "options": [
+        {
+          "offset": 220892,
+          "score": 0,
+          "target": "seen198+235082"
+        },
+        {
+          "offset": 228818,
+          "score": 0,
+          "target": "seen198+235072"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen198"
+    },
+    "seen198+235072": {
+      "kind": "set",
+      "offset": 235072,
+      "register": 6006,
+      "scene": "seen198",
+      "target": "seen198+235082",
+      "value": 1
+    },
+    "seen198+235082": {
+      "kind": "gate",
+      "no": "seen198+235146",
+      "offset": 235082,
+      "predicate": {
+        "left": {
+          "register": 6006
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen198",
+      "yes": "seen198+235146"
+    },
+    "seen198+235146": {
+      "kind": "gate",
+      "no": "seen198+235666",
+      "offset": 235146,
+      "predicate": {
+        "left": {
+          "register": 6006
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen198",
+      "yes": "seen198+235666"
+    },
+    "seen198+235666": {
+      "kind": "gate",
+      "no": "seen198+235738",
+      "offset": 235666,
+      "predicate": {
+        "left": {
+          "register": 6006
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen198",
+      "yes": "seen198+235738"
+    },
+    "seen198+235738": {
+      "kind": "gate",
+      "no": "seen198+236214",
+      "offset": 235738,
+      "predicate": {
+        "left": {
+          "register": 6006
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen198",
+      "yes": "seen198+236214"
+    },
+    "seen198+236214": {
+      "kind": "gate",
+      "no": "seen198+236286",
+      "offset": 236214,
+      "predicate": {
+        "left": {
+          "register": 6006
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen198",
+      "yes": "seen198+236286"
+    },
+    "seen198+236286": {
+      "kind": "gate",
+      "no": "seen198+237432",
+      "offset": 236286,
+      "predicate": {
+        "left": {
+          "register": 6006
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen198",
+      "yes": "seen198+237432"
+    },
+    "seen198+237432": {
+      "kind": "gate",
+      "no": "seen198+237504",
+      "offset": 237432,
+      "predicate": {
+        "left": {
+          "register": 6006
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen198",
+      "yes": "seen198+237504"
+    },
+    "seen198+237504": {
+      "kind": "gate",
+      "no": "seen198+238364",
+      "offset": 237504,
+      "predicate": {
+        "left": {
+          "register": 6006
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen198",
+      "yes": "seen198+238364"
+    },
+    "seen198+238364": {
+      "kind": "gate",
+      "no": "seen198+238436",
+      "offset": 238364,
+      "predicate": {
+        "left": {
+          "register": 6006
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen198",
+      "yes": "seen198+238436"
+    },
+    "seen198+238436": {
+      "kind": "gate",
+      "no": "seen198+240588",
+      "offset": 238436,
+      "predicate": {
+        "left": {
+          "register": 6006
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen198",
+      "yes": "seen198+240588"
+    },
+    "seen198+240588": {
+      "kind": "gate",
+      "no": "seen198+240662",
+      "offset": 240588,
+      "predicate": {
+        "left": {
+          "register": 6006
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen198",
+      "yes": "seen198+240662"
+    },
+    "seen198+240662": {
+      "kind": "gate",
+      "no": "seen198+256796",
+      "offset": 240662,
+      "predicate": {
+        "left": {
+          "register": 6006
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen198",
+      "yes": "seen198+256796"
+    },
+    "seen198+256796": {
+      "kind": "menu",
+      "offset": 256796,
+      "options": [
+        {
+          "offset": 257070,
+          "score": 0,
+          "target": "seen198+312924"
+        },
+        {
+          "offset": 259580,
+          "score": 0,
+          "target": "seen198+312924"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen198"
+    },
+    "seen198+312924": {
+      "kind": "menu",
+      "offset": 312924,
+      "options": [
+        {
+          "offset": 313200,
+          "score": 0,
+          "target": "seen248+19188"
+        },
+        {
+          "offset": 314554,
+          "score": 0,
+          "target": "seen248+19188"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen198"
+    },
+    "seen198+322172": {
+      "kind": "stop",
+      "offset": 322172,
+      "scene": "seen198"
+    },
+    "seen198+34468": {
+      "kind": "gate",
+      "no": "seen198+34760",
+      "offset": 34468,
+      "predicate": {
+        "left": {
+          "register": 42
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen198",
+      "yes": "seen198+34760"
+    },
+    "seen198+34760": {
+      "kind": "gate",
+      "no": "seen198+42084",
+      "offset": 34760,
+      "predicate": {
+        "left": {
+          "register": 42
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen198",
+      "yes": "seen198+42084"
+    },
+    "seen198+42084": {
+      "kind": "menu",
+      "offset": 42084,
+      "options": [
+        {
+          "offset": 42444,
+          "score": 0,
+          "target": "seen198+44548"
+        },
+        {
+          "offset": 58230,
+          "score": 0,
+          "target": "seen198+85700"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen198"
+    },
+    "seen198+44548": {
+      "kind": "menu",
+      "offset": 44548,
+      "options": [
+        {
+          "offset": 44902,
+          "score": 0,
+          "target": "seen198+85700"
+        },
+        {
+          "offset": 54760,
+          "score": 0,
+          "target": "seen198+85700"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen198"
+    },
+    "seen198+85700": {
+      "kind": "menu",
+      "offset": 85700,
+      "options": [
+        {
+          "offset": 85846,
+          "score": 0,
+          "target": "seen198+88944"
+        },
+        {
+          "offset": 88156,
+          "score": 0,
+          "target": "seen198+88902"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen198"
+    },
+    "seen198+88902": {
+      "kind": "set",
+      "offset": 88902,
+      "register": 46,
+      "scene": "seen198",
+      "target": "seen198+88944",
+      "value": 1
+    },
+    "seen198+88944": {
+      "kind": "gate",
+      "no": "seen198+90394",
+      "offset": 88944,
+      "predicate": {
+        "left": {
+          "register": 46
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen198",
+      "yes": "seen198+90394"
+    },
+    "seen198+90394": {
+      "kind": "gate",
+      "no": "seen198+96184",
+      "offset": 90394,
+      "predicate": {
+        "left": {
+          "register": 46
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen198",
+      "yes": "seen198+96184"
+    },
+    "seen198+96184": {
+      "kind": "gate",
+      "no": "seen198+96494",
+      "offset": 96184,
+      "predicate": {
+        "left": {
+          "register": 46
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen198",
+      "yes": "seen198+96494"
+    },
+    "seen198+96494": {
+      "kind": "gate",
+      "no": "seen198+139704",
+      "offset": 96494,
+      "predicate": {
+        "left": {
+          "register": 46
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen198",
+      "yes": "seen198+139704"
+    },
+    "seen236+10148": {
+      "kind": "gate",
+      "no": "seen236+10306",
+      "offset": 10148,
+      "predicate": {
+        "left": {
+          "register": 45
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen236",
+      "yes": "seen236+79752"
+    },
+    "seen236+10306": {
+      "kind": "menu",
+      "offset": 10306,
+      "options": [
+        {
+          "offset": 10548,
+          "score": 0,
+          "target": "seen236+14444"
+        },
+        {
+          "offset": 20534,
+          "score": 0,
+          "target": "seen236+79752"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen236"
+    },
+    "seen236+115026": {
+      "kind": "menu",
+      "offset": 115026,
+      "options": [
+        {
+          "offset": 115252,
+          "score": 0,
+          "target": "seen236+119458"
+        },
+        {
+          "offset": 115900,
+          "score": 0,
+          "target": "seen236+119458"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen236"
+    },
+    "seen236+119458": {
+      "kind": "gate",
+      "no": "seen236+122700",
+      "offset": 119458,
+      "predicate": {
+        "left": {
+          "register": 45
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen236",
+      "yes": "seen236+122700"
+    },
+    "seen236+122700": {
+      "kind": "gate",
+      "no": "seen236+125612",
+      "offset": 122700,
+      "predicate": {
+        "left": {
+          "register": 45
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen236",
+      "yes": "seen236+125612"
+    },
+    "seen236+125612": {
+      "kind": "gate",
+      "no": "seen236+148726",
+      "offset": 125612,
+      "predicate": {
+        "left": {
+          "register": 45
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen236",
+      "yes": "seen236+148726"
+    },
+    "seen236+14444": {
+      "kind": "menu",
+      "offset": 14444,
+      "options": [
+        {
+          "offset": 14692,
+          "score": 0,
+          "target": "seen236+79752"
+        },
+        {
+          "offset": 15352,
+          "score": 0,
+          "target": "seen236+20514"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen236"
+    },
+    "seen236+148726": {
+      "kind": "gate",
+      "no": "seen236+154618",
+      "offset": 148726,
+      "predicate": {
+        "left": {
+          "register": 45
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen236",
+      "yes": "seen236+154618"
+    },
+    "seen236+154618": {
+      "kind": "gate",
+      "no": "seen236+161204",
+      "offset": 154618,
+      "predicate": {
+        "left": {
+          "register": 45
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen236",
+      "yes": "seen236+161204"
+    },
+    "seen236+161204": {
+      "kind": "gate",
+      "no": "seen236+162930",
+      "offset": 161204,
+      "predicate": {
+        "left": {
+          "register": 45
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen236",
+      "yes": "seen236+162930"
+    },
+    "seen236+162930": {
+      "kind": "gate",
+      "no": "seen236+162960",
+      "offset": 162930,
+      "predicate": {
+        "left": {
+          "register": 45
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen236",
+      "yes": "seen236+206398"
+    },
+    "seen236+162960": {
+      "kind": "gate",
+      "no": "seen236+165626",
+      "offset": 162960,
+      "predicate": {
+        "left": {
+          "register": 47
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen236",
+      "yes": "seen236+206398"
+    },
+    "seen236+165626": {
+      "kind": "menu",
+      "offset": 165626,
+      "options": [
+        {
+          "offset": 165846,
+          "score": 0,
+          "target": "seen236+167926"
+        },
+        {
+          "offset": 167946,
+          "score": 0,
+          "target": "seen236+206398"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen236"
+    },
+    "seen236+167926": {
+      "kind": "set",
+      "offset": 167926,
+      "register": 50,
+      "scene": "seen236",
+      "target": "seen236+206398",
+      "value": 1
+    },
+    "seen236+20514": {
+      "kind": "set",
+      "offset": 20514,
+      "register": 47,
+      "scene": "seen236",
+      "target": "seen236+79752",
+      "value": 1
+    },
+    "seen236+206398": {
+      "kind": "gate",
+      "no": "seen236+219672",
+      "offset": 206398,
+      "predicate": {
+        "left": {
+          "register": 45
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen236",
+      "yes": "seen236+219672"
+    },
+    "seen236+219672": {
+      "kind": "gate",
+      "no": "seen236+228286",
+      "offset": 219672,
+      "predicate": {
+        "left": {
+          "register": 45
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen236",
+      "yes": "seen236+219712"
+    },
+    "seen236+219712": {
+      "kind": "gate",
+      "no": "seen236+228286",
+      "offset": 219712,
+      "predicate": {
+        "left": {
+          "register": 47
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen236",
+      "yes": "seen236+219752"
+    },
+    "seen236+219752": {
+      "kind": "gate",
+      "no": "seen236+228286",
+      "offset": 219752,
+      "predicate": {
+        "left": {
+          "register": 50
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen236",
+      "yes": "seen236+334670"
+    },
+    "seen236+228286": {
+      "exitId": 32768,
+      "kind": "exit",
+      "marker": 5,
+      "offset": 228286,
+      "scene": "seen236"
+    },
+    "seen236+334670": {
+      "continuation": "seen236+346060",
+      "kind": "call",
+      "offset": 334670,
+      "scene": "seen236",
+      "target": "event514+1038"
+    },
+    "seen236+346060": {
+      "exitId": 32770,
+      "kind": "exit",
+      "marker": 6,
+      "offset": 346060,
+      "scene": "seen236"
+    },
+    "seen236+79752": {
+      "kind": "gate",
+      "no": "seen236+87966",
+      "offset": 79752,
+      "predicate": {
+        "left": {
+          "register": 45
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen236",
+      "yes": "seen236+115026"
+    },
+    "seen236+87966": {
+      "kind": "menu",
+      "offset": 87966,
+      "options": [
+        {
+          "offset": 88176,
+          "score": 0,
+          "target": "seen236+115026"
+        },
+        {
+          "offset": 92726,
+          "score": 0,
+          "target": "seen236+115026"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen236"
+    },
+    "seen248+105726": {
+      "kind": "gate",
+      "no": "seen248+107036",
+      "offset": 105726,
+      "predicate": {
+        "left": {
+          "register": 12002
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen248",
+      "yes": "seen248+156452"
+    },
+    "seen248+107036": {
+      "kind": "menu",
+      "offset": 107036,
+      "options": [
+        {
+          "offset": 163960,
+          "score": 0,
+          "target": "seen248+235676"
+        },
+        {
+          "offset": 107210,
+          "score": 0,
+          "target": "seen248+156452"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen248"
+    },
+    "seen248+156452": {
+      "kind": "gate",
+      "no": "seen248+262496",
+      "offset": 156452,
+      "predicate": {
+        "left": {
+          "register": 49
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen248",
+      "yes": "seen248+262496"
+    },
+    "seen248+19188": {
+      "kind": "menu",
+      "offset": 19188,
+      "options": [
+        {
+          "offset": 19488,
+          "score": 0,
+          "target": "seen248+22600"
+        },
+        {
+          "offset": 22620,
+          "score": 0,
+          "target": "seen248+46054"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen248"
+    },
+    "seen248+22600": {
+      "kind": "set",
+      "offset": 22600,
+      "register": 49,
+      "scene": "seen248",
+      "target": "seen248+46054",
+      "value": 1
+    },
+    "seen248+235676": {
+      "continuation": "seen248+235764",
+      "kind": "call",
+      "offset": 235676,
+      "scene": "seen248",
+      "target": "event269+616"
+    },
+    "seen248+235764": {
+      "exitId": 32768,
+      "kind": "exit",
+      "marker": 11,
+      "offset": 235764,
+      "scene": "seen248"
+    },
+    "seen248+262496": {
+      "kind": "menu",
+      "offset": 262496,
+      "options": [
+        {
+          "offset": 262956,
+          "score": 0,
+          "target": "seen248+266724"
+        },
+        {
+          "offset": 268960,
+          "score": 0,
+          "target": "seen248+283000"
+        },
+        {
+          "offset": 275626,
+          "score": 0,
+          "target": "seen248+283000"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen248"
+    },
+    "seen248+266724": {
+      "kind": "set",
+      "offset": 266724,
+      "register": 51,
+      "scene": "seen248",
+      "target": "seen248+283000",
+      "value": 1
+    },
+    "seen248+283000": {
+      "kind": "menu",
+      "offset": 283000,
+      "options": [
+        {
+          "offset": 283176,
+          "score": 0,
+          "target": "seen288+14626"
+        },
+        {
+          "offset": 283952,
+          "score": 0,
+          "target": "seen288+14626"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen248"
+    },
+    "seen248+303876": {
+      "kind": "stop",
+      "offset": 303876,
+      "scene": "seen248"
+    },
+    "seen248+46054": {
+      "kind": "menu",
+      "offset": 46054,
+      "options": [
+        {
+          "offset": 46316,
+          "score": 0,
+          "target": "seen248+95380"
+        },
+        {
+          "offset": 51630,
+          "score": 0,
+          "target": "seen248+95380"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen248"
+    },
+    "seen248+95380": {
+      "kind": "menu",
+      "offset": 95380,
+      "options": [
+        {
+          "offset": 95528,
+          "score": 0,
+          "target": "seen248+105726"
+        },
+        {
+          "offset": 97004,
+          "score": 0,
+          "target": "seen248+105726"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen248"
+    },
+    "seen259+128": {
+      "kind": "gate",
+      "no": "seen259+438",
+      "offset": 128,
+      "predicate": {
+        "left": {
+          "register": 56
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen259",
+      "yes": "seen259+438"
+    },
+    "seen259+438": {
+      "kind": "gate",
+      "no": "seen259+8250",
+      "offset": 438,
+      "predicate": {
+        "left": {
+          "register": 56
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen259",
+      "yes": "seen259+8250"
+    },
+    "seen259+8250": {
+      "continuation": "seen259+8348",
+      "kind": "call",
+      "offset": 8250,
+      "scene": "seen259",
+      "target": "event000+14538"
+    },
+    "seen259+8348": {
+      "exitId": 32768,
+      "kind": "exit",
+      "marker": 1,
+      "offset": 8348,
+      "scene": "seen259"
+    },
+    "seen288+128970": {
+      "kind": "menu",
+      "offset": 128970,
+      "options": [
+        {
+          "offset": 129240,
+          "score": 0,
+          "target": "seen288+134132"
+        },
+        {
+          "offset": 132380,
+          "score": 0,
+          "target": "seen288+134122"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen288"
+    },
+    "seen288+134122": {
+      "kind": "set",
+      "offset": 134122,
+      "register": 53,
+      "scene": "seen288",
+      "target": "seen288+134132",
+      "value": 1
+    },
+    "seen288+134132": {
+      "kind": "gate",
+      "no": "seen288+134162",
+      "offset": 134132,
+      "predicate": {
+        "left": {
+          "register": 42
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen288",
+      "yes": "seen288+134202"
+    },
+    "seen288+134162": {
+      "kind": "gate",
+      "no": "seen288+134322",
+      "offset": 134162,
+      "predicate": {
+        "left": {
+          "register": 52
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen288",
+      "yes": "seen288+134202"
+    },
+    "seen288+134202": {
+      "kind": "gate",
+      "no": "seen288+134322",
+      "offset": 134202,
+      "predicate": {
+        "left": {
+          "register": 53
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen288",
+      "yes": "seen288+154576"
+    },
+    "seen288+134322": {
+      "kind": "gate",
+      "no": "seen259+128",
+      "offset": 134322,
+      "predicate": {
+        "left": {
+          "register": 53
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen288",
+      "yes": "seen259+128"
+    },
+    "seen288+14626": {
+      "kind": "menu",
+      "offset": 14626,
+      "options": [
+        {
+          "offset": 14860,
+          "score": 0,
+          "target": "seen288+58430"
+        },
+        {
+          "offset": 15028,
+          "score": 0,
+          "target": "seen288+58430"
+        },
+        {
+          "offset": 16050,
+          "score": 0,
+          "target": "seen288+58430"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen288"
+    },
+    "seen288+154576": {
+      "kind": "gate",
+      "no": "seen288+154606",
+      "offset": 154576,
+      "predicate": {
+        "left": {
+          "register": 51
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen288",
+      "yes": "seen288+159924"
+    },
+    "seen288+154606": {
+      "kind": "menu",
+      "offset": 154606,
+      "options": [
+        {
+          "offset": 154752,
+          "score": 0,
+          "target": "seen288+168092"
+        },
+        {
+          "offset": 157014,
+          "score": 0,
+          "target": "seen288+168092"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen288"
+    },
+    "seen288+159924": {
+      "kind": "gate",
+      "no": "seen288+168092",
+      "offset": 159924,
+      "predicate": {
+        "left": {
+          "register": 51
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen288",
+      "yes": "seen288+168092"
+    },
+    "seen288+168092": {
+      "kind": "menu",
+      "offset": 168092,
+      "options": [
+        {
+          "offset": 168350,
+          "score": 0,
+          "target": "seen288+177128"
+        },
+        {
+          "offset": 171124,
+          "score": 0,
+          "target": "seen288+174032"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen288"
+    },
+    "seen288+174032": {
+      "kind": "set",
+      "offset": 174032,
+      "register": 54,
+      "scene": "seen288",
+      "target": "seen288+177128",
+      "value": 1
+    },
+    "seen288+177128": {
+      "kind": "menu",
+      "offset": 177128,
+      "options": [
+        {
+          "offset": 177334,
+          "score": 0,
+          "target": "seen288+195416"
+        },
+        {
+          "offset": 178266,
+          "score": 0,
+          "target": "seen288+195416"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen288"
+    },
+    "seen288+195416": {
+      "kind": "gate",
+      "no": "seen288+221292",
+      "offset": 195416,
+      "predicate": {
+        "left": {
+          "register": 54
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen288",
+      "yes": "seen288+221292"
+    },
+    "seen288+221292": {
+      "kind": "gate",
+      "no": "seen288+225194",
+      "offset": 221292,
+      "predicate": {
+        "left": {
+          "register": 51
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen288",
+      "yes": "seen288+225202"
+    },
+    "seen288+225194": {
+      "exitId": 32768,
+      "kind": "exit",
+      "marker": 9,
+      "offset": 225194,
+      "scene": "seen288"
+    },
+    "seen288+225202": {
+      "kind": "menu",
+      "offset": 225202,
+      "options": [
+        {
+          "offset": 221322,
+          "score": 0,
+          "target": "seen288+225194"
+        },
+        {
+          "offset": 225418,
+          "score": 0,
+          "target": "seen288+376630"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen288"
+    },
+    "seen288+376630": {
+      "continuation": "seen288+385812",
+      "kind": "call",
+      "offset": 376630,
+      "scene": "seen288",
+      "target": "event513+1438"
+    },
+    "seen288+385812": {
+      "kind": "set",
+      "offset": 385812,
+      "register": 12002,
+      "scene": "seen288",
+      "target": "seen288+385918",
+      "value": 1
+    },
+    "seen288+385918": {
+      "exitId": 32769,
+      "kind": "exit",
+      "marker": 10,
+      "offset": 385918,
+      "scene": "seen288"
+    },
+    "seen288+58430": {
+      "kind": "menu",
+      "offset": 58430,
+      "options": [
+        {
+          "offset": 58720,
+          "score": 0,
+          "target": "seen288+64960"
+        },
+        {
+          "offset": 61670,
+          "score": 0,
+          "target": "seen288+64960"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen288"
+    },
+    "seen288+64960": {
+      "kind": "menu",
+      "offset": 64960,
+      "options": [
+        {
+          "offset": 65190,
+          "score": 0,
+          "target": "seen288+128970"
+        },
+        {
+          "offset": 70102,
+          "score": 0,
+          "target": "seen288+81818"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen288"
+    },
+    "seen288+81818": {
+      "kind": "set",
+      "offset": 81818,
+      "register": 52,
+      "scene": "seen288",
+      "target": "seen288+128970",
+      "value": 1
+    },
+    "seen401+10482": {
+      "kind": "menu",
+      "offset": 10482,
+      "options": [
+        {
+          "offset": 10782,
+          "score": 0,
+          "target": "seen401+39282"
+        },
+        {
+          "offset": 17256,
+          "score": 0,
+          "target": "seen401+39282"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen401"
+    },
+    "seen401+120402": {
+      "kind": "menu",
+      "offset": 120402,
+      "options": [
+        {
+          "offset": 120654,
+          "score": 0,
+          "target": "seen401+139396"
+        },
+        {
+          "offset": 123448,
+          "score": 0,
+          "target": "seen401+139396"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen401"
+    },
+    "seen401+139396": {
+      "kind": "gate",
+      "no": "seen259+128",
+      "offset": 139396,
+      "predicate": {
+        "left": {
+          "register": 56
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen401",
+      "yes": "seen401+140058"
+    },
+    "seen401+140058": {
+      "kind": "gate",
+      "no": "seen401+140088",
+      "offset": 140058,
+      "predicate": {
+        "left": {
+          "register": 56
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen401",
+      "yes": "seen401+196278"
+    },
+    "seen401+140088": {
+      "kind": "menu",
+      "offset": 140088,
+      "options": [
+        {
+          "offset": 140316,
+          "score": 0,
+          "target": "seen401+196278"
+        },
+        {
+          "offset": 140606,
+          "score": 0,
+          "target": "seen401+141222"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen401"
+    },
+    "seen401+141222": {
+      "kind": "set",
+      "offset": 141222,
+      "register": 56,
+      "scene": "seen401",
+      "target": "seen259+128",
+      "value": 1
+    },
+    "seen401+196278": {
+      "kind": "menu",
+      "offset": 196278,
+      "options": [
+        {
+          "offset": 196506,
+          "score": 0,
+          "target": "seen401+199584"
+        },
+        {
+          "offset": 199604,
+          "score": 0,
+          "target": "seen401+200110"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen401"
+    },
+    "seen401+199584": {
+      "kind": "set",
+      "offset": 199584,
+      "register": 57,
+      "scene": "seen401",
+      "target": "seen401+200110",
+      "value": 1
+    },
+    "seen401+200110": {
+      "kind": "gate",
+      "no": "seen401+227342",
+      "offset": 200110,
+      "predicate": {
+        "left": {
+          "register": 57
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen401",
+      "yes": "seen401+227342"
+    },
+    "seen401+227342": {
+      "kind": "menu",
+      "offset": 227342,
+      "options": [
+        {
+          "offset": 227546,
+          "score": 0,
+          "target": "seen401+237978"
+        },
+        {
+          "offset": 231880,
+          "score": 0,
+          "target": "seen401+237978"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen401"
+    },
+    "seen401+237978": {
+      "kind": "menu",
+      "offset": 237978,
+      "options": [
+        {
+          "offset": 238214,
+          "score": 0,
+          "target": "seen401+240176"
+        },
+        {
+          "offset": 240196,
+          "score": 0,
+          "target": "seen401+263808"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen401"
+    },
+    "seen401+240176": {
+      "kind": "set",
+      "offset": 240176,
+      "register": 58,
+      "scene": "seen401",
+      "target": "seen401+263808",
+      "value": 1
+    },
+    "seen401+263808": {
+      "kind": "gate",
+      "no": "seen401+275512",
+      "offset": 263808,
+      "predicate": {
+        "left": {
+          "register": 58
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen401",
+      "yes": "seen401+275512"
+    },
+    "seen401+275512": {
+      "kind": "menu",
+      "offset": 275512,
+      "options": [
+        {
+          "offset": 275730,
+          "score": 0,
+          "target": "seen401+277400"
+        },
+        {
+          "offset": 277420,
+          "score": 0,
+          "target": "seen401+283928"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen401"
+    },
+    "seen401+277400": {
+      "kind": "set",
+      "offset": 277400,
+      "register": 59,
+      "scene": "seen401",
+      "target": "seen401+283928",
+      "value": 1
+    },
+    "seen401+283928": {
+      "kind": "gate",
+      "no": "seen401+320548",
+      "offset": 283928,
+      "predicate": {
+        "left": {
+          "register": 59
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen401",
+      "yes": "seen401+320548"
+    },
+    "seen401+320548": {
+      "continuation": "seen401+323914",
+      "kind": "call",
+      "offset": 320548,
+      "scene": "seen401",
+      "target": "event512+2888"
+    },
+    "seen401+323914": {
+      "continuation": "seen401+340340",
+      "kind": "call",
+      "offset": 323914,
+      "scene": "seen401",
+      "target": "event000+18302"
+    },
+    "seen401+340340": {
+      "kind": "set",
+      "offset": 340340,
+      "register": 12001,
+      "scene": "seen401",
+      "target": "seen401+340446",
+      "value": 1
+    },
+    "seen401+340446": {
+      "exitId": 32768,
+      "kind": "exit",
+      "marker": 4,
+      "offset": 340446,
+      "scene": "seen401"
+    },
+    "seen401+39282": {
+      "kind": "menu",
+      "offset": 39282,
+      "options": [
+        {
+          "offset": 39450,
+          "score": 0,
+          "target": "seen401+40910"
+        },
+        {
+          "offset": 46380,
+          "score": 0,
+          "target": "seen401+49174"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen401"
+    },
+    "seen401+40910": {
+      "kind": "menu",
+      "offset": 40910,
+      "options": [
+        {
+          "offset": 41126,
+          "score": 0,
+          "target": "seen401+44314"
+        },
+        {
+          "offset": 44378,
+          "score": 0,
+          "target": "seen401+74122"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen401"
+    },
+    "seen401+44314": {
+      "kind": "set",
+      "offset": 44314,
+      "register": 56,
+      "scene": "seen401",
+      "target": "seen401+74122",
+      "value": 1
+    },
+    "seen401+49174": {
+      "kind": "set",
+      "offset": 49174,
+      "register": 56,
+      "scene": "seen401",
+      "target": "seen401+74122",
+      "value": 1
+    },
+    "seen401+74122": {
+      "kind": "menu",
+      "offset": 74122,
+      "options": [
+        {
+          "offset": 74396,
+          "score": 0,
+          "target": "seen401+76320"
+        },
+        {
+          "offset": 75766,
+          "score": 0,
+          "target": "seen401+76320"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen401"
+    },
+    "seen401+76320": {
+      "kind": "gate",
+      "no": "seen401+78718",
+      "offset": 76320,
+      "predicate": {
+        "left": {
+          "register": 56
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen401",
+      "yes": "seen401+78718"
+    },
+    "seen401+78718": {
+      "kind": "gate",
+      "no": "seen401+93840",
+      "offset": 78718,
+      "predicate": {
+        "left": {
+          "register": 56
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen401",
+      "yes": "seen401+93840"
+    },
+    "seen401+93840": {
+      "kind": "gate",
+      "no": "seen401+120402",
+      "offset": 93840,
+      "predicate": {
+        "left": {
+          "register": 56
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen401",
+      "yes": "seen401+94448"
+    },
+    "seen401+94448": {
+      "kind": "gate",
+      "no": "seen401+94478",
+      "offset": 94448,
+      "predicate": {
+        "left": {
+          "register": 56
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen401",
+      "yes": "seen401+120402"
+    },
+    "seen401+94478": {
+      "kind": "menu",
+      "offset": 94478,
+      "options": [
+        {
+          "offset": 94766,
+          "score": 0,
+          "target": "seen401+120402"
+        },
+        {
+          "offset": 95128,
+          "score": 0,
+          "target": "seen401+95740"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen401"
+    },
+    "seen401+95740": {
+      "kind": "set",
+      "offset": 95740,
+      "register": 56,
+      "scene": "seen401",
+      "target": "seen401+120402",
+      "value": 1
+    },
+    "seen410+147614": {
+      "kind": "menu",
+      "offset": 147614,
+      "options": [
+        {
+          "offset": 147834,
+          "score": 0,
+          "target": "seen411+8322"
+        },
+        {
+          "offset": 148766,
+          "score": 0,
+          "target": "seen411+8322"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen410"
+    },
+    "seen410+157096": {
+      "kind": "stop",
+      "offset": 157096,
+      "scene": "seen410"
+    },
+    "seen410+16002": {
+      "kind": "menu",
+      "offset": 16002,
+      "options": [
+        {
+          "offset": 16214,
+          "score": 0,
+          "target": "seen410+65986"
+        },
+        {
+          "offset": 18546,
+          "score": 0,
+          "target": "seen410+65986"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen410"
+    },
+    "seen410+65986": {
+      "kind": "menu",
+      "offset": 65986,
+      "options": [
+        {
+          "offset": 66236,
+          "score": 0,
+          "target": "seen410+147614"
+        },
+        {
+          "offset": 67588,
+          "score": 0,
+          "target": "seen410+147614"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen410"
+    },
+    "seen411+126388": {
+      "kind": "menu",
+      "offset": 126388,
+      "options": [
+        {
+          "offset": 126690,
+          "score": 0,
+          "target": "seen411+191974"
+        },
+        {
+          "offset": 138944,
+          "score": 0,
+          "target": "seen411+191974"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen411"
+    },
+    "seen411+191974": {
+      "kind": "menu",
+      "offset": 191974,
+      "options": [
+        {
+          "offset": 192118,
+          "score": 0,
+          "target": "seen412+13584"
+        },
+        {
+          "offset": 192638,
+          "score": 0,
+          "target": "seen412+13584"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen411"
+    },
+    "seen411+219274": {
+      "kind": "stop",
+      "offset": 219274,
+      "scene": "seen411"
+    },
+    "seen411+39560": {
+      "kind": "menu",
+      "offset": 39560,
+      "options": [
+        {
+          "offset": 39834,
+          "score": 0,
+          "target": "seen411+72082"
+        },
+        {
+          "offset": 42708,
+          "score": 0,
+          "target": "seen411+72082"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen411"
+    },
+    "seen411+72082": {
+      "kind": "gate",
+      "no": "seen411+126388",
+      "offset": 72082,
+      "predicate": {
+        "left": {
+          "register": 22
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen411",
+      "yes": "seen411+126388"
+    },
+    "seen411+8322": {
+      "kind": "menu",
+      "offset": 8322,
+      "options": [
+        {
+          "offset": 8546,
+          "score": 0,
+          "target": "seen411+39560"
+        },
+        {
+          "offset": 10274,
+          "score": 0,
+          "target": "seen411+39560"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen411"
+    },
+    "seen412+107102": {
+      "kind": "menu",
+      "offset": 107102,
+      "options": [
+        {
+          "offset": 107356,
+          "score": 0,
+          "target": "seen412+270550"
+        },
+        {
+          "offset": 107514,
+          "score": 0,
+          "target": "seen412+307250"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen412"
+    },
+    "seen412+13584": {
+      "kind": "menu",
+      "offset": 13584,
+      "options": [
+        {
+          "offset": 13952,
+          "score": 0,
+          "target": "seen412+57466"
+        },
+        {
+          "offset": 17968,
+          "score": 0,
+          "target": "seen412+57466"
+        },
+        {
+          "offset": 22654,
+          "score": 0,
+          "target": "seen412+57466"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen412"
+    },
+    "seen412+270550": {
+      "continuation": "seen412+285482",
+      "kind": "call",
+      "offset": 270550,
+      "scene": "seen412",
+      "target": "event414+2452"
+    },
+    "seen412+285482": {
+      "continuation": "seen412+300626",
+      "kind": "call",
+      "offset": 285482,
+      "scene": "seen412",
+      "target": "event415+1122"
+    },
+    "seen412+300626": {
+      "exitId": 32768,
+      "kind": "exit",
+      "marker": 3,
+      "offset": 300626,
+      "scene": "seen412"
+    },
+    "seen412+307250": {
+      "continuation": "seen412+307348",
+      "kind": "call",
+      "offset": 307250,
+      "scene": "seen412",
+      "target": "event000+15524"
+    },
+    "seen412+307348": {
+      "exitId": 32769,
+      "kind": "exit",
+      "marker": 2,
+      "offset": 307348,
+      "scene": "seen412"
+    },
+    "seen412+57466": {
+      "kind": "menu",
+      "offset": 57466,
+      "options": [
+        {
+          "offset": 57690,
+          "score": 0,
+          "target": "seen412+107102"
+        },
+        {
+          "offset": 60744,
+          "score": 0,
+          "target": "seen412+62080"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen412"
+    },
+    "seen412+62080": {
+      "kind": "menu",
+      "offset": 62080,
+      "options": [
+        {
+          "offset": 62296,
+          "score": 0,
+          "target": "seen412+107102"
+        },
+        {
+          "offset": 65210,
+          "score": 0,
+          "target": "seen412+307250"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen412"
+    },
+    "seen420+107992": {
+      "kind": "menu",
+      "offset": 107992,
+      "options": [
+        {
+          "offset": 108234,
+          "score": 0,
+          "target": "seen420+109274"
+        },
+        {
+          "offset": 109294,
+          "score": 0,
+          "target": "seen420+117082"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen420"
+    },
+    "seen420+109274": {
+      "kind": "set",
+      "offset": 109274,
+      "register": 64,
+      "scene": "seen420",
+      "target": "seen420+117082",
+      "value": 1
+    },
+    "seen420+117082": {
+      "kind": "gate",
+      "no": "seen420+126274",
+      "offset": 117082,
+      "predicate": {
+        "left": {
+          "register": 62
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen420",
+      "yes": "seen420+126274"
+    },
+    "seen420+126274": {
+      "kind": "gate",
+      "no": "seen420+137784",
+      "offset": 126274,
+      "predicate": {
+        "left": {
+          "register": 63
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen420",
+      "yes": "seen420+137784"
+    },
+    "seen420+137784": {
+      "kind": "gate",
+      "no": "seen420+140216",
+      "offset": 137784,
+      "predicate": {
+        "left": {
+          "register": 64
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen420",
+      "yes": "seen420+140692"
+    },
+    "seen420+140216": {
+      "kind": "set",
+      "offset": 140216,
+      "register": 65,
+      "scene": "seen420",
+      "target": "seen420+140692",
+      "value": 1
+    },
+    "seen420+140692": {
+      "kind": "gate",
+      "no": "seen420+152696",
+      "offset": 140692,
+      "predicate": {
+        "left": {
+          "register": 65
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen420",
+      "yes": "seen420+154130"
+    },
+    "seen420+152696": {
+      "kind": "menu",
+      "offset": 152696,
+      "options": [
+        {
+          "offset": 152900,
+          "score": 0,
+          "target": "seen420+154130"
+        },
+        {
+          "offset": 153930,
+          "score": 0,
+          "target": "seen420+154130"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen420"
+    },
+    "seen420+154130": {
+      "kind": "gate",
+      "no": "seen259+128",
+      "offset": 154130,
+      "predicate": {
+        "left": {
+          "register": 65
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen420",
+      "yes": "seen420+166492"
+    },
+    "seen420+166492": {
+      "kind": "menu",
+      "offset": 166492,
+      "options": [
+        {
+          "offset": 166776,
+          "score": 0,
+          "target": "seen420+187800"
+        },
+        {
+          "offset": 168608,
+          "score": 0,
+          "target": "seen420+177006"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen420"
+    },
+    "seen420+177006": {
+      "kind": "set",
+      "offset": 177006,
+      "register": 66,
+      "scene": "seen420",
+      "target": "seen420+187800",
+      "value": 1
+    },
+    "seen420+17972": {
+      "kind": "gate",
+      "no": "seen420+19960",
+      "offset": 17972,
+      "predicate": {
+        "left": {
+          "register": 36
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen420",
+      "yes": "seen420+19960"
+    },
+    "seen420+187800": {
+      "kind": "gate",
+      "no": "seen420+187914",
+      "offset": 187800,
+      "predicate": {
+        "left": {
+          "register": 66
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen420",
+      "yes": "seen420+209758"
+    },
+    "seen420+187914": {
+      "kind": "menu",
+      "offset": 187914,
+      "options": [
+        {
+          "offset": 188170,
+          "score": 0,
+          "target": "seen420+209758"
+        },
+        {
+          "offset": 190792,
+          "score": 0,
+          "target": "seen420+202048"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen420"
+    },
+    "seen420+19960": {
+      "kind": "gate",
+      "no": "seen420+30192",
+      "offset": 19960,
+      "predicate": {
+        "left": {
+          "register": 34
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen420",
+      "yes": "seen420+30192"
+    },
+    "seen420+202048": {
+      "kind": "set",
+      "offset": 202048,
+      "register": 67,
+      "scene": "seen420",
+      "target": "seen420+209758",
+      "value": 1
+    },
+    "seen420+209758": {
+      "kind": "menu",
+      "offset": 209758,
+      "options": [
+        {
+          "offset": 209954,
+          "score": 0,
+          "target": "seen420+216336"
+        },
+        {
+          "offset": 214020,
+          "score": 0,
+          "target": "seen420+216336"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen420"
+    },
+    "seen420+216336": {
+      "kind": "gate",
+      "no": "seen259+128",
+      "offset": 216336,
+      "predicate": {
+        "left": {
+          "register": 67
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen420",
+      "yes": "seen420+285014"
+    },
+    "seen420+285014": {
+      "kind": "menu",
+      "offset": 285014,
+      "options": [
+        {
+          "offset": 288616,
+          "score": 0,
+          "target": "seen422+36618"
+        },
+        {
+          "offset": 285190,
+          "score": 0,
+          "target": "seen259+128"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen420"
+    },
+    "seen420+299018": {
+      "kind": "stop",
+      "offset": 299018,
+      "scene": "seen420"
+    },
+    "seen420+30192": {
+      "kind": "menu",
+      "offset": 30192,
+      "options": [
+        {
+          "offset": 30420,
+          "score": 0,
+          "target": "seen420+57856"
+        },
+        {
+          "offset": 32616,
+          "score": 0,
+          "target": "seen420+57856"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen420"
+    },
+    "seen420+57856": {
+      "kind": "menu",
+      "offset": 57856,
+      "options": [
+        {
+          "offset": 58138,
+          "score": 0,
+          "target": "seen420+60014"
+        },
+        {
+          "offset": 60034,
+          "score": 0,
+          "target": "seen420+63102"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen420"
+    },
+    "seen420+60014": {
+      "kind": "set",
+      "offset": 60014,
+      "register": 62,
+      "scene": "seen420",
+      "target": "seen420+107992",
+      "value": 1
+    },
+    "seen420+63102": {
+      "kind": "set",
+      "offset": 63102,
+      "register": 63,
+      "scene": "seen420",
+      "target": "seen420+107992",
+      "value": 1
+    },
+    "seen422+120840": {
+      "kind": "menu",
+      "offset": 120840,
+      "options": [
+        {
+          "offset": 121012,
+          "score": 0,
+          "target": "seen422+170446"
+        },
+        {
+          "offset": 121802,
+          "score": 0,
+          "target": "seen422+170446"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen422"
+    },
+    "seen422+170446": {
+      "kind": "menu",
+      "offset": 170446,
+      "options": [
+        {
+          "offset": 170722,
+          "score": 0,
+          "target": "seen422+236812"
+        },
+        {
+          "offset": 190958,
+          "score": 0,
+          "target": "seen422+195560"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen422"
+    },
+    "seen422+195560": {
+      "kind": "set",
+      "offset": 195560,
+      "register": 70,
+      "scene": "seen422",
+      "target": "seen422+236812",
+      "value": 1
+    },
+    "seen422+236812": {
+      "kind": "menu",
+      "offset": 236812,
+      "options": [
+        {
+          "offset": 236988,
+          "score": 0,
+          "target": "seen424+51874"
+        },
+        {
+          "offset": 238828,
+          "score": 0,
+          "target": "seen424+51874"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen422"
+    },
+    "seen422+270580": {
+      "kind": "stop",
+      "offset": 270580,
+      "scene": "seen422"
+    },
+    "seen422+36618": {
+      "kind": "menu",
+      "offset": 36618,
+      "options": [
+        {
+          "offset": 36848,
+          "score": 0,
+          "target": "seen422+84368"
+        },
+        {
+          "offset": 38030,
+          "score": 0,
+          "target": "seen422+39000"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen422"
+    },
+    "seen422+39000": {
+      "kind": "set",
+      "offset": 39000,
+      "register": 68,
+      "scene": "seen422",
+      "target": "seen422+84368",
+      "value": 1
+    },
+    "seen422+84368": {
+      "kind": "menu",
+      "offset": 84368,
+      "options": [
+        {
+          "offset": 84644,
+          "score": 0,
+          "target": "seen422+86272"
+        },
+        {
+          "offset": 86292,
+          "score": 0,
+          "target": "seen422+120840"
+        }
+      ],
+      "register": 6004,
+      "scene": "seen422"
+    },
+    "seen422+86272": {
+      "kind": "set",
+      "offset": 86272,
+      "register": 69,
+      "scene": "seen422",
+      "target": "seen422+120840",
+      "value": 1
+    },
+    "seen424+100862": {
+      "exitId": 32768,
+      "kind": "exit",
+      "marker": 8,
+      "offset": 100862,
+      "scene": "seen424"
+    },
+    "seen424+110522": {
+      "continuation": "seen424+110620",
+      "kind": "call",
+      "offset": 110522,
+      "scene": "seen424",
+      "target": "event000+16510"
+    },
+    "seen424+110620": {
+      "exitId": 32769,
+      "kind": "exit",
+      "marker": 7,
+      "offset": 110620,
+      "scene": "seen424"
+    },
+    "seen424+51874": {
+      "continuation": "seen424+55250",
+      "kind": "call",
+      "offset": 51874,
+      "scene": "seen424",
+      "target": "event511+1990"
+    },
+    "seen424+55250": {
+      "continuation": "seen424+55348",
+      "kind": "call",
+      "offset": 55250,
+      "scene": "seen424",
+      "target": "event424+454"
+    },
+    "seen424+55348": {
+      "kind": "gate",
+      "no": "seen424+55378",
+      "offset": 55348,
+      "predicate": {
+        "left": {
+          "register": 70
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen424",
+      "yes": "seen424+110522"
+    },
+    "seen424+55378": {
+      "kind": "gate",
+      "no": "seen424+84580",
+      "offset": 55378,
+      "predicate": {
+        "left": {
+          "register": 68
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen424",
+      "yes": "seen424+55418"
+    },
+    "seen424+55418": {
+      "kind": "gate",
+      "no": "seen424+84580",
+      "offset": 55418,
+      "predicate": {
+        "left": {
+          "register": 69
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen424",
+      "yes": "seen424+110522"
+    },
+    "seen424+84580": {
+      "continuation": "seen424+100862",
+      "kind": "call",
+      "offset": 84580,
+      "scene": "seen424",
+      "target": "event000+20094"
+    },
+    "seen500+103740": {
+      "kind": "return",
+      "offset": 103740,
+      "scene": "seen500"
+    },
+    "seen500+103746": {
+      "kind": "stop",
+      "offset": 103746,
+      "scene": "seen500"
+    },
+    "seen500+126": {
+      "kind": "set",
+      "offset": 126,
+      "register": 6003,
+      "scene": "seen500",
+      "target": "seen500+103740",
+      "value": 2
+    },
+    "seen500+146": {
+      "kind": "gate",
+      "no": "seen500+178",
+      "offset": 146,
+      "predicate": {
+        "left": {
+          "register": 6003
+        },
+        "op": "!=",
+        "right": 2
+      },
+      "scene": "seen500",
+      "yes": "seen500+198"
+    },
+    "seen500+178": {
+      "kind": "set",
+      "offset": 178,
+      "register": 6003,
+      "scene": "seen500",
+      "target": "seen500+103740",
+      "value": 3
+    },
+    "seen500+198": {
+      "kind": "gate",
+      "no": "seen500+230",
+      "offset": 198,
+      "predicate": {
+        "left": {
+          "register": 6003
+        },
+        "op": "!=",
+        "right": 3
+      },
+      "scene": "seen500",
+      "yes": "seen500+250"
+    },
+    "seen500+230": {
+      "kind": "set",
+      "offset": 230,
+      "register": 6003,
+      "scene": "seen500",
+      "target": "seen500+103740",
+      "value": 4
+    },
+    "seen500+250": {
+      "kind": "gate",
+      "no": "seen500+282",
+      "offset": 250,
+      "predicate": {
+        "left": {
+          "register": 6003
+        },
+        "op": "!=",
+        "right": 4
+      },
+      "scene": "seen500",
+      "yes": "seen500+302"
+    },
+    "seen500+282": {
+      "kind": "set",
+      "offset": 282,
+      "register": 6003,
+      "scene": "seen500",
+      "target": "seen500+103740",
+      "value": 5
+    },
+    "seen500+302": {
+      "kind": "gate",
+      "no": "seen500+334",
+      "offset": 302,
+      "predicate": {
+        "left": {
+          "register": 6003
+        },
+        "op": "!=",
+        "right": 5
+      },
+      "scene": "seen500",
+      "yes": "seen500+103740"
+    },
+    "seen500+334": {
+      "kind": "set",
+      "offset": 334,
+      "register": 6003,
+      "scene": "seen500",
+      "target": "seen500+103740",
+      "value": 6
+    },
+    "seen500+42": {
+      "kind": "gate",
+      "no": "seen500+74",
+      "offset": 42,
+      "predicate": {
+        "left": {
+          "register": 6003
+        },
+        "op": "!=",
+        "right": 0
+      },
+      "scene": "seen500",
+      "yes": "seen500+94"
+    },
+    "seen500+74": {
+      "kind": "set",
+      "offset": 74,
+      "register": 6003,
+      "scene": "seen500",
+      "target": "seen500+103740",
+      "value": 1
+    },
+    "seen500+94": {
+      "kind": "gate",
+      "no": "seen500+126",
+      "offset": 94,
+      "predicate": {
+        "left": {
+          "register": 6003
+        },
+        "op": "!=",
+        "right": 1
+      },
+      "scene": "seen500",
+      "yes": "seen500+146"
+    }
+  }
+}

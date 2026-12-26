@@ -120,29 +120,6 @@ def graph(code):
     return roots, rows
 
 
-def bird_entries(rows, dream):
-    """Project whether the player listened after declining on July 19."""
-    from collections import deque
-    todo = deque([(dream, False, ())])
-    seen = set()
-    starts = {}
-    while todo:
-        n, listened, prefix = todo.popleft()
-        if (n, listened) in seen:
-            continue
-        seen.add((n, listened))
-        key, children = rows[n]
-        if key == SAVE:
-            (bird,) = children
-            name = f"{BIRD}/{int(listened)}"
-            if starts.setdefault(name, (bird, prefix))[0] != bird:
-                raise ValueError("Unexplained bird entry")
-            continue
-        for i, child in enumerate(children):
-            todo.append((child, i == 0 if key == ("seen190", 183028) else listened, prefix + ((*key, i),)))
-    return starts
-
-
 def replay(code, scene, path, end, saved=None):
     """Check a witness against the uncollapsed control flow."""
     regs = dict(saved or {})

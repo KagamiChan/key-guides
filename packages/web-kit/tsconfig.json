@@ -1,6 +1,0 @@
-{
-  "extends": "../../tsconfig.base.json",
-  "compilerOptions": { "skipLibCheck": true, "types": ["node", "vite/client", "mdx"] },
-  "include": ["src", "tests", "*.ts"],
-  "exclude": ["node_modules"]
-}

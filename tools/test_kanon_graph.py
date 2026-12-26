@@ -34,7 +34,7 @@ def assert_isomorphic(test_case, roots_a, rows_a, roots_b, rows_b):
 
 class KanonGraphTests(unittest.TestCase):
     def test_bottom_up_matches_explore_and_minimize_on_full_kanon_model(self):
-        model = json.loads((ROOT / "formal" / "Steam" / "Kanon.json").read_bytes())
+        model = json.loads((ROOT / "data" / "source" / "Kanon" / "vm.json").read_bytes())
         code = {(s, i): (op, arg, after) for s, i, op, arg, after in model["program"]}
         ref_roots, ref_graph, _, ref_points = kanon_graph.explore(code)
         ref_roots, ref_rows = kanon_graph.minimize(ref_roots, ref_graph)

@@ -6,14 +6,14 @@ from struct import pack
 import unittest
 
 from steam_records import MENU, TEST
-from steam_anchors import menu_contexts, prompt_by_pick, prompt_fields, reachable_prompts
+from steam_anchors import menu_contexts, prompt_fields, reachable_prompts
 
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def message(english):
-    raw = bytearray(10)
+    raw = bytes(6) + pack("<HH", 23, 42)
     for line, encoding in (("@声@質問ですか", "utf-16le"), (english, "utf-8"),
                            ("@声音@有问题吗", "utf-16le")):
         encoded = line.encode(encoding)
@@ -39,155 +39,57 @@ class AnchorTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "without a prompt"):
             reachable_prompts("Kanon", program, {("seen050", 50): {20}})
 
-    def test_preceding_text_follows_control_flow(self):
+    def test_date_and_message_follow_transfers_and_guard_arms(self):
         records = {
-            0: (0x324, b"", 10),
-            10: (0x0F, pack("<I", 30), 20),
-            20: (0x324, b"", 30),
-            30: (MENU, b"", 40),
+            "first": {0: (0x101, bytes(6) + pack("<Hh", 6001, 19), 10),
+                      10: (0x115, bytes(8) + b"next\0", 20)},
+            "next": {0: (0x324, b"", 10), 10: (TEST, pack("<I", 30), 20),
+                     20: (0x324, b"", 30), 30: (MENU, b"", 40), 40: (0x319, b"", 50)},
         }
-        self.assertEqual(menu_contexts(records, 6001, 7), {30: (7, {0})})
+        contexts = menu_contexts(records, ["first"], 6001, {"next+10:True"})
+        self.assertEqual(contexts["next", 30], ({(None, 19)}, {0}))
 
-    def test_unreviewed_prompt_is_omitted_even_with_complete_text(self):
-        records = message("A generic response")
+    def test_verbatim_prompt_and_serial(self):
+        records = message("@Voice@A question?")
         fields = prompt_fields("seen000+50", records, {0})
-        self.assertEqual(fields["prompt"], [None] * 3)
-        self.assertEqual(fields["promptDigests"], [sha256(records[0][1]).hexdigest()])
+        self.assertEqual(fields["prompt"], dict(zh="@声音@有问题吗", en="@Voice@A question?", ja="@声@質問ですか"))
+        self.assertEqual(fields["messages"], [dict(offset=0, serial=23, sha256=sha256(records[0][1]).hexdigest())])
 
-    def test_punctuation_in_one_locale_keeps_the_whole_prompt_omitted(self):
-        fields = prompt_fields("seen000+50", message("❝...❞"), {0}, reviewed=True)
-        self.assertEqual(fields["promptGap"], "omitted")
-        self.assertEqual(fields["prompt"], [None] * 3)
-
-    def test_catalog_publishes_only_reviewed_prompts(self):
-        from steam_anchors import REVIEWED
-        for game in ("AIR", "Kanon"):
-            data = json.loads((ROOT / "data/steam" / game / "anchors.json").read_bytes())
-            published = {site for site, m in data.items() if any(m["prompt"])}
-            self.assertEqual(published, REVIEWED[game])
-
-    def test_conditional_prompt_keeps_both_offsets_and_omits_dialogue(self):
+    def test_ambiguous_or_non_substantive_prompt_keeps_only_evidence(self):
         records = {0: message("Question?")[0], 100: message("Answer?")[0]}
         fields = prompt_fields("seen000+200", records, {0, 100})
-        self.assertEqual(fields["prompt"], [None] * 3)
-        self.assertEqual(fields["promptGap"], "conditional")
-        self.assertEqual(fields["promptOffsets"], [0, 100])
-        self.assertEqual(fields["promptDigests"],
-                         [sha256(records[i][1]).hexdigest() for i in (0, 100)])
-
-    def test_identical_localized_prompts_at_two_offsets_are_published_once(self):
-        records = {0: message("Question?")[0], 100: message("Question?")[0]}
-        self.assertEqual(prompt_fields("seen000+200", records, {0, 100}, reviewed=True),
-                         dict(promptOffsets=[0, 100], prompt=["有问题吗", "Question?", "質問ですか"]))
-
-    def test_prompt_decodes_script_order_and_strips_speaker_markup(self):
-        records = message("@Voice@A question?")
-        self.assertEqual(prompt_fields("seen000+50", records, {0}, reviewed=True),
-                         dict(promptOffsets=[0], prompt=["有问题吗", "A question?", "質問ですか"]))
-
-    def test_published_prompt_histories(self):
-        for game, expected in (
-            ("Kanon", {"seen120+187676": [186632, 187538], "seen130+53158": [34478],
-                       "seen140+81280": [79806], "seen166+261490": [228436]}),
-            ("AIR", {"seen233+84552": [84262, 84396], "seen501+305410": [298350],
-                     "seen501+318248": [311774], "seen501+330448": [324002]}),
-        ):
-            model = json.loads((ROOT / "formal" / "Steam" / f"{game}.json").read_bytes())
-            data = json.loads((ROOT / "data" / "steam" / game / "anchors.json").read_bytes())
-            candidates = {}
-            for site, fields in data.items():
-                s, pc = site.split("+")
-                offsets = fields["promptOffsets"]
-                candidates[s, int(pc)] = set(offsets + fields.get("excludedPromptOffsets", []))
-                if site not in expected:
-                    continue
-                self.assertEqual(offsets, expected[site])
-                if site == "seen233+84552":
-                    self.assertEqual(fields["promptByPick"],
-                                     {"menu": "seen233+78340", "offsets": [84262, 84396]})
-                    self.assertEqual(fields["promptByPick"],
-                                     prompt_by_pick(game, model["program"], (s, int(pc)), offsets))
-                elif site in ("seen501+305410", "seen501+330448"):
-                    self.assertEqual(fields["promptGap"], "omitted")
-                    self.assertEqual(fields["prompt"], [None] * 3)
-                else:
-                    self.assertTrue(all(fields["prompt"]))
-                    self.assertTrue(fields["excludedPromptOffsets"])
-                    self.assertTrue(set(offsets).isdisjoint(fields["excludedPromptOffsets"]))
-            found = reachable_prompts(game, model["program"], candidates)
-            self.assertEqual({f"{s}+{pc}": sorted(src) for (s, pc), src in found.items()},
-                             {site: fields["promptOffsets"] for site, fields in data.items()})
-
-    def test_generic_prompts_keep_only_evidence(self):
-        for game, sites in {
-            "AIR": ("seen163+68600", "seen163+322080", "seen285+37748",
-                    "seen203+130550", "seen220+208156", "seen230+144176",
-                    "seen241+205452", "seen287+125524"),
-            "Kanon": ("seen120+235240", "seen140+183112", "seen160+10176"),
-        }.items():
-            data = json.loads((ROOT / "data/steam" / game / "anchors.json").read_bytes())
-            for site in sites:
-                with self.subTest(site=site):
-                    self.assertEqual(data[site]["prompt"], [None] * 3)
-                    self.assertEqual(data[site]["promptGap"], "omitted")
-                    self.assertEqual(len(data[site]["promptDigests"]), 1)
-
-    def test_public_menu_bindings(self):
-        for game, digest in (
-            ("Kanon", "c057c6a191060b283273090d4d21aaa23eb2a5413a33c6cb8f545faf365a79dd"),
-            ("AIR", "101ad40ab2193cdce8d3667002b445c3c3705c9243deb00a91bf56961dfca159"),
-        ):
-            with self.subTest(game=game):
-                model = json.loads((ROOT / "formal" / "Steam" / f"{game}.json").read_bytes())
-                payload = (ROOT / "data" / "steam" / game / "anchors.json").read_bytes()
-                data = json.loads(payload)
-                reached = model["anchors"].keys() - set(model["with_carry"]["missing_menus"])
-                self.assertEqual(data.keys(), reached)
-                for key, menu in data.items():
-                    self.assertEqual(menu["build"], model["build"])
-                    self.assertRegex(menu["date"], r"^0[178]-[0-3]\d$")
-                    offsets = menu["promptOffsets"]
-                    self.assertEqual(len(offsets), 2 if key in ("seen120+187676", "seen233+84552") else 1)
-                    if "promptGap" in menu:
-                        self.assertEqual(menu["prompt"], [None] * 3)
-                        self.assertEqual(menu["promptGap"], "conditional" if key == "seen233+84552" else "omitted")
-                        self.assertEqual(len(menu["promptDigests"]), len(offsets))
-                        for digest_value in menu["promptDigests"]:
-                            self.assertRegex(digest_value, "^[0-9a-f]{64}$")
-                    else:
-                        self.assertEqual(len(menu["prompt"]), 3)
-                        for line in menu["prompt"]:
-                            self.assertEqual(line.splitlines(), [line])
-                            self.assertTrue(any(c.isalnum() for c in line))
-                    self.assertTrue(all(len(row) == 3 for row in menu["options"]))
-                    for i, lang in enumerate(("zh", "en", "ja")):
-                        self.assertEqual([sha256(row[i].encode()).hexdigest() for row in menu["options"]],
-                                         model["anchors"][key][lang], key)
-
-                # Prompts and date metadata are absent from the dialogue-free model.
-                self.assertEqual(sha256(payload).hexdigest(), digest)
-
-    def test_only_impossible_guard_arms_are_pruned(self):
-        records = {
-            0: (0x324, b"", 10),
-            10: (TEST, pack("<I", 30), 20),
-            20: (0x324, b"", 30),
-            30: (MENU, b"", 40),
-        }
-        self.assertEqual(menu_contexts(records, 6001, 7, {(10, True)}), {30: (7, {0})})
-        self.assertEqual(menu_contexts(records, 6001, 7, {(10, False)}), {30: (7, {20})})
-
-    def test_multiple_possible_dates_rejected(self):
-        records = {
-            0: (TEST, pack("<I", 20), 10),
-            10: (0x101, bytes(6) + pack("<Hh", 6001, 8), 20),
-            20: (0x324, b"", 30),
-            30: (MENU, b"", 40),
-        }
-        with self.assertRaisesRegex(ValueError, "date"):
-            menu_contexts(records, day_register=6001, initial_day=7)
-
-    def test_multiline_dialogue_rejected(self):
-        records = message("A question?\nAnother.")
+        self.assertNotIn("prompt", fields)
+        self.assertEqual([m["offset"] for m in fields["messages"]], [0, 100])
+        for line in ("@Voice@...", "a" * 97):
+            self.assertNotIn("prompt", prompt_fields("seen000+50", message(line), {0}))
         with self.assertRaisesRegex(ValueError, "line"):
-            prompt_fields("seen000+50", records, {0})
+            prompt_fields("seen000+50", message("A question?\nAnother."), {0})
+
+    def test_physical_menu_bindings(self):
+        for game in ("AIR", "Kanon"):
+            folder = ROOT / "data" / "source" / game
+            model = json.loads((folder / "vm.json").read_bytes())
+            menus = json.loads((folder / "menus.json").read_bytes())
+            self.assertEqual(menus.keys(), model["anchors"].keys())
+            for site, menu in menus.items():
+                self.assertLessEqual(menu.keys(), {"date", "options", "messages", "prompt"})
+                for lang in ("zh", "en", "ja"):
+                    self.assertEqual([sha256(row[lang].encode()).hexdigest() for row in menu["options"]],
+                                     model["anchors"][site][lang], site)
+                for m in menu.get("messages", []):
+                    self.assertLess(m["serial"], model["entries"][site.split("+")[0]][0])
+                    self.assertRegex(m["sha256"], "^[0-9a-f]{64}$")
+                if "prompt" in menu:
+                    self.assertTrue(menu["messages"])
+                    self.assertEqual(menu["prompt"].keys(), {"zh", "en", "ja"})
+                    for line in menu["prompt"].values():
+                        self.assertEqual([line], line.splitlines())
+                        self.assertLessEqual(len(line), 96)
+            if game == "AIR":
+                self.assertNotIn("prompt", menus["seen233+31358"])
+                self.assertNotIn("prompt", menus["seen233+84552"])
+                self.assertEqual(menus["seen163+9072"]["date"], {"day": 16})
+            else:
+                self.assertEqual(menus["seen410+16002"]["date"], {"month": 1, "day": 19})
+                self.assertEqual(menus["seen050+106832"]["messages"][0]["serial"], 669)
+                self.assertEqual(len(menus["seen120+187676"]["messages"]), 2)

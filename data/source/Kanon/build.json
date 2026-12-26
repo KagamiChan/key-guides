@@ -1,0 +1,15 @@
+{
+  "app": 2850310,
+  "build": 25386434,
+  "counts": {
+    "exits": 11,
+    "gates": 283,
+    "menus": 163,
+    "options": 330,
+    "retainedInstructions": 1884,
+    "scenes": 32
+  },
+  "game": "Kanon",
+  "schema": 1,
+  "sha256": "aea74b16f0970c31fca1dbecacb1a5bf698689345342e31acf998d9c3b6f432d"
+}

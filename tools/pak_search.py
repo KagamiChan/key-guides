@@ -19,7 +19,7 @@ from steam_records import DIGEST, JUMPS, MENU, SET, TEST, choices, decode, scene
 
 AIR = "10823e7b10ebb07829f167ac331a19538ef2cd505d14701becdb61705251fc5f"
 COPY, ADD, SUB, TRANSFER, CALL, RETURN, EXIT = 0x100, 0x103, 0x104, 0x115, 0x116, 0x117, 0x319
-# Assumptions for these builds. Record skipped opcode counts in the audit.
+# Assumptions for these builds. Record skipped opcode counts in the model.
 SKIP = {0x1A, 0x1B, 0x29, 0x2D, 0x30, 0x35, 0x36, 0x37, 0x3A, 0x41, 0x48,
         0x4A, 0x6B, 0x71, 0x7C, 0x89, 0x10B, 0x129, 0x12D, 0x12E, 0x130,
         0x134, 0x135, 0x136, 0x137, 0x13A, 0x13E, 0x141, 0x148, 0x14A,
@@ -157,7 +157,7 @@ def read(data):
     return game, code, skipped
 
 
-def search(game, code, *, fresh_only=False, system_inputs=False, observer=None):
+def search(game, code, *, fresh_only=False, system_inputs=False):
     """Monotone worklist with exact call continuations and no depth cutoff."""
     offsets = {}
     for scene, pc in sorted(code):
@@ -166,11 +166,11 @@ def search(game, code, *, fresh_only=False, system_inputs=False, observer=None):
     terminals, guards = {}, set()
     menus = {loc: arg[1] for loc, (op, arg, _) in code.items() if op == MENU}
 
-    def push(scene, pc, stack, root, status=(0, False)):
+    def push(scene, pc, stack, root):
         if not root:
             return
         points = offsets[scene]
-        key = scene, points[bisect_left(points, pc)], stack, status
+        key = scene, points[bisect_left(points, pc)], stack
         old = states.get(key, 0)
         new = union(old, root)
         if new != old:
@@ -180,21 +180,14 @@ def search(game, code, *, fresh_only=False, system_inputs=False, observer=None):
                 pending.add(key)
 
     entries = ["seen050"] if game == "Kanon" else ["seen170", "seen700", "seen800"]
-    initial = 1
-    if observer and game == "Kanon":
-        # Verify all four admitted histories directly. A new run clears the observer.
-        for reg in (12001, 12002):
-            initial = union(initial, update(initial, reg, "set", 1))
     for entry in entries:
-        push(entry, 0, (), initial)
+        push(entry, 0, (), 1)
     while queue:
         key = heapq.heappop(queue)
         pending.remove(key)
-        scene, pc, stack, status = key
+        scene, pc, stack = key
         root = states[key]
         op, arg, after = code[scene, pc]
-        if observer and op == MENU:
-            root = observer.project(scene, pc, root)
         if op in JUMPS:
             after = arg
         elif op == TEST:
@@ -208,24 +201,13 @@ def search(game, code, *, fresh_only=False, system_inputs=False, observer=None):
                 guards.add((scene, pc, True))
             if no:
                 guards.add((scene, pc, False))
-            if observer:
-                name = f"{scene}+{pc}"
-                push(scene, jump, stack, no, observer.branch(status, name, False))
-                status = observer.branch(status, name, True)
-            else:
-                push(scene, jump, stack, no)
+            push(scene, jump, stack, no)
             root = yes
         elif op == MENU:
             reg, count = arg
             base, root = root, 0
             for i in range(count):
-                selected = update(base, reg, "set", i)
-                if observer:
-                    push(scene, after, stack, selected, observer.pick(status, f"{scene}+{pc}", i))
-                else:
-                    root = union(root, selected)
-            if observer:
-                continue
+                root = union(root, update(base, reg, "set", i))
         elif op in (1, SET, ADD, SUB):
             root = update(root, arg[0], "set" if op in (1, SET) else "add", arg[1])
         elif op == COPY:
@@ -244,21 +226,17 @@ def search(game, code, *, fresh_only=False, system_inputs=False, observer=None):
         elif op in (RETURN, 0x119):
             (scene, after), stack = stack[-1], stack[:-1]
         elif op == EXIT:
-            if observer:
-                observer.finish(status, f"{scene}+{pc}")
-                if game == "Kanon":
-                    continue
             terminals[scene, pc] = union(terminals.get((scene, pc), 0), root)
             if not fresh_only and game == "Kanon":
                 push("seen050", 0, (), project(root, 12001, 12002))
             if not fresh_only and (scene, pc) == ("seen241", 415282):
-                push("seen163", 0, (), project(root, 12001, 12069), status)
+                push("seen163", 0, (), project(root, 12001, 12069))
             continue
         else:
             raise ValueError(f"Unresolved stop {op:#x} at {scene}+{pc}")
-        push(scene, after, stack, root, status)
+        push(scene, after, stack, root)
 
-    reached = {(s, i) for s, i, _, _ in states}
+    reached = {(s, i) for s, i, _ in states}
     def missing(op):
         return [f"{s}+{p}" for (s, p), row in code.items()
                 if row[0] == op and (s, p) not in reached]

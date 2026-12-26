@@ -1,0 +1,15 @@
+{
+  "app": 2983250,
+  "build": 25389580,
+  "counts": {
+    "exits": 15,
+    "gates": 240,
+    "menus": 124,
+    "options": 266,
+    "retainedInstructions": 1732,
+    "scenes": 26
+  },
+  "game": "AIR",
+  "schema": 1,
+  "sha256": "10823e7b10ebb07829f167ac331a19538ef2cd505d14701becdb61705251fc5f"
+}

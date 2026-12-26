@@ -1,8 +1,0 @@
-:root {
-  --font-sans: 'IBM Plex Sans', 'IBM Plex Sans SC', 'IBM Plex Sans JP', system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
-  font-family: var(--font-sans);
-  font-synthesis: none;
-}
-:root:lang(ja) {
-  --font-sans: 'IBM Plex Sans', 'IBM Plex Sans JP', 'IBM Plex Sans SC', system-ui, -apple-system, 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif;
-}

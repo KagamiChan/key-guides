@@ -222,35 +222,6 @@ class ProbeTests(unittest.TestCase):
         with patch("sys.stderr", StringIO()), self.assertRaises(SystemExit):
             self.cli("0")
 
-    def test_guide_handoff_by_site_and_physical_number(self):
-        from pak_search import MENU as STEAM_MENU
-        from reallive.audit import Audit
-        from reallive.sites import MISUZU
-
-        first, second = "seen170+30", "seen170+60"
-        audit = Audit.__new__(Audit)
-        audit.game = "AIR"
-        audit.program = {170: decode(170, MENU + self.question + MENU + EXIT, capture=True)}
-        audit.bundle = dict(rows=[], roots={}, paths=[dict(
-            entry="seen170", plan="seen170/0", history=0, exit=("seen241", 415282),
-            answers=[("seen170", 30, 1), ("seen170", 60, 0)])])
-        audit.menus = {}
-        audit.anchors = {k: dict(options=[["", "", "left"], ["", "", "right"]]) for k in (first, second)}
-        audit.nodes = audit.anchors
-        audit.catalog = {"notes": audit.nodes}
-        with (patch("reallive.audit.Audit", return_value=audit),
-              patch("reallive.planner.solve") as solve, patch.object(audit, "steam", create=True) as steam):
-            steam.code = {("seen170", n): (STEAM_MENU,) for n in (30, 60)}
-            for until in ("2", second):
-                rows = self.events("--guide", MISUZU, "--until", until, "--interactive", commands="2\n")
-                self.assertEqual([r["index"] for r in rows if r["event"] == "pick"], [2, 2])
-                self.assertEqual(rows[3]["site"], second)
-                self.assertEqual(rows[3]["prompt"], "【空】「どこへ？」")
-                self.assertEqual(rows[-1]["event"], "exit")
-            solve.assert_called_with(audit)
-            with patch("sys.stderr", StringIO()), self.assertRaises(SystemExit):
-                self.cli("--guide", MISUZU, "--until", "seen170+99")
-
 
 class MemorialTests(unittest.TestCase):
     def test_local_archives(self):
