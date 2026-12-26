@@ -41,6 +41,43 @@ Option indices start at zero.
   AIR carries 12001–12069 from `seen241+415282` to `seen163`. These entry
   assumptions do not establish title-screen unlocks.
 
+## Lean verification
+
+Use the pinned Lean 4.16.0 toolchain and the same Python installation as
+the extractor. Run from `formal/` with `python` on PATH.
+
+```sh
+lake build
+lake env lean Axioms.lean
+lake exe key-guides-verify-tests
+lake exe key-guides-verify --strict-gaps
+lake exe key-guides-verify --strict-gaps --emit certified-facts.json
+```
+
+The verifier reads only the four source files per game. The Python helper
+rechecks label digests and the extracted graph, then proposes a choice DAG.
+Lean checks instruction relocation, all legal continuations, guard exclusions,
+scores and carry against the retained VM before replay. Every remaining guard
+outcome needs a concrete execution. Strict mode also checks the pinned missing
+menu inventory and the independent AIR exclusion evidence. A title return
+ends a run. The entry and inert-opcode assumptions above still apply.
+
+The optional export contains one object per game. Row, root, plan and option
+indices start at zero. `plannerGraph.rows[i].children[j]` selects the next
+row after option `j`. `guidance.nodes[i]` gives the available exits, choice
+exclusions and binary fork effect at that occurrence. A carry fork changes
+the set of possible AIR handoff histories while keeping the same exits.
+`guidance.targets` links roots to shared shortest plans and their required
+and optional choices. `terminals` binds marker numbers to physical exits.
+The raw exit operand comes from the graph alone.
+
+`skipCauses` contains sufficient reasons for a skip. Evaluate `when` over
+the completed prefix before the target, within its root if specified.
+Unknown history cannot establish a negation. Each listed bypass independently
+precludes subsequent entrance. The gate analysis includes all potential
+return addresses, so it may omit a cause when callers cannot be distinguished.
+`unreachable` and `missingGuardArms` refer to the complete entry model.
+
 ## Memorial Edition
 
 The [headless RealLive player](tools/reallive/README.md) reads a separate

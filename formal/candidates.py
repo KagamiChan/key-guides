@@ -1,0 +1,101 @@
+"""Untrusted choice DAGs and replay candidates from the extraction library."""
+from collections import deque
+from hashlib import sha256
+import json
+from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import air_graph as air
+import kanon_graph as kanon
+from extract_source import graph
+from steam_model import BUILDS, filtered_counts, EXIT
+
+
+def site(loc):
+    return f"{loc[0]}+{loc[1]}"
+
+
+def check_source(game, build, vm, flow, menus):
+    app, number, digest = BUILDS[game]
+    pin = dict(game=game, app=app, build=number, sha256=digest)
+    if any(vm[k] != v or build[k] != v for k, v in pin.items()) or vm["compiler"] != 1:
+        raise ValueError("Wrong Steam pin or compiler")
+    kinds = [node["kind"] for node in flow["nodes"].values()]
+    counts = dict(scenes=len(vm["entries"]), menus=len(menus), gates=kinds.count("gate"),
+                  exits=kinds.count("exit"), retainedInstructions=len(vm["program"]),
+                  options=sum(len(m["options"]) for m in menus.values()))
+    if build["schema"] != 1 or build["counts"] != counts:
+        raise ValueError("Build inventory mismatch")
+    filtered_counts(vm)
+    exits = {(s, p): flow["nodes"][site((s, p))]["exitId"]
+             for s, p, op, *_ in vm["program"] if op == EXIT}
+    if not all(type(n) is int and 0 <= n < 65536 for n in exits.values()):
+        raise ValueError("Invalid exit operand")
+    if graph(vm, exits) != flow:
+        raise ValueError("Graph differs from retained instructions")
+    anchors = {key: {lang: [sha256(opt[lang].encode()).hexdigest()
+                            for opt in menu["options"]] for lang in ("en", "ja", "zh")}
+               for key, menu in menus.items()}
+    if anchors != vm["anchors"]:
+        raise ValueError("Menu label digest mismatch")
+
+
+def candidate(game, code, nodes):
+    if game == "AIR":
+        starts, dag = air.graph(code)
+        roots = dict(zip((f"{s}/0" for s in air.ENTRIES), starts, strict=True))
+        rows = []
+        for loc, children in dag:
+            if loc == air.SAVE:
+                children = ()
+            rows.append(dict(site=site(loc), children=children))
+        todo = deque([(starts[0], 0)])
+        seen = set()
+        while todo:
+            i, heard = todo.popleft()
+            if (i, heard) in seen:
+                continue
+            seen.add((i, heard))
+            loc, children = dag[i]
+            if loc == air.SAVE:
+                bird, = children
+                if roots.setdefault(f"{air.BIRD}/{heard}", bird) != bird:
+                    raise ValueError("Ambiguous save projection")
+            else:
+                for j, child in enumerate(children):
+                    todo.append((child, int(j == 0) if loc == ("seen190", 183028) else heard))
+        heard = [i for i, (loc, child) in enumerate(dag)
+                 if loc == air.SAVE and child == (roots[f"{air.BIRD}/1"],)]
+        return dict(rows=rows, roots=roots, heard=heard, scores=[])
+
+    starts, dag, _ = kanon.graph(code)
+    # Keep distinct running totals even where future choice behavior agrees.
+    pending, ids, rows, scores = [], {}, [], []
+
+    def intern(i, total):
+        if (i, total) not in ids:
+            ids[i, total] = len(pending)
+            pending.append((i, total))
+        return ids[i, total]
+
+    roots = {f"seen050/{h}": intern(i, 0) for h, i in enumerate(starts)}
+    for i, total in pending:
+        loc, kids = dag[i]
+        key = site(loc)
+        children = [intern(child, total + opt["score"])
+                    for child, opt in zip(kids, nodes[key].get("options", []), strict=True)]
+        rows.append(dict(site=key, children=children))
+        scores.append(total)
+    return dict(rows=rows, roots=roots, heard=[], scores=scores)
+
+
+if __name__ == "__main__":
+    game = sys.argv[1]
+    folder = Path("../data/source") / game
+    build, vm, flow, menus = (json.loads((folder / f"{name}.json").read_bytes())
+                              for name in ("build", "vm", "graph", "menus"))
+    check_source(game, build, vm, flow, menus)
+    code = {(s, p): (op, arg, after) for s, p, op, arg, after in vm["program"]}
+    result = candidate(game, code, flow["nodes"])
+    print(json.dumps(result, separators=(",", ":")))

@@ -1,0 +1,72 @@
+import KeyGuides.Terminals
+import KeyGuides.SkipCauses
+
+open Lean KeyGuides
+
+def timed {α : Type} (label : String) (work : Unit → IO α) : IO α := do
+  let t ← IO.monoMsNow
+  let value ← work ()
+  IO.println s!"{label} {(← IO.monoMsNow) - t} ms"
+  return value
+
+def load (game file : String) : IO Json := do
+  IO.ofExcept (Json.parse (← IO.FS.readFile s!"../data/source/{game}/{file}.json"))
+
+def verify (strict : Bool) (game : String) : IO Json := do
+  let air := game == "AIR"
+  let build ← load game "build"
+  let vm ← load game "vm"
+  let number ← IO.ofExcept (build.getObjVal? "build" >>= Json.getNat?)
+  unless number == (if air then 25389580 else 25386434) do throw (IO.userError "Unpinned build")
+  let nodes ← IO.ofExcept ((← load game "graph").getObjVal? "nodes")
+  let (rows,p) ← timed "source correspondence" fun _ => do
+    let rows ← IO.ofExcept (vm.getObjVal? "program" >>= Json.getArr? >>= (·.mapM decodeRow))
+    let p ← IO.ofExcept (compile rows)
+    unless SourceSim.check rows p && (!air || Dispatch.copyBlocks rows) do
+      throw (IO.userError "Source mismatch")
+    pure (rows,p)
+  let g ← timed "candidate graph" fun _ => do
+    let out ← IO.Process.run {cmd := "python", args := #["-B","candidates.py",game]}
+    IO.ofExcept (Json.parse out >>= Graph.decode p air)
+  let closure ← IO.ofExcept (vm.getObjVal? "with_carry")
+  let missing : Array String ← IO.ofExcept (closure.getObjVal? "missing_guard_arms" >>= fromJson?)
+  IO.println s!"{game} {number}: {rows.size} instructions, {g.rows.size} planner rows"
+  timed "static dispatch" fun _ => do
+    IO.ofExcept (Dispatch.certify p g air missing nodes)
+  let count ← IO.ofExcept (closure.getObjVal? "guard_arms" >>= Json.getNat?)
+  let (exits,markers,absent) ← IO.ofExcept (Terminals.verify vm nodes rows g)
+  if strict then
+    unless absent == (if air then #["seen233+31358"] else #[]) do
+      throw (IO.userError "Unexpected unreachable menu inventory")
+    if air then
+      let evidence ← IO.ofExcept (vm.getObjVal? "exclusion" >>= (·.getObjVal? "missing_menus"))
+      unless evidence == toJson absent do throw (IO.userError "Independent AIR exclusion mismatch")
+  let guide ← timed "guidance" fun _ => IO.ofExcept (Guidance.derive g exits)
+  let menus := rows.filterMap fun r => match r.op with
+    | .menu .. => some r.loc.key
+    | _ => none
+  let skips ← timed "static entrances" fun _ => do
+    let gates ← IO.ofExcept (SkipCauses.gates p g rows missing (if air then 6001 else 6004))
+    let picks ← IO.ofExcept (SkipCauses.choices g menus)
+    IO.println s!"{gates.size} gate cuts, {picks.size} scoped menu cuts"
+    pure (gates ++ picks)
+  let seen ← timed "replay" fun _ => IO.ofExcept (Replay.cover p g rows missing count)
+  unless Terminals.exact exits seen.exits.toList.toArray do throw (IO.userError "Missing exit")
+  IO.println s!"{count} witnessed arms, {missing.size} excluded, {exits.size} exits, unreachable menus {absent}"
+  return Json.mkObj [("build",build),("plannerGraph",toJson g),("guidance",guide),
+    ("missingGuardArms",toJson missing),("terminals",markers),
+    ("skipCauses",.arr skips),("unreachable",toJson absent)]
+
+def main (args : List String) : IO Unit := do
+  let strict := args.contains "--strict-gaps"
+  let output : Option System.FilePath ← match args.erase "--strict-gaps" with
+    | [] => pure none
+    | ["--emit"] => pure (some "certified-facts.json")
+    | ["--emit",file] => pure (some file)
+    | _ => throw (IO.userError "Usage: key-guides-verify [--strict-gaps] [--emit [FILE]]")
+  let results ← ["AIR","Kanon"].mapM fun game => do
+    let facts ← timed game fun _ => verify strict game
+    pure (game,facts)
+  if let some file := output then
+    IO.FS.writeFile file ((Json.mkObj results).compress ++ "\n")
+    IO.println s!"Wrote {file}"

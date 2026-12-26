@@ -1,0 +1,23 @@
+name = "key-guides"
+version = "0.1.0"
+defaultTargets = ["key-guides-verify", "key-guides-verify-tests"]
+
+[leanOptions]
+autoImplicit = false
+warningAsError = true
+
+[[lean_lib]]
+name = "KeyGuides"
+globs = ["KeyGuides.+"]
+
+[[lean_lib]]
+name = "Checks"
+globs = ["Checks.+"]
+
+[[lean_exe]]
+name = "key-guides-verify"
+root = "VerifyMain"
+
+[[lean_exe]]
+name = "key-guides-verify-tests"
+root = "VerifyTestsMain"
