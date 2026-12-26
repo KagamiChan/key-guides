@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <title>Kanon · Steam walkthrough</title>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#13172a"/>
+      <stop offset=".65" stop-color="#3e538f"/>
+      <stop offset="1" stop-color="#adc5ff"/>
+    </linearGradient>
+    <pattern id="snow" width="241" height="197" patternUnits="userSpaceOnUse" fill="#f7f9ff">
+      <circle cx="19" cy="43" r="3"/><circle cx="111" cy="26" r="2"/>
+      <circle cx="184" cy="88" r="5"/><circle cx="66" cy="157" r="4"/>
+      <circle cx="226" cy="178" r="2"/><circle cx="95" cy="98" r="1.5"/>
+    </pattern>
+    <g id="house">
+      <path fill="#202841" d="M0 0v-90l70-63 70 63V0z"/>
+      <path fill="none" stroke="#f7f9ff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" d="M-8-86l78-70 78 70"/>
+      <path fill="#ffc780" d="M55-105h30v23H55zM21-60h16v32H21zM41-60h16v32H41zM83-60h36v32H83z"/>
+    </g>
+    <path id="pine" fill="#222944" d="M0 0h130L97-80h20l-35-84h15L65-253 33-164h15L13-80h20z"/>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h1200v630H0z"/>
+  <circle cx="940" cy="161" r="85" fill="#f7f9ff"/>
+  <path fill="#adc5ff" d="M0 536Q410 510 704 403T1200 337V630H0z"/>
+  <use href="#pine" transform="translate(775 463) scale(.74)"/>
+  <use href="#house" transform="translate(870 469) scale(.86)"/>
+  <use href="#house" transform="translate(667 530) scale(1.18)"/>
+  <use href="#pine" transform="translate(1020 483) scale(1.3)"/>
+  <use href="#pine" transform="translate(966 507) scale(.8)"/>
+  <path fill="#f7f9ff" d="M0 528Q280 498 523 533T930 491Q1072 438 1200 455V630H0z"/>
+  <path fill="url(#snow)" opacity=".55" d="M0 0h1200v530H0z"/>
+  <g font-family="Arial, sans-serif" fill="#f7f9ff">
+    <text x="97" y="152" font-size="29" letter-spacing="6" fill="#ffc780">STEAM WALKTHROUGH</text>
+    <text x="80" y="320" font-family="Georgia, serif" font-size="174" font-style="italic" font-weight="bold" textLength="600" lengthAdjust="spacingAndGlyphs">Kanon</text>
+    <text x="99" y="400" font-size="30" textLength="520" lengthAdjust="spacingAndGlyphs">11 endings · 41 events · 10 save points</text>
+  </g>
+</svg>

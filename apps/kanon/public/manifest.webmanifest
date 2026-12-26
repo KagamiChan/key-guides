@@ -1,0 +1,11 @@
+{
+  "name": "Kanon · Steam Walkthrough",
+  "short_name": "Kanon",
+  "start_url": "/",
+  "display": "standalone",
+  "theme_color": "#3e538f",
+  "background_color": "#f6f8fc",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
