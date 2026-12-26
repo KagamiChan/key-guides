@@ -1,0 +1,10 @@
+{
+  "name": "@key-guides/compiler",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "dependencies": {
+    "@key-guides/model": "workspace:*",
+    "@key-guides/planner": "workspace:*"
+  }
+}
