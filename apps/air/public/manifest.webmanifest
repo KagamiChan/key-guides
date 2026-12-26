@@ -1,0 +1,16 @@
+{
+  "lang": "zh",
+  "name": "AIR · Steam 版全流程攻略",
+  "name_localized": {
+    "en": "AIR · Steam walkthrough",
+    "ja": "AIR · Steam 版 攻略ガイド"
+  },
+  "short_name": "AIR",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f4fcff",
+  "theme_color": "#006995",
+  "icons": [
+    { "src": "/favicon.svg", "type": "image/svg+xml", "sizes": "any" }
+  ]
+}

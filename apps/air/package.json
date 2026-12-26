@@ -1,0 +1,42 @@
+{
+  "name": "@key-guides/air-app",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "generate": "node generate.ts",
+    "dev": "node generate.ts && vite",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "build": "node generate.ts && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "smoke": "playwright test"
+  },
+  "dependencies": {
+    "@key-guides/air": "workspace:*",
+    "@key-guides/layout": "workspace:*",
+    "@key-guides/model": "workspace:*",
+    "@key-guides/planner": "workspace:*",
+    "@key-guides/ui": "workspace:*",
+    "@ibm/plex-sans": "catalog:",
+    "@ibm/plex-sans-jp": "catalog:",
+    "@ibm/plex-sans-sc": "catalog:",
+    "@radix-ui/react-dialog": "catalog:",
+    "lucide-react": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:"
+  },
+  "devDependencies": {
+    "@key-guides/compiler": "workspace:*",
+    "@playwright/test": "catalog:",
+    "@tailwindcss/vite": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitejs/plugin-react": "catalog:",
+    "tailwindcss": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:",
+    "wrangler": "catalog:"
+  }
+}
