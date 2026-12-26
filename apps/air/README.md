@@ -1,30 +1,32 @@
 # AIR Steam walkthrough
 
-Use the [workspace prerequisites](../../README.md#run-a-guide) and run the commands below from the repository root. The guide includes 83 reviewed prompts across 123 menus, with notes in Chinese, English and Japanese for every menu.
+Use the [workspace prerequisites](../../README.md#run-a-guide). Run these commands from the repository root.
 
 ```sh
 pnpm install --frozen-lockfile
 pnpm dev:air
 # Stop the development server before running the checks.
-pnpm --filter @key-guides/air-app typecheck
-pnpm --filter @key-guides/air-app test
-pnpm build:air
+pnpm check
 pnpm --filter @key-guides/air-app exec playwright install chromium
 pnpm smoke:air
 ```
 
-Both development and production builds call `loadAir()`. The compiler checks the public Steam catalog against its model before writing the browser data and search index in `out/`. Vitest regenerates those inputs. Playwright runs against the existing `dist/` through Vite preview and saves screenshots under `out/playwright/`.
+Playwright starts Vite preview on the existing Cloudflare Worker build and writes screenshots to `out/playwright/`. The suite covers SSR without JavaScript, hydration, discovery endpoints, language-specific fonts, keyboard and touch navigation, and cross-tab progress.
 
-The generator validates save points, skip causes, achievements and editorial content against the shared model schemas before writing `out/guidebook.json`. The chart links reachable menus and conditions to their explanations. The AIR reading overview explains the unreachable July 23 choice when spoilers are enabled.
+## Publication
 
-The static app uses hash links for locale, view, section and optional chart position. The guidebook routes are `#/<lang>/intro`, `achievements`, `timeline`, `staff`, `buy` and `about` for `zh`, `en` and `ja`. The shared appearance bootstrap runs in the document head before the stylesheet.
+The generator runs `loadAir()` against the verified Steam catalog. It publishes 123 menus with 83 reviewed prompts, 100 spoiler-gated outcomes, 19 skip explanations, 15 save points and 15 manual Steam achievements. The unreachable July 23 choice is explained in the AIR reading overview. It has no chart node.
 
-The browser keeps confirmed answers, goal selections, history, completion marks and manual Steam achievement checks under `key-guide.air.progress.v1`. Achievement checks are independent of completed goals. Chapter entry is manual. A route plan never unlocks a title screen entry or awards progress.
+`emitPublication()` writes the manifest, section files, guidebook, planner and search index under `out/publication/`. A section carries its own prompts and notes. The guidebook includes the chapter directory and cross-section references. The browser can expand the chart, open the companion, restore a saved run and search without including the entire graph in the initial HTML.
 
-Reading and About offer the complete walkthrough as Markdown in the current language. Both download and copy include spoilers and omit player progress.
+Edit localized pages under `src/content/` and AIR messages under `messages/`. Keep the intro and verification sections in the same order across languages. Their headings and paragraphs feed the search and editorial checks. Release tables, citations and verification figures come from `games/air`. Vite regenerates the tracked TanStack route tree. Paraglide output, Worker bundles and generated publications stay outside version control.
 
-Production builds generate `sw.js` from the worker template and a sorted list of built assets. The cache version covers the worker and asset contents. Visit once online over HTTPS or localhost to install the offline guide. Navigation tries the network first. If offline, the cached HTML and its matching scripts restore the hash route. Close older tabs to let a waiting worker activate and remove earlier AIR caches.
+## URLs and storage
 
-## Cloudflare Workers
+The Worker redirects `/` to `/zh/`, `/en/` or `/ja/` using the request language. Old hash links are converted in the browser. For example, `/#/en/chart/d23/seen230+145892` opens `/en/guide/d23?view=chart&node=seen230%2B145892`. Other views are `reading`, `guide` and `progress`. The introduction lives at `/en/guide/intro`.
 
-Build first, then run `pnpm --filter @key-guides/air-app exec wrangler deploy --dry-run` to check the static asset configuration. Run without `--dry-run` only when releasing. The Worker serves `dist/` with revalidated HTML and immutable hashed assets. It needs no API bindings, game installation, account data or cookies.
+Request a chapter with `Accept: text/markdown` or use `/en/guide-markdown/d18`. Reading and About offer the full guide via `/en/guide-markdown/all`. Markdown includes spoilers and omits player progress.
+
+The browser keeps confirmed answers, goal selections, history, completion marks and manual Steam checks under `key-guide.air.progress.v1`. Reading pins and appearance use `key-guide.air.reading-pin.v1` and `key-guide.air.appearance.v1`. Chapter entry is manual. A route plan never unlocks an entry or awards progress.
+
+The Worker uses the `ASSETS` binding and serves localized 1200 × 630 PNG cards under `/{lang}/og/`. The pre-paint theme script runs before the font stylesheets. Only the active language gets a CJK stylesheet. Offline precaching is deferred to Stage 3.

@@ -6,30 +6,33 @@ import { Check, Undo2 } from 'lucide-react'
 import {
   answerId,
   answerLabel,
-  cards,
+  type Planning,
   achievements,
   chapterName,
   chapters,
   chapterOf,
-  goalOptions,
   goals,
   historyLabel,
   menuNumber,
-  planner,
   warningText,
   type Chapter,
   type Edit,
   type Progress,
   type RoutePlan,
 } from './catalog'
-import type { Copy } from './copy'
+import type { Copy } from './i18n'
 
 export interface Reader {
   pin: ReadingPin
   ch: Chapter
   t: Copy
   progress: Progress
-  route: RoutePlan
+  data: import('@key-guides/web-kit/publication').Section
+  planning?: Planning
+  route?: RoutePlan
+  expand: () => void
+  search: () => Promise<ReturnType<typeof import('./search').createSearch>>
+  navigate: (href: string) => void
   achievement?: string
   update: (change: Edit) => boolean
   nodes: Map<string, GuideNode>
@@ -74,7 +77,7 @@ function Steps({ reader, solution }: { reader: Reader; solution: Solution }) {
   function link(pick: Pick) {
     return (
       <button className="kg-link" onClick={() => open(answerId(pick))}>
-        {answerLabel(pick, t)}
+        {answerLabel(pick, t, reader.data.cards)}
       </button>
     )
   }
@@ -144,8 +147,10 @@ export function Guide({
   compact: boolean
 }) {
   const { ch, t, progress, nodes, update, open } = reader
+  const { planner, goalOptions } = reader.planning!
+  const { cards } = reader.data
   const options = goalOptions(ch)
-  const { goal, visits, run, paths, first, live, either, needsStory, preview, recommendation } = reader.route
+  const { goal, visits, run, paths, first, live, either, needsStory, preview, recommendation } = reader.route!
   const warnings = opportunities(planner, run)
   const history = (root: string) => historyLabel(t, progress, root)
   const [chapter, setChapter] = useState('')
@@ -201,7 +206,7 @@ export function Guide({
   const undoButton = visits.length > 0 && (!repair || checkpoint !== visits.length - 1) && (
     <button className="plain" aria-label={t.undo} onClick={() => record(visits.slice(0, -1))}>
       <Undo2 size={16} />
-      {t.text(['撤回', 'Undo', '戻す'])}
+      {t.shortUndo}
     </button>
   )
   const undo = visits.length > 0 && (
@@ -318,7 +323,7 @@ export function Guide({
                 {t.recommended}
                 {either && ' · ' + t.either}
                 <br />
-                <strong>{answerLabel(recommendation, t)}</strong>
+                <strong>{answerLabel(recommendation, t, reader.data.cards)}</strong>
               </p>
             )}
             {live?.eventDoneAt === 0 && (
@@ -328,7 +333,7 @@ export function Guide({
             )}
             {run.conflict !== undefined && (
               <button className="notice kg-trap" onClick={() => rewind(run.conflict!)}>
-                {answerLabel(visits[run.conflict]!, t)} · {t.conflict} {removeLabel(run.conflict)}
+                {answerLabel(visits[run.conflict]!, t, reader.data.cards)} · {t.conflict} {removeLabel(run.conflict)}
               </button>
             )}
             <div className="receipt">
@@ -421,7 +426,7 @@ export function Guide({
             {visits.map((pick, i) => (
               <div key={answerId(pick)} className="log-row">
                 <button className="kg-link" onClick={() => open(answerId(pick))}>
-                  {answerLabel(pick, t)}
+                  {answerLabel(pick, t, reader.data.cards)}
                 </button>
                 {i > 0 && i < visits.length - 1 && (
                   <button className="kg-link" onClick={() => rewind(i)}>
@@ -460,7 +465,7 @@ export function Guide({
                     className="kg-link"
                     onClick={() => {
                       update({ chapter: chapterOf(g).id, goal: g.id })
-                      location.hash = '#/' + t.locale + '/guide/' + g.section
+                      reader.navigate('/' + t.locale + '/guide/' + g.section + '?view=guide')
                     }}
                   >
                     {chapterName(chapterOf(g), t)} · {label(g.id)}

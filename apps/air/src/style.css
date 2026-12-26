@@ -1,33 +1,7 @@
 @import "tailwindcss" source(none);
 @import "@key-guides/ui/styles.css";
 
-@font-face {
-  font-family: 'IBM Plex Sans';
-  src: url('@ibm/plex-sans/fonts/complete/woff2/IBMPlexSans-Light.woff2');
-  font-weight: 300;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'IBM Plex Sans';
-  src: url('@ibm/plex-sans/fonts/complete/woff2/IBMPlexSans-Regular.woff2');
-  font-display: swap;
-}
-@font-face {
-  font-family: 'IBM Plex Sans';
-  src: url('@ibm/plex-sans/fonts/complete/woff2/IBMPlexSans-Medium.woff2');
-  font-weight: 500;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'IBM Plex Sans SC';
-  src: url('@ibm/plex-sans-sc/fonts/complete/woff2/hinted/IBMPlexSansSC-Regular.woff2');
-  font-display: swap;
-}
-@font-face {
-  font-family: 'IBM Plex Sans JP';
-  src: url('@ibm/plex-sans-jp/fonts/complete/woff2/hinted/IBMPlexSansJP-Regular.woff2');
-  font-display: swap;
-}
+@import "@key-guides/web-kit/fonts.css";
 :root {
   --wrap: min(88vw, 1180px);
   --shadow: 0 6px 20px color-mix(in srgb, var(--ink-primary) 6%, transparent);
@@ -579,3 +553,7 @@ body:has(.drawer[open]) { overflow: hidden }
   .chapters a { transition: transform .18s, border-color .18s }
   .chapters a:hover { transform: translateY(-3px) }
 }
+
+.kg-editorial-prose { width: min(704px, 100% - 2rem); margin: 0 auto 4rem; line-height: 1.85; overflow-wrap: anywhere }
+.kg-editorial-prose section + section { margin-top: 1.75rem }
+.kg-editorial-prose h2 { font-size: 1.25rem; font-weight: 500; margin-bottom: .5rem }

@@ -2,8 +2,7 @@ import { expect, test } from 'vitest'
 import { compile, readCatalog } from '@key-guides/compiler'
 import { evaluate, plan, replay, savePoints } from '@key-guides/planner'
 import { contracts } from '../../../packages/compiler/test/contract.ts'
-import { EditorialBundleSchema } from '@key-guides/model'
-import { air, airRoots, buyingGuide, loadAir, loadEditorial, type Triple } from './index.ts'
+import { air, airRoots, loadAir, type Triple } from './index.ts'
 
 const bundle = loadAir()
 const { planner, cards } = bundle
@@ -108,37 +107,7 @@ test('only the twelve hidden story achievements have matching compiled exits', (
   })
 })
 
-test('the editorial bundle cites each dated release and separates game roles from adaptations', () => {
-  const guide = EditorialBundleSchema.parse(loadEditorial())
-  const dates = guide.timeline.map((entry) => entry.date)
-  expect(dates).toHaveLength(19)
-  expect(dates).toEqual([...new Set(dates)].sort())
-  expect(guide.timeline.every((entry) => entry.source && entry.date.length === 10)).toBe(true)
-  expect(guide.timeline.filter((entry) => ['pc', 'console', 'steam'].includes(entry.tag))).toHaveLength(11)
-  expect(guide.timeline.find((entry) => entry.date === '2025-07-14')?.tag).toBe('console')
-  const groups = Object.fromEntries(guide.staffGroups!.map((group) => [group.id, group.rows]))
-  expect(groups.cast).toHaveLength(12)
-  expect(groups.songs).toHaveLength(3)
-  expect(groups.adaptations).toHaveLength(2)
-  expect(groups.cast?.find((row) => row.role[2] === '神奈備命')?.name[2]).toBe('西村ちなみ')
-})
-
-test('the ME comparison excludes First Sky and explains chapter access and the cake check', () => {
-  const { about, editions } = loadEditorial()
-  const comparison = about.sections.find((s) => s.heading[1].includes('(ME)'))!
-  const windows = editions.find((e) => e.summary[1].includes('(ME)'))!
-  const advice = buyingGuide.questions.find((q) => q.body[1].includes('F352'))!
-  for (const [i, title] of ['初空之章', 'First Sky Chapter', '初空の章'].entries()) {
-    for (const fact of ['RealLive', '1,047', '433', '614', '56,560']) expect(comparison.body[i]).toContain(fact)
-    expect(comparison.body[i]).toContain(title)
-    expect(windows.summary[i]).toContain(title)
-    expect(windows.summary[i]).toMatch(/DREAM.*SUMMER.*AIR/)
-    expect(advice.body[i]).toMatch(/53.*F352.*9032.*Steam/)
-  }
-})
-
 test('guide copy is complete in all locales and keeps implementation IDs out of the text', () => {
-  const guide = loadEditorial()
   const notes = Object.values(bundle.details.notes)
   expect(notes.filter((note) => note.outcome).length).toBeGreaterThanOrEqual(60)
   const triples = [
@@ -146,11 +115,6 @@ test('guide copy is complete in all locales and keeps implementation IDs out of 
     ...skipCauses.flatMap((c) => [c.symptom, c.cause, ...c.refs.map((r) => r.label)]),
     ...saves.flatMap((s) => [s.date, s.title, s.purpose, ...s.branches.flatMap((b) => [b.label, b.leadsTo])]),
     ...achievements.flatMap((a) => [a.title, a.description, a.unlockHint]),
-    ...[...guide.intro, ...guide.about.sections, ...buyingGuide.questions].flatMap((s) => [s.heading, s.body]),
-    ...guide.about.verification.flatMap((v) => [v.label, v.value]),
-    ...guide.timeline.flatMap((t) => [t.title, t.summary]),
-    ...guide.staff.flatMap((s) => [s.name, s.role]),
-    ...guide.editions.flatMap((e) => [e.title, e.summary, ...e.features]),
   ]
   for (const triple of triples) {
     expect(triple).toHaveLength(3)

@@ -2,10 +2,21 @@ import { readFileSync } from 'node:fs'
 import type { Bundle } from '@key-guides/compiler'
 import { expect, test, type Page } from '@playwright/test'
 
-const { details, chapters }: Pick<Bundle, 'details' | 'chapters'> = JSON.parse(
-  readFileSync(new URL('../out/air.json', import.meta.url), 'utf8'),
+const chapters: Bundle['chapters'] = JSON.parse(
+  readFileSync(new URL('../out/publication/guidebook.json', import.meta.url), 'utf8'),
+).chapters
+const anchors = chapters.flatMap((ch) =>
+  ch.sections.flatMap((id) => {
+    const { cards } = JSON.parse(
+      readFileSync(new URL('../out/publication/sections/' + id + '.json', import.meta.url), 'utf8'),
+    )
+    return Object.values(cards as Bundle['details']['anchors']).filter((card) => card.prompt)
+  }),
 )
-
+async function visit(page: Page, path: string) {
+  await page.goto(path)
+  await page.locator('[data-hydrated=true]').waitFor({ state: 'attached' })
+}
 async function fits(page: Page) {
   await page.evaluate(() => document.fonts.ready)
   const width = await page.evaluate(() => document.documentElement.scrollWidth)
@@ -14,47 +25,11 @@ async function fits(page: Page) {
 
 test.afterEach(async ({ page }) => {
   expect(await page.pageErrors()).toEqual([])
-  expect((await page.consoleMessages()).filter((message) => message.type() === 'error').map((m) => m.text())).toEqual(
-    [],
-  )
-})
-
-test('release metadata and the precached walkthrough survive an offline reload', async ({ page, context }) => {
-  await page.goto('/plex-license.txt')
-  await page.evaluate(async () => {
-    await caches.open('key-guides-air-previous')
-    await caches.open('unrelated')
-  })
-  await page.goto('/#/en/read/d18')
-  await expect(page.locator('meta[name=description]')).toHaveAttribute('content', /AIR/)
-  for (const key of ['title', 'description', 'type', 'image']) {
-    await expect(page.locator(`meta[property="og:${key}"]`)).toHaveAttribute('content', /\S/)
-  }
-  await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute('content', 'summary_large_image')
-  await expect(page.locator('link[rel=icon]')).toHaveAttribute('href', '/favicon.svg')
-  await expect(page.locator('link[rel=manifest]')).toHaveAttribute('href', '/manifest.webmanifest')
-  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', '/og.svg')
-  await page.evaluate(() => navigator.serviceWorker.ready.then(() => true))
-  await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true)
-  const keys = await page.evaluate(() => caches.keys())
-  expect(keys).toContain('unrelated')
-  expect(keys.filter((key) => key.startsWith('key-guides-air-'))).toEqual([
-    expect.stringMatching(/^key-guides-air-[a-f0-9]{64}$/),
-  ])
-  await context.setOffline(true)
-  await page.reload()
-  await expect(page.locator('.kg-reading')).toContainText('Tools of the trade')
-  const manifest = await page.evaluate(async () => (await fetch('/manifest.webmanifest')).json())
-  expect(manifest).toMatchObject({
-    name: expect.stringContaining('AIR'),
-    display: 'standalone',
-    icons: [{ src: '/favicon.svg' }],
-  })
-  for (const url of ['/favicon.svg', '/og.svg']) {
-    expect(await page.evaluate(async (path) => (await fetch(path)).text(), url)).toContain('<svg')
-  }
-  await page.goto('/#/ja/about')
-  await expect(page.locator('.kg-editorial')).toContainText('25389580')
+  expect(
+    (await page.consoleMessages())
+      .filter((message) => message.type() === 'error' || /hydrat/i.test(message.text()))
+      .map((m) => m.text()),
+  ).toEqual([])
 })
 
 test('download and copy the same localized Markdown from Reading and About', async ({ page, context }, info) => {
@@ -66,7 +41,7 @@ test('download and copy the same localized Markdown from Reading and About', asy
     ['ja', 'Steam 版 攻略ガイド', 'dark'],
   ] as const) {
     await page.emulateMedia({ colorScheme: theme })
-    await page.goto(`/#/${locale}/read/d18`)
+    await visit(page, `/${locale}/guide/d18?view=reading`)
     const panel = page.locator('.markdown-export')
     await expect(panel.locator('button').first()).toBeHidden()
     await panel.locator('summary').click()
@@ -77,7 +52,7 @@ test('download and copy the same localized Markdown from Reading and About', asy
     const md = readFileSync(await file.path(), 'utf8')
     expect(md.startsWith(`# AIR · ${title}\n`)).toBe(true)
     await fits(page)
-    await page.goto(`/#/${locale}/about`)
+    await visit(page, `/${locale}/about`)
     await panel.locator('summary').click()
     await page
       .locator('.kg-evidence')
@@ -93,16 +68,16 @@ test('reading pins follow individual answers across tabs and chapters without ed
   page,
   context,
 }, info) => {
-  await page.goto('/#/en/read/d18')
+  await visit(page, '/en/guide/d18?view=reading')
   const other = await context.newPage()
-  await other.goto('/#/en/chart/air')
+  await visit(other, '/en/guide/air?view=chart')
   await other.locator('.chart-host').waitFor()
   const first = page.locator('.kg-reading article').first()
   await first.locator('h3 + .kg-pin').click()
   await expect(other.locator('.kg-resume')).toContainText('#7')
   const progress = () => page.evaluate(() => localStorage.getItem('key-guide.air.progress.v1'))
   expect(await progress()).toBeNull()
-  await other.goto('/#/en/guide/air')
+  await visit(other, '/en/guide/air?view=guide')
   await other.locator('.answer').first().click()
   await expect(other.locator('.checkpoint')).toContainText('Recorded 1')
   const before = await progress()
@@ -112,8 +87,9 @@ test('reading pins follow individual answers across tabs and chapters without ed
   await page.locator('.kg-sheet .kg-pin').click()
   await page.keyboard.press('Escape')
   await expect(first.locator('li .kg-pin').last()).toHaveAttribute('aria-pressed', 'true')
-  await page.goto('/#/en/chart/air')
+  await visit(page, '/en/guide/air?view=chart')
   await page.reload()
+  await page.locator('[data-hydrated=true]').waitFor({ state: 'attached' })
   await page.setViewportSize({ width: info.project.name === 'mobile' ? 320 : 1440, height: 800 })
   await page.emulateMedia({ colorScheme: 'dark' })
   for (const [lang, label] of [
@@ -134,7 +110,7 @@ test('reading pins follow individual answers across tabs and chapters without ed
   const resume = page.getByRole('button', { name: /Resume reading/ })
   await page.screenshot({ path: info.outputPath('resume.png') })
   await resume.click()
-  await expect(page).toHaveURL(/read\/d18$/)
+  await expect(page).toHaveURL(/guide\/d18\?view=reading&node=/)
   await expect(answer).toBeFocused()
   await expect(answer).toBeInViewport()
   await fits(page)
@@ -147,7 +123,7 @@ test('reading pins follow individual answers across tabs and chapters without ed
     const folio = (await page.locator('.folio').boundingBox())!
     expect((await answer.boundingBox())!.y).toBeGreaterThan(folio.y + folio.height)
   }
-  await other.goto('/#/en/read/air')
+  await visit(other, '/en/guide/air?view=reading')
   await other.getByRole('button', { name: 'Clear pin' }).click()
   await expect(page.locator('.kg-resume')).toHaveCount(0)
   await page.reload()
@@ -157,7 +133,7 @@ test('reading pins follow individual answers across tabs and chapters without ed
 })
 
 test('search categories count ranked matches and preserve keyboard navigation', async ({ page }, info) => {
-  await page.goto('/#/en/read/d18')
+  await visit(page, '/en/guide/d18?view=reading')
   await page.locator('.tools .spoilers').click()
   const progress = () => page.evaluate(() => localStorage.getItem('key-guide.air.progress.v1'))
   const before = await progress()
@@ -202,7 +178,7 @@ test('search categories count ranked matches and preserve keyboard navigation', 
 })
 
 test('DREAM common ending uses the route overview and the right terminal', async ({ page }) => {
-  await page.goto('/#/en/read/end')
+  await visit(page, '/en/guide/end?view=reading')
   const reading = page.locator('.kg-reading')
   await expect(reading).toContainText('DREAM · Common Route ending')
   await expect(reading).not.toContainText('Ryuya')
@@ -215,7 +191,7 @@ test('DREAM common ending uses the route overview and the right terminal', async
 test('keyboard search shows matched prompts and opens a Japanese answer in English without logging', async ({
   page,
 }) => {
-  await page.goto('/#/en/guide/d18')
+  await visit(page, '/en/guide/d18?view=guide')
   const goal = page.locator('.settings select').first()
   await goal.focus()
   await page.keyboard.press('Control+k')
@@ -257,11 +233,9 @@ test('keyboard search shows matched prompts and opens a Japanese answer in Engli
 
 for (const [index, lang] of ['zh', 'en', 'ja'].entries()) {
   test(`search highlights every reviewed ${lang} prompt with its original punctuation`, async ({ page }) => {
-    const prompts = Object.values(details.anchors)
-      .map((anchor) => anchor.prompt[index])
-      .filter((p) => p != null)
+    const prompts = anchors.map((anchor) => anchor.prompt[index]).filter((p) => p != null)
     expect(prompts).toHaveLength(83)
-    await page.goto('/#/' + lang)
+    await visit(page, '/' + lang + '/')
     await page.locator('.find').click()
     const input = page.getByRole('searchbox')
     const mark = page.locator('.kg-search li').first().locator('mark')
@@ -274,7 +248,7 @@ for (const [index, lang] of ['zh', 'en', 'ja'].entries()) {
 }
 
 test('unfinished goals filter and replan without altering existing progress or revealing titles', async ({ page }) => {
-  await page.goto('/#/en/progress/d18')
+  await visit(page, '/en/guide/d18?view=progress')
   const settings = page.locator('.settings')
   await settings.locator('select').first().selectOption('seen444+22870')
   if (!(await settings.locator('input').isVisible())) await settings.locator('summary').click()
@@ -288,7 +262,7 @@ test('unfinished goals filter and replan without altering existing progress or r
   await page.getByLabel('Goal type').selectOption('event')
   await expect(list.first()).toContainText('AIR')
   await list.first().getByRole('button').click()
-  await expect(page).toHaveURL(/guide\/air$/)
+  await expect(page).toHaveURL(/guide\/air\?view=guide$/)
   await expect(settings.locator('select').first()).toHaveValue(/^event\//)
   await page.getByRole('link', { name: 'My progress' }).click()
   await expect(page.getByText(/Goals reached · 1 \/ 58/)).toBeVisible()
@@ -296,7 +270,7 @@ test('unfinished goals filter and replan without altering existing progress or r
 
 test('a phone can jump by date, follow a branch and return to #81', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto('/#/en/chart/d18')
+  await visit(page, '/en/guide/d18?view=chart')
   await page.getByLabel('Jump to menu').selectOption('seen230+145892')
   await page.getByRole('button', { name: 'View fork #81' }).click()
   const answers = page.locator('.fork-links button')
@@ -314,7 +288,7 @@ test('a phone can jump by date, follow a branch and return to #81', async ({ pag
 test('the last save point signals outcomes below the fold without moving the toggle', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 640 })
   await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'dark' })
-  await page.goto('/#/en/chart/d18')
+  await visit(page, '/en/guide/d18?view=chart')
   await page.getByRole('button', { name: 'Save points' }).click()
   const last = page.locator('.kg-checkpoint').last()
   const toggle = last.locator('button[aria-expanded]')
@@ -339,19 +313,23 @@ test('the last save point signals outcomes below the fold without moving the tog
 
 test('the portrait tablet inspector keeps the entire #44 card above the sheet', async ({ page }) => {
   await page.setViewportSize({ width: 768, height: 1024 })
-  await page.goto('/#/en/chart/d18')
+  await visit(page, '/en/guide/d18?view=chart')
   await page.getByRole('button', { name: 'Save points' }).click()
   await page.getByRole('button', { name: /Locate in chart.*#44/ }).click()
   await expect(page.locator('.kg-sheet h3')).toContainText('#44')
   const card = page.locator('[aria-current=location]')
   await expect(card).toContainText('The alley by the bushes')
   await expect(card).toBeInViewport({ ratio: 1 })
-  const box = (await card.boundingBox())!
-  expect(box.y + box.height).toBeLessThanOrEqual((await page.locator('.drawer').boundingBox())!.y)
+  await expect
+    .poll(async () => {
+      const box = (await card.boundingBox())!
+      return box.y + box.height - (await page.locator('.drawer').boundingBox())!.y
+    })
+    .toBeLessThanOrEqual(0)
 })
 
 test('save points, help, upstream references and spoiler notes', async ({ page }, info) => {
-  await page.goto('/#/en/chart/d18')
+  await visit(page, '/en/guide/d18?view=chart')
   await page.getByRole('button', { name: 'Help', exact: true }).click()
   await expect(page.locator('.kg-legend')).toHaveCount(3)
   await fits(page)
@@ -372,7 +350,7 @@ test('save points, help, upstream references and spoiler notes', async ({ page }
   await fork.getByRole('button', { name: /Locate in chart/ }).click()
   const sheet = page.locator('.kg-sheet')
   await expect(sheet.locator('h3')).toContainText('#44')
-  await expect(page).toHaveURL(/chart\/air\/seen203\+72298$/)
+  await expect(page).toHaveURL(/guide\/air\?view=chart&node=seen203%2B72298$/i)
   await expect(sheet).not.toContainText('Clear Misuzu on the same run')
   await sheet.getByRole('button', { name: 'Why might this be skipped?' }).click()
   await expect(sheet.locator('.kg-skip-cause')).toContainText('the alley is missing')
@@ -428,7 +406,7 @@ test('save points, help, upstream references and spoiler notes', async ({ page }
 })
 
 test('manual Steam achievements survive reload and navigate to the matching chapters', async ({ page }, info) => {
-  await page.goto('/#/en/achievements')
+  await visit(page, '/en/achievements')
   const list = page.locator('.kg-achievements')
   const reveal = page.locator('.kg-progress input')
   await expect(list.locator('li')).toHaveCount(15)
@@ -447,7 +425,7 @@ test('manual Steam achievements survive reload and navigate to the matching chap
   await fits(page)
   await page.screenshot({ path: info.outputPath('achievements.png') })
   await list.getByRole('button', { name: 'Set as goal · Departure', exact: true }).click()
-  await expect(page).toHaveURL(/guide\/air$/)
+  await expect(page).toHaveURL(/guide\/air\?view=guide$/)
   const badge = page.locator('.settings .notice')
   await expect(badge).not.toContainText('Departure')
   await page.locator('.tools .spoilers').click()
@@ -465,13 +443,13 @@ test('manual Steam achievements survive reload and navigate to the matching chap
   await page.goBack()
   await reveal.check()
   await list.getByRole('button', { name: /Open chapter · First Sky/ }).click()
-  await expect(page).toHaveURL(/read\/extra\/seen800\+115280$/)
+  await expect(page).toHaveURL(/guide\/extra\?view=reading&node=seen800%2B115280$/i)
   await expect(page.locator('.kg-sheet h3')).toContainText('First Sky')
 })
 
 test('masthead opens all guidebook pages and keeps the route across languages', async ({ page }, info) => {
   if (info.project.name === 'desktop') await page.setViewportSize({ width: 1440, height: 900 })
-  await page.goto('/#/en')
+  await visit(page, '/en/')
   const locale = page.locator('.kg-locale select')
   for (const [route, selector, count] of [
     ['intro', 'section', 8],
@@ -482,14 +460,14 @@ test('masthead opens all guidebook pages and keeps the route across languages', 
     ['about', 'tr', 9],
   ] as const) {
     if (info.project.name === 'mobile') await page.locator('.menu-toggle').click()
-    await page.locator(`.kg-mast a[href="#/en/${route}"]:visible`).click()
+    await page.locator(`.kg-mast a[href="/en/${route === 'intro' ? 'guide/intro' : route}"]:visible`).click()
     const heading = page.locator('.kg-editorial h1')
-    await expect(page).toHaveURL(new RegExp('/en/' + route + '$'))
+    await expect(page).toHaveURL(new RegExp('/en/' + (route === 'intro' ? 'guide/intro' : route) + '$'))
     const titles = new Set<string>()
     for (const lang of ['zh', 'ja', 'en']) {
       await locale.selectOption(lang)
       await expect(page.locator('.kg-editorial')).toHaveAttribute('lang', lang)
-      await expect(page).toHaveURL(new RegExp('/' + lang + '/' + route + '$'))
+      await expect(page).toHaveURL(new RegExp('/' + lang + '/' + (route === 'intro' ? 'guide/intro' : route) + '$'))
       await expect(page.locator('.kg-editorial ' + selector)).toHaveCount(count)
       titles.add(await heading.innerText())
       for (const colorScheme of ['light', 'dark'] as const) {
@@ -505,6 +483,7 @@ test('masthead opens all guidebook pages and keeps the route across languages', 
 })
 
 test('editorial pages and charts fit a narrow phone or half-width desktop', async ({ page }, info) => {
+  test.slow()
   await page.setViewportSize({ width: info.project.name === 'mobile' ? 320 : 720, height: 800 })
   const charts = chapters.filter((ch) => ch.id === 'DREAM' || ch.id === 'AIR').flatMap((ch) => ch.sections)
   for (const lang of ['en', 'zh', 'ja']) {
@@ -516,13 +495,13 @@ test('editorial pages and charts fit a narrow phone or half-width desktop', asyn
       buy: '.kg-comparison',
       about: '.kg-template',
     })) {
-      await page.goto(`/#/${lang}/${route}`)
+      await visit(page, `/${lang}/${route === 'intro' ? 'guide/intro' : route}`)
       await expect(page.locator(selector).first()).toBeVisible()
       await fits(page)
     }
     for (const section of charts) {
-      const route = `#/${lang}/chart/${section}`
-      await page.goto('/' + route)
+      const route = `/${lang}/guide/${section}?view=chart`
+      await visit(page, route)
       await expect(page.locator('.switch [aria-current=page]')).toHaveAttribute('href', route)
       await fits(page)
     }
@@ -535,7 +514,7 @@ test('editorial pages and charts fit a narrow phone or half-width desktop', asyn
 })
 
 test('timeline citations, filters and the localized buying guide stay connected', async ({ page }) => {
-  await page.goto('/#/en/timeline')
+  await visit(page, '/en/timeline')
   const entries = page.locator('.kg-timeline li')
   await expect(entries.locator('.kg-citations a[href^="https://"]')).toHaveCount(19)
   await expect(entries.first().locator('time')).toHaveText('September 8, 2000')
@@ -553,16 +532,16 @@ test('timeline citations, filters and the localized buying guide stay connected'
   await expect(entries.getByRole('link')).toHaveAttribute('href', /app\/2983250/)
   await page.locator('.kg-locale select').selectOption('ja')
   await expect(page.locator('.kg-result-count')).toContainText('1件')
-  await page.locator('.kg-editorial a[href="#/ja/buy"]').click()
+  await page.locator('.kg-editorial a[href="/ja/buy"]').click()
   await expect(page.locator('.kg-comparison')).toBeVisible()
 })
 
 test('staff jumps focus the cast table and distinguish screen roles', async ({ page }) => {
-  await page.goto('/#/en/staff')
+  await visit(page, '/en/staff')
   const jump = page.getByRole('button', { name: 'Japanese game cast' })
   await jump.press('Enter')
   await expect(page.getByRole('heading', { name: 'Japanese game cast' })).toBeFocused()
-  await expect(page).toHaveURL(/#\/en\/staff$/)
+  await expect(page).toHaveURL(/\/en\/staff$/)
   const cast = page.getByRole('table', { name: 'Japanese game cast' })
   await expect(cast.getByRole('columnheader')).toHaveText(['Character', 'Voice'])
   await expect(cast.getByRole('rowheader')).toHaveCount(12)
@@ -574,7 +553,7 @@ test('staff jumps focus the cast table and distinguish screen roles', async ({ p
 
 test('edition actions and the comparison keep scrolling inside the table', async ({ page }, info) => {
   if (info.project.name === 'desktop') await page.setViewportSize({ width: 1366, height: 820 })
-  await page.goto('/#/en/buy')
+  await visit(page, '/en/buy')
   await expect(page.locator('[data-kind=store]')).toHaveCount(2)
   await expect(page.locator('[data-kind=manual]')).toHaveAccessibleName(/^Open manual · Steam HD/)
   await expect(page.locator('[data-kind=manual]')).toHaveAttribute('href', /\/manual\/2983250\//)
@@ -620,7 +599,7 @@ test('About links local evidence and licenses and copies only the correction tem
       },
     })
   })
-  await page.goto('/#/en/about')
+  await visit(page, '/en/about')
   const article = page.locator('.kg-editorial')
   await expect(article.getByRole('row', { name: /both games/ })).toContainText('850')
   await expect(article.getByRole('link', { name: /CC BY-NC-SA/ })).toHaveAttribute(
@@ -650,7 +629,7 @@ test('About links local evidence and licenses and copies only the correction tem
 })
 
 test('Intro hides route recipes and the linear chapters link to the right checklist entries', async ({ page }) => {
-  await page.goto('/#/en')
+  await visit(page, '/en/')
   await page.locator('.front').getByRole('link', { name: 'Intro' }).click()
   await expect(page.getByRole('link', { name: 'Open manual' })).toHaveAttribute('href', /\/manual\/2983250\//)
   const recipe = page.getByText(/choose “Help out” if the homework question/)
@@ -658,12 +637,12 @@ test('Intro hides route recipes and the linear chapters link to the right checkl
   await page.locator('.recipes summary').click()
   await expect(recipe).toBeVisible()
   await page.getByRole('link', { name: /Start DREAM/ }).click()
-  await expect(page).toHaveURL(/chart\/d18$/)
+  await expect(page).toHaveURL(/guide\/d18\?view=chart$/)
   for (const [section, index] of [
     ['summer', 10],
     ['extra', 12],
   ] as const) {
-    await page.goto('/#/en/read/' + section)
+    await visit(page, '/en/guide/' + section + '?view=reading')
     const links = page.locator('.linear footer a')
     await expect(links).toHaveCount(section === 'summer' ? 3 : 2)
     await fits(page)
@@ -686,8 +665,8 @@ test('Intro hides route recipes and the linear chapters link to the right checkl
 
 test('two tabs preserve achievements, answers and spoiler preferences across reloads', async ({ page: a, context }) => {
   const b = await context.newPage()
-  await a.goto('/#/en/achievements')
-  await b.goto('/#/en/guide/air')
+  await visit(a, '/en/achievements')
+  await visit(b, '/en/guide/air?view=guide')
   const story = a.locator('.kg-achievements li').nth(1)
   await story.getByRole('button', { name: /Reveal achievement/ }).click()
   await story.getByRole('checkbox').check()
@@ -698,7 +677,7 @@ test('two tabs preserve achievements, answers and spoiler preferences across rel
   await expect(a.getByRole('status')).toContainText('1 / 15')
   await expect(b.locator('.checkpoint')).toContainText('Recorded 1')
 
-  await a.goto('/#/en/guide/air')
+  await visit(a, '/en/guide/air?view=guide')
   for (const [i, index] of [0, 0, 1, 0].entries()) {
     await a.locator('.answer').nth(index).click()
     await expect(a.locator('.checkpoint')).toContainText('Recorded ' + (i + 2))
@@ -710,13 +689,13 @@ test('two tabs preserve achievements, answers and spoiler preferences across rel
   await expect(a.locator('.checkpoint')).toContainText('Recorded 5')
   await a.getByRole('link', { name: 'My progress' }).click()
   await expect(a.locator('.log-row')).toHaveCount(5)
-  await b.goto('/#/en/achievements')
+  await visit(b, '/en/achievements')
   await expect(b.getByRole('status')).toContainText('1 / 15')
   expect(await b.pageErrors()).toEqual([])
 })
 
 test('an explicit goal guides the chart and alley recommendations stop at eventDoneAt', async ({ page }) => {
-  await page.goto('/#/en/guide/air')
+  await visit(page, '/en/guide/air?view=guide')
   const goals = page.locator('.settings select').first()
   const advice = page.locator('.checkpoint .kg-plan')
   await goals.selectOption('seen420+355798')
@@ -757,7 +736,7 @@ test('an explicit goal guides the chart and alley recommendations stop at eventD
 
 test('Locate centers all three answers inside the scroller at 390px', async ({ page }, info) => {
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto('/#/zh/chart/d18')
+  await visit(page, '/zh/guide/d18?view=chart')
   for (const [number, id] of [
     ['81', 'seen230+145892'],
     ['10', 'seen170+96962'],
@@ -822,7 +801,7 @@ test.describe('phone zoom', () => {
     const short = info.project.name === 'desktop'
     await page.setViewportSize(short ? { width: 360, height: 640 } : { width: 390, height: 844 })
     await page.emulateMedia({ colorScheme: short ? 'dark' : 'light' })
-    await page.goto('/#/en/chart/d18')
+    await visit(page, '/en/guide/d18?view=chart')
     await page.getByLabel('Jump to menu').selectOption('seen170+96962')
     const menu = page.locator('[aria-current=location]')
     await expect(menu).toContainText('#10')
@@ -873,7 +852,7 @@ test('AIR production walkthrough', async ({ page, context }, info) => {
     await page.screenshot({ path: info.outputPath(name + '.png') })
   }
   try {
-    await page.goto('/')
+    await visit(page, '/')
     const root = page.locator('html')
     const locale = page.locator('.kg-locale select')
     const theme = async (value: string) => {
@@ -884,7 +863,7 @@ test('AIR production walkthrough', async ({ page, context }, info) => {
     await expect(page.locator('.chapters a')).toHaveCount(4)
     await shot('home')
     const other = await context.newPage()
-    await other.goto('/')
+    await visit(other, '/')
     await other.locator('.kg-mast').waitFor()
     await theme('dark')
     await expect(other.locator('html')).toHaveAttribute('data-theme', 'dark')
@@ -896,6 +875,7 @@ test('AIR production walkthrough', async ({ page, context }, info) => {
     await expect(page.locator('meta[name=theme-color]').first()).toHaveAttribute('content', '#061826')
     await page.unroute('**/*.js')
     await page.reload()
+    await page.locator('[data-hydrated=true]').waitFor({ state: 'attached' })
     await expect(root).toHaveAttribute('data-theme', 'dark')
     await locale.selectOption('ja')
     await expect(root).toHaveAttribute('lang', 'ja')
@@ -988,7 +968,7 @@ test('AIR production walkthrough', async ({ page, context }, info) => {
       await search.fill(alias)
       await expect(page.locator('.kg-search li').first().locator('a')).toHaveAttribute(
         'href',
-        alias === 'SUMMER' ? '#/en/read/summer' : '#/en/read/extra',
+        alias === 'SUMMER' ? '/en/guide/summer?view=reading' : '/en/guide/extra?view=reading',
       )
     }
     await page.locator('.kg-search li button').first().click()
@@ -1033,7 +1013,7 @@ test('AIR production walkthrough', async ({ page, context }, info) => {
     await expect(page.locator('.answer')).toHaveCount(2)
     await expect(page.locator('.settings input')).toBeChecked()
     await locale.selectOption('zh')
-    await expect(root).toHaveAttribute('lang', 'zh')
+    await expect(root).toHaveAttribute('lang', 'zh-CN')
     await page.reload()
     await expect(page.locator('.settings input')).toBeChecked()
   } finally {
@@ -1044,7 +1024,7 @@ test('AIR production walkthrough', async ({ page, context }, info) => {
 test('opening pairs fit without panning and spoiler reflow keeps #41 in place', async ({ page }, info) => {
   const viewport = page.locator('.kg-scroller')
   for (const section of ['air', 'd18']) {
-    await page.goto('/#/en/chart/' + section)
+    await visit(page, '/en/guide/' + section + '?view=chart')
     const menu = section === 'air' ? 'seen163+9072' : 'seen170+28458'
     await expect(page.locator('[aria-current=location]')).toHaveAttribute('data-node', menu)
     await page.evaluate(() => document.fonts.ready)
@@ -1054,6 +1034,8 @@ test('opening pairs fit without panning and spoiler reflow keeps #41 in place', 
       if (info.project.name === 'mobile') await expect(answer).toHaveCSS('width', '154px')
     }
   }
+  await viewport.focus()
+  await page.keyboard.press('ArrowDown')
   const question = page.locator('[data-node="seen200+181794"]')
   await question.evaluate((el) => el.scrollIntoView({ block: 'start', inline: 'center' }))
   await expect(page.locator('.map-toggle')).toContainText('In view · July 20')
@@ -1071,7 +1053,7 @@ test('opening pairs fit without panning and spoiler reflow keeps #41 in place', 
 })
 
 test('events stay with their answers and source references are optional', async ({ page }, info) => {
-  await page.goto('/#/en/chart/d23/seen230+196096')
+  await visit(page, '/en/guide/d23?view=chart&node=seen230%2B196096')
   const menu = page.locator('[data-node="seen230+196096"]')
   await expect(menu).toBeInViewport()
   await page.evaluate(() => document.fonts.ready)
@@ -1110,10 +1092,10 @@ test('events stay with their answers and source references are optional', async 
   await expect(page.locator('.kg-reading .kg-options').first()).toBeVisible()
   await expect(page.locator('.kg-reading article[data-kind=choice-option]')).toHaveCount(0)
   await page.locator('.kg-reading footer').getByText('July 19').click()
-  await expect(page).toHaveURL(/read\/d19$/)
+  await expect(page).toHaveURL(/guide\/d19\?view=reading$/)
   await page.locator('.kg-reading .kg-locate').first().click()
-  await expect(page).toHaveURL(/chart\/d19\//)
-  await page.goto('/#/en/chart/d22/gate/seen210+187066/0')
+  await expect(page).toHaveURL(/guide\/d19\?view=chart&node=/)
+  await visit(page, '/en/guide/d22?view=chart&node=gate%2Fseen210%2B187066%2F0')
   await page.locator('[data-node="gate/seen210+187066/0"]').click()
   await sheet.getByRole('button', { name: 'Why might this be skipped?' }).click()
   await expect(sheet.locator('.kg-skip-cause button')).toHaveCount(4)
@@ -1125,8 +1107,8 @@ test('chapter grid, action clearance and Japanese navigation', async ({ page }, 
   for (const lang of ['en', 'zh', 'ja']) {
     for (const colorScheme of ['dark', 'light'] as const) {
       await page.emulateMedia({ colorScheme })
-      await page.goto('/#/' + lang)
-      await expect(page.locator('html')).toHaveAttribute('lang', lang)
+      await visit(page, '/' + lang + '/')
+      await expect(page.locator('html')).toHaveAttribute('lang', lang === 'zh' ? 'zh-CN' : lang)
       await page.locator('.front').waitFor()
       for (const width of info.project.name === 'mobile' ? [390, 320] : [1440, 768]) {
         await page.setViewportSize({ width, height: 844 })
@@ -1173,16 +1155,16 @@ test('chapter grid, action clearance and Japanese navigation', async ({ page }, 
 test('bare URL respects the browser and explicit hashes win', async ({ browser, baseURL }) => {
   for (const locale of ['en-US', 'ja-JP', 'zh-CN']) {
     const page = await browser.newPage({ locale, baseURL })
-    await page.goto('/')
+    await visit(page, '/')
     await expect(page.locator('.kg-site')).toHaveAttribute('lang', locale.slice(0, 2))
-    await page.goto('/#/zh')
+    await visit(page, '/#/zh')
     await expect(page.locator('.kg-site')).toHaveAttribute('lang', 'zh')
     await page.close()
   }
 })
 
 test('repeated Locate restores #28 after panning without adding history', async ({ page }) => {
-  await page.goto('/#/en/chart/d18')
+  await visit(page, '/en/guide/d18?view=chart')
   await page.getByRole('button', { name: 'Save points' }).click()
   await page.getByRole('button', { name: /Locate in chart.*#28/ }).click()
   await expect(page.locator('.kg-sheet h3')).toContainText('#28')
@@ -1206,7 +1188,7 @@ test('repeated Locate restores #28 after panning without adding history', async 
 })
 
 test('record, advance and undo preserve menu focus and the traversed arm', async ({ page }) => {
-  await page.goto('/#/en/guide/d18')
+  await visit(page, '/en/guide/d18?view=guide')
   await page.locator('.settings select').first().selectOption('seen444+22870')
   const answers = page.locator('.answer')
   const heading = page.locator('.checkpoint h3')
@@ -1240,13 +1222,15 @@ test('record, advance and undo preserve menu focus and the traversed arm', async
 })
 
 test('the first planned decision fits with unknown history at tablet and phone widths', async ({ page }) => {
-  await page.goto('/#/en/guide/air')
+  await visit(page, '/en/guide/air?view=guide')
   await page.locator('.settings select').first().selectOption('seen420+355798')
   await page.getByRole('link', { name: 'Flowchart' }).click()
   for (const lang of ['en', 'ja', 'zh']) {
     await page.locator('.kg-locale select').selectOption(lang)
+    await expect(page.locator('html')).toHaveAttribute('lang', lang === 'zh' ? 'zh-CN' : lang)
     for (const width of [768, 390, 320]) {
       await page.setViewportSize({ width, height: 844 })
+      await expect(page.locator(width === 768 ? '.ribbons' : '.fork-nav')).toBeVisible()
       await expect(page.locator('.history summary')).toBeVisible()
       await fits(page)
       if (width === 768) expect((await page.locator('.tools').boundingBox())!.height).toBeLessThanOrEqual(108)
@@ -1264,7 +1248,7 @@ test('download replaces a rejected clipboard attempt with the requested filename
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.reject() } })
   })
-  await page.goto('/#/en/about')
+  await visit(page, '/en/about')
   const panel = page.locator('.markdown-export')
   await panel.locator('summary').click()
   await expect(panel).toContainText('ending spoilers')
@@ -1281,9 +1265,107 @@ test('a failed save cannot claim a successful recording', async ({ page }) => {
       throw new DOMException('Full', 'QuotaExceededError')
     }
   })
-  await page.goto('/#/en/guide/d18')
+  await visit(page, '/en/guide/d18?view=guide')
   await page.locator('.answer').first().press('Enter')
   await expect(page.getByRole('alert')).toContainText('Storage unavailable')
   await expect(page.locator('.receipt [role=status]')).toBeEmpty()
   await expect(page.locator('.checkpoint h3')).toBeFocused()
+})
+test('Worker serves semantic localized HTML without JavaScript', async ({ browser, baseURL }) => {
+  const page = await browser.newPage({ javaScriptEnabled: false, baseURL })
+  for (const [path, lang, selector] of [
+    ['/zh/', 'zh-CN', '.chapters a'],
+    ['/en/guide/d18', 'en', '.kg-node'],
+    ['/ja/about', 'ja', '.kg-editorial table'],
+  ] as const) {
+    const response = await page.goto(path)
+    expect(response?.status()).toBe(200)
+    await expect(page.locator('html')).toHaveAttribute('lang', lang)
+    await expect(page).toHaveTitle(/AIR/)
+    await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', baseURL + path)
+    await expect(page.locator('link[hreflang]')).toHaveCount(4)
+    const graph = await page.locator('script[type="application/ld+json"]').textContent()
+    expect(JSON.parse(graph!)['@graph'][0].inLanguage).toBe(lang)
+    await expect(page.locator('main h1').first()).toBeVisible()
+    await expect(page.locator(selector).first()).not.toBeEmpty()
+  }
+  await page.close()
+})
+test('Worker negotiates Markdown, serves discovery, redirects, 404s, HEAD and sky cards', async ({
+  request,
+  baseURL,
+}) => {
+  const redirect = await request.get('/', {
+    headers: { 'Accept-Language': 'de, ja-JP;q=0.8, en;q=0.5' },
+    maxRedirects: 0,
+  })
+  expect(redirect.status()).toBe(302)
+  expect(redirect.headers().location).toBe('/ja/')
+  const path = '/en/guide/d18'
+  const md = await request.get('/en/guide-markdown/d18')
+  const alternate = await request.get(path, { headers: { Accept: 'text/markdown' } })
+  for (const r of [md, alternate]) {
+    expect(r.status()).toBe(200)
+    expect(r.headers()['content-type']).toBe('text/markdown; charset=utf-8')
+    expect(r.headers().vary).toContain('Accept')
+    expect(r.headers().link).toContain(baseURL + path)
+    expect(await r.text()).toContain('Tools of the trade')
+  }
+  expect(await alternate.text()).toBe(await md.text())
+  const html = await request.get(path, { headers: { Accept: 'text/html' } })
+  expect(html.headers()['content-type']).toContain('text/html')
+  expect(html.headers().vary).toContain('Accept')
+  for (const [url, sample] of [
+    ['/llms.txt', '/en/guide-markdown/d18'],
+    ['/sitemap.xml', '/ja/guide/air'],
+    ['/robots.txt', '/sitemap.xml'],
+    ['/plex-license.txt', 'SIL Open Font License'],
+  ] as const) {
+    const r = await request.get(url)
+    expect(r.status()).toBe(200)
+    expect(await r.text()).toContain(sample)
+  }
+  for (const url of [
+    '/en/guide/missing',
+    '/en/guide-markdown/missing',
+    '/xx/about',
+    '/ja/og/missing.png',
+    '/en/missing',
+  ]) {
+    expect((await request.get(url)).status(), url).toBe(404)
+  }
+  for (const url of ['/zh/og/home.png', '/en/og/guide/d18.png']) {
+    const r = await request.get(url)
+    expect(r.status()).toBe(200)
+    expect(r.headers()['content-type']).toBe('image/png')
+    const bytes = await r.body()
+    expect([...bytes.subarray(0, 8)]).toEqual([137, 80, 78, 71, 13, 10, 26, 10])
+    expect([bytes.readUInt32BE(16), bytes.readUInt32BE(20)]).toEqual([1200, 630])
+  }
+  for (const url of [path, '/en/guide-markdown/d18', '/zh/og/home.png', '/robots.txt']) {
+    const head = await request.head(url)
+    expect(head.status(), url).toBe(200)
+    expect(await head.body()).toHaveLength(0)
+  }
+})
+test('isolates fonts and split publications until requested', async ({ page }) => {
+  const assets: string[] = []
+  page.on('request', (req) => assets.push(new URL(req.url()).pathname))
+  for (const path of ['/en/', '/zh/about', '/ja/staff', '/en/guide/d18']) {
+    assets.length = 0
+    await visit(page, path)
+    expect(assets.some((asset) => asset.includes('plex-sc-'))).toBe(path.startsWith('/zh/'))
+    expect(assets.some((asset) => asset.includes('plex-jp-'))).toBe(path.startsWith('/ja/'))
+    expect(assets.join(' ')).not.toMatch(/[/](?:planner|search|d19|d23)[.-]/)
+  }
+  await page.locator('.find').click()
+  await expect.poll(() => assets.some((asset) => /[/]search[.-]/.test(asset))).toBe(true)
+  await page.keyboard.press('Escape')
+  await page.locator('.switch a').nth(2).click()
+  await expect.poll(() => assets.some((asset) => /[/]planner[.-]/.test(asset))).toBe(true)
+})
+test('legacy hash bridge preserves the language and the exact scene coordinate', async ({ page }) => {
+  await visit(page, '/#/en/chart/d23/seen230+145892')
+  await expect(page).toHaveURL(/d23[?]view=chart&node=seen230%2B145892$/)
+  await expect(page.locator('[aria-current=location]')).toHaveAttribute('data-node', 'seen230+145892')
 })

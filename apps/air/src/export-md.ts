@@ -1,12 +1,14 @@
-import { chapterName, chapters, details, editorial, initial, savePoints } from './catalog'
-import type { Copy } from './copy'
+import { chapterName, chapters, events, initial, savePoints } from './catalog'
+import { editorial } from './editorial'
+import type { Section } from '@key-guides/web-kit/publication'
+import type { Copy } from './i18n'
 import { buildNodes } from './nodes'
 
-export function exportMarkdown(t: Copy) {
-  const nodes = buildNodes(t, { ...initial, spoilers: true })
+export function exportMarkdown(t: Copy, { cards }: Section, only?: string) {
+  const nodes = buildNodes(cards, t, { ...initial, spoilers: true })
   const blocks = [
     `# AIR · ${t.title}`,
-    `> **${t.text(['核验范围', 'Verification scope', '検証範囲'])}**\n>\n` +
+    `> **${t.scope}**\n>\n` +
       editorial.about.verification.map(({ label, value }) => `> - ${t.text(label)} · ${t.text(value)}`).join('\n'),
     t.access,
     t.order,
@@ -15,9 +17,11 @@ export function exportMarkdown(t: Copy) {
   ]
 
   for (const chapter of chapters) {
+    if (only && !chapter.sections.includes(only)) continue
     blocks.push(`## ${chapterName(chapter, t)}`)
     for (const part of chapter.reading) {
-      const section = details.events.sections[part.section]!
+      if (only && part.section !== only) continue
+      const section = events.sections[part.section]!
       blocks.push(`### ${part.title[t.locale]}`)
       blocks.push(t.text(section.summary))
       if (section.outcome) blocks.push(t.text(section.outcome))

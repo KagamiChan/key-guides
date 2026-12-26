@@ -1,6 +1,7 @@
 import { Fragment, type RefObject, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import * as Dialog from '@radix-ui/react-dialog'
 import { GitFork, Map as MapIcon, Search, X } from 'lucide-react'
+import { m } from '@key-guides/web-kit/i18n'
 import { layout } from '@key-guides/layout'
 import {
   ChapterReadingView,
@@ -14,22 +15,22 @@ import {
 } from '@key-guides/ui'
 import {
   achievements,
-  all,
+  menus as directory,
+  manifest,
+  landings,
   answerId,
   answerLabel,
-  cards,
   chapterName,
   chapterOf,
   chapters,
-  details,
-  diagram,
-  editorial,
+  events as summaries,
   historyLabel,
   menuNumber,
   savePoints,
   skipCauses,
 } from './catalog'
-import { foldSearch, matches, overviewMatch } from './nodes'
+import { foldSearch, createSearch, overviewMatch } from './search'
+import type { EditorialBundle } from '@key-guides/model'
 import type { Reader } from './Guide'
 
 const graphemes = new Intl.Segmenter()
@@ -60,6 +61,10 @@ function highlight(text: string, query: string) {
 
 export function Find({ reader, pages }: { reader: Reader; pages: readonly { page: string; title: string }[] }) {
   const { t, open, nodes } = reader
+  const { cards } = reader.data
+  const [failed, setFailed] = useState(false)
+  const locale = t.locale === 'zh' ? 'zh-CN' : t.locale
+  const [index, setIndex] = useState<{ matches: ReturnType<typeof createSearch>; intro: EditorialBundle['intro'] }>()
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState<SearchCategory>('all')
   const [active, setActive] = useState(0)
@@ -83,7 +88,7 @@ export function Find({ reader, pages }: { reader: Reader; pages: readonly { page
     window.addEventListener('keydown', shortcut)
     return () => window.removeEventListener('keydown', shortcut)
   }, [])
-  const hits = useMemo(() => matches(query), [query])
+  const hits = useMemo(() => index?.matches(query) ?? [], [query, index])
   const term = foldSearch(query).trim()
   const overview = overviewMatch(query)
   const links = !query.trim() ? chapters : overview ? [overview] : []
@@ -96,7 +101,7 @@ export function Find({ reader, pages }: { reader: Reader; pages: readonly { page
     spoilers: reader.progress.spoilers,
     pages: [
       ...pages,
-      ...editorial.intro.map(({ heading, body }, i) => ({
+      ...(index?.intro ?? []).map(({ heading, body }, i) => ({
         page: 'intro/' + i,
         title: t.text(heading),
         fields: [...heading, ...body],
@@ -107,6 +112,13 @@ export function Find({ reader, pages }: { reader: Reader; pages: readonly { page
   return (
     <Dialog.Root
       onOpenChange={(visible) => {
+        if (visible && !index) {
+          setFailed(false)
+          void Promise.all([reader.search(), import('./editorial')]).then(
+            ([matches, { editorial }]) => setIndex({ matches, intro: editorial.intro }),
+            () => setFailed(true),
+          )
+        }
         if (!visible) {
           setQuery('')
           setCategory('all')
@@ -150,6 +162,7 @@ export function Find({ reader, pages }: { reader: Reader; pages: readonly { page
           <input
             ref={inputRef}
             type="search"
+            readOnly={!index}
             aria-label={t.search}
             placeholder={t.searchHint}
             value={query}
@@ -185,7 +198,15 @@ export function Find({ reader, pages }: { reader: Reader; pages: readonly { page
             }}
           />
           <div role="status" className="muted">
-            {!results.length ? t.empty : !query.trim() ? t.examples : t.results + ' · ' + results.length}
+            {failed
+              ? m.ui_search_index_error({}, { locale })
+              : !index
+                ? m.ui_search_index_loading({}, { locale })
+                : !results.length
+                  ? t.empty
+                  : !query.trim()
+                    ? t.examples
+                    : t.results + ' · ' + results.length}
           </div>
           <ul id="air-results" role="listbox" aria-label={t.results} ref={list} key={category + query}>
             {results.map((hit, index) => {
@@ -216,7 +237,8 @@ export function Find({ reader, pages }: { reader: Reader; pages: readonly { page
                       {...option}
                       onClick={() => {
                         pending.current = () => {
-                          if ('page' in hit) location.hash = '/' + t.locale + '/' + hit.page
+                          if ('page' in hit)
+                            reader.navigate('/' + t.locale + '/' + hit.page.replace(/^intro\/?/, 'guide/intro?node='))
                           else open(hit.menu)
                         }
                       }}
@@ -273,7 +295,7 @@ interface ViewProps {
 export function Reading({ reader, section }: ViewProps) {
   const { ch, t, nodes, open, progress } = reader
   const part = ch.reading.find((s) => s.section === section)!
-  const summary = details.events.sections[section]!
+  const summary = summaries.sections[section]!
   const index = ch.reading.indexOf(part)
   if (['SUMMER', 'First Sky'].includes(ch.id)) {
     const sky = ch.id === 'First Sky'
@@ -293,11 +315,11 @@ export function Reading({ reader, section }: ViewProps) {
         </div>
         <p>{sky ? t.replaySky : t.replaySummer}</p>
         <footer>
-          <a href={`#/${t.locale}/achievements/${section}/${ending}`}>
+          <a href={`/${t.locale}/achievements?node=${encodeURIComponent(ending)}`}>
             Steam · {progress.spoilers ? t.text(achievement.title) : t.achievements}
           </a>
           {!sky && <a href={href(reader, 'chart', 'air')}>AIR →</a>}
-          <a href={'#/' + t.locale}>← {t.home}</a>
+          <a href={'/' + t.locale + '/'}>← {t.home}</a>
         </footer>
       </section>
     )
@@ -315,7 +337,7 @@ export function Reading({ reader, section }: ViewProps) {
       onSelect={open}
       spoilerNotice={!progress.spoilers ? t.hide : undefined}
       onLocateInChart={(id) => {
-        location.hash = href(reader, 'chart', section) + '/' + id
+        reader.navigate(href(reader, 'chart', section, id))
       }}
       overview={
         progress.spoilers && (
@@ -334,7 +356,7 @@ export function Reading({ reader, section }: ViewProps) {
       navigation={
         <>
           {previous && <a href={href(reader, 'read', previous.section)}>← {previous.title[t.locale]}</a>}
-          <a href={`#/${t.locale}`}>{t.home}</a>
+          <a href={`/${t.locale}/`}>{t.home}</a>
           {next && <a href={href(reader, 'read', next.section)}>{next.title[t.locale]} →</a>}
         </>
       }
@@ -358,23 +380,31 @@ export function Reading({ reader, section }: ViewProps) {
 }
 
 export type View = 'chart' | 'read' | 'guide' | 'progress'
-export function href(reader: Reader, view: View, section = reader.ch.sections[0]!) {
-  return `#/${reader.t.locale}/${view}/${section}`
+export function href(reader: Reader, view: View, section = reader.ch.sections[0]!, id?: string) {
+  return (
+    '/' +
+    reader.t.locale +
+    '/guide/' +
+    section +
+    '?view=' +
+    (view === 'read' ? 'reading' : view) +
+    (id ? '&node=' + encodeURIComponent(id) : '')
+  )
 }
 
 function ForkNavigator({ reader, target, center }: { reader: Reader; target: string; center: () => void }) {
   const { t, ch, nodes } = reader
+  const { cards } = reader.data
   const [origin, setOrigin] = useState<string>()
   const [expanded, setExpanded] = useState(false)
   useLayoutEffect(() => setExpanded(false), [target])
   const card = cards[target]!
   const menu = card.semanticKind === 'choice-option' ? cards[card.owner]! : card
-  const link = (id: string) => href(reader, 'chart', cards[id]!.section) + '/' + id
+  const link = (id: string) => href(reader, 'chart', manifest.nodeToSection[id], id)
   const menus = useMemo(
     () =>
-      ch.reading
-        .flatMap((section) => section.cards.map((id) => cards[id]!))
-        .filter((c) => c.semanticKind === 'choice-menu')
+      directory
+        .filter((item) => chapterOf(item) === ch)
         .sort((a, b) => a.date.localeCompare(b.date) || a.number - b.number),
     [ch],
   )
@@ -396,11 +426,11 @@ function ForkNavigator({ reader, target, center }: { reader: Reader; target: str
             setOrigin(undefined)
             setExpanded(false)
             if (e.target.value === target) center()
-            else location.hash = link(e.target.value)
+            else reader.navigate(link(e.target.value))
           }}
         >
           <option disabled value="">
-            {t.text(['跳转', 'Jump', '移動'])}
+            {t.jump}
           </option>
           {menus.map((m) => (
             <option key={m.id} value={m.id}>
@@ -465,7 +495,8 @@ function DateIndex({
   const { t, ch } = reader
   const [expanded, setExpanded] = useState(false)
   const [current, setCurrent] = useState(target)
-  const menu = cards[current]!
+  const { cards } = reader.data
+  const menu = cards[current] ?? cards[target]!
   const formatter = useMemo(() => new Intl.DateTimeFormat(t.locale, { month: 'long', day: 'numeric' }), [t])
   const dateLabel = (date: string) => formatter.format(new Date('2000-' + date + 'T12:00'))
   const part = ch.reading.find((item) => item.section === menu.section)!
@@ -482,7 +513,7 @@ function DateIndex({
           .filter((card, index, menus) => card.date !== menus[index - 1]?.date)
           .map((card) => ({
             id: card.id,
-            url: href(reader, 'chart', card.section) + '/' + card.id,
+            url: href(reader, 'chart', card.section, card.id),
             label: dateLabel(card.date),
             current: menu.semanticKind === 'choice-menu' && card.date === menu.date,
           }))
@@ -496,7 +527,7 @@ function DateIndex({
     const el = host.current!.querySelector<HTMLElement>('.kg-scroller')!
     const surface = el.firstElementChild!
     const options = rows.filter(
-      (row) => cards[row.id]!.semanticKind === 'choice-menu' || cards[row.id]!.semanticKind === 'ending',
+      (row) => cards[row.id]?.semanticKind === 'choice-menu' || cards[row.id]?.semanticKind === 'ending',
     )
     function measure() {
       const scale = surface.getBoundingClientRect().width / surface.firstElementChild!.clientWidth
@@ -515,7 +546,7 @@ function DateIndex({
       observer.disconnect()
       el.removeEventListener('scroll', measure)
     }
-  }, [rows, host])
+  }, [rows, host, cards])
   return (
     <>
       <button className="map-toggle" aria-expanded={expanded} title={t.map} onClick={() => setExpanded(!expanded)}>
@@ -553,20 +584,24 @@ export function Chart({ reader, section, focus, compact }: ViewProps & { compact
   const host = useRef<HTMLDivElement>(null)
   const part = ch.reading.find((s) => s.section === section)!
   const target = focus?.id ?? part.entries[0]!
+  const { cards, diagram } = reader.data
   const menu = cards[target]!
   const narrow = compact && menu.semanticKind === 'choice-menu' && menu.children.length === 3
-  const { goal, first, recommendation: next, live, preview, needsStory, either } = reader.route
-  const [small, setSmall] = useState(() => matchMedia('(max-width: 369px)').matches)
+  const { goal, first, recommendation: next, live, preview, needsStory, either } = reader.route ?? {}
+  const [small, setSmall] = useState(false)
   useLayoutEffect(() => {
     const media = matchMedia('(max-width: 369px)')
     const resize = () => setSmall(media.matches)
+    resize()
     media.addEventListener('change', resize)
     return () => media.removeEventListener('change', resize)
   }, [])
   const [heights, setHeights] = useState<Record<string, number>>({})
   const { visible, events } = useMemo(() => {
-    const chapter = all.filter((c) => chapterOf(c) === ch)
-    const visible = Object.fromEntries(chapter.filter((c) => c.semanticKind !== 'event').map((c) => [c.id, c]))
+    const chapter = Object.values(cards).filter((c) => chapterOf(c) === ch)
+    const visible: typeof cards = Object.fromEntries(
+      chapter.filter((c) => c.semanticKind !== 'event').map((c) => [c.id, c]),
+    )
     const events: Record<string, string[]> = {}
     for (const c of chapter)
       if (c.semanticKind === 'event') {
@@ -574,10 +609,22 @@ export function Chart({ reader, section, focus, compact }: ViewProps & { compact
         const group = (events[owner] ??= [])
         group.push(c.id)
       }
+    for (const card of chapter) {
+      if ('next' in card && !cards[card.next]) {
+        // The section boundary is a leaf for layout, linked to the next section in the reader.
+        const id = card.next
+        const landing = landings[id]!
+        // Only outgoing ports belong to the following section.
+        const leaf = { ...landing }
+        if ('children' in leaf) Reflect.deleteProperty(leaf, 'children')
+        visible[id] = leaf
+      }
+    }
     return { visible, events }
-  }, [ch])
+  }, [ch, cards])
   const drawing = useMemo(() => {
-    const measure = (id: string) => heights[id] ?? 80
+    const measure = (id: string) =>
+      cards[id]?.semanticKind === 'event' ? (heights[id] ?? 80) : Math.max(52, heights[id] ?? 80)
     const gap = 6
     const inset = 18
     // Reserve a stack under the answer. Its playable wire runs beside the annotations.
@@ -625,7 +672,7 @@ export function Chart({ reader, section, focus, compact }: ViewProps & { compact
         return { ...wire, path, state }
       }),
     }
-  }, [visible, events, t.locale, heights, nodes, progress.spoilers, compact, narrow, small])
+  }, [cards, diagram, visible, events, t.locale, heights, nodes, progress.spoilers, compact, narrow, small])
 
   // The shared canvas scales a wrapper. Measure unscaled border boxes, including badges.
   useLayoutEffect(() => {
@@ -712,7 +759,8 @@ export function Chart({ reader, section, focus, compact }: ViewProps & { compact
     )
     const anchor = inView.sort((a, b) => Math.abs(a.y - top) - Math.abs(b.y - top))[0]
     if (!anchor) return
-    const next = drawing.nodes.find((box) => box.id === anchor.id)!
+    const next = drawing.nodes.find((box) => box.id === anchor.id)
+    if (!next) return
     el.scrollBy((next.x - anchor.x + (next.width - anchor.width) / 2) * scale, (next.y - anchor.y) * scale)
   }, [drawing])
   useLayoutEffect(() => {
@@ -737,14 +785,14 @@ export function Chart({ reader, section, focus, compact }: ViewProps & { compact
           {next && (
             <a
               className="kg-plan"
-              href={href(reader, 'chart', cards[next[0]]!.section) + '/' + next[0]}
+              href={href(reader, 'chart', cards[next[0]]!.section, next[0])}
               onClick={() => {
                 if (target === next[0]) center()
               }}
             >
               {compact
                 ? t.next + ' #' + menuNumber(next[0]) + '.' + (next[1] + 1)
-                : t.recommended + ' · ' + answerLabel(next, t)}
+                : t.recommended + ' · ' + answerLabel(next, t, cards)}
             </a>
           )}
           {live?.eventDoneAt === 0 && <strong>{t.reached}</strong>}
@@ -752,7 +800,15 @@ export function Chart({ reader, section, focus, compact }: ViewProps & { compact
         </div>
       )}
       {compact && <ForkNavigator reader={reader} target={target} center={center} />}
-      <div ref={host} className="chart-host" data-narrow={narrow}>
+      <div
+        ref={host}
+        onWheel={reader.expand}
+        onTouchStart={reader.expand}
+        onKeyDown={reader.expand}
+        onPointerDown={reader.expand}
+        className="chart-host"
+        data-narrow={narrow}
+      >
         <DateIndex reader={reader} host={host} rows={drawing.nodes} target={target} center={center} />
         <FlowchartCanvas
           locateRequest={focus}

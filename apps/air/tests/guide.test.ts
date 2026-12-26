@@ -1,42 +1,110 @@
 import { describe, expect, test } from 'vitest'
 import { layout } from '@key-guides/layout'
 import { plan, replay } from '@key-guides/planner'
-import { translate } from '../src/copy'
-import '../generate'
+import { readFileSync } from 'node:fs'
+import { LANGS } from '@key-guides/web-kit/i18n'
+import { publication as source } from '../generate'
+const { prepareUi, translate } = await import('../src/i18n')
+await Promise.all(LANGS.map(prepareUi))
 
 // Compile before Vite resolves the generated assets, including on a fresh root test run.
 const {
   achievements,
-  all,
   applyEdit,
-  cards,
-  routePlan,
   chapterOf,
   chapters,
-  details,
-  diagram,
-  editorial,
-  goalOptions,
   goals,
   initial,
-  planner,
-  restore,
-  roots,
+  planning,
+  manifest,
   savePoints,
   skipCauses,
   warningText,
   warnings,
 } = await import('../src/catalog')
-const { buildNodes, matches, overviewMatch, sourceOf } = await import('../src/nodes')
+const { buildNodes, sourceOf } = await import('../src/nodes')
+const { createSearch, overviewMatch } = await import('../src/search')
+const { publication, collectSections } = await import('../src/publication')
+const { editorial } = await import('../src/editorial')
+const data = await collectSections(manifest.sections.map((item) => item.id))
+const { cards, diagram } = data
+const { details } = source
+const all = Object.values(cards)
+const { planner, roots, routePlan, restore, goalOptions } = planning(await publication.planner())
+const matches = createSearch(await publication.search())
 const { exportMarkdown } = await import('../src/export-md')
 
 const dream = chapters.find((c) => c.id === 'DREAM')!
 const bird = chapters.find((c) => c.id === 'AIR')!
 const en = translate('en')
 
+test('the editorial bundle cites each dated release and separates game roles from adaptations', () => {
+  const guide = editorial
+  const dates = guide.timeline.map((entry) => entry.date)
+  expect(dates).toHaveLength(19)
+  expect(dates).toEqual([...new Set(dates)].sort())
+  expect(guide.timeline.every((entry) => entry.source && entry.date.length === 10)).toBe(true)
+  expect(guide.timeline.filter((entry) => ['pc', 'console', 'steam'].includes(entry.tag))).toHaveLength(11)
+  expect(guide.timeline.find((entry) => entry.date === '2025-07-14')?.tag).toBe('console')
+  const groups = Object.fromEntries(guide.staffGroups!.map((group) => [group.id, group.rows]))
+  expect(groups.cast).toHaveLength(12)
+  expect(groups.songs).toHaveLength(3)
+  expect(groups.adaptations).toHaveLength(2)
+  expect(groups.cast?.find((row) => row.role[2] === '神奈備命')?.name[2]).toBe('西村ちなみ')
+})
+
+test('the ME comparison excludes First Sky and explains chapter access and the cake check', () => {
+  const { about, editions } = editorial
+  const comparison = about.sections.find((s) => s.heading[1].includes('(ME)'))!
+  const windows = editions.find((e) => e.summary[1].includes('(ME)'))!
+  for (const [i, title] of ['初空之章', 'First Sky Chapter', '初空の章'].entries()) {
+    for (const fact of ['RealLive', '1,047', '433', '614', '56,560']) expect(comparison.body[i]).toContain(fact)
+    expect(comparison.body[i]).toContain(title)
+    expect(windows.summary[i]).toContain(title)
+    expect(windows.summary[i]).toMatch(/DREAM.*SUMMER.*AIR/)
+    expect(readFileSync(new URL('../src/content/buy.' + LANGS[i] + '.mdx', import.meta.url), 'utf8')).toMatch(
+      /53.*F352.*9032.*Steam/,
+    )
+  }
+})
+
+test('guide copy is complete in all locales and keeps implementation IDs out of the text', () => {
+  const guide = editorial
+  const triples = [
+    ...[...guide.intro, ...guide.about.sections].flatMap((s) => [s.heading, s.body]),
+    ...guide.about.verification.flatMap((v) => [v.label, v.value]),
+    ...guide.timeline.flatMap((t) => [t.title, t.summary]),
+    ...guide.staff.flatMap((s) => [s.name, s.role]),
+    ...guide.editions.flatMap((e) => [e.title, e.summary, ...e.features]),
+  ]
+  for (const triple of triples) {
+    expect(triple).toHaveLength(3)
+    for (const text of triple) {
+      expect(text).toMatch(/\S/)
+      expect(text).not.toMatch(/seen\d{3}|(?:register|reg|寄存器|レジスタ)\s*\d+|\b(?:120\d\d|6001)\b/i)
+    }
+    expect(triple[0] + triple[1]).not.toMatch(/[\p{Script=Hiragana}\p{Script=Katakana}]/u)
+  }
+})
+
+test('each isolated section renders its own cards and cross-section references', async () => {
+  expect(manifest.counts).toMatchObject({ cards: 496, menus: 123 })
+  expect(skipCauses).toHaveLength(19)
+  expect(Object.keys(cards).sort()).toEqual(Object.keys(source.cards).sort())
+  for (const { id } of manifest.sections) {
+    const slice = await publication.section(id)
+    const nodes = buildNodes(slice.cards, en, initial)
+    expect(Object.values(slice.cards).every((card) => card.section === id && nodes.has(card.id))).toBe(true)
+    for (const card of Object.values(slice.cards)) {
+      if ('next' in card) expect(nodes.get(card.next)?.kind).toBe(cards[card.next]!.semanticKind)
+    }
+    const md = exportMarkdown(en, slice, id)
+    expect(md.match(/^### .+$/gm)).toHaveLength(1)
+  }
+})
 test('marks every save menu and resolves upstream references without creating the excluded choice', () => {
-  const nodes = buildNodes(en, initial)
-  const revealed = buildNodes(en, { ...initial, spoilers: true })
+  const nodes = buildNodes(cards, en, initial)
+  const revealed = buildNodes(cards, en, { ...initial, spoilers: true })
   expect(savePoints).toHaveLength(15)
   expect(
     [...nodes.values()]
@@ -68,7 +136,7 @@ test('links story achievements to goals and keeps manual checks independent of e
   for (const { exitId, marker, id } of story) {
     const card = cards[exitId!]!
     expect(card).toMatchObject({ semanticKind: 'ending', marker, achievement: id })
-    expect(goalOptions(chapterOf(card))).toContain(card)
+    expect(goalOptions(chapterOf(card))).toContainEqual(card)
   }
   const legacy = { ...initial, completed: [story[0]!.exitId], achievements: undefined }
   expect(restore(JSON.stringify(legacy)).achievements).toEqual([])
@@ -98,12 +166,12 @@ test('publishes the full, disjoint AIR catalog and all goals', () => {
 })
 
 describe.each(['zh', 'en', 'ja'] as const)('%s reader', (locale) => {
-  const t = translate(locale)
-  const safe = buildNodes(t, initial)
-  const revealed = buildNodes(t, { ...initial, spoilers: true })
+  const t = translate(locale === 'zh' ? 'zh-CN' : locale)
+  const safe = buildNodes(cards, t, initial)
+  const revealed = buildNodes(cards, t, { ...initial, spoilers: true })
   test('exports the verified walkthrough in reading order without internal keys', () => {
-    const md = exportMarkdown(t)
-    expect(md).toBe(exportMarkdown(t))
+    const md = exportMarkdown(t, data)
+    expect(md).toBe(exportMarkdown(t, data))
     expect(md.startsWith(`# AIR · ${t.title}\n`)).toBe(true)
     expect(md).toContain(String(planner.build))
     expect(md).toContain(t.order)
@@ -235,7 +303,7 @@ test('searches all aliases, conditions, events and endings', () => {
 test('distinguishes a carried answer from a recorded visit', () => {
   const gate = 'gate/seen203+1384/0'
   for (const heard of [0, 1, 'unknown'] as const) {
-    const nodes = buildNodes(en, { ...initial, heard })
+    const nodes = buildNodes(cards, en, { ...initial, heard })
     expect(nodes.get(gate)?.badges).not.toContain('visited')
     const selected = [...nodes.values()].filter((n) => n.badges?.includes('selectedPath'))
     expect(selected.map((n) => n.id)).toEqual(heard === 'unknown' ? [] : [gate + (heard ? '/yes' : '/no')])
@@ -301,7 +369,7 @@ test('projects only a chosen plan and stops at eventDoneAt', () => {
   const departure = { ...initial, goals: { AIR: 'seen420+355798' } }
   const path = routePlan(bird, departure)
   expect(path.either).toBe(true)
-  const chart = buildNodes(en, departure, path)
+  const chart = buildNodes(cards, en, departure, path)
   expect(chart.get('seen163+9072/0')?.badges).toContain('required')
   expect(chart.get('seen203+130550/1')?.badges).toContain('trap')
   expect(path.recommendation).toEqual(['seen163+9072', 0])
@@ -312,7 +380,7 @@ test('projects only a chosen plan and stops at eventDoneAt', () => {
   expect(alley.preview).toBe(true)
   expect(alley.needsStory).toBe(true)
   expect(alley.recommendation).toBeUndefined()
-  expect(buildNodes(en, progress, alley).get('seen163+9072/0')!.badges).toEqual([])
+  expect(buildNodes(cards, en, progress, alley).get('seen163+9072/0')!.badges).toEqual([])
   expect(routePlan(bird, { ...progress, heard: 0 })).toMatchObject({ needsStory: true, preview: false, picks: [] })
   expect(routePlan(bird, { ...progress, heard: 1 })).toMatchObject({
     needsStory: false,
@@ -325,7 +393,7 @@ test('projects only a chosen plan and stops at eventDoneAt', () => {
   expect(done.live?.eventDoneAt).toBe(0)
   expect(done.live?.witness).toHaveLength(3)
   expect(done.picks).toEqual([])
-  expect(buildNodes(en, progress, done).get('seen203+130550/1')?.badges).toEqual([])
+  expect(buildNodes(cards, en, progress, done).get('seen203+130550/1')?.badges).toEqual([])
 })
 
 test('matches menu dates across languages and links Steam titles to concealed exits', () => {

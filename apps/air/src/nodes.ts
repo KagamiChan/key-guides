@@ -1,21 +1,17 @@
 import type { Bundle } from '@key-guides/compiler'
 import type { Predicate, SemanticNode } from '@key-guides/model'
-import index from '../out/search.json?raw'
 import { replay } from '@key-guides/planner'
 import type { Badge, GuideNode } from '@key-guides/ui'
 import {
-  achievements,
-  all,
+  landings,
   answerId,
   answerLabel,
-  cards,
   chapterOf,
   chapters,
-  details,
+  events as details,
   goalKey,
   goals,
-  planner,
-  roots,
+  type Planning,
   savePoints,
   skipCauses,
   warnings,
@@ -23,23 +19,30 @@ import {
   type Progress,
   type RoutePlan,
 } from './catalog'
-import { menuCues, type Copy } from './copy'
+import { menuCues } from './cues'
+import type { Copy } from './i18n'
 
 const saves = new Set(savePoints.map((point) => point.menu))
 export const causes = new Map(skipCauses.map((cause) => [cause.id, cause]))
 
-export function basis(test: Predicate, t: Copy): string {
+function menuDetails(card: SemanticNode) {
+  return card as SemanticNode & {
+    note: Bundle['details']['notes'][string]
+    prompt: Bundle['details']['anchors'][string]['prompt']
+  }
+}
+export function basis(test: Predicate, t: Copy, cards: Bundle['cards']): string {
   switch (test[0]) {
     case 'picked':
     case 'carried':
-      return (test[0] === 'carried' ? 'DREAM · ' : '') + answerLabel([test[1], test[2]], t)
+      return (test[0] === 'carried' ? 'DREAM · ' : '') + answerLabel([test[1], test[2]], t, cards)
     case 'and':
     case 'or': {
       const [op, ...parts] = test
-      return '(' + parts.map((term) => basis(term, t)).join(` ${t[op]} `) + ')'
+      return '(' + parts.map((term) => basis(term, t, cards)).join(` ${t[op]} `) + ')'
     }
     case 'not':
-      return `${t.not} (${basis(test[1], t)})`
+      return `${t.not} (${basis(test[1], t, cards)})`
     default:
       throw Error('Unexpected AIR predicate: ' + test[0])
   }
@@ -57,7 +60,7 @@ function title(card: SemanticNode, t: Copy, spoilers: boolean) {
       if (spoilers) return label
       const siblings = goals.filter((g) => g.semanticKind === card.semanticKind && g.section === card.section)
       const name = card.semanticKind === 'event' ? t.event : t.exit
-      return `${name} ${siblings.indexOf(card) + 1} · ${t.text(details.events.sections[card.section]!.title)}`
+      return `${name} ${siblings.findIndex((g) => g.id === card.id) + 1} · ${t.text(details.sections[card.section]!.title)}`
     }
     default:
       return label
@@ -73,7 +76,7 @@ function listeningResult(progress: Progress) {
   return progress.heard === 'unknown' ? undefined : progress.heard === 1
 }
 
-export function buildNodes(t: Copy, progress: Progress, route?: RoutePlan) {
+export function buildNodes(cards: Bundle['cards'], t: Copy, progress: Progress, route?: RoutePlan, tools?: Planning) {
   // Under unknown history, keep only obligations shared by both plans and their common next pick.
   const suggested = new Set(route?.preview ? [] : route?.picks.map(answerId))
   if (route?.either) {
@@ -88,32 +91,34 @@ export function buildNodes(t: Copy, progress: Progress, route?: RoutePlan) {
   const { spoilers } = progress
   const visited = new Set(progress.completed)
   const checks = new Map<string, Set<boolean>>()
-  for (const ch of chapters) {
-    const visits = progress.visits[ch.id] ?? []
-    const run = replay(planner, roots(ch, progress.heard), visits)
-    for (const pick of visits.slice(0, run.conflict)) {
-      visited.add(pick[0])
-      visited.add(answerId(pick))
-    }
-    for (const ctx of run.contexts)
-      for (const check of ctx.checks) {
-        const values = checks.get(check.gate) ?? new Set()
-        values.add(check.passed)
-        checks.set(check.gate, values)
+  if (tools)
+    for (const ch of chapters) {
+      const { planner, roots } = tools
+      const visits = progress.visits[ch.id] ?? []
+      const run = replay(planner, roots(ch, progress.heard), visits)
+      for (const pick of visits.slice(0, run.conflict)) {
+        visited.add(pick[0])
+        visited.add(answerId(pick))
       }
-  }
-  const dest = (id: string) => ({ id, label: title(cards[id]!, t, spoilers) })
+      for (const ctx of run.contexts)
+        for (const check of ctx.checks) {
+          const values = checks.get(check.gate) ?? new Set()
+          values.add(check.passed)
+          checks.set(check.gate, values)
+        }
+    }
+  const dest = (id: string) => ({ id, label: title((cards[id] ?? landings[id])!, t, spoilers) })
   const nodes = new Map<string, GuideNode>()
-  for (const c of all) {
+  for (const c of Object.values(cards)) {
     const { id, semanticKind: kind } = c
-    const section = c.section === 'extra' ? t.sky : t.text(details.events.sections[c.section]!.title)
+    const section = c.section === 'extra' ? t.sky : t.text(details.sections[c.section]!.title)
     const badges: Badge[] = visited.has(id) ? ['visited'] : []
     const base = { id, title: title(c, t, spoilers), badges, chapter: section }
     switch (kind) {
       case 'choice-menu': {
-        const note = details.notes[id]!
-        const prompt = t.text(details.anchors[id]!.prompt)
-        const cue = menuCues[c.number]
+        const { note, prompt: raw } = menuDetails(c)
+        const prompt = t.text(raw)
+        const cue = menuCues[c.number as keyof typeof menuCues]
         const distinct = new Set(c.children.map((child) => cards[child]!.title[t.locale])).size > 1
         nodes.set(id, {
           ...base,
@@ -122,7 +127,7 @@ export function buildNodes(t: Copy, progress: Progress, route?: RoutePlan) {
           skipCause: skipCause(id),
           options: c.children.map((child, index) => ({ ...dest(child), index })),
           note: {
-            title: cue ? [prompt, t.text(cue)].filter(Boolean).join(' · ') : prompt,
+            title: cue ? [prompt, t[cue]].filter(Boolean).join(' · ') : prompt,
             outcome: spoilers ? t.text(note.outcome ?? note.summary) : t.hide,
             hint: spoilers && note.outcome && distinct ? t.text(note.summary) : undefined,
           },
@@ -150,7 +155,7 @@ export function buildNodes(t: Copy, progress: Progress, route?: RoutePlan) {
           menu: dest(c.owner),
           impacts: [dest(c.next), ...events.map((g) => dest(g.id))],
           note: {
-            outcome: spoilers ? t.text(details.notes[c.owner]!.options[index]!) : t.hide,
+            outcome: spoilers ? t.text(menuDetails(cards[c.owner]!).note.options[index]!) : t.hide,
             caution: spoilers ? warningText(t, warning) : undefined,
           },
         })
@@ -178,7 +183,7 @@ export function buildNodes(t: Copy, progress: Progress, route?: RoutePlan) {
           ...base,
           kind,
           skipCause: skipCause(id),
-          checks: requirements.map((test) => basis(test, t)),
+          checks: requirements.map((test) => basis(test, t, cards)),
           branches,
           result: known === undefined ? `${t.unknown} · ${t.conditionHint}` : branches[known ? 0 : 1]!.label,
         })
@@ -209,7 +214,7 @@ export function buildNodes(t: Copy, progress: Progress, route?: RoutePlan) {
             ? t.replaySky
             : c.section === 'summer'
               ? t.replaySummer
-              : t.text(details.events.terminals[id]!.retry)
+              : t.text(details.terminals[id]!.retry)
         nodes.set(id, {
           ...base,
           kind,
@@ -218,7 +223,7 @@ export function buildNodes(t: Copy, progress: Progress, route?: RoutePlan) {
         break
       }
       case 'event': {
-        const event = details.events.events[goalKey(id)]!
+        const event = details.events[goalKey(id)]!
         nodes.set(id, {
           ...base,
           kind,
@@ -230,60 +235,20 @@ export function buildNodes(t: Copy, progress: Progress, route?: RoutePlan) {
       }
     }
   }
+  // Mark the chapter continuations before the neighbouring sections load.
+  for (const card of Object.values(cards)) {
+    if (!('next' in card) || nodes.has(card.next)) continue
+    const next = landings[card.next]!
+    const base = {
+      id: next.id,
+      chapter: t.text(details.sections[next.section]!.title),
+      title: t.next + ' · ' + title(next, t, spoilers),
+    }
+    const kind = next.semanticKind
+    if (kind === 'choice-menu') nodes.set(next.id, { ...base, kind, options: [], hasSavePoint: saves.has(next.id) })
+    else if (kind === 'condition') nodes.set(next.id, { ...base, kind, checks: [], branches: [], result: t.unknown })
+    else if (kind === 'ending') nodes.set(next.id, { ...base, kind, summary: '' })
+    else throw Error('Unexpected section boundary: ' + next.id)
+  }
   return nodes
-}
-
-const search: Bundle['search'] = JSON.parse(index)
-for (const achievement of achievements) {
-  const item = search.find((row) => row.id === achievement.exitId)
-  if (item) item.aliases.push(...achievement.title)
-}
-export const foldSearch = (s: string) => s.normalize('NFKC').toLowerCase()
-const normalize = (s: string) => foldSearch(s).trim()
-const entries = search.map((item) => {
-  const fields = [...item.zh, ...item.en, ...item.ja]
-  const text = [...fields, ...item.aliases].map(normalize)
-  return { id: item.id, fields, text, combined: text.join(' ') }
-})
-
-interface Hit {
-  id: string
-  excerpt?: string
-  routeMatch?: boolean
-}
-
-export function overviewMatch(query: string) {
-  const key = normalize(query)
-  return chapters.find(
-    (ch) =>
-      (ch.id === 'SUMMER' || ch.id === 'First Sky') && [ch.id, ...ch.aliases].some((alias) => normalize(alias) === key),
-  )
-}
-
-export function matches(query: string): Hit[] {
-  if (!query.trim()) return []
-  const key = normalize(query)
-  const date = /^(?:(july|august)\s+|(\d{1,2})[-/月])(\d{1,2})日?$/.exec(key)
-  if (date) {
-    const month = date[1] ? (date[1] === 'july' ? 7 : 8) : Number(date[2])
-    const day = [month, Number(date[3])].map((n) => String(n).padStart(2, '0')).join('-')
-    return search.filter(({ id }) => {
-      const card = cards[id]!
-      return card.semanticKind === 'choice-menu' && card.date === day
-    })
-  }
-  const words = key.split(/\s+/)
-  const hits = []
-  for (const { id, fields, text, combined } of entries) {
-    if (!words.every((word) => (/^#\d+(?:\.\d+)?$/.test(word) ? text.includes(word) : combined.includes(word))))
-      continue
-    const card = cards[id]!
-    const exact = text.indexOf(key)
-    if (/^#\d+$/.test(key) && card.semanticKind !== 'choice-menu') continue
-    const phrase = exact >= 0 ? exact : text.findIndex((value) => value.includes(key))
-    const index = phrase >= 0 ? phrase : text.findIndex((value) => words.some((word) => value.includes(word)))
-    const rank = exact >= 0 ? 0 : phrase >= 0 ? 1 : 2
-    hits.push({ id, rank, excerpt: fields[index], routeMatch: index >= fields.length && card.section === key })
-  }
-  return hits.sort((a, b) => a.rank - b.rank)
 }
