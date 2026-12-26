@@ -3,25 +3,13 @@ import { compile, readCatalog } from '@key-guides/compiler'
 import { evaluate, plan, replay, savePoints } from '@key-guides/planner'
 import { contracts } from '../../../packages/compiler/test/contract.ts'
 import { EditorialBundleSchema } from '@key-guides/model'
-import {
-  air,
-  airRoots,
-  buyingGuide,
-  loadAchievements,
-  loadAir,
-  loadEditorial,
-  loadSavePoints,
-  loadSkipCauses,
-  type Triple,
-} from './index.ts'
+import { air, airRoots, buyingGuide, loadAir, loadEditorial, type Triple } from './index.ts'
 
 const bundle = loadAir()
 const { planner, cards } = bundle
 contracts(bundle)
 
-const skipCauses = loadSkipCauses()
-const saves = loadSavePoints()
-const achievements = loadAchievements()
+const { skipCauses, savePoints: saves, achievements } = bundle.guidebook
 
 function checkReference(menu: string, pick: number | undefined, label: Triple) {
   const card = cards[menu]

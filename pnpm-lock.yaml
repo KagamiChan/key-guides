@@ -394,6 +394,9 @@ importers:
         specifier: 'catalog:'
         version: 4.3.5
     devDependencies:
+      '@key-guides/compiler':
+        specifier: workspace:*
+        version: link:../../packages/compiler
       '@playwright/test':
         specifier: 'catalog:'
         version: 1.66.1

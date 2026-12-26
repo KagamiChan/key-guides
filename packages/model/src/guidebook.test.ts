@@ -66,6 +66,8 @@ it('requires a complete link for story achievements and keeps other unlocks inde
   const story = { ...achievement, apiKey: 'ACHIEVEMENT_001', marker: 1, exitId: menu, hidden: true }
   expect(AchievementSchema.parse(achievement)).toEqual(achievement)
   expect(AchievementSchema.parse(story)).toEqual(story)
+  expect(AchievementSchema.safeParse({ ...achievement, hidden: true }).success).toBe(false)
+  expect(AchievementSchema.safeParse({ ...story, hidden: false }).success).toBe(false)
   for (const change of [{ marker: 0 }, { marker: undefined }, { exitId: undefined }, { apiKey: '1' }, { hidden: 1 }]) {
     expect(AchievementSchema.safeParse({ ...story, ...change }).success).toBe(false)
   }

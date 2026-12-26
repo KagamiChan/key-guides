@@ -2,22 +2,11 @@ import { expect, test } from 'vitest'
 import { EditorialBundleSchema, successors } from '@key-guides/model'
 import { opportunities, plan, replay } from '@key-guides/planner'
 import { contracts } from '../../../packages/compiler/test/contract.ts'
-import {
-  buyingNotes,
-  kanonRoots,
-  loadAchievements,
-  loadEditorial,
-  loadKanon,
-  loadSavePoints,
-  loadSkipCauses,
-  secondAnswers,
-} from './index.ts'
+import { buyingNotes, kanonRoots, loadEditorial, loadKanon, secondAnswers } from './index.ts'
 
 const bundle = loadKanon()
 const { planner, cards } = bundle
-const skips = loadSkipCauses()
-const saves = loadSavePoints()
-const achievements = loadAchievements()
+const { skipCauses: skips, savePoints: saves, achievements } = bundle.guidebook
 const editorial = loadEditorial()
 contracts(bundle)
 

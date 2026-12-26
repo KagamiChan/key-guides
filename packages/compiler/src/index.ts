@@ -6,6 +6,8 @@ import { catalogSchema, type Catalog, type Pick } from '@key-guides/model'
 import { advance, opportunities, plan, replay, type PlannerGraph, type State } from '@key-guides/planner'
 import { checkCatalog } from './check.ts'
 import { project } from './project.ts'
+import { checkGuidebook } from './guidebook.ts'
+export { emitPublication } from './publish.ts'
 
 export interface GamePolicy {
   game: string
@@ -16,6 +18,7 @@ export interface GamePolicy {
   roots: string[]
   clearBits: Record<number, number>
   scoreRegister?: number
+  excludedSkipSites?: string[]
   sections: string[]
   routes: string[]
   chapters: { id: string; sections: string[]; aliases: string[] }[]
@@ -159,17 +162,28 @@ function verifyPlans(c: Catalog, graph: PlannerGraph) {
   deepStrictEqual(opportunities(graph), c.opportunities)
 }
 
+function readData(policy: GamePolicy, name: string): unknown {
+  const url = new URL(`../../../data/steam/${policy.game}/${name}.json`, import.meta.url)
+  return JSON.parse(readFileSync(url, 'utf8'))
+}
+
 export function readCatalog(policy: GamePolicy): Catalog {
-  const dir = new URL(`../../../data/steam/${policy.game}/`, import.meta.url)
   return catalogSchema.parse(
-    Object.fromEntries(
-      Object.keys(catalogSchema.shape).map((key) => [
-        key,
-        JSON.parse(readFileSync(new URL(key + '.json', dir), 'utf8')),
-      ]),
-    ),
+    Object.fromEntries(Object.keys(catalogSchema.shape).map((key) => [key, readData(policy, key)])),
   )
 }
+
+export function loadPublication(policy: GamePolicy, catalog = readCatalog(policy)) {
+  const bundle = compile(policy, catalog)
+  const guidebook = checkGuidebook(bundle, {
+    achievements: readData(policy, 'achievements'),
+    savePoints: readData(policy, 'save-points'),
+    skipCauses: readData(policy, 'skip-causes'),
+  })
+  return { ...bundle, guidebook: { ...guidebook, references: catalog.references } }
+}
+
+export type Publication = ReturnType<typeof loadPublication> & { dates?: { date: string; menus: string[] }[] }
 
 export function compile(policy: GamePolicy, input?: unknown) {
   const catalog = input === undefined ? readCatalog(policy) : catalogSchema.parse(input)

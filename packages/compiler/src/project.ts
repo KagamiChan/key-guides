@@ -110,8 +110,14 @@ export function project(c: Catalog, policy: GamePolicy, numbers: Record<string, 
       aliases.push('#' + menu.number, 'Q' + menu.number, menu.date)
       if (card.semanticKind === 'choice-option') aliases.push(`#${menu.number}.${card.source.index + 1}`)
     }
-    const terms = (locale: keyof typeof section) => [card.title[locale], menu.title[locale], section[locale]]
-    return { id: card.id, aliases: [...new Set(aliases)], zh: terms('zh'), en: terms('en'), ja: terms('ja') }
+    const prompt = c.anchors[card.id]?.prompt
+    const terms = (locale: keyof typeof section, index: number) => {
+      const fields = [card.title[locale], menu.title[locale], section[locale]]
+      const text = prompt?.[index]
+      if (text) fields.push(text)
+      return fields
+    }
+    return { id: card.id, aliases: [...new Set(aliases)], zh: terms('zh', 0), en: terms('en', 1), ja: terms('ja', 2) }
   })
   return { cards, chapters, search }
 }

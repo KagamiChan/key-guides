@@ -25,6 +25,7 @@
     "tailwindcss": "catalog:"
   },
   "devDependencies": {
+    "@key-guides/compiler": "workspace:*",
     "@playwright/test": "catalog:",
     "@tailwindcss/vite": "catalog:",
     "@types/node": "catalog:",

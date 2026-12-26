@@ -1,13 +1,137 @@
 import { deepStrictEqual, ok } from 'node:assert/strict'
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { expect, test } from 'vitest'
-import { semanticNodeSchema, successors, type SemanticNode } from '@key-guides/model'
+import { localized, semanticNodeSchema, successors, type Diagram, type SemanticNode } from '@key-guides/model'
 import { opportunities, plan, replay } from '@key-guides/planner'
 import { cardHeight, layout, restoreEdges } from '@key-guides/layout'
-import { compile, exportPlanner, readCatalog, type Bundle } from '../src/index.ts'
+import { checkGuidebook } from '../src/guidebook.ts'
+import { compile, emitPublication, exportPlanner, readCatalog, type Publication } from '../src/index.ts'
 
-export function contracts(bundle: Bundle) {
+export function contracts(bundle: Publication) {
   const { cards, policy, planner, reading, diagram, search } = bundle
   const c = readCatalog(policy)
+
+  test('rejects broken achievement, save and skip links before publication', () => {
+    const invalid = (edit: (book: Publication['guidebook']) => void) => {
+      const copy = structuredClone(bundle.guidebook)
+      edit(copy)
+      return () => checkGuidebook(bundle, copy)
+    }
+    expect(
+      invalid((book) => {
+        book.savePoints[0]!.branches[0]!.pick = 9999
+      }),
+    ).toThrow(/Invalid pick/)
+    expect(
+      invalid((book) => {
+        book.savePoints[0]!.branches.pop()
+      }),
+    ).toThrow(/branch count/)
+    expect(
+      invalid((book) => {
+        book.savePoints[0]!.branches.reverse()
+      }),
+    ).toThrow(/branch order/)
+    expect(
+      invalid((book) => {
+        book.savePoints[0]!.menu = 'seen999+0'
+      }),
+    ).toThrow(/Missing menu/)
+    expect(
+      invalid((book) => {
+        book.achievements.find((a) => a.hidden)!.exitId = 'seen999+0'
+      }),
+    ).toThrow(/Missing exit/)
+    expect(
+      invalid((book) => {
+        book.achievements.find((a) => a.hidden)!.marker++
+      }),
+    ).toThrow(/Wrong achievement/)
+    expect(
+      invalid((book) => {
+        book.skipCauses.find((s) => s.refs.length)!.refs[0]!.pick = 9999
+      }),
+    ).toThrow(/Invalid pick/)
+    expect(
+      invalid((book) => {
+        book.skipCauses[0]!.id = 'seen999+0'
+      }),
+    ).toThrow(/Unknown skip cause/)
+  })
+
+  test('split JSON preserves every ordered choice, exit and cross-section landing', ({ onTestFinished }) => {
+    const dir = mkdtempSync(join(tmpdir(), 'key-guides-'))
+    onTestFinished(() => rmSync(dir, { recursive: true, force: true }))
+    function read(file: string) {
+      const json = readFileSync(join(dir, file), 'utf8')
+      expect(json, file).not.toMatch(
+        /node:|node_modules|child_process|file:\/\/|python|\.py\b|\.pak\b|\.iso\b|seen\.txt|source-audit|data\/steam\/|formal\/Steam/i,
+      )
+      return JSON.parse(json)
+    }
+    const manifest = emitPublication(bundle, dir)
+    deepStrictEqual(read('manifest.json'), manifest)
+    expect(manifest).toMatchObject({
+      game: policy.game,
+      build: policy.build,
+      locales: ['zh', 'en', 'ja'],
+      digest: expect.stringMatching(/^[0-9a-f]{64}$/),
+      counts: {
+        cards: Object.keys(cards).length,
+        menus: Object.keys(c.anchors).length,
+        options: c.verification.options,
+        exits: c.verification.exits,
+      },
+    })
+    deepStrictEqual(manifest.dates, bundle.dates)
+    deepStrictEqual(
+      manifest.sections.map((section) => section.id),
+      policy.sections,
+    )
+    deepStrictEqual(
+      manifest.nodeToSection,
+      Object.fromEntries(Object.values(cards).map((card) => [card.id, card.section])),
+    )
+    deepStrictEqual(read('planner.json'), planner)
+    deepStrictEqual(read('search.json'), search)
+    deepStrictEqual(read('guidebook.json'), { ...bundle.guidebook, references: c.references })
+
+    const published: Record<string, SemanticNode> = {}
+    const edges: Record<string, string[]> = {}
+    for (const { id } of manifest.sections) {
+      const slice: { cards: Record<string, SemanticNode>; diagram: Diagram } = read('sections/' + id + '.json')
+      deepStrictEqual(Object.keys(slice).sort(), ['cards', 'diagram'])
+      deepStrictEqual(
+        Object.keys(slice.cards),
+        Object.keys(cards).filter((key) => cards[key]!.section === id),
+      )
+      const landings = restoreEdges(slice.diagram)
+      for (const owner of Object.keys(landings)) ok(slice.cards[owner], 'Foreign diagram owner ' + owner)
+      Object.assign(published, slice.cards)
+      Object.assign(edges, landings)
+    }
+    deepStrictEqual(published, cards)
+    for (const [id, node] of Object.entries(c.graph.nodes)) {
+      deepStrictEqual(edges[id] ?? [], successors(node))
+      const card = published[id]!
+      if ('options' in node) {
+        ok(card.semanticKind === 'choice-menu' && card.children.length === node.options.length)
+        node.options.forEach((next, index) => {
+          const option = published[card.children[index]!]!
+          ok(
+            option.semanticKind === 'choice-option' &&
+              option.owner === id &&
+              option.source.index === index &&
+              option.next === next,
+          )
+          deepStrictEqual(option.title, localized(c.anchors[id]!.options[index]!))
+        })
+      } else if ('marker' in node) ok(card.semanticKind === 'ending' && card.marker === node.marker)
+    }
+  })
+
   test('publishes exactly six strict kinds, stable indexed ports and balanced aliases', () => {
     const counts = Object.values(cards).reduce<Record<string, number>>((t, card) => {
       t[card.semanticKind] = (t[card.semanticKind] ?? 0) + 1

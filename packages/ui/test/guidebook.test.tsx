@@ -46,16 +46,15 @@ const point: SavePointsDialogProps['savePoints'][number] = {
   purpose: ['先存档', 'Save first', '先にセーブ'],
   branches: [{ label: title, pick: 0, leadsTo: ['学校', 'School', '学校'] }],
 }
-const story: AchievementsViewProps['achievements'][number] = {
+const visible: AchievementsViewProps['achievements'][number] = {
   id: 'story',
   apiKey: 'ACHIEVEMENT_001',
   hidden: false,
-  marker: 1,
-  exitId: menu,
   title,
   description: point.purpose,
   unlockHint: point.date,
 }
+const story = { ...visible, hidden: true, marker: 1, exitId: menu } as const
 const sections = [{ heading: title, body: point.purpose }]
 const editorial: EditorialPageProps['editorial'] = {
   intro: sections,
@@ -118,9 +117,9 @@ describe.each([airTheme, kanonTheme])('$site guidebook', (theme) => {
         locale="en"
         completed={new Set(['story', 'stale'])}
         achievements={[
-          story,
+          visible,
           { ...story, id: 'hidden', title: secret, description: secret, unlockHint: secret, hidden: true },
-          { ...story, id: 'gallery', marker: undefined, exitId: undefined },
+          { ...visible, id: 'gallery' },
         ]}
         onCompletionChange={vi.fn()}
         onGoalChange={vi.fn()}
@@ -135,8 +134,8 @@ describe.each([airTheme, kanonTheme])('$site guidebook', (theme) => {
     expect(concealed).toContain('Reveal achievement')
     expect(concealed).not.toContain('type="checkbox"')
     expect(html.match(/checked=""/g)).toHaveLength(1)
-    expect(html.match(/Set as goal/g)).toHaveLength(1)
-    expect(html.match(/Locate in chart/g)).toHaveLength(1)
+    expect(html).not.toContain('Set as goal')
+    expect(html).not.toContain('Locate in chart')
   })
 
   it('puts upstream actions in the sheet and keeps the chart compact', () => {
@@ -237,7 +236,7 @@ it('offers all matches only when the active category hides every result', () => 
   )
 })
 
-it('labels linear chapters individually and moves shared story guidance above the checklist', () => {
+it('shows shared guidance above the checklist without revealing story hints or actions', () => {
   const caveat = 'The story marker is verified. Check Steam for the actual unlock.'
   const hint: typeof title = ['阅读', 'Read on. ' + caveat, '読む']
   const html = render(
@@ -247,7 +246,7 @@ it('labels linear chapters individually and moves shared story guidance above th
       achievements={[
         { ...story, unlockHint: hint },
         { ...story, id: 'linear', exitId: 'exit', unlockHint: hint },
-        { ...story, id: 'gallery', exitId: undefined, marker: undefined },
+        { ...visible, id: 'gallery' },
       ]}
       locateLabel={(id) => (id === 'exit' ? 'Open chapter' : undefined)}
       onCompletionChange={vi.fn()}
@@ -257,10 +256,10 @@ it('labels linear chapters individually and moves shared story guidance above th
   )
   expect(html.split(caveat)).toHaveLength(2)
   expect(html.indexOf(caveat)).toBeLessThan(html.indexOf('<ul'))
-  expect(html.match(/Read on\./g)).toHaveLength(2)
+  expect(html).not.toContain('Read on.')
   expect(html).toContain('January 7')
-  expect(html.match(/Locate in chart/g)).toHaveLength(1)
-  expect(html.match(/Open chapter/g)).toHaveLength(1)
+  expect(html).not.toContain('Locate in chart')
+  expect(html).not.toContain('Open chapter')
 })
 
 it.each([

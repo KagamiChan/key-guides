@@ -1,6 +1,6 @@
 # Steam guide compilation
 
-Use `loadAir()` from `@key-guides/air` or `loadKanon()` from `@key-guides/kanon` at build time. Each loader validates the twelve catalog files and returns one JSON-serializable bundle. Compilation uses Node and the repository's Python 3.12+ reducer via `python -B`. It reads only the checked-in public models and catalogs. The game packages expose browser-safe history selectors and presentation policy through `./policy`.
+Use `loadAir()` from `@key-guides/air` or `loadKanon()` from `@key-guides/kanon` at build time. Each loader calls `loadPublication` to validate the twelve catalog files and join achievements, save points and skip causes to the compiled cards. Only the game policy can identify an excluded troubleshooting site. Save branches must match the complete ordered list of answers and their labels. Compilation uses Node and the repository's Python 3.12+ reducer via `python -B`. It reads only the checked-in public models and catalogs. The game packages expose browser-safe history selectors and presentation policy through `./policy`.
 
 - `reading` is the checked DAG. `cards` expands its ordered arms into separate semantic nodes. Event cards annotate a choice and have no executable successors. `details` holds the prose. Source answer indices are zero-based. The legacy menu numbers include excluded physical sites in the original numbering.
 - `chapters` projects cards in reading order. `search` shares stable aliases across the three locale fields. Kanon also exports a January 7–30 date index across route sections.
@@ -8,6 +8,15 @@ Use `loadAir()` from `@key-guides/air` or `loadKanon()` from `@key-guides/kanon`
 - `exportPlanner(planner)` returns a version 1 JSON string. Each root maps to a row index. The zero-based children of each row index the next decisions. The row stores the cumulative score before answering. Its corresponding node supplies score gains, gate predicates or a terminal marker. A terminal's optional carry names a possible later root and never adds a playable edge.
 
 Run `python -B tools/verify_steam.py --check-planners` from the workspace root after [building Lean](../../README.md#reproduce-the-baseline). This exports both compiled planners, checks their rows against the Lean reductions and compares the replay reports.
+
+## Split publication
+
+Both app generators call `emitPublication(bundle, outDir)` and write the following JSON under `apps/<game>/out/publication/`. The current apps still use their existing payloads. The split files can be read independently by future server and browser loaders.
+
+- `manifest.json` identifies the build, locales, ordered sections, node owners, counts and optional calendar. Its SHA-256 digest covers the named payloads and manifest metadata. The pinned Steam hash remains in the planner.
+- `sections/<id>.json` contains the ordered semantic cards with localized titles and the diagram ports owned by that section. Use `nodeToSection` to resolve an outgoing destination. A drawing group can occur in multiple files with different owners.
+- `planner.json` contains the planner graph for Companion or My Guide. `search.json` contains localized search terms, prompts and aliases. Neither is required to read a section.
+- `guidebook.json` contains the validated achievements, save points, skip causes and catalog references.
 
 ## Queries with [@key-guides/planner](../planner/README.md)
 

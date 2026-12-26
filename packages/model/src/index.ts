@@ -37,20 +37,22 @@ export const SavePointSchema = z.strictObject({
 })
 export type SavePoint = z.infer<typeof SavePointSchema>
 
-export const AchievementSchema = z
-  .strictObject({
-    id,
-    apiKey: z.string().regex(/^ACHIEVEMENT_\d{3}$/),
-    marker: positive.optional(),
-    exitId: site.optional(),
-    hidden: z.boolean(),
-    title: triple,
-    description: triple,
-    unlockHint: triple,
-  })
-  .refine((a) => (a.marker === undefined) === (a.exitId === undefined), {
-    message: 'A story achievement needs both a marker and an exit ID',
-  })
+const achievement = {
+  id,
+  apiKey: z.string().regex(/^ACHIEVEMENT_\d{3}$/),
+  title: triple,
+  description: triple,
+  unlockHint: triple,
+}
+export const AchievementSchema = z.discriminatedUnion('hidden', [
+  z.strictObject({ ...achievement, hidden: z.literal(true), marker: positive, exitId: site }),
+  z.strictObject({
+    ...achievement,
+    hidden: z.literal(false),
+    marker: z.never().optional(),
+    exitId: z.never().optional(),
+  }),
+])
 export type Achievement = z.infer<typeof AchievementSchema>
 
 const sections = z.array(z.strictObject({ heading: triple, body: triple })).nonempty()

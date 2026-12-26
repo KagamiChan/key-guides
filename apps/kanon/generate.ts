@@ -1,16 +1,19 @@
-import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import {
-  buyingNotes,
-  loadAchievements,
-  loadEditorial,
-  loadKanon,
-  loadSavePoints,
-  loadSkipCauses,
-} from '@key-guides/kanon'
-import { AchievementSchema, EditorialBundleSchema, SavePointSchema, SkipCauseSchema } from '@key-guides/model'
+import { copyFileSync, readFileSync, writeFileSync } from 'node:fs'
+import { buyingNotes, loadEditorial, loadKanon } from '@key-guides/kanon'
+import { emitPublication } from '@key-guides/compiler'
+import { EditorialBundleSchema } from '@key-guides/model'
 
-export function loadData() {
-  const { cards, chapters, details, diagram, dates, search, planner } = loadKanon()
+export function loadData(publication = loadKanon()) {
+  const {
+    cards,
+    chapters,
+    details,
+    diagram,
+    dates,
+    search,
+    planner,
+    guidebook: { skipCauses, savePoints, achievements },
+  } = publication
   return {
     cards,
     chapters,
@@ -19,17 +22,18 @@ export function loadData() {
     dates,
     search,
     planner,
-    skipCauses: SkipCauseSchema.array().parse(loadSkipCauses()),
-    savePoints: SavePointSchema.array().parse(loadSavePoints()),
-    achievements: AchievementSchema.array().parse(loadAchievements()),
+    skipCauses,
+    savePoints,
+    achievements,
     editorial: EditorialBundleSchema.parse(loadEditorial()),
     buyingNotes,
   }
 }
 
 if (import.meta.main) {
-  const data = loadData()
-  mkdirSync('out', { recursive: true })
+  const publication = loadKanon()
+  const data = loadData(publication)
+  emitPublication(publication, 'out/publication')
   writeFileSync('out/kanon.json', JSON.stringify(data))
   copyFileSync('../../LICENSE', 'out/license.txt')
   copyFileSync('../../data/steam/Kanon/acceptance.md', 'out/assessment.txt')

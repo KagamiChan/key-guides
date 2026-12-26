@@ -12,6 +12,7 @@ export const air = {
   },
   roots: ['seen170/0', 'seen700/0', 'seen163/0', 'seen163/1', 'seen800/0'],
   clearBits: {},
+  excludedSkipSites: ['seen233+31358'],
   routes: ['misuzu', 'kano', 'minagi'],
   sections: [...dream, 'summer', 'air', 'extra'],
   chapters: [
