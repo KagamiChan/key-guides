@@ -179,12 +179,31 @@ function example(g: Guide, rows: number[]): Line {
 }
 function byHistory(g: Guide, menu: string, rows: number[], render: (row: number) => Line[]): Line[] {
   const applicable = g.applicable(menu, rows)
-  const groups = Map.groupBy(applicable, (i) => JSON.stringify(render(i)))
-  return [...groups.values()].flatMap((group) => [
-    ...(group.length === 1 && g.scope?.rows.length === 1 && g.scope.rows[0] === group[0] ? [] : [example(g, group)]),
-    ...render(group[0]),
-  ])
+  const groups = [...Map.groupBy(applicable, (i) => JSON.stringify(render(i))).values()]
+  if (!groups.length) return []
+  if (groups.length === 1 && g.scope?.rows.length === 1 && g.scope.rows[0] === applicable[0])
+    return render(applicable[0])
+
+  // Keep each complete outcome profile identifiable even when several
+  // profiles share one consequence. Letters refer to examples on this node.
+  const facts = new Map<string, { line: Line; examples: string[] }>()
+  const paths = groups.map((group, i) => {
+    const key = String.fromCharCode(65 + i)
+    for (const line of render(group[0])) {
+      const id = JSON.stringify(line)
+      if (!facts.has(id)) facts.set(id, { line, examples: [] })
+      facts.get(id)!.examples.push(key)
+    }
+    return [...(groups.length > 1 ? [key + g.sep] : []), ...example(g, group)]
+  })
+  return [
+    ...paths,
+    ...[...facts.values()].map(({ line, examples }) =>
+      examples.length === groups.length ? line : [examples.join(' / ') + g.sep, ...line],
+    ),
+  ]
 }
+
 function details(g: Guide, n: GuideNode, d: Detail): Line[] {
   const { locale, planner: p, link, sep } = g
   const opts = { locale }
@@ -253,16 +272,34 @@ export function semanticBlocks(g: Guide, node: GuideNode) {
   function add(label: string, ids: string[]) {
     if (ids.length) lines.push([label + sep, ...ids.flatMap((id, i) => (i ? [sep, link(id)] : [link(id)]))])
   }
-  const blocks = projectNodeSemantics(node).flatMap((d) => {
+  const blocks: { detail: Detail; lines: Line[]; roots?: number[] }[] = []
+  const scoped = new Map<string, number[]>()
+  for (const d of projectNodeSemantics(node)) {
+    if (d.scope.kind === 'roots' && g.scope && !d.scope.roots.includes(g.scope.root)) continue
     const parts = details(g, node, d)
-    if (!parts.length) return []
-    if (d.scope.kind === 'roots') {
-      if (g.scope && !d.scope.roots.includes(g.scope.root)) return []
-      if (!g.scope && d.scope.roots.length !== g.planner?.graph.roots.length)
-        parts[0].unshift(d.scope.roots.map((i) => rootTitle(g, i)).join(' / ') + sep)
+    if (!parts.length) continue
+    if (d.scope.kind !== 'roots' || g.scope || d.source !== 'derived' || d.fact.kind !== 'skip') {
+      blocks.push({ detail: d, lines: parts })
+      continue
     }
-    return [{ detail: d, lines: parts }]
-  })
+    // A common bypass can apply to more roots than either entrance rule.
+    // Keep the original proof scope and union only the displayed clause.
+    const { when, bypasses } = d.fact.rule
+    for (const [i, line] of parts.entries()) {
+      const key = JSON.stringify(i === 0 ? { when } : { bypass: bypasses[i - 1] })
+      let roots = scoped.get(key)
+      if (!roots) {
+        roots = []
+        scoped.set(key, roots)
+        blocks.push({ detail: d, lines: [line], roots })
+      }
+      for (const root of d.scope.roots) if (!roots.includes(root)) roots.push(root)
+    }
+  }
+  for (const { lines, roots } of blocks) {
+    if (roots && roots.length !== g.planner?.graph.roots.length)
+      lines[0].unshift(roots.map((i) => rootTitle(g, i)).join(' / ') + sep)
+  }
   const destinations = g.edges(section).flatMap(({ edge }) => (edge.from === node.id ? [edge] : []))
   const targets = destinations.map((e) => e.to)
   switch (node.kind) {
@@ -291,7 +328,7 @@ export function semanticBlocks(g: Guide, node: GuideNode) {
       add(kindLabel('ending', locale), [node.exit])
       break
   }
-  return [...blocks, { detail: undefined, lines }]
+  return [...blocks, { detail: undefined, lines, roots: undefined }]
 }
 export function nodeTitle(g: Guide, n: GuideNode) {
   const date =
