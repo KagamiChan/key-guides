@@ -11,5 +11,6 @@
     "verbatimModuleSyntax": true,
     "noEmit": true
   },
+  "exclude": ["packages/web-kit"],
   "include": ["packages/*/src", "packages/*/test", "packages/*/*.ts", "tests", "games/*/src", "apps/*/src"]
 }

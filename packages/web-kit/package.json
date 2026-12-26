@@ -1,0 +1,52 @@
+{
+  "name": "@key-guides/web-kit",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./vite": "./vite.ts",
+    "./fonts": "./src/fonts/index.ts",
+    "./fonts.css": "./src/fonts/stack.css",
+    "./worker": "./src/worker.ts",
+    "./social-card": "./src/social-card.ts",
+    "./i18n": "./src/i18n.ts",
+    "./seo": "./src/seo.ts",
+    "./discovery": "./src/discovery.ts",
+    "./client": "./src/client.ts",
+    "./publication": "./src/publication.ts"
+  },
+  "scripts": {
+    "generate": "node generate.ts"
+  },
+  "dependencies": {
+    "@cloudflare/vite-plugin": "catalog:",
+    "@ibm/plex-sans": "catalog:",
+    "@ibm/plex-sans-jp": "catalog:",
+    "@ibm/plex-sans-sc": "catalog:",
+    "@inlang/paraglide-js": "catalog:",
+    "@inlang/plugin-message-format": "catalog:",
+    "@key-guides/compiler": "workspace:*",
+    "@key-guides/ui": "workspace:*",
+    "@mdx-js/rollup": "catalog:",
+    "@resvg/resvg-wasm": "catalog:",
+    "@tanstack/react-router": "catalog:",
+    "@tanstack/react-start": "catalog:",
+    "jotai": "catalog:",
+    "minisearch": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "remark-gfm": "catalog:",
+    "satori": "catalog:",
+    "serwist": "catalog:",
+    "subset-font": "catalog:"
+  },
+  "devDependencies": {
+    "@types/mdx": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "jsdom": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:",
+    "wrangler": "catalog:"
+  }
+}
