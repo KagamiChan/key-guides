@@ -30,7 +30,7 @@ export function exportMarkdown(guide: Guide, locale: Locale) {
     blocks.push(
       `### ${point.date[i]} · #${number} ${point.title[i]}`,
       point.purpose[i],
-      point.branches.map(b => `- #${number}.${b.pick + 1} **${b.label[i]}** → ${b.leadsTo[i]}`).join('\n'),
+      point.branches.map((b) => `- #${number}.${b.pick + 1} **${b.label[i]}** → ${b.leadsTo[i]}`).join('\n'),
     )
   }
 
@@ -47,11 +47,15 @@ export function exportMarkdown(guide: Guide, locale: Locale) {
       const skip = guide.skipById.get(id)
       if (skip) blocks.push(`**${skip.symptom[i]}** ${skip.cause[i]}`)
       blocks.push(note.summary[i])
-      blocks.push(menu.children.map((child, pick) => {
-        const option = cards[child]!
-        const gain = scoreBadge(option, locale)
-        return `${pick + 1}. **${option.title[locale]}** — ${note.options[pick]![i]}${gain ? ' · ' + gain : ''}`
-      }).join('\n'))
+      blocks.push(
+        menu.children
+          .map((child, pick) => {
+            const option = cards[child]!
+            const gain = scoreBadge(option, locale)
+            return `${pick + 1}. **${option.title[locale]}** — ${note.options[pick]![i]}${gain ? ' · ' + gain : ''}`
+          })
+          .join('\n'),
+      )
       if (note.outcome) blocks.push(note.outcome[i])
     }
   }
@@ -61,7 +65,7 @@ export function exportMarkdown(guide: Guide, locale: Locale) {
     const terminal = events.terminals[id]!
     blocks.push('### ' + terminal.title[i], terminal.retry[i])
     for (const { menu, cases } of retrySources(guide, id)) {
-      blocks.push(`- #${menuNumber(menu)} · ${cases.map(c => c.hint[i]).join(' ')}`)
+      blocks.push(`- #${menuNumber(menu)} · ${cases.map((c) => c.hint[i]).join(' ')}`)
     }
   }
   blocks.push('## ' + t('事件', 'Events', 'イベント'))

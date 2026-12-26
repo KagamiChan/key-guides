@@ -93,7 +93,14 @@ export function nodeTitle(node: GuideNode) {
 
 function numberedText(text: string) {
   return text.split(/(#\d+(?:\.\d+)?|\b\d{2}-\d{2}\b)/).map((part, i) =>
-    i % 2 ? <span className="kg-number" key={i}>{part}</span> : part)
+    i % 2 ? (
+      <span className="kg-number" key={i}>
+        {part}
+      </span>
+    ) : (
+      part
+    ),
+  )
 }
 
 export function NodeSwatch({ kind, locale }: { kind: NodeKind; locale: Locale }) {
@@ -109,7 +116,14 @@ export function NodeSwatch({ kind, locale }: { kind: NodeKind; locale: Locale })
 }
 
 export function FlowchartNodeCard({
-  node, current, inspected, width, locale, onSelect, className, hasSavePoint = node.hasSavePoint,
+  node,
+  current,
+  inspected,
+  width,
+  locale,
+  onSelect,
+  className,
+  hasSavePoint = node.hasSavePoint,
 }: FlowchartNodeCardProps) {
   const t = messages[locale]
   const date = node.kind === 'event' && node.date
@@ -131,7 +145,7 @@ export function FlowchartNodeCard({
       data-inspected={inspected ? '' : undefined}
       style={{ width }}
       aria-current={current ? 'location' : undefined}
-      onAnimationEnd={event => event.currentTarget.removeAttribute('data-located')}
+      onAnimationEnd={(event) => event.currentTarget.removeAttribute('data-located')}
       onClick={() => onSelect(node.id)}
     >
       <span className="kg-node-label">
@@ -249,13 +263,16 @@ export function SkipCauseSection({ skipCause, locale, onSelect, nodes }: SkipCau
           const id = pick === undefined ? menu : `${menu}/${pick}`
           const title = nodes?.get(menu)?.title
           const number = title?.match(/^#\d+/)?.[0]
-          const context = number && pick !== undefined ? `${number}.${pick + 1}` : number ?? title
+          const context = number && pick !== undefined ? `${number}.${pick + 1}` : (number ?? title)
           const destination = text(label)
           const numbered = number && destination.split(/\s/, 1)[0] === context
           return (
             <button type="button" className="kg-chip" key={id} onClick={() => onSelect(id)}>
               <RotateCcw size={14} aria-hidden />
-              <span>{context && !numbered && `${context} · `}{destination}</span>
+              <span>
+                {context && !numbered && `${context} · `}
+                {destination}
+              </span>
             </button>
           )
         })}
@@ -296,7 +313,9 @@ export function NodeDetail(props: NodeDetailProps) {
           )}
         </section>
       )}
-      {skipCause && <SkipCauseSection skipCause={skipCause} nodes={props.nodes} locale={locale} onSelect={props.onSelect} />}
+      {skipCause && (
+        <SkipCauseSection skipCause={skipCause} nodes={props.nodes} locale={locale} onSelect={props.onSelect} />
+      )}
     </article>
   )
 }
@@ -326,9 +345,11 @@ function trapSheet(boundary: HTMLElement, label: string) {
   }
   function cycle(event: KeyboardEvent) {
     if (event.key !== 'Tab') return
-    const controls = [...boundary.querySelectorAll<HTMLElement>('button, a[href], input, select, textarea, [tabindex]')]
-      .filter(el => el.tabIndex >= 0 && !el.matches(':disabled') && el.getClientRects().length)
-    const first = controls[0], last = controls.at(-1)
+    const controls = [
+      ...boundary.querySelectorAll<HTMLElement>('button, a[href], input, select, textarea, [tabindex]'),
+    ].filter((el) => el.tabIndex >= 0 && !el.matches(':disabled') && el.getClientRects().length)
+    const first = controls[0],
+      last = controls.at(-1)
     const active = document.activeElement!
     const atStart = first && !(first.compareDocumentPosition(active) & Node.DOCUMENT_POSITION_FOLLOWING)
     const atEnd = last && !(last.compareDocumentPosition(active) & Node.DOCUMENT_POSITION_PRECEDING)
@@ -350,7 +371,15 @@ function trapSheet(boundary: HTMLElement, label: string) {
   }
 }
 
-export function NodeDetailSheet({ nodes, history, onHistoryChange, onClose, locale, footer, pin }: NodeDetailSheetProps) {
+export function NodeDetailSheet({
+  nodes,
+  history,
+  onHistoryChange,
+  onClose,
+  locale,
+  footer,
+  pin,
+}: NodeDetailSheetProps) {
   const t = messages[locale]
   const { entries, index } = history
   const node = nodes.get(entries[index]!)
@@ -364,7 +393,8 @@ export function NodeDetailSheet({ nodes, history, onHistoryChange, onClose, loca
   useLayoutEffect(() => {
     if (!open) return
     const sheet = body.current!.parentElement!
-    const boundary = sheet.closest('dialog') ?? (sheet.nextElementSibling?.matches('.sheet-actions') ? sheet.parentElement! : sheet)
+    const boundary =
+      sheet.closest('dialog') ?? (sheet.nextElementSibling?.matches('.sheet-actions') ? sheet.parentElement! : sheet)
     const previous = document.activeElement
     const mobile = matchMedia('(max-width: 760px)')
     let release: (() => void) | undefined
@@ -385,7 +415,8 @@ export function NodeDetailSheet({ nodes, history, onHistoryChange, onClose, loca
       release?.()
       mobile.removeEventListener('change', update)
       boundary.removeEventListener('keydown', escape)
-      if (previous instanceof HTMLElement && boundary.contains(document.activeElement)) previous.focus({ preventScroll: true })
+      if (previous instanceof HTMLElement && boundary.contains(document.activeElement))
+        previous.focus({ preventScroll: true })
     }
   }, [open, label])
   useLayoutEffect(() => {
@@ -398,11 +429,7 @@ export function NodeDetailSheet({ nodes, history, onHistoryChange, onClose, loca
   }, [node?.id, setInspected])
   if (!node) return null
   return (
-    <aside
-      className="kg-sheet"
-      lang={locale}
-      aria-label={nodeTitle(node)}
-    >
+    <aside className="kg-sheet" lang={locale} aria-label={nodeTitle(node)}>
       <div className="kg-row">
         <button
           type="button"
@@ -426,7 +453,12 @@ export function NodeDetailSheet({ nodes, history, onHistoryChange, onClose, loca
         </button>
       </div>
       <div id={label} tabIndex={-1} ref={body} role="region" aria-label={nodeTitle(node)}>
-        <NodeDetail node={node} nodes={nodes} locale={locale} onSelect={(id) => onHistoryChange(pushHistory(history, id))} />
+        <NodeDetail
+          node={node}
+          nodes={nodes}
+          locale={locale}
+          onSelect={(id) => onHistoryChange(pushHistory(history, id))}
+        />
         {supplementary && footer}
       </div>
       {!supplementary && footer && <footer>{footer}</footer>}

@@ -12,13 +12,13 @@ export interface GamePolicy {
   app: number
   build: number
   sha256: string
-  achievementSchema: { sha256: string, count: number }
+  achievementSchema: { sha256: string; count: number }
   roots: string[]
   clearBits: Record<number, number>
   scoreRegister?: number
   sections: string[]
   routes: string[]
-  chapters: { id: string, sections: string[], aliases: string[] }[]
+  chapters: { id: string; sections: string[]; aliases: string[] }[]
 }
 
 interface Reduction {
@@ -31,7 +31,9 @@ interface Reduction {
 function reduce(catalog: Catalog): Reduction {
   const script = fileURLToPath(new URL('./reduce.py', import.meta.url))
   const result = spawnSync('python', ['-B', script], {
-    input: JSON.stringify(catalog), encoding: 'utf8', maxBuffer: 8 * 1024 * 1024,
+    input: JSON.stringify(catalog),
+    encoding: 'utf8',
+    maxBuffer: 8 * 1024 * 1024,
   })
   if (result.error) throw result.error
   if (result.status !== 0) throw new Error(result.stderr)
@@ -74,7 +76,7 @@ function decisions(c: Catalog, policy: GamePolicy, model: Reduction): PlannerGra
   const prior: PlannerGraph['prior'] = {}
   // Derive carried requirements by chapter reachability, never by labels or
   // by treating the published example run as the only valid history.
-  for (const root of new Set(rows.flatMap(row => row.carry ? [row.carry] : []))) {
+  for (const root of new Set(rows.flatMap((row) => (row.carry ? [row.carry] : [])))) {
     const states = new Set([roots[root]!])
     const local = new Set<string>()
     for (const state of states) {
@@ -90,8 +92,16 @@ function decisions(c: Catalog, policy: GamePolicy, model: Reduction): PlannerGra
     }
   }
   return {
-    game: policy.game, build: policy.build, sha256: policy.sha256, roots, rows,
-    nodes: c.graph.nodes, events, prior, clearBits: policy.clearBits, routes: policy.routes,
+    game: policy.game,
+    build: policy.build,
+    sha256: policy.sha256,
+    roots,
+    rows,
+    nodes: c.graph.nodes,
+    events,
+    prior,
+    clearBits: policy.clearBits,
+    routes: policy.routes,
     ...(policy.scoreRegister && { scoreRegister: policy.scoreRegister }),
   }
 }
@@ -99,7 +109,8 @@ function decisions(c: Catalog, policy: GamePolicy, model: Reduction): PlannerGra
 function verifyPlans(c: Catalog, graph: PlannerGraph) {
   function finish(root: string, picks: Pick[], exit: string, eventId?: string) {
     const event = eventId && graph.events[eventId]
-    let state = graph.roots[root]!, progress = 0
+    let state = graph.roots[root]!,
+      progress = 0
     for (const [site, index] of picks) {
       let row = graph.rows[state]!
       if (row.carry) row = graph.rows[graph.roots[row.carry]!]!
@@ -111,8 +122,11 @@ function verifyPlans(c: Catalog, graph: PlannerGraph) {
     if (eventId) ok(event && progress === event.steps.length, `Invalid event ${eventId}`)
   }
   for (const example of c.references.examples) {
-    finish(`${example.entry}/${example.history}`,
-      example.answers.map(([s, pc, i]) => [`${s}+${pc}`, i]), example.exit.join('+'))
+    finish(
+      `${example.entry}/${example.history}`,
+      example.answers.map(([s, pc, i]) => [`${s}+${pc}`, i]),
+      example.exit.join('+'),
+    )
   }
   for (const [root, targets] of Object.entries(c.goals)) {
     const start = replay(graph, root, [])
@@ -129,8 +143,9 @@ function verifyPlans(c: Catalog, graph: PlannerGraph) {
   for (const [root, targets] of Object.entries(c['event-goals'])) {
     for (const [id, path] of Object.entries(targets)) {
       const before = path.dreamWitness ?? []
-      const origin = before.length ? Object.keys(graph.roots).find(name =>
-        graph.rows[graph.roots[name]!]!.site === before[0]![0]) : root
+      const origin = before.length
+        ? Object.keys(graph.roots).find((name) => graph.rows[graph.roots[name]!]!.site === before[0]![0])
+        : root
       ok(origin && graph.events[id], `Missing event origin ${id}`)
       if (before.length) {
         const context = replay(graph, origin, before).contexts[0]
@@ -146,8 +161,14 @@ function verifyPlans(c: Catalog, graph: PlannerGraph) {
 
 export function readCatalog(policy: GamePolicy): Catalog {
   const dir = new URL(`../../../data/steam/${policy.game}/`, import.meta.url)
-  return catalogSchema.parse(Object.fromEntries(Object.keys(catalogSchema.shape).map(key =>
-    [key, JSON.parse(readFileSync(new URL(key + '.json', dir), 'utf8'))])))
+  return catalogSchema.parse(
+    Object.fromEntries(
+      Object.keys(catalogSchema.shape).map((key) => [
+        key,
+        JSON.parse(readFileSync(new URL(key + '.json', dir), 'utf8')),
+      ]),
+    ),
+  )
 }
 
 export function compile(policy: GamePolicy, input?: unknown) {
@@ -157,7 +178,10 @@ export function compile(policy: GamePolicy, input?: unknown) {
   const planner = decisions(catalog, policy, model)
   verifyPlans(catalog, planner)
   return {
-    policy, planner, reading: catalog.graph, diagram: catalog.diagram,
+    policy,
+    planner,
+    reading: catalog.graph,
+    diagram: catalog.diagram,
     details: { notes: catalog.notes, anchors: catalog.anchors, events: catalog.events },
     ...project(catalog, policy, model.numbers),
   }

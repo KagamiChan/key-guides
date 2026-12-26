@@ -50,7 +50,8 @@ export function evaluate(test: Predicate, facts: Evidence): Truth {
       if (test[0] === 'carried' && value === undefined) return history === 'unknown' ? history : !!history
       return value === test[2]
     }
-    case 'score': return score === 'unknown' ? score : score >= test[1]
+    case 'score':
+      return score === 'unknown' ? score : score >= test[1]
     case 'clear': {
       const mask = facts.clearBits[test[1]]
       if (!mask) throw new Error(`Unknown clear register ${test[1]}`)
@@ -79,7 +80,7 @@ export interface Context {
   root: string
   state: number
   checkpoints: number[]
-  checks: { gate: string, passed: boolean, after: number }[]
+  checks: { gate: string; passed: boolean; after: number }[]
 }
 export interface Replay {
   visits: readonly Pick[]
@@ -98,7 +99,7 @@ export function replay(graph: PlannerGraph, roots: string | readonly string[], v
   const picks = new Map<string, number>()
   for (const [position, [site, index]] of visits.entries()) {
     picks.set(site, index)
-    contexts = contexts.filter(context => {
+    contexts = contexts.filter((context) => {
       const row = graph.rows[context.state]!
       const child = row.children[index]
       if (row.site !== site || !Number.isInteger(index) || child === undefined) return false
@@ -110,7 +111,10 @@ export function replay(graph: PlannerGraph, roots: string | readonly string[], v
         const gate = graph.nodes[next]!
         if (!('test' in gate)) break
         const passed = evaluate(gate.test, {
-          picks, score: graph.rows[child]!.score, history, clearBits: graph.clearBits,
+          picks,
+          score: graph.rows[child]!.score,
+          history,
+          clearBits: graph.clearBits,
         })
         if (passed === 'unknown') throw new Error(`Unresolved gate ${next}`)
         context.checks.push({ gate: next, passed, after: position })

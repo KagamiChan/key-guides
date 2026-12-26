@@ -1,5 +1,12 @@
 import { expect, it } from 'vitest'
-import { AchievementSchema, EditorialBundleSchema, SavePointSchema, SkipCauseSchema, catalogSchema, localized } from './index.ts'
+import {
+  AchievementSchema,
+  EditorialBundleSchema,
+  SavePointSchema,
+  SkipCauseSchema,
+  catalogSchema,
+  localized,
+} from './index.ts'
 
 const title = ['车站', 'Station', '駅']
 const menu = 'seen001+23'
@@ -8,21 +15,33 @@ const skip = { id: 'gate/seen002+53/0', symptom: title, cause: title, refs: [ref
 const branch = { label: title, pick: 0, leadsTo: title }
 const save = { id: 'first', chapter: 'common', menu, date: title, title, purpose: title, branches: [branch] }
 const achievement = {
-  id: 'gallery', apiKey: 'ACHIEVEMENT_012', hidden: false, title, description: title, unlockHint: title,
+  id: 'gallery',
+  apiKey: 'ACHIEVEMENT_012',
+  hidden: false,
+  title,
+  description: title,
+  unlockHint: title,
 }
 const sections = [{ heading: title, body: title }]
 const entry = { date: '2000-09-08', tag: 'game', title, summary: title }
 const edition = { title, summary: title, features: [title], url: 'https://store.steampowered.com/' }
 const editorial = {
-  intro: sections, timeline: [entry], staff: [{ name: title, role: title }], editions: [edition],
+  intro: sections,
+  timeline: [entry],
+  staff: [{ name: title, role: title }],
+  editions: [edition],
   about: { sections, verification: [{ label: title, value: title }] },
 }
 
 it('preserves excluded predecessor offsets alongside a reviewed prompt', () => {
   const { anchors } = catalogSchema.shape
   const anchor = {
-    build: 1, date: '01-01', options: [title, title], prompt: title,
-    promptOffsets: [12], excludedPromptOffsets: [0, 8],
+    build: 1,
+    date: '01-01',
+    options: [title, title],
+    prompt: title,
+    promptOffsets: [12],
+    excludedPromptOffsets: [0, 8],
   }
   expect(anchors.parse({ [menu]: anchor })).toEqual({ [menu]: anchor })
   for (const offset of [-1, 1.5, '0']) {
@@ -61,28 +80,41 @@ it('requires structured editorial content and safe store links', () => {
     { staff: [{ name: title }] },
     { about: { sections, verification: [] } },
     { intro: [{ ...sections[0], extra: true }] },
-  ]) expect(EditorialBundleSchema.safeParse({ ...editorial, ...change }).success).toBe(false)
+  ])
+    expect(EditorialBundleSchema.safeParse({ ...editorial, ...change }).success).toBe(false)
 })
 
 const source = { label: title, url: 'https://example.org/catalog' }
 const manual = { label: title, url: 'https://store.steampowered.com/manual/123/', kind: 'manual' }
 const group = {
-  id: 'cast', title, scope: title, columns: [title, title], sources: [source],
+  id: 'cast',
+  title,
+  scope: title,
+  columns: [title, title],
+  sources: [source],
   rows: [{ role: title, name: title, note: title, sources: [source] }],
 }
 const comparison = { feature: title, steam: title, switch: title, legacy: title }
 const extended = {
   ...editorial,
   timelineScope: title,
-  timeline: ['game', 'pc', 'steam', 'anime', 'media', 'release', 'console'].map(tag => ({ ...entry, tag, source })),
+  timeline: ['game', 'pc', 'steam', 'anime', 'media', 'release', 'console'].map((tag) => ({ ...entry, tag, source })),
   staffGroups: [group],
-  editions: [{ ...edition, links: [
-    { ...source, kind: 'store', url: 'https://store.steampowered.com/app/123/' },
-    manual, { ...source, kind: 'official' },
-  ] }],
+  editions: [
+    {
+      ...edition,
+      links: [
+        { ...source, kind: 'store', url: 'https://store.steampowered.com/app/123/' },
+        manual,
+        { ...source, kind: 'official' },
+      ],
+    },
+  ],
   comparisonRows: [comparison],
   about: {
-    ...editorial.about, sources: [source], licenses: [{ ...source, value: title }],
+    ...editorial.about,
+    sources: [source],
+    licenses: [{ ...source, value: title }],
     errata: { body: title, template: title, link: source },
   },
 }
@@ -103,10 +135,14 @@ it('checks translations, group identities and destinations in optional editorial
     { about: { ...extended.about, licenses: [{ label: title, value: missing }] } },
     { about: { ...extended.about, errata: { body: title, link: unsafe } } },
     { about: { ...extended.about, sources: [{ label: title }] } },
-  ]) expect(EditorialBundleSchema.safeParse({ ...extended, ...change }).success).toBe(false)
+  ])
+    expect(EditorialBundleSchema.safeParse({ ...extended, ...change }).success).toBe(false)
   for (const link of [
-    unsafe, { ...manual, url: 'broken' }, { ...manual, kind: 'store' },
-    { ...manual, url: 'https://store.steampowered.com/app/123/' }, { ...manual, kind: 'shop' },
+    unsafe,
+    { ...manual, url: 'broken' },
+    { ...manual, kind: 'store' },
+    { ...manual, url: 'https://store.steampowered.com/app/123/' },
+    { ...manual, kind: 'shop' },
   ]) {
     const editions = [{ ...edition, links: [link] }]
     expect(EditorialBundleSchema.safeParse({ ...extended, editions }).success).toBe(false)
@@ -115,7 +151,10 @@ it('checks translations, group identities and destinations in optional editorial
 
 it('rejects unknown fields and missing, blank or extra translations', () => {
   for (const [schema, record] of [
-    [SkipCauseSchema, skip], [SavePointSchema, save], [AchievementSchema, achievement], [EditorialBundleSchema, editorial],
+    [SkipCauseSchema, skip],
+    [SavePointSchema, save],
+    [AchievementSchema, achievement],
+    [EditorialBundleSchema, editorial],
   ] as const) {
     expect(schema.safeParse({ ...record, extra: true }).success).toBe(false)
   }
@@ -123,6 +162,8 @@ it('rejects unknown fields and missing, blank or extra translations', () => {
     expect(SkipCauseSchema.safeParse({ ...skip, symptom: invalid }).success).toBe(false)
     expect(SavePointSchema.safeParse({ ...save, date: invalid }).success).toBe(false)
     expect(AchievementSchema.safeParse({ ...achievement, title: invalid }).success).toBe(false)
-    expect(EditorialBundleSchema.safeParse({ ...editorial, staff: [{ name: title, role: invalid }] }).success).toBe(false)
+    expect(EditorialBundleSchema.safeParse({ ...editorial, staff: [{ name: title, role: invalid }] }).success).toBe(
+      false,
+    )
   }
 })

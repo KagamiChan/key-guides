@@ -1,7 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
-  filterSearch, guideMatches, messages, SearchFilters,
-  type GuideHit, type GuideNode, type Locale, type SearchCategory,
+  filterSearch,
+  guideMatches,
+  messages,
+  SearchFilters,
+  type GuideHit,
+  type GuideNode,
+  type Locale,
+  type SearchCategory,
 } from '@key-guides/ui'
 import { Search as Icon } from 'lucide-react'
 import type { Guide, Menu } from './catalog'
@@ -111,13 +117,17 @@ export function Search({
     return () => window.removeEventListener('keydown', shortcut)
   }, [])
   const term = foldWidth(query.trim())
-  const hits = useMemo<({ id: string, match: string } | GuideHit)[]>(() => {
+  const hits = useMemo<({ id: string; match: string } | GuideHit)[]>(() => {
     if (!visible) return []
     if (!term) return [...ids].filter((id) => !('owner' in guide.cards[id]!)).map((id) => ({ id, match: '' }))
     return [
       ...search(guide, term, spoilers, nodes),
       ...guideMatches({
-        query: term, fold: foldWidth, locale, spoilers, savePoints: guide.savePoints,
+        query: term,
+        fold: foldWidth,
+        locale,
+        spoilers,
+        savePoints: guide.savePoints,
         menuNumber: (id) => (guide.cards[id] as Menu).number,
         pages: pages.map((page) => ({ page, title: pageLabel(page, locale) })),
       }),
@@ -128,7 +138,7 @@ export function Search({
     setQuery(value)
     setActive(0)
   }
-  function choose(hit: typeof hits[number]) {
+  function choose(hit: (typeof hits)[number]) {
     dialog.current?.close()
     if (hit.id.startsWith('intro/')) location.hash = '/' + locale + '/' + hit.id
     else if ('page' in hit) location.hash = '/' + locale + '/' + hit.page
@@ -186,11 +196,16 @@ export function Search({
             {m.close}
           </button>
         </div>
-        <SearchFilters locale={locale} category={category} counts={counts} onChange={(key) => {
-          setCategory(key)
-          setActive(0)
-          dialog.current?.querySelector('input')?.focus()
-        }} />
+        <SearchFilters
+          locale={locale}
+          category={category}
+          counts={counts}
+          onChange={(key) => {
+            setCategory(key)
+            setActive(0)
+            dialog.current?.querySelector('input')?.focus()
+          }}
+        />
         {!term && (
           <div className="examples kg-row">
             {t('试试', 'Try', '検索例')}
@@ -222,8 +237,10 @@ export function Search({
           {results.map((hit, index) => {
             const { id, match } = hit
             const node = nodes.get(id)
-            const title = 'title' in hit ? hit.title :
-              node?.title ?? guide.editorial.intro[Number(id.split('/')[1])]!.heading[positions[locale]]
+            const title =
+              'title' in hit
+                ? hit.title
+                : (node?.title ?? guide.editorial.intro[Number(id.split('/')[1])]!.heading[positions[locale]])
             const number =
               node?.kind === 'choice-option'
                 ? '#' + (guide.cards[node.menu.id] as Menu).number + '.' + (node.index + 1)
@@ -231,7 +248,11 @@ export function Search({
             const label = node
               ? [node.chapter, m[node.kind], number].filter(Boolean).join(' · ')
               : pageLabel('title' in hit ? 'guide' : 'intro', locale)
-            const excerpt = match && !foldWidth(label + title).toLowerCase().includes(term.toLowerCase())
+            const excerpt =
+              match &&
+              !foldWidth(label + title)
+                .toLowerCase()
+                .includes(term.toLowerCase())
             return (
               <button
                 key={id}

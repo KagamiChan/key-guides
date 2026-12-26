@@ -2,7 +2,7 @@ import { deepStrictEqual, ok } from 'node:assert/strict'
 import { expect, test } from 'vitest'
 import { semanticNodeSchema, successors, type SemanticNode } from '@key-guides/model'
 import { opportunities, plan, replay } from '@key-guides/planner'
-import { cardHeight, layout, restoreEdges } from '../../layout/src/index.ts'
+import { cardHeight, layout, restoreEdges } from '@key-guides/layout'
 import { compile, exportPlanner, readCatalog, type Bundle } from '../src/index.ts'
 
 export function contracts(bundle: Bundle) {
@@ -14,13 +14,18 @@ export function contracts(bundle: Bundle) {
       return t
     }, {})
     expect(counts).toEqual({
-      'choice-menu': Object.keys(c.anchors).length, 'choice-option': c.verification.options,
-      condition: Object.keys(c.conditions).length, 'condition-branch': Object.keys(c.conditions).length * 2,
-      ending: c.verification.exits, event: Object.keys(c.events.events).length,
+      'choice-menu': Object.keys(c.anchors).length,
+      'choice-option': c.verification.options,
+      condition: Object.keys(c.conditions).length,
+      'condition-branch': Object.keys(c.conditions).length * 2,
+      ending: c.verification.exits,
+      event: Object.keys(c.events.events).length,
     })
     expect(semanticNodeSchema.safeParse({ ...Object.values(cards)[0], summary: 'prose' }).success).toBe(false)
-    expect(search.every(s => s.zh.length === s.en.length && s.en.length === s.ja.length)).toBe(true)
-    expect(new Set(bundle.chapters.flatMap(ch => ch.reading.flatMap(s => s.cards)))).toEqual(new Set(Object.keys(cards)))
+    expect(search.every((s) => s.zh.length === s.en.length && s.en.length === s.ja.length)).toBe(true)
+    expect(new Set(bundle.chapters.flatMap((ch) => ch.reading.flatMap((s) => s.cards)))).toEqual(
+      new Set(Object.keys(cards)),
+    )
     expect(JSON.parse(exportPlanner(planner))).toEqual({ version: 1, ...planner })
   })
 
@@ -66,13 +71,17 @@ export function contracts(bundle: Bundle) {
 
   test('display mutations cannot change decisions, ports or search result identities', () => {
     const translated = structuredClone(c)
-    for (const item of [...Object.values(translated.notes), ...Object.values(translated.events.terminals),
-      ...Object.values(translated.events.events), ...Object.values(translated.events.sections)]) {
+    for (const item of [
+      ...Object.values(translated.notes),
+      ...Object.values(translated.events.terminals),
+      ...Object.values(translated.events.events),
+      ...Object.values(translated.events.sections),
+    ]) {
       item.title.fill('same')
     }
     for (const title of Object.values(translated.conditions)) title.fill('same')
     const other = compile(policy, translated)
-    expect(other.search.map(s => s.id)).toEqual(search.map(s => s.id))
+    expect(other.search.map((s) => s.id)).toEqual(search.map((s) => s.id))
     expect(other.search).not.toEqual(search)
     expect(exportPlanner(other.planner) === exportPlanner(planner)).toBe(true)
     expect(other.reading).toEqual(reading)
@@ -95,12 +104,16 @@ export function contracts(bundle: Bundle) {
         ok(box.height === measure(cards[box.id]!, lang, 224))
       }
       for (const wire of view.wires) {
-        const from = view.boxes[wire.from]!, to = view.boxes[wire.to]!
+        const from = view.boxes[wire.from]!,
+          to = view.boxes[wire.to]!
         ok(from.y + from.height < to.y)
       }
       for (const [id, links] of Object.entries(restored)) {
-        const arms = view.wires.filter(w => w.from === id)
-        deepStrictEqual(arms.map(arm => view.wires.find(w => w.from === arm.to)!.to), links)
+        const arms = view.wires.filter((w) => w.from === id)
+        deepStrictEqual(
+          arms.map((arm) => view.wires.find((w) => w.from === arm.to)!.to),
+          links,
+        )
       }
     }
   })
@@ -108,7 +121,7 @@ export function contracts(bundle: Bundle) {
   test('rejects stale fields, missing children and out-of-range answers', () => {
     expect(() => compile(policy, { ...c, override: true })).toThrow()
     const broken = structuredClone(c)
-    const menu = Object.values(broken.graph.nodes).find(n => 'options' in n)!
+    const menu = Object.values(broken.graph.nodes).find((n) => 'options' in n)!
     menu.options[0] = 'seen999+9999'
     expect(() => compile(policy, broken)).toThrow(/Missing child/)
     const event = Object.values(c.events.events)[0]!

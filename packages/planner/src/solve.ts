@@ -8,7 +8,7 @@ export interface Solution {
   required: Pick[]
   replaceable: Pick[]
   exit: string
-  handoff?: { after: number, root: string }
+  handoff?: { after: number; root: string }
   prior?: PriorHistory
 }
 
@@ -81,7 +81,11 @@ function solver(graph: PlannerGraph, goal: string) {
         const required = witness.filter(([site, index]) => start.must.has(key(site, index)))
         const replaceable = witness.filter(([site, index]) => !start.must.has(key(site, index)))
         return {
-          witness, required, replaceable, exit: row.site, ...(handoff && { handoff }),
+          witness,
+          required,
+          replaceable,
+          exit: row.site,
+          ...(handoff && { handoff }),
           ...(eventDoneAt !== undefined && { eventDoneAt }),
         }
       }
@@ -95,8 +99,8 @@ function solver(graph: PlannerGraph, goal: string) {
 export function plan(graph: PlannerGraph, run: Replay, goal: string, priorVisits?: readonly Pick[]) {
   const { solution } = solver(graph, goal)
   const event = graph.events[goal]
-  const carries = priorVisits && replay(graph, Object.keys(graph.roots), priorVisits)
-    .contexts.map(c => graph.rows[c.state]!.carry)
+  const carries =
+    priorVisits && replay(graph, Object.keys(graph.roots), priorVisits).contexts.map((c) => graph.rows[c.state]!.carry)
   return run.contexts.map(({ root, checkpoints }) => {
     if (carries && !carries.includes(root)) return { root, keep: null, result: null }
     const prior = graph.prior[root]?.[goal]
@@ -107,10 +111,11 @@ export function plan(graph: PlannerGraph, run: Replay, goal: string, priorVisits
       } else progress = prior.requires.length
     }
     const stages = [progress]
-    if (event) for (const [site, index] of run.visits) {
-      progress = advance(event, progress, site, index)
-      stages.push(progress)
-    }
+    if (event)
+      for (const [site, index] of run.visits) {
+        progress = advance(event, progress, site, index)
+        stages.push(progress)
+      }
     for (let keep = checkpoints.length - 1; keep >= 0; keep--) {
       const result = solution(checkpoints[keep]!, stages[keep] ?? 0)
       if (!result) continue
@@ -123,18 +128,20 @@ export function plan(graph: PlannerGraph, run: Replay, goal: string, priorVisits
 
 /** A fork is valid only at the same offered menu in every surviving history. */
 export function savePoints(graph: PlannerGraph, run: Replay, first: string, second: string) {
-  const a = solver(graph, first), b = solver(graph, second)
-  const states = run.contexts.map(c => graph.rows[c.state]!)
+  const a = solver(graph, first),
+    b = solver(graph, second)
+  const states = run.contexts.map((c) => graph.rows[c.state]!)
   const menu = states[0]
-  const forks: { site: string, first: number, second: number }[] = []
-  if (!menu || first === second || states.some(row => row.site !== menu.site)) return forks
+  const forks: { site: string; first: number; second: number }[] = []
+  if (!menu || first === second || states.some((row) => row.site !== menu.site)) return forks
   // Only advertise chapter-local ending forks. Event reload semantics are unknown.
   if (graph.events[first] || graph.events[second]) return forks
-  for (const i of menu.children.keys()) for (const j of menu.children.keys()) {
-    if (i !== j && states.every(row => a.solve(row.children[i]!, 0) && b.solve(row.children[j]!, 0))) {
-      forks.push({ site: menu.site, first: i, second: j })
+  for (const i of menu.children.keys())
+    for (const j of menu.children.keys()) {
+      if (i !== j && states.every((row) => a.solve(row.children[i]!, 0) && b.solve(row.children[j]!, 0))) {
+        forks.push({ site: menu.site, first: i, second: j })
+      }
     }
-  }
   return forks
 }
 
@@ -151,8 +158,8 @@ export function opportunities(graph: PlannerGraph, run?: Replay) {
     memo.set(state, routes)
     return routes
   }
-  const bySite = new Map<string, { lost: Set<string>, kept: Set<string> }[]>()
-  const states = run ? run.contexts.map(c => c.state) : graph.rows.keys()
+  const bySite = new Map<string, { lost: Set<string>; kept: Set<string> }[]>()
+  const states = run ? run.contexts.map((c) => c.state) : graph.rows.keys()
   for (const state of states) {
     const { site, children } = graph.rows[state]!
     if (!children.length) continue
@@ -166,12 +173,13 @@ export function opportunities(graph: PlannerGraph, run?: Replay) {
       }
     }
   }
-  const result: Record<string, { lose: string[], risk: string[] }[]> = {}
+  const result: Record<string, { lose: string[]; risk: string[] }[]> = {}
   for (const [site, options] of bySite) {
-    if (options.some(o => o.lost.size)) result[site] = options.map(({ lost, kept }) => ({
-      lose: [...lost].filter(route => !kept.has(route)).sort(),
-      risk: [...lost].filter(route => kept.has(route)).sort(),
-    }))
+    if (options.some((o) => o.lost.size))
+      result[site] = options.map(({ lost, kept }) => ({
+        lose: [...lost].filter((route) => !kept.has(route)).sort(),
+        risk: [...lost].filter((route) => kept.has(route)).sort(),
+      }))
   }
   return result
 }

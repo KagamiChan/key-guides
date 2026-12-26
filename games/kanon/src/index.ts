@@ -10,7 +10,7 @@ export interface SkipCause {
   id: string
   symptom: KanonText
   cause: KanonText
-  refs: { menu: string, pick?: number, label: KanonText }[]
+  refs: { menu: string; pick?: number; label: KanonText }[]
 }
 
 export interface SavePoint {
@@ -20,7 +20,7 @@ export interface SavePoint {
   date: KanonText
   title: KanonText
   purpose: KanonText
-  branches: { label: KanonText, pick: number, leadsTo: KanonText }[]
+  branches: { label: KanonText; pick: number; leadsTo: KanonText }[]
 }
 
 export type Achievement = {
@@ -29,10 +29,7 @@ export type Achievement = {
   title: KanonText
   description: KanonText
   unlockHint: KanonText
-} & (
-  | { hidden: true, marker: number, exitId: string }
-  | { hidden: false, marker?: never, exitId?: never }
-)
+} & ({ hidden: true; marker: number; exitId: string } | { hidden: false; marker?: never; exitId?: never })
 
 function readGuideData(filename: string) {
   const url = new URL('../../../data/steam/Kanon/' + filename, import.meta.url)
@@ -65,11 +62,11 @@ export function loadKanon() {
       item.ja.push(prompt[2])
     }
   }
-  const dates = kanon.calendar.map(date => ({
+  const dates = kanon.calendar.map((date) => ({
     date,
     menus: Object.values(bundle.cards)
-      .filter(card => card.semanticKind === 'choice-menu' && card.date === date)
-      .map(card => card.id),
+      .filter((card) => card.semanticKind === 'choice-menu' && card.date === date)
+      .map((card) => card.id),
   }))
   return { ...bundle, dates }
 }

@@ -60,7 +60,7 @@ test('winter metadata and offline navigation survive a cold reload', async ({ pa
   await page.waitForFunction(() => navigator.serviceWorker.controller?.state === 'activated')
   const keys = await page.evaluate(() => caches.keys())
   expect(keys).toContain('unrelated')
-  expect(keys.filter(key => key.startsWith('key-guides-kanon-'))).toEqual([
+  expect(keys.filter((key) => key.startsWith('key-guides-kanon-'))).toEqual([
     expect.stringMatching(/^key-guides-kanon-[a-f0-9]{20}$/),
   ])
   await context.setOffline(true)
@@ -71,12 +71,14 @@ test('winter metadata and offline navigation survive a cold reload', async ({ pa
   const manifest = await page.evaluate(async () => (await fetch('/manifest.webmanifest')).json())
   expect(manifest).toMatchObject({ start_url: '/', display: 'standalone', icons: [{ src: '/favicon.svg' }] })
   for (const url of ['/favicon.svg', '/og.svg']) {
-    expect(await page.evaluate(async src => {
-      const image = new Image()
-      image.src = src
-      await image.decode()
-      return image.naturalWidth
-    }, url)).toBeGreaterThan(0)
+    expect(
+      await page.evaluate(async (src) => {
+        const image = new Image()
+        image.src = src
+        await image.decode()
+        return image.naturalWidth
+      }, url),
+    ).toBeGreaterThan(0)
   }
   await visit(page, 'about')
   await page.getByRole('link', { name: 'Read the assessment' }).click()
@@ -89,7 +91,9 @@ test('Reading exports localized Markdown and About handles clipboard denial', as
   await page.goto('/?lang=en#read')
   // Keep clipboard writes inside this test, including on shared desktop runners.
   let copied = ''
-  await page.exposeFunction('captureCopy', (text: string) => { copied = text })
+  await page.exposeFunction('captureCopy', (text: string) => {
+    copied = text
+  })
   await page.evaluate(() => {
     navigator.clipboard.writeText = Reflect.get(window, 'captureCopy')
   })
@@ -104,7 +108,7 @@ test('Reading exports localized Markdown and About handles clipboard denial', as
     await expect(controls.locator('button').first()).toBeHidden()
     await controls.locator('summary').click()
     await expect(controls.locator('strong')).toBeVisible()
-    expect(await controls.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+    expect(await controls.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
     if (lang === 'en') await page.screenshot({ path: info.outputPath('markdown.png') })
     const pending = page.waitForEvent('download')
     await controls.getByRole('button', { name: download }).click()
@@ -121,7 +125,9 @@ test('Reading exports localized Markdown and About handles clipboard denial', as
   await controls.getByText('Export full guide').click()
   await expect(controls.getByRole('button', { name: 'Download .md' })).toBeVisible()
   await page.evaluate(() => {
-    navigator.clipboard.writeText = async () => { throw new Error('Clipboard denied') }
+    navigator.clipboard.writeText = async () => {
+      throw new Error('Clipboard denied')
+    }
   })
   await controls.getByRole('button', { name: 'Copy Markdown' }).click()
   await expect(controls.getByRole('status')).toContainText('Could not copy')
@@ -198,10 +204,7 @@ test('two tabs track lifetime exits and replan unfinished goals without revealin
     await expect(tab.locator('.exits .log')).toHaveCount(11)
     await expect(tab.locator('.exits')).not.toContainText('Common Bad Ending')
   }
-  await Promise.all([
-    page.locator('.exits input').first().check(),
-    other.locator('.exits input').last().check(),
-  ])
+  await Promise.all([page.locator('.exits input').first().check(), other.locator('.exits input').last().check()])
   await expect(page.locator('.exits summary')).toContainText('2 / 11')
   await other.close()
   await page.reload()
@@ -226,12 +229,15 @@ test('a checked exit survives a reload while the progress lock is pending', asyn
   await page.goto('/?lang=en')
   await page.locator('button[data-tab=progress]').click()
   await page.locator('.exits summary').click()
-  await page.evaluate(() => new Promise<void>((ready) => {
-    void navigator.locks.request('key-guide.kanon.progress.v1', () => {
-      ready()
-      return new Promise(() => {}) // The browser releases the lock on reload.
-    })
-  }))
+  await page.evaluate(
+    () =>
+      new Promise<void>((ready) => {
+        void navigator.locks.request('key-guide.kanon.progress.v1', () => {
+          ready()
+          return new Promise(() => {}) // The browser releases the lock on reload.
+        })
+      }),
+  )
   await page.locator('.exits input').first().check()
   await page.reload()
   await page.locator('button[data-tab=progress]').click()
@@ -474,7 +480,9 @@ withoutWorker('Steam walkthrough', async ({ page, context }, info) => {
 
 test('reading pins jump across dates and survive reload independently of answers', async ({ page }, info) => {
   await page.goto('/?lang=en&day=18#read')
-  const menu = page.locator('.kg-reading article[data-kind=choice-menu]').filter({ has: page.locator('h3', { hasText: '#85 ' }) })
+  const menu = page
+    .locator('.kg-reading article[data-kind=choice-menu]')
+    .filter({ has: page.locator('h3', { hasText: '#85 ' }) })
   const pin = menu.locator('h3 + .kg-pin')
   await pin.click()
   await expect(page.locator('.kg-resume')).toContainText('#85')
@@ -653,7 +661,10 @@ test('search keeps the January 17 condition clear of the detail sheet', async ({
   await page.goto('/?lang=en')
   await page.locator('.search-toggle').click()
   await page.locator('input[type=search]').fill('15 points')
-  await page.locator('.results').getByRole('option', { name: /Condition/ }).click()
+  await page
+    .locator('.results')
+    .getByRole('option', { name: /Condition/ })
+    .click()
   await expect(page.locator('h1')).toHaveText('January 17')
   await expect(page.locator('.kg-sheet')).toContainText('Ayu points ≥ 15')
   await page.evaluate(() => document.fonts.ready)
@@ -699,19 +710,33 @@ test('mobile open and reset show a complete first-row menu and its answers', asy
         await view.evaluate((el) => el.scrollTo(0, 200))
         await view.press('0')
       }
-      await expect.poll(() => view.evaluate((el) => {
-        const cards = [...el.querySelectorAll<HTMLElement>('.kg-node')]
-        const top = Math.min(...cards.map((card) => card.getBoundingClientRect().top))
-        const view = el.getBoundingClientRect()
-        return cards.some((menu) => {
-          if (menu.dataset.kind !== 'choice-menu' || menu.getBoundingClientRect().top !== top) return false
-          const answers = cards.filter((card) => card.dataset.node!.startsWith(menu.dataset.node + '/'))
-          return answers.length > 0 && [menu, ...answers].every((card) => {
-            const rect = card.getBoundingClientRect()
-            return rect.left >= view.left && rect.right <= view.right && rect.top >= view.top && rect.bottom <= view.bottom
-          })
-        })
-      }), { message: 'January ' + day + ' on ' + action }).toBe(true)
+      await expect
+        .poll(
+          () =>
+            view.evaluate((el) => {
+              const cards = [...el.querySelectorAll<HTMLElement>('.kg-node')]
+              const top = Math.min(...cards.map((card) => card.getBoundingClientRect().top))
+              const view = el.getBoundingClientRect()
+              return cards.some((menu) => {
+                if (menu.dataset.kind !== 'choice-menu' || menu.getBoundingClientRect().top !== top) return false
+                const answers = cards.filter((card) => card.dataset.node!.startsWith(menu.dataset.node + '/'))
+                return (
+                  answers.length > 0 &&
+                  [menu, ...answers].every((card) => {
+                    const rect = card.getBoundingClientRect()
+                    return (
+                      rect.left >= view.left &&
+                      rect.right <= view.right &&
+                      rect.top >= view.top &&
+                      rect.bottom <= view.bottom
+                    )
+                  })
+                )
+              })
+            }),
+          { message: 'January ' + day + ' on ' + action },
+        )
+        .toBe(true)
     }
   }
 })
@@ -924,7 +949,10 @@ for (const theme of ['light', 'dark']) {
           await expect(article.locator('.kg-comparison tbody tr').first().locator('td').nth(1)).toContainText('2.0.0')
         } else if (route === 'about') {
           await expect(article.locator('.kg-credits')).toContainText('MIT')
-          await expect(article.locator('.kg-credits a')).toHaveAttribute('href', 'https://creativecommons.org/licenses/by-nc-sa/4.0/')
+          await expect(article.locator('.kg-credits a')).toHaveAttribute(
+            'href',
+            'https://creativecommons.org/licenses/by-nc-sa/4.0/',
+          )
           await expect(article.locator('.kg-template')).toContainText(`#/${lang}/about`)
         }
       }
@@ -945,7 +973,12 @@ test('timeline filters, staff jumps, edition links and local verification eviden
   await page.goto('/#/en/timeline')
   const entries = page.locator('.kg-timeline li')
   for (const [name, count] of [
-    ['All games', 12], ['Original PC', 5], ['Console', 6], ['Anime', 2], ['Music / Media', 4], ['Steam / Modern', 1],
+    ['All games', 12],
+    ['Original PC', 5],
+    ['Console', 6],
+    ['Anime', 2],
+    ['Music / Media', 4],
+    ['Steam / Modern', 1],
   ] as const) {
     await page.getByRole('button', { name, exact: true }).click()
     await expect(entries).toHaveCount(count)
@@ -965,14 +998,17 @@ test('timeline filters, staff jumps, edition links and local verification eviden
   await expect(page).toHaveURL(/#\/en\/staff$/)
   await checkWidth(page)
   await visit(page, 'buy')
-  await expect(page.locator('[data-kind=manual]')).toHaveAttribute('href', 'https://store.steampowered.com/manual/2850310')
+  await expect(page.locator('[data-kind=manual]')).toHaveAttribute(
+    'href',
+    'https://store.steampowered.com/manual/2850310',
+  )
   await expect(page.locator('.kg-editions section')).toHaveCount(2)
   const region = page.getByRole('region', { name: 'At a glance' })
   await expect(region.getByRole('columnheader')).toHaveCount(4)
   if (info.project.name === 'mobile') {
     await expect(region).toHaveAttribute('tabindex', '0')
     await region.press('ArrowRight')
-    await expect.poll(() => region.evaluate(el => el.scrollLeft)).toBeGreaterThan(0)
+    await expect.poll(() => region.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0)
   }
   await page.locator('summary', { hasText: 'Earlier Windows editions' }).click()
   await expect(page.locator('[data-kind=official]')).toBeVisible()
@@ -982,8 +1018,13 @@ test('timeline filters, staff jumps, edition links and local verification eviden
   await expect(page.getByRole('button', { name: 'Copy correction template' })).toBeVisible()
   const evidence = page.locator('.kg-evidence a')
   await expect(evidence).toHaveCount(4)
-  for (const [i, marker] of ['executableWitnesses', 'Kanon offline assessment', 'Reproduce the baseline', 'MIT License'].entries()) {
-    const response = await page.request.get(await evidence.nth(i).getAttribute('href') as string)
+  for (const [i, marker] of [
+    'executableWitnesses',
+    'Kanon offline assessment',
+    'Reproduce the baseline',
+    'MIT License',
+  ].entries()) {
+    const response = await page.request.get((await evidence.nth(i).getAttribute('href')) as string)
     expect(await response.text()).toContain(marker)
   }
   await checkWidth(page)
@@ -1008,7 +1049,7 @@ for (const fork of [
       await expect(arm.locator('[data-badge=route]')).toBeInViewport({ ratio: 1 })
     }
     await page.getByLabel('Show spoilers').check()
-    await expect(arms.locator('[data-badge=route]')).toHaveText(fork.closes.map(name => 'Closes ' + name))
+    await expect(arms.locator('[data-badge=route]')).toHaveText(fork.closes.map((name) => 'Closes ' + name))
     await expect(arms.locator('[data-badge=trap]')).toHaveCount(0)
     await page.locator('button[data-tab=guide]').click()
     await page.locator('.goal select').selectOption('seen288+385918')
@@ -1045,11 +1086,15 @@ test('the January 26 inspector leaves room for #118 in each script', async ({ pa
       await checkWidth(page)
       await expect(page.locator('.kg-sheet .kg-close')).toBeInViewport({ ratio: 1 })
       expect((await page.locator('.kg-scroller').boundingBox())!.width).toBeGreaterThanOrEqual(480)
-      await expect.poll(() => card.evaluate(el => {
-        const view = el.closest('.kg-scroller')!.getBoundingClientRect()
-        const box = el.getBoundingClientRect()
-        return Math.abs(box.x + box.width / 2 - view.x - view.width / 2)
-      })).toBeLessThan(10)
+      await expect
+        .poll(() =>
+          card.evaluate((el) => {
+            const view = el.closest('.kg-scroller')!.getBoundingClientRect()
+            const box = el.getBoundingClientRect()
+            return Math.abs(box.x + box.width / 2 - view.x - view.width / 2)
+          }),
+        )
+        .toBeLessThan(10)
       const box = (await card.boundingBox())!
       expect(box.width).toBe(224)
       expect(box.height).toBeLessThan(180)
@@ -1100,7 +1145,7 @@ test('Locate repeats after panning and hands focus back from reading', async ({ 
     await expect(current).toBeFocused()
     await expect(current.locator('.kg-number')).toHaveText('#31')
     await expect(current).toBeInViewport({ ratio: 1 })
-    await view.evaluate(el => el.scrollBy(0, 500))
+    await view.evaluate((el) => el.scrollBy(0, 500))
     await expect(current).not.toBeInViewport()
   }
   await page.locator('.modes button').last().click()
@@ -1133,7 +1178,10 @@ test('recording and undo focus the next decision and update the receipt', async 
   await page.locator('.first-run button').click()
   const answer = page.locator('[data-answer="0"]')
   await expect(answer).toContainText('Next')
-  for (const [n, next] of [[1, 2], [2, 5]] as const) {
+  for (const [n, next] of [
+    [1, 2],
+    [2, 5],
+  ] as const) {
     await answer.press('Enter')
     await expect(page.locator('.receipt')).toContainText('Recorded #' + n + '.1 · Next #' + next)
     await expect(page.locator('.decision h3')).toBeFocused()
@@ -1153,7 +1201,9 @@ test('a failed progress write keeps focus without a false receipt', async ({ pag
   await page.goto('/?lang=en')
   await page.locator('button[data-tab=guide]').click()
   await page.evaluate(() => {
-    Storage.prototype.setItem = () => { throw new Error('Storage full') }
+    Storage.prototype.setItem = () => {
+      throw new Error('Storage full')
+    }
   })
   await page.locator('[data-answer="0"]').press('Enter')
   await expect(page.getByRole('alert')).toContainText('Local progress')
@@ -1169,23 +1219,27 @@ test('zoom, map preference and the panned position survive a day round trip', as
   const expanded = await toggle.getAttribute('aria-expanded')
   await view.press('+')
   await expect(page.locator('.kg-chart output')).toHaveText('125%')
-  await view.evaluate(el => el.scrollTo(0, 1057))
+  await view.evaluate((el) => el.scrollTo(0, 1057))
   await page.evaluate(() => new Promise(requestAnimationFrame))
   for (const day of [8, 7]) {
     if (info.project.name === 'mobile') await page.locator('.pickers select').first().selectOption(String(day))
-    else await page.locator('.kg-rail button').nth(day - 7).click()
+    else
+      await page
+        .locator('.kg-rail button')
+        .nth(day - 7)
+        .click()
     await expect(page.locator('h1')).toHaveText('January ' + day)
     await expect(page.locator('.kg-chart output')).toHaveText('125%')
     await expect(toggle).toHaveAttribute('aria-expanded', expanded!)
   }
-  await expect.poll(() => view.evaluate(el => el.scrollTop)).toBeCloseTo(1057, 0)
+  await expect.poll(() => view.evaluate((el) => el.scrollTop)).toBeCloseTo(1057, 0)
 })
 
 test('pin and unpin leave the reading line still, with spoilers in reach', async ({ page }, info) => {
   if (info.project.name === 'mobile') await page.setViewportSize({ width: 360, height: 640 })
   await page.goto('/?lang=en&day=11#read')
   const button = page.locator('.kg-reading .kg-options .kg-pin').nth(5)
-  await button.evaluate(el => el.scrollIntoView({ block: 'center' }))
+  await button.evaluate((el) => el.scrollIntoView({ block: 'center' }))
   await page.evaluate(() => document.fonts.ready)
   const top = (await button.boundingBox())!.y
   for (const state of ['true', 'false']) {

@@ -1,3 +1,4 @@
+import { createElement, Fragment } from 'react'
 import type { Appearance, Theme } from './types'
 
 export const airTheme: Theme = {
@@ -90,7 +91,9 @@ const modes = ['light', 'dark'] as const
 export function themeCSS(theme: Theme) {
   const [light, dark] = modes.map((mode) => {
     const tokens = Object.entries(theme[mode]).map(([name, value]) => `--${name}:${value};`)
-    tokens.push(mode === 'light' ? '--kg-mark:#ffe6ab;--kg-mark-ink:#49391f;' : '--kg-mark:#49391f;--kg-mark-ink:#ffdea0;')
+    tokens.push(
+      mode === 'light' ? '--kg-mark:#ffe6ab;--kg-mark-ink:#49391f;' : '--kg-mark:#49391f;--kg-mark-ink:#ffdea0;',
+    )
     for (const [name, [fill, ink]] of Object.entries(roles[mode])) {
       tokens.push(`--${name}:${fill};--${name}-foreground:${ink};`)
     }
@@ -128,21 +131,21 @@ export function themeBootstrap(theme: Theme) {
 /** Render in the first head chunk, before the application stylesheet. */
 export function ThemeHead({ theme, nonce }: { theme: Theme; nonce?: string }) {
   const current = rootTheme()
-  return (
-    <>
-      <meta name="color-scheme" content="light dark" />
-      {modes.map((mode) => (
-        <meta
-          key={mode}
-          name="theme-color"
-          data-kg-mode={mode}
-          media={`(prefers-color-scheme: ${mode})`}
-          content={theme[current ?? mode]['bg-page']}
-        />
-      ))}
-      <script nonce={nonce} dangerouslySetInnerHTML={{ __html: themeBootstrap(theme) }} />
-      <style nonce={nonce}>{themeCSS(theme)}</style>
-    </>
+  return createElement(
+    Fragment,
+    null,
+    createElement('meta', { name: 'color-scheme', content: 'light dark' }),
+    ...modes.map((mode) =>
+      createElement('meta', {
+        key: mode,
+        name: 'theme-color',
+        'data-kg-mode': mode,
+        media: `(prefers-color-scheme: ${mode})`,
+        content: theme[current ?? mode]['bg-page'],
+      }),
+    ),
+    createElement('script', { nonce, dangerouslySetInnerHTML: { __html: themeBootstrap(theme) } }),
+    createElement('style', { nonce }, themeCSS(theme)),
   )
 }
 

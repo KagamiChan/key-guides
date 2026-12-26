@@ -1,4 +1,4 @@
-import type { EditorialBundle } from '../../../packages/model/src/index.ts'
+import type { EditorialBundle } from '@key-guides/model'
 import report from '../../../data/steam/AIR/verification.json' with { type: 'json' }
 import { air } from './policy.ts'
 
@@ -56,7 +56,11 @@ const sources = {
     url: 'https://key.soundslabel.com/ksl_html/ksl0002/ksl0002.html',
   },
   soundtrack: {
-    label: ['Key Sounds Label · KSLA-0004–0005', 'Key Sounds Label · KSLA-0004–0005', 'Key Sounds Label・KSLA-0004–0005'],
+    label: [
+      'Key Sounds Label · KSLA-0004–0005',
+      'Key Sounds Label · KSLA-0004–0005',
+      'Key Sounds Label・KSLA-0004–0005',
+    ],
     url: 'https://key.soundslabel.com/ksl_html/ksl0005/ksl0005.html',
   },
   piano: {
@@ -91,7 +95,9 @@ const sources = {
 
 const releases = {
   first: {
-    date: '2000-09-08', tag: 'pc', source: sources.key,
+    date: '2000-09-08',
+    tag: 'pc',
+    source: sources.key,
     title: ['Windows 首发限定版', 'Windows first pressing', 'Windows初回限定版'],
     summary: [
       'Key 的第二部作品在日本发售。初版面向成年玩家，没有角色配音。',
@@ -100,7 +106,9 @@ const releases = {
     ],
   },
   allAges: {
-    date: '2001-07-27', tag: 'pc', source: sources.key,
+    date: '2001-07-27',
+    tag: 'pc',
+    source: sources.key,
     title: ['Windows 全年龄版', 'All-ages Windows edition', 'Windows全年齢対象版'],
     summary: [
       'Key 推出全年龄版，与成人版分开列售。',
@@ -109,7 +117,9 @@ const releases = {
     ],
   },
   summer: {
-    date: '2001-08-10', tag: 'media', source: sources.summer,
+    date: '2001-08-10',
+    tag: 'media',
+    source: sources.summer,
     title: ['《夏影》人声版', 'Summer Shadows', '「夏影」ボーカル版'],
     summary: [
       'Lia 为游戏配乐《夏影》献唱，单曲还收录了新歌《怀念》。',
@@ -118,7 +128,9 @@ const releases = {
     ],
   },
   dc: {
-    date: '2001-09-20', tag: 'console', source: sources.dreamcast,
+    date: '2001-09-20',
+    tag: 'console',
+    source: sources.dreamcast,
     title: ['Dreamcast 版', 'Dreamcast', 'ドリームキャスト版'],
     summary: [
       'NEC Interchannel 为主机版加入角色配音。往人仅在部分场景有语音。',
@@ -127,7 +139,8 @@ const releases = {
     ],
   },
   ps2: {
-    date: '2002-08-08', tag: 'console',
+    date: '2002-08-08',
+    tag: 'console',
     source: { url: sources.archive.url, label: ['VNDB 发行表 · PS2', 'VNDB release list · PS2', 'VNDB発売一覧・PS2'] },
     title: ['PlayStation 2 版', 'PlayStation 2', 'PlayStation 2版'],
     summary: [
@@ -137,7 +150,9 @@ const releases = {
     ],
   },
   ost: {
-    date: '2002-09-27', tag: 'media', source: sources.soundtrack,
+    date: '2002-09-27',
+    tag: 'media',
+    source: sources.soundtrack,
     title: ['《AIR》原声带', 'AIR Original SoundTrack', 'AIR Original SoundTrack'],
     summary: [
       '两张唱片收录 23 首游戏配乐、三首完整人声曲及未使用曲目。',
@@ -146,7 +161,9 @@ const releases = {
     ],
   },
   piano: {
-    date: '2003-12-28', tag: 'media', source: sources.piano,
+    date: '2003-12-28',
+    tag: 'media',
+    source: sources.piano,
     title: ['《再度感受》钢琴合辑', 'Re-feel', 'Re-feel'],
     summary: [
       '两部作品共十首实录钢琴曲，《夏影》和《鸟之诗》都在其中。',
@@ -155,7 +172,9 @@ const releases = {
     ],
   },
   tv: {
-    date: '2005-01-06', tag: 'anime', source: sources.broadcast,
+    date: '2005-01-06',
+    tag: 'anime',
+    source: sources.broadcast,
     title: ['京都动画电视版', 'Kyoto Animation TV series', '京都アニメーションのテレビ版'],
     summary: [
       '石原立也执导的电视动画开播，正篇于 3 月 24 日播完。',
@@ -164,7 +183,9 @@ const releases = {
     ],
   },
   film: {
-    date: '2005-02-05', tag: 'anime', source: sources.film,
+    date: '2005-02-05',
+    tag: 'anime',
+    source: sources.film,
     title: ['东映动画剧场版', 'Toei Animation film', '劇場版 AIR'],
     summary: [
       '出崎统执导的 91 分钟电影上映。片中为往人配音的是绿川光。',
@@ -173,7 +194,9 @@ const releases = {
     ],
   },
   standard: {
-    date: '2005-04-08', tag: 'pc', source: sources.key,
+    date: '2005-04-08',
+    tag: 'pc',
+    source: sources.key,
     title: ['Windows 标准版', 'Windows Standard Edition', 'Windows Standard Edition'],
     summary: [
       '这次再版面向成年玩家，支持 Windows XP。',
@@ -182,7 +205,9 @@ const releases = {
     ],
   },
   special: {
-    date: '2005-08-28', tag: 'anime', source: sources.broadcast,
+    date: '2005-08-28',
+    tag: 'anime',
+    source: sources.broadcast,
     title: ['夏季特别篇', 'Summer specials', 'AIR 夏・特別編'],
     summary: [
       '电视动画另有上下两集特别篇，后篇于 9 月 4 日播出。',
@@ -191,7 +216,9 @@ const releases = {
     ],
   },
   vinyl: {
-    date: '2006-05-03', tag: 'media', source: sources.vinyl,
+    date: '2006-05-03',
+    tag: 'media',
+    source: sources.vinyl,
     title: ['限定黑胶唱片', 'Collector’s vinyl', 'アナログコレクターズエディション'],
     summary: [
       '这张活动限定的 12 英寸唱片印有樋上至绘制的观铃，A 面收录原曲，B 面收录混音版。',
@@ -200,7 +227,9 @@ const releases = {
     ],
   },
   psp: {
-    date: '2007-11-22', tag: 'console', source: sources.handheld,
+    date: '2007-11-22',
+    tag: 'console',
+    source: sources.handheld,
     title: ['PSP 版', 'PlayStation Portable', 'PSP版'],
     summary: [
       '掌机版连往人也有完整配音，还可以把光盘数据转存至记忆棒。',
@@ -209,7 +238,9 @@ const releases = {
     ],
   },
   memorial: {
-    date: '2010-05-28', tag: 'pc', source: sources.key,
+    date: '2010-05-28',
+    tag: 'pc',
+    source: sources.key,
     title: ['Windows 纪念版', 'Windows Memorial Edition', 'Windowsメモリアルエディション'],
     summary: [
       '全年龄版支持 Windows 7，角色仍无配音。',
@@ -218,8 +249,12 @@ const releases = {
     ],
   },
   vita: {
-    date: '2016-09-08', tag: 'console',
-    source: { url: sources.archive.url, label: ['VNDB 发行表 · PS Vita', 'VNDB release list · PS Vita', 'VNDB発売一覧・PS Vita'] },
+    date: '2016-09-08',
+    tag: 'console',
+    source: {
+      url: sources.archive.url,
+      label: ['VNDB 发行表 · PS Vita', 'VNDB release list · PS Vita', 'VNDB発売一覧・PS Vita'],
+    },
     title: ['PlayStation Vita 版', 'PlayStation Vita', 'PlayStation Vita版'],
     summary: [
       '番外小说《初空之章》在这一版中成为可以在游戏里阅读的视觉小说。',
@@ -228,7 +263,9 @@ const releases = {
     ],
   },
   switch: {
-    date: '2021-09-09', tag: 'console', source: sources.nintendo,
+    date: '2021-09-09',
+    tag: 'console',
+    source: sources.nintendo,
     title: ['Nintendo Switch 日本版', 'Nintendo Switch in Japan', 'Nintendo Switch日本版'],
     summary: [
       '本篇和《初空之章》一同登上 Switch。番外篇的插图由樋上至绘制。',
@@ -237,7 +274,9 @@ const releases = {
     ],
   },
   steam: {
-    date: '2025-03-05', tag: 'steam', source: sources.steam,
+    date: '2025-03-05',
+    tag: 'steam',
+    source: sources.steam,
     title: ['Steam 高清版', 'Steam HD release', 'Steam HD版'],
     summary: [
       'Windows 版首次加入角色配音。可用简中、英文或日文阅读本篇和《初空之章》。',
@@ -246,7 +285,9 @@ const releases = {
     ],
   },
   switchText: {
-    date: '2025-07-14', tag: 'console', source: sources.update,
+    date: '2025-07-14',
+    tag: 'console',
+    source: sources.update,
     title: ['Switch 多语言更新', 'Switch language update', 'Switch版の多言語対応'],
     summary: [
       '日本版更新至 2.0.1 或更高版本后，可切换简中和英文，设置与手册也随之切换。',
@@ -255,7 +296,9 @@ const releases = {
     ],
   },
   anniversary: {
-    date: '2025-12-13', tag: 'media', source: sources.anniversary,
+    date: '2025-12-13',
+    tag: 'media',
+    source: sources.anniversary,
     title: ['25 周年 16 位风格改编专辑', 'AIR 16bit Arrangements', 'AIR 16bit Arrangements'],
     summary: [
       '14 首曲目配上新绘的像素画，再现海边小镇的夏天。',
@@ -267,7 +310,8 @@ const releases = {
 
 const staffGroups = [
   {
-    id: 'core', title: ['游戏主创', 'Game creators', 'ゲーム制作'],
+    id: 'core',
+    title: ['游戏主创', 'Game creators', 'ゲーム制作'],
     scope: [
       '这里选录游戏主创，曲目与各版发行信息另列。',
       'Selected game credits. Songs and publishers are listed separately.',
@@ -278,29 +322,51 @@ const staffGroups = [
       { role: ['企划', 'Planning', '企画'], name: ['麻枝准', 'Jun Maeda', '麻枝 准'] },
       {
         role: ['主要剧本', 'Principal scenario writers', '主なシナリオ'],
-        name: ['麻枝准、凉元悠一、Takashi Ishikawa', 'Jun Maeda, Yuichi Suzumoto, Takashi Ishikawa', '麻枝 准、涼元悠一、イシカワタカシ'],
+        name: [
+          '麻枝准、凉元悠一、Takashi Ishikawa',
+          'Jun Maeda, Yuichi Suzumoto, Takashi Ishikawa',
+          '麻枝 准、涼元悠一、イシカワタカシ',
+        ],
       },
-      { role: ['角色设计与原画', 'Character design and original art', 'キャラクターデザイン・原画'], name: ['樋上至', 'Itaru Hinoue', '樋上いたる'] },
-      { role: ['音乐', 'Music', '音楽'], name: ['折户伸治与 Key、户越马込', 'Shinji Orito with Key, Magome Togoshi', '折戸伸治 with Key、戸越まごめ'] },
+      {
+        role: ['角色设计与原画', 'Character design and original art', 'キャラクターデザイン・原画'],
+        name: ['樋上至', 'Itaru Hinoue', '樋上いたる'],
+      },
+      {
+        role: ['音乐', 'Music', '音楽'],
+        name: ['折户伸治与 Key、户越马込', 'Shinji Orito with Key, Magome Togoshi', '折戸伸治 with Key、戸越まごめ'],
+      },
       {
         role: ['配乐作曲（选录）', 'Selected score composers', '主な劇伴作曲'],
-        name: ['麻枝准、折户伸治、户越马込', 'Jun Maeda, Shinji Orito, Magome Togoshi', '麻枝 准、折戸伸治、戸越まごめ'],
+        name: [
+          '麻枝准、折户伸治、户越马込',
+          'Jun Maeda, Shinji Orito, Magome Togoshi',
+          '麻枝 准、折戸伸治、戸越まごめ',
+        ],
       },
       { role: ['电脑绘图（选录）', 'Selected CG artist', 'CG（一部）'], name: ['Na-Ga', 'Na-Ga', 'Na-Ga'] },
       {
         role: ['番外篇《初空之章》', 'First Sky Chapter', '「初空の章」'],
-        name: ['凉元悠一撰写剧本，樋上至绘制插图。', 'Scenario by Yuichi Suzumoto. Illustrations by Itaru Hinoue.', 'シナリオは涼元悠一、イベント画像は樋上いたるが担当しました。'],
+        name: [
+          '凉元悠一撰写剧本，樋上至绘制插图。',
+          'Scenario by Yuichi Suzumoto. Illustrations by Itaru Hinoue.',
+          'シナリオは涼元悠一、イベント画像は樋上いたるが担当しました。',
+        ],
       },
     ],
   },
   {
-    id: 'cast', title: ['游戏日语配音', 'Japanese game cast', 'ゲームの日本語キャスト'],
+    id: 'cast',
+    title: ['游戏日语配音', 'Japanese game cast', 'ゲームの日本語キャスト'],
     scope: [
       '角色与演员的对应关系按 Switch 日本版列出，另附 Steam 演员名单供核对。早期 Windows 版没有角色配音。',
       'Role assignments follow the Japanese Switch listing. The Steam cast list is linked for comparison. Earlier Windows editions had no character voices.',
       '配役は日本のSwitch版に基づき、Steam版の出演者一覧もリンク先でご確認いただけます。従来のWindows版にキャラクター音声はありません。',
     ],
-    columns: [['角色', 'Character', '役名'], ['配音', 'Voice', '声優']],
+    columns: [
+      ['角色', 'Character', '役名'],
+      ['配音', 'Voice', '声優'],
+    ],
     sources: [sources.nintendo, sources.steam, sources.archive],
     rows: [
       { role: ['国崎往人', 'Yukito Kunisaki', '国崎往人'], name: ['绿川光', 'Hikaru Midorikawa', '緑川光'] },
@@ -318,13 +384,17 @@ const staffGroups = [
     ],
   },
   {
-    id: 'songs', title: ['游戏主题曲与插曲', 'Game songs', 'ゲームの主題歌・挿入歌'],
+    id: 'songs',
+    title: ['游戏主题曲与插曲', 'Game songs', 'ゲームの主題歌・挿入歌'],
     scope: [
       '曲名采用中文译名，原曲可查阅原声带目录。',
       'Song titles are translated for this guide. See the soundtrack for the original titles.',
       'ゲームの主題歌、挿入歌、エンディング曲の制作陣です。',
     ],
-    columns: [['曲目', 'Song', '曲名'], ['演唱与创作', 'Performers and writers', '歌・制作']],
+    columns: [
+      ['曲目', 'Song', '曲名'],
+      ['演唱与创作', 'Performers and writers', '歌・制作'],
+    ],
     sources: [sources.soundtrack, sources.archive, sources.tv],
     rows: [
       {
@@ -354,7 +424,8 @@ const staffGroups = [
     ],
   },
   {
-    id: 'ports', title: ['移植与发行', 'Ports and publishing', '移植・発売'],
+    id: 'ports',
+    title: ['移植与发行', 'Ports and publishing', '移植・発売'],
     scope: ['以下按平台列出发行方。', 'Publishers are listed by platform.', '各機種の発売元を掲載しています。'],
     sources: [sources.steam, sources.nintendo, sources.dreamcast],
     rows: [
@@ -374,7 +445,8 @@ const staffGroups = [
     ],
   },
   {
-    id: 'localization', title: ['各语言版本', 'Language editions', '各言語版'],
+    id: 'localization',
+    title: ['各语言版本', 'Language editions', '各言語版'],
     scope: [
       '选录档案中的翻译署名，各版参与人员可能不同。',
       'Selected localization credits from the archive. Teams may differ between releases.',
@@ -392,12 +464,17 @@ const staffGroups = [
       },
       {
         role: ['英文本地化（选录）', 'English localization (selected credits)', '英語ローカライズ（抜粋）'],
-        name: ['Chris Bagwell、Mara Eyers、Phoebe Lam', 'Chris Bagwell, Mara Eyers, Phoebe Lam', 'Chris Bagwell、Mara Eyers、Phoebe Lam'],
+        name: [
+          'Chris Bagwell、Mara Eyers、Phoebe Lam',
+          'Chris Bagwell, Mara Eyers, Phoebe Lam',
+          'Chris Bagwell、Mara Eyers、Phoebe Lam',
+        ],
       },
     ],
   },
   {
-    id: 'adaptations', title: ['动画改编', 'Screen adaptations', 'アニメ化作品'],
+    id: 'adaptations',
+    title: ['动画改编', 'Screen adaptations', 'アニメ化作品'],
     scope: [
       '电视版与剧场版由不同团队制作，往人的配音也不同。',
       'The TV series and film have different production teams and voices for Yukito.',
@@ -455,7 +532,11 @@ const steamEdition: Edition = {
   ],
   links: [
     { kind: 'store', label: ['在 Steam 查看', 'View on Steam', 'Steamで見る'], url: sources.steam.url },
-    { kind: 'manual', label: ['打开手册', 'Open manual', 'マニュアルを開く'], url: 'https://store.steampowered.com/manual/2983250/' },
+    {
+      kind: 'manual',
+      label: ['打开手册', 'Open manual', 'マニュアルを開く'],
+      url: 'https://store.steampowered.com/manual/2983250/',
+    },
   ],
 }
 
@@ -467,13 +548,25 @@ const switchEdition: Edition = {
     '日本版で英語や簡体字中国語を使う場合はVer.2.0.1以降に更新してください。携帯モードではタッチ操作が使えます。テーブルモードとTVモードでは右のJoy-Conだけでも操作できます。設定画面とマニュアルの言語も切り替えられます。',
   ],
   features: [
-    ['日文，2.0.1 起可选简中和英文', 'Japanese, plus Simplified Chinese and English from 2.0.1', '日本語、Ver.2.0.1以降は簡体字中国語と英語にも対応'],
+    [
+      '日文，2.0.1 起可选简中和英文',
+      'Japanese, plus Simplified Chinese and English from 2.0.1',
+      '日本語、Ver.2.0.1以降は簡体字中国語と英語にも対応',
+    ],
     ['日语全语音，含往人', 'Full Japanese voices including Yukito', '往人を含む日本語フルボイス'],
-    ['含全语音《初空之章》和樋上至绘制的插图', 'Fully voiced First Sky Chapter with illustrations by Itaru Hinoue', '樋上いたるのイベント画像と音声付きの「初空の章」'],
+    [
+      '含全语音《初空之章》和樋上至绘制的插图',
+      'Fully voiced First Sky Chapter with illustrations by Itaru Hinoue',
+      '樋上いたるのイベント画像と音声付きの「初空の章」',
+    ],
     ['主机版未核验', 'Console play outside the audit', '家庭用は検証対象外'],
   ],
   links: [
-    { kind: 'store', label: ['在任天堂 eShop 查看（日本）', 'View on Nintendo eShop (Japan)', 'ニンテンドーeショップ（日本）'], url: sources.nintendo.url },
+    {
+      kind: 'store',
+      label: ['在任天堂 eShop 查看（日本）', 'View on Nintendo eShop (Japan)', 'ニンテンドーeショップ（日本）'],
+      url: sources.nintendo.url,
+    },
   ],
 }
 
@@ -492,9 +585,7 @@ const firstEdition: Edition = {
     ['初回限定版，面向成年玩家', 'Adults-only first pressing', '18歳以上対象の初回限定版'],
     historical,
   ],
-  links: [
-    { kind: 'official', ...releases.first.source },
-  ],
+  links: [{ kind: 'official', ...releases.first.source }],
 }
 
 const pspEdition: Edition = {
@@ -510,9 +601,7 @@ const pspEdition: Edition = {
     ['UMD 数据可转存至记忆棒', 'UMD data transfer to Memory Stick', 'UMDデータのメモリースティック転送'],
     historical,
   ],
-  links: [
-    { kind: 'official', ...releases.psp.source },
-  ],
+  links: [{ kind: 'official', ...releases.psp.source }],
 }
 
 const vitaEdition: Edition = {
@@ -528,9 +617,7 @@ const vitaEdition: Edition = {
     ['收录视觉小说版《初空之章》', 'First Sky Chapter in visual novel form', 'ビジュアルノベル版「初空の章」収録'],
     historical,
   ],
-  links: [
-    { kind: 'official', ...releases.vita.source },
-  ],
+  links: [{ kind: 'official', ...releases.vita.source }],
 }
 
 function dated(edition: Edition, date: string): Edition {
@@ -542,7 +629,11 @@ function dated(edition: Edition, date: string): Edition {
 
 const legacyFeatures: Features = [
   ['日文', 'Japanese', '日本語'],
-  ['Windows 无配音，PSP 和 Vita 有配音', 'Unvoiced on Windows, voiced on PSP and Vita', 'Windows版は音声なし、PSP版とVita版は音声あり'],
+  [
+    'Windows 无配音，PSP 和 Vita 有配音',
+    'Unvoiced on Windows, voiced on PSP and Vita',
+    'Windows版は音声なし、PSP版とVita版は音声あり',
+  ],
   ['Vita 收录《初空之章》', 'First Sky Chapter on Vita', 'Vita版に「初空の章」を収録'],
   historical,
 ]
@@ -638,10 +729,14 @@ export const editorial: EditorialBundle = {
       ],
     },
     {
-      heading: ['7月23日至25日 · 存档 B（人偶）', 'July 23–25 · Save B before the doll', '7月23日～25日 セーブB（人形）'],
+      heading: [
+        '7月23日至25日 · 存档 B（人偶）',
+        'July 23–25 · Save B before the doll',
+        '7月23日～25日 セーブB（人形）',
+      ],
       body: [
         '23日留在镇上，24日谢绝诊所的留饭，25日帮忙搬米。保留 A，在 #95 前存档 B。走佳乃线选 #95.2，不交人偶。走美凪线读档 B，选 #95.1 交出人偶。两条线都要在 #98 选第一项「不再提及丝巾的事」。',
-        'Stay in town on the 23rd, decline the clinic meal on the 24th and help with the rice on the 25th. Keep A and save in slot B before #95. Keep the doll (#95.2) for Kano. Load B and hand it over (#95.1) for Minagi. On both paths, choose “Don\'t ask about the bandana” (#98.1).',
+        "Stay in town on the 23rd, decline the clinic meal on the 24th and help with the rice on the 25th. Keep A and save in slot B before #95. Keep the doll (#95.2) for Kano. Load B and hand it over (#95.1) for Minagi. On both paths, choose “Don't ask about the bandana” (#98.1).",
         '23日は町に残り、24日は診療所の食事を断り、25日は米袋を運びます。Aを残し、#95の前にセーブBを作ります。佳乃なら人形を渡しません（#95.2）。美凪ならBを読み込んで渡します（#95.1）。どちらも#98.1「バンダナにはもう触れない」を選んでください。',
       ],
     },
@@ -668,7 +763,7 @@ export const editorial: EditorialBundle = {
     'ゲームは原則として日本の発売日、Steamはストアの表示日を掲載しています。一部の移植版と更新の日付はVNDBの記録に基づきます。',
   ],
   timeline: Object.values(releases),
-  staff: staffGroups.flatMap(group => group.rows),
+  staff: staffGroups.flatMap((group) => group.rows),
   staffGroups,
   editions: [
     dated(steamEdition, releases.steam.date),
@@ -685,7 +780,10 @@ export const editorial: EditorialBundle = {
       legacy: same('Windows / PSP / PS Vita'),
     },
     ...editionFeatures.map((feature, index) => ({
-      feature, steam: steamEdition.features[index]!, switch: switchEdition.features[index]!, legacy: legacyFeatures[index]!,
+      feature,
+      steam: steamEdition.features[index]!,
+      switch: switchEdition.features[index]!,
+      legacy: legacyFeatures[index]!,
     })),
   ],
   about: {
@@ -723,7 +821,11 @@ export const editorial: EditorialBundle = {
         ],
       },
       {
-        heading: ['与全年龄纪念版（ME）交叉核验', 'Cross-check against the all-ages Memorial Edition (ME)', '全年齢版メモリアルエディション（ME）との照合'],
+        heading: [
+          '与全年龄纪念版（ME）交叉核验',
+          'Cross-check against the all-ages Memorial Edition (ME)',
+          '全年齢版メモリアルエディション（ME）との照合',
+        ],
         body: [
           '我们用 ME 的 RealLive 脚本独立重放了 Steam 版所有可对照的选择序列。1,047 条记录（AIR 433 条，Kanon 614 条）的菜单顺序、选项顺序和路线终点全部吻合。共核对了 56,560 次菜单访问（含重复），分支走向、AIR 的选择继承和 Kanon 的分数门槛也与攻略相符。此次核验未发现 Steam 攻略错误。ME 未收录《初空之章》，因此另两条记录无法对照。',
           'We independently replayed all 1,047 comparable Steam witnesses against the RealLive scripts from ME (433 for AIR and 614 for Kanon). Every replay matched the menu sequence, answer order and route exit. Across 56,560 menu visits including repeats, the checks also confirmed branch directions, how AIR carries choices forward and where Kanon sets score thresholds. We found no errors in the Steam guides. Two further AIR witnesses start in First Sky Chapter, which ME lacks.',
@@ -774,19 +876,32 @@ export const editorial: EditorialBundle = {
     verification: [
       { label: ['Steam 应用编号', 'Steam app ID', 'SteamアプリID'], value: same(air.app) },
       { label: ['核验的 Steam 构建', 'Steam build checked', '検証したSteamビルド'], value: same(report.build) },
-      { label: ['可达菜单', 'Reachable menus', '到達可能な選択画面'], value: same(Object.keys(report.optionWitnessIndexes).length) },
+      {
+        label: ['可达菜单', 'Reachable menus', '到達可能な選択画面'],
+        value: same(Object.keys(report.optionWitnessIndexes).length),
+      },
       { label: ['可达选项', 'Reachable answers', '到達可能な選択肢'], value: same(report.options) },
       { label: ['终点', 'Exits', '終点'], value: same(report.exits) },
-      { label: ['已重放的选择序列', 'Replayed choice sequences', '再生した回答列'], value: same(report.executableWitnesses) },
+      {
+        label: ['已重放的选择序列', 'Replayed choice sequences', '再生した回答列'],
+        value: same(report.executableWitnesses),
+      },
       { label: ['已核对的分支走向', 'Observed branch outcomes', '確認した分岐先'], value: same(report.guardArms) },
-      { label: ['已编入索引的事件', 'Indexed events', '索引に収録したイベント'], value: same(Object.keys(report.eventWitnessIndexes).length) },
-      { label: ['两作共同审计的定理', 'Audited theorems across both games', '2作品を合わせた監査済み定理'], value: same(suiteTheorems) },
+      {
+        label: ['已编入索引的事件', 'Indexed events', '索引に収録したイベント'],
+        value: same(Object.keys(report.eventWitnessIndexes).length),
+      },
+      {
+        label: ['两作共同审计的定理', 'Audited theorems across both games', '2作品を合わせた監査済み定理'],
+        value: same(suiteTheorems),
+      },
     ],
     licenses: [
       { label: ['本站代码', 'Site code', 'サイトのコード'], value: same('MIT') },
       {
         label: ['原创攻略资料', 'Original guide content', '独自の攻略資料'],
-        value: same('CC BY-NC-SA 4.0'), url: 'https://creativecommons.org/licenses/by-nc-sa/4.0/',
+        value: same('CC BY-NC-SA 4.0'),
+        url: 'https://creativecommons.org/licenses/by-nc-sa/4.0/',
       },
     ],
     errata: {
@@ -806,7 +921,11 @@ export const editorial: EditorialBundle = {
         label: ['查看工具来源', 'View the original tools', 'ツールの由来を見る'],
         url: 'https://github.com/KagamiChan/clannad.moe/tree/69bb50cf161e6d99b1de66a18550c57407aff74a',
       },
-      sources.key, sources.steam, sources.nintendo, sources.archive, sources.specials,
+      sources.key,
+      sources.steam,
+      sources.nintendo,
+      sources.archive,
+      sources.specials,
     ],
   },
 }

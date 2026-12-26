@@ -1,8 +1,15 @@
-import { useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { cardWidth, layout } from '@key-guides/layout'
 import type { SemanticNode } from '@key-guides/model'
-import { FlowchartCanvas, messages, type ChartEdge, type FlowchartCanvasProps, type GuideNode, type Locale } from '@key-guides/ui'
+import {
+  FlowchartCanvas,
+  messages,
+  type ChartEdge,
+  type FlowchartCanvasProps,
+  type GuideNode,
+  type Locale,
+} from '@key-guides/ui'
 import type { Guide } from './catalog'
 import type { Analysis, Progress } from './progress'
 import { clearRequirement, scoreBadge } from './nodes'
@@ -60,7 +67,20 @@ interface Props {
   currentId?: string
 }
 
-export function Chart({ guide, nodes, ids, locale, analysis, progress, onSelect, currentId, section, hidden, inspectedId, locateRequest }: Props) {
+export function Chart({
+  guide,
+  nodes,
+  ids,
+  locale,
+  analysis,
+  progress,
+  onSelect,
+  currentId,
+  section,
+  hidden,
+  inspectedId,
+  locateRequest,
+}: Props) {
   const frame = useRef<HTMLDivElement>(null)
   const positions = useRef(new Map<string | number, { id?: string; x: number; y: number }>())
   const subset = useMemo(() => {
@@ -160,34 +180,37 @@ export function Chart({ guide, nodes, ids, locale, analysis, progress, onSelect,
     return () => view.removeEventListener('scroll', remember)
   }, [buttons, section, currentId, inspectedId, hidden])
 
-  function center(id = entryId) {
-    const scroller = frame.current!.querySelector<HTMLElement>('.kg-scroller')!
-    const item = buttons.find((btn) => btn.dataset.node === id)
-    if (!item) {
-      scroller.scrollTo((scroller.scrollWidth - scroller.clientWidth) / 2, 0)
-      return
-    }
-    const bounds = item.getBoundingClientRect()
-    const viewport = scroller.getBoundingClientRect()
-    // Keep the focused card visible at high zoom.
-    const card = guide.cards[item.dataset.node!]!
-    let top = inspectedId ? (scroller.clientHeight - bounds.height) / 2 : 32
-    let middle = bounds.left + bounds.width / 2
-    const menu = card.semanticKind === 'choice-option' ? guide.cards[card.owner]! : card
-    if (menu.semanticKind === 'choice-menu') {
-      const row = buttons.filter((btn) => menu.children.includes(btn.dataset.node!))
-      const family = [item, ...row].map((btn) => btn.getBoundingClientRect())
-      const left = Math.min(...family.map((r) => r.left))
-      const right = Math.max(...family.map((r) => r.right))
-      if (!inspectedId && right - left <= scroller.clientWidth) middle = (left + right) / 2
-      const familyHeight = Math.max(...family.map(r => r.bottom)) - bounds.top
-      if (familyHeight + 12 <= scroller.clientHeight) top = Math.min(top, scroller.clientHeight - familyHeight - 6)
-    }
-    scroller.scrollBy(
-      middle - viewport.left - scroller.clientWidth / 2,
-      bounds.top - viewport.top - Math.max(0, Math.min(top, (scroller.clientHeight - bounds.height) / 2)),
-    )
-  }
+  const center = useCallback(
+    (id = entryId) => {
+      const scroller = frame.current!.querySelector<HTMLElement>('.kg-scroller')!
+      const item = buttons.find((btn) => btn.dataset.node === id)
+      if (!item) {
+        scroller.scrollTo((scroller.scrollWidth - scroller.clientWidth) / 2, 0)
+        return
+      }
+      const bounds = item.getBoundingClientRect()
+      const viewport = scroller.getBoundingClientRect()
+      // Keep the focused card visible at high zoom.
+      const card = guide.cards[item.dataset.node!]!
+      let top = inspectedId ? (scroller.clientHeight - bounds.height) / 2 : 32
+      let middle = bounds.left + bounds.width / 2
+      const menu = card.semanticKind === 'choice-option' ? guide.cards[card.owner]! : card
+      if (menu.semanticKind === 'choice-menu') {
+        const row = buttons.filter((btn) => menu.children.includes(btn.dataset.node!))
+        const family = [item, ...row].map((btn) => btn.getBoundingClientRect())
+        const left = Math.min(...family.map((r) => r.left))
+        const right = Math.max(...family.map((r) => r.right))
+        if (!inspectedId && right - left <= scroller.clientWidth) middle = (left + right) / 2
+        const familyHeight = Math.max(...family.map((r) => r.bottom)) - bounds.top
+        if (familyHeight + 12 <= scroller.clientHeight) top = Math.min(top, scroller.clientHeight - familyHeight - 6)
+      }
+      scroller.scrollBy(
+        middle - viewport.left - scroller.clientWidth / 2,
+        bounds.top - viewport.top - Math.max(0, Math.min(top, (scroller.clientHeight - bounds.height) / 2)),
+      )
+    },
+    [entryId, buttons, guide.cards, inspectedId],
+  )
   useLayoutEffect(() => {
     const view = frame.current!.querySelector<HTMLElement>('.kg-scroller')!
     if (!view.clientWidth || !buttons[0]?.isConnected || locateRequest) return
@@ -196,10 +219,17 @@ export function Chart({ guide, nodes, ids, locale, analysis, progress, onSelect,
       const scale = buttons[0].getBoundingClientRect().width / buttons[0].offsetWidth
       view.scrollTo(saved.x * scale, saved.y * scale)
     } else center(inspectedId ?? currentId)
-  }, [buttons, section, inspectedId, currentId, sizes, available, height, hidden, locateRequest])
+  }, [buttons, section, inspectedId, currentId, sizes, available, height, hidden, locateRequest, center])
   const single = chart.nodes.length === 1
   return (
-    <div hidden={hidden} className="diagram" ref={frame} data-inspecting={!!inspectedId} data-map={showMap} data-single={single}>
+    <div
+      hidden={hidden}
+      className="diagram"
+      ref={frame}
+      data-inspecting={!!inspectedId}
+      data-map={showMap}
+      data-single={single}
+    >
       <FlowchartCanvas
         {...chart}
         {...{ locale, onSelect, currentId, inspectedId, locateRequest }}

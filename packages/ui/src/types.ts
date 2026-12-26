@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import type { Achievement, EditorialBundle, SavePoint, SkipCause } from '../../model/src/index.ts'
+import type { Achievement, EditorialBundle, SavePoint, SkipCause } from '@key-guides/model'
 
 export type Locale = 'zh' | 'en' | 'ja'
 export type Appearance = 'light' | 'dark' | 'system'

@@ -3,7 +3,7 @@ import { messages } from './messages'
 import type { GuideNode, Localized, SavePointsDialogProps } from './types'
 
 const categories = ['all', 'menus', 'events', 'endings', 'guide'] as const
-export type SearchCategory = typeof categories[number]
+export type SearchCategory = (typeof categories)[number]
 const labels = {
   all: ['全部', 'All', 'すべて'],
   menus: ['选择', 'Menus', '選択肢'],
@@ -13,20 +13,33 @@ const labels = {
 } as const
 
 export function filterSearch<T extends { id: string }>(
-  hits: readonly T[], nodes: ReadonlyMap<string, GuideNode>, category: SearchCategory,
+  hits: readonly T[],
+  nodes: ReadonlyMap<string, GuideNode>,
+  category: SearchCategory,
 ) {
   const counts = { all: hits.length, menus: 0, events: 0, endings: 0, guide: 0 }
   const results = hits.filter(({ id }) => {
     const kind = nodes.get(id)?.kind
-    const group = kind === 'choice-menu' || kind === 'choice-option' ? 'menus' :
-      kind === 'event' ? 'events' : kind === 'ending' ? 'endings' : 'guide'
+    const group =
+      kind === 'choice-menu' || kind === 'choice-option'
+        ? 'menus'
+        : kind === 'event'
+          ? 'events'
+          : kind === 'ending'
+            ? 'endings'
+            : 'guide'
     counts[group]++
     return category === 'all' || category === group
   })
   return { counts, results }
 }
 
-export function SearchFilters({ locale, category, counts, onChange }: Localized & {
+export function SearchFilters({
+  locale,
+  category,
+  counts,
+  onChange,
+}: Localized & {
   category: SearchCategory
   counts: Record<SearchCategory, number>
   onChange: (category: SearchCategory) => void
@@ -34,10 +47,19 @@ export function SearchFilters({ locale, category, counts, onChange }: Localized 
   const t = translate(locale)
   return (
     <>
-      <div className="kg-search-filters" role="group" aria-label={t(['搜索分类', 'Search categories', '検索カテゴリー'])}>
-        {categories.map(key => (
-          <button type="button" className="kg-chip" key={key} aria-pressed={category === key}
-            onClick={() => onChange(key)}>
+      <div
+        className="kg-search-filters"
+        role="group"
+        aria-label={t(['搜索分类', 'Search categories', '検索カテゴリー'])}
+      >
+        {categories.map((key) => (
+          <button
+            type="button"
+            className="kg-chip"
+            key={key}
+            aria-pressed={category === key}
+            onClick={() => onChange(key)}
+          >
             {t(labels[key])} <span>{counts[key]}</span>
           </button>
         ))}
@@ -51,14 +73,22 @@ export function SearchFilters({ locale, category, counts, onChange }: Localized 
   )
 }
 
-export type GuideHit = { id: string, title: string, match: string } & ({ page: string } | { menu: string })
+export type GuideHit = { id: string; title: string; match: string } & ({ page: string } | { menu: string })
 
 // These results lead to a guide page or a save point's menu, without changing the ranked card index.
-export function guideMatches({ locale, savePoints, spoilers, menuNumber, pages, query, fold }: Localized & {
+export function guideMatches({
+  locale,
+  savePoints,
+  spoilers,
+  menuNumber,
+  pages,
+  query,
+  fold,
+}: Localized & {
   savePoints: SavePointsDialogProps['savePoints']
   spoilers: boolean
   menuNumber: (id: string) => number | undefined
-  pages: readonly { page: string, title: string, fields?: readonly string[] }[]
+  pages: readonly { page: string; title: string; fields?: readonly string[] }[]
   query: string
   fold: (text: string) => string
 }) {
@@ -67,7 +97,7 @@ export function guideMatches({ locale, savePoints, spoilers, menuNumber, pages, 
   if (!term) return hits
   const t = translate(locale)
   function add(target: { page: string } | { menu: string }, title: string, fields: readonly string[] = []) {
-    const match = [title, ...fields].find(field => fold(field).toLowerCase().includes(term))
+    const match = [title, ...fields].find((field) => fold(field).toLowerCase().includes(term))
     const id = 'page' in target ? 'page/' + target.page : 'save/' + target.menu
     if (match) hits.push({ id, title, match, ...target })
   }

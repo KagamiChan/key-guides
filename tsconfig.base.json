@@ -11,5 +11,5 @@
     "verbatimModuleSyntax": true,
     "noEmit": true
   },
-  "include": ["packages/*/src", "games/*/src", "apps/*/src"]
+  "include": ["packages/*/src", "packages/*/test", "packages/*/*.ts", "tests", "games/*/src", "apps/*/src"]
 }

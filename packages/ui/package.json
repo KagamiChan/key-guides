@@ -4,6 +4,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./theme": "./src/theme.ts",
     "./styles.css": "./src/styles.css"
   },
   "scripts": {
@@ -11,6 +12,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@key-guides/model": "workspace:*",
     "@radix-ui/react-dialog": "catalog:",
     "@radix-ui/react-popover": "catalog:",
     "class-variance-authority": "catalog:",

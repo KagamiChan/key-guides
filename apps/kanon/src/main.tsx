@@ -55,7 +55,7 @@ const initialLocale =
   'en'
 const root = createRoot(document.getElementById('root')!)
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
-  navigator.serviceWorker.register('/sw.js').catch(error => console.warn('Offline access unavailable', error))
+  navigator.serviceWorker.register('/sw.js').catch((error) => console.warn('Offline access unavailable', error))
 }
 root.render(<p role="status">{translate(initialLocale)('正在加载攻略…', 'Loading guide…', '攻略を読み込み中…')}</p>)
 fetch(new URL('../out/kanon.json', import.meta.url))
@@ -87,7 +87,9 @@ function App({ guide: g }: { guide: Guide }) {
   const [sheet, setSheet] = useState<SheetHistory>()
   const [expanded, setExpanded] = useState(false)
   const [focusId, setFocusId] = useState<string>()
-  const preview = useRef<{ day: number; route: string; reading: boolean; tab: typeof tab; focusId?: string } | null>(null)
+  const preview = useRef<{ day: number; route: string; reading: boolean; tab: typeof tab; focusId?: string } | null>(
+    null,
+  )
   const locateSequence = useRef(0)
   const [locateRequest, setLocateRequest] = useState<{ id: string; seq: number }>()
   const pin = useReadingPin('key-guide.kanon.reading-pin.v1')
@@ -312,17 +314,18 @@ function App({ guide: g }: { guide: Guide }) {
     window.addEventListener('hashchange', deepLink)
     return () => window.removeEventListener('hashchange', deepLink)
   }, [])
+  const locateCurrent = useEffectEvent(locate)
   useLayoutEffect(() => {
-    if (current && !reading && tab === 'routes' && !ids.has(current)) locate(current)
+    if (current && !reading && tab === 'routes' && !ids.has(current)) locateCurrent(current)
   }, [current, reading, tab, ids])
   useEffect(() => {
     if (!current) return
     const card = g.cards[current]!
     setHash(card.semanticKind === 'choice-menu' ? String(card.number) : current)
-  }, [current])
+  }, [current, g.cards])
   useEffect(() => {
     document.documentElement.lang = locale
-    document.title = title + ' · Kanon ' + t('攻略', 'Walkthrough', '攻略')
+    document.title = title + ' · Kanon ' + translate(locale)('攻略', 'Walkthrough', '攻略')
     params.set('lang', locale)
     params.set('day', String(day))
     if (route) params.set('route', route)
@@ -557,7 +560,11 @@ function App({ guide: g }: { guide: Guide }) {
         {tab === 'routes' && storageWarning}
         <div className={reading ? 'reading-line' : undefined}>
           <ResumeReading guide={g} pin={pin} nodes={nodes} locale={locale} onResume={resume} />
-          {reading && !pin.id && <span>{heading} · {m.reading}</span>}
+          {reading && !pin.id && (
+            <span>
+              {heading} · {m.reading}
+            </span>
+          )}
         </div>
         {!reading && firstRun && (
           <section className="entry first-run">
@@ -565,7 +572,8 @@ function App({ guide: g }: { guide: Guide }) {
               <summary>{t('存档 #31 · 推荐顺序', 'Save at #31 · Play order', '#31 でセーブ・攻略順')}</summary>
               <p>{summary}</p>
               <strong>
-                {t('推荐顺序（可选）', 'Suggested order (optional)', 'おすすめの順番（任意）')}{' · '}
+                {t('推荐顺序（可选）', 'Suggested order (optional)', 'おすすめの順番（任意）')}
+                {' · '}
                 {['makoto', 'shiori', 'mai', 'sayuri', 'nayuki', 'ayu'].map((id) => name(id, locale)).join(' → ')}
               </strong>
               <p>
@@ -653,8 +661,7 @@ function App({ guide: g }: { guide: Guide }) {
           guide={g}
           {...{ locale, nodes, ids, analysis, progress }}
           currentId={
-            focusId ??
-            (analysis.sites.length === 1 && ids.has(analysis.sites[0]!) ? analysis.sites[0] : undefined)
+            focusId ?? (analysis.sites.length === 1 && ids.has(analysis.sites[0]!) ? analysis.sites[0] : undefined)
           }
           onSelect={(id) => {
             setFocusId(id)
@@ -702,7 +709,13 @@ function App({ guide: g }: { guide: Guide }) {
   )
 }
 
-function ResumeReading({ guide, pin, nodes, locale, onResume }: {
+function ResumeReading({
+  guide,
+  pin,
+  nodes,
+  locale,
+  onResume,
+}: {
   guide: Guide
   pin: ReadingPin
   nodes: ReadonlyMap<string, GuideNode>
@@ -733,19 +746,34 @@ function ResumeReading({ guide, pin, nodes, locale, onResume }: {
     text = option?.title ?? card.title[locale]
     label = [node?.chapter, address, option?.title, card.title[locale]].filter(Boolean).join(' · ')
   }
-  return <>
-    {node && <div className="kg-resume">
-      <button type="button" aria-label={resume + ' · ' + label} onClick={() => { onResume(node.id); setTarget({ id: node.id }) }}>
-        <Bookmark aria-hidden size={17} fill="currentColor" />
-        <strong>{heading}</strong>
-        <span>{text}</span>
-      </button>
-      <button type="button" title={clear} aria-label={clear} onClick={() => pin.set(null)}>
-        <X aria-hidden size={18} />
-      </button>
-    </div>}
-    {pin.failed && <p role="alert">{t('书签更改仅在本页有效。', 'Pin changes last until reload.', 'しおりの変更は再読み込みまで有効です。')}</p>}
-  </>
+  return (
+    <>
+      {node && (
+        <div className="kg-resume">
+          <button
+            type="button"
+            aria-label={resume + ' · ' + label}
+            onClick={() => {
+              onResume(node.id)
+              setTarget({ id: node.id })
+            }}
+          >
+            <Bookmark aria-hidden size={17} fill="currentColor" />
+            <strong>{heading}</strong>
+            <span>{text}</span>
+          </button>
+          <button type="button" title={clear} aria-label={clear} onClick={() => pin.set(null)}>
+            <X aria-hidden size={18} />
+          </button>
+        </div>
+      )}
+      {pin.failed && (
+        <p role="alert">
+          {t('书签更改仅在本页有效。', 'Pin changes last until reload.', 'しおりの変更は再読み込みまで有効です。')}
+        </p>
+      )}
+    </>
+  )
 }
 
 // Keep the shared sheet's keyboard boundary and scroll area for Kanon-only evidence.

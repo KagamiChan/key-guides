@@ -25,7 +25,8 @@ test('reads only the first terminated titles and wall time from a bounded view',
   bytes.set(info(), 31)
   const original = bytes.slice()
   expect(parseKanonInfo(bytes.subarray(31, 31 + 3628))).toEqual({
-    format: 'Kanon.info', titles: { ja: '冬', en: 'Winter', zh: '冬天' },
+    format: 'Kanon.info',
+    titles: { ja: '冬', en: 'Winter', zh: '冬天' },
     timestamp: { year: 2024, month: 2, day: 29, hour: 13, minute: 20, second: 57, millisecond: 991 },
   })
   expect(bytes).toEqual(original)
@@ -71,7 +72,13 @@ test('rejects malformed headers, dictionary overflow, truncation, reserved and f
     bytes[offset] = 0xff
     expect(() => parseKanonDat(bytes)).toThrow()
   }
-  for (const [i, value] of [[0, 257], [1, 256], [1, 258], [848, 0], [848, 1104]] as const) {
+  for (const [i, value] of [
+    [0, 257],
+    [1, 256],
+    [1, 258],
+    [848, 0],
+    [848, 1104],
+  ] as const) {
     const bytes = slot()
     new DataView(bytes.buffer).setUint16(37 + i * 2, value, true)
     expect(() => parseKanonDat(bytes)).toThrow()

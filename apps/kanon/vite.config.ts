@@ -4,9 +4,8 @@ import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
 import react from '@vitejs/plugin-react'
 import tailwind from '@tailwindcss/vite'
-// Bundle this TSX module into the Node config before Vite starts.
 import { kanonTheme } from './src/theme.ts'
-import { themeBootstrap, themeCSS } from '../../packages/ui/src/theme.tsx'
+import { themeBootstrap, themeCSS } from '@key-guides/ui/theme'
 
 export default defineConfig({
   plugins: [
@@ -19,15 +18,17 @@ export default defineConfig({
         const worker = readFileSync('sw.js', 'utf8')
         const hash = createHash('sha256').update(worker)
         const files = readdirSync(dir, { recursive: true, withFileTypes: true })
-          .filter(file => file.isFile())
-          .map(file => relative(dir, join(file.parentPath, file.name)).split(sep).join('/'))
-          .filter(path => path !== '_headers' && path !== 'sw.js')
+          .filter((file) => file.isFile())
+          .map((file) => relative(dir, join(file.parentPath, file.name)).split(sep).join('/'))
+          .filter((path) => path !== '_headers' && path !== 'sw.js')
           .sort()
         for (const path of files) hash.update(path).update(readFileSync(join(dir, path)))
         // Workers serves index.html at the canonical root.
-        const urls = files.map(path => path === 'index.html' ? '/' : '/' + path)
-        writeFileSync(join(dir, 'sw.js'),
-          `const version = '${hash.digest('hex').slice(0, 20)}'\nconst urls = ${JSON.stringify(urls)}\n${worker}`)
+        const urls = files.map((path) => (path === 'index.html' ? '/' : '/' + path))
+        writeFileSync(
+          join(dir, 'sw.js'),
+          `const version = '${hash.digest('hex').slice(0, 20)}'\nconst urls = ${JSON.stringify(urls)}\n${worker}`,
+        )
       },
     },
     {

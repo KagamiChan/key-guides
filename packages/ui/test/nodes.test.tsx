@@ -163,17 +163,23 @@ it('keeps plan and trap arrows paired with their edges and links the reading alt
 
 it('paints one tip per landing, with a recorded answer above advice and ordinary arms', () => {
   const node: GuideNode = { ...examples['choice-option'], badges: ['visited'] }
-  const html = render(<FlowchartCanvas {...actions} readingHref="#read"
-    nodes={[{ node, x: 0, y: 0, height: 60 }]} size={{ width: 800, height: 600 }}
-    edges={[
-      { id: 'record', from: 'b', to: 'join', path: 'M1 60V100' },
-      { id: 'advice', from: 'a', to: 'join', path: 'M1 60V100', state: 'plan' },
-      { id: 'next', from: 'p', to: 'end', path: 'M2 60V100', state: 'plan' },
-      { id: 'neutral', from: 'n', to: 'end', path: 'M2 60V100' },
-    ]} />)
+  const html = render(
+    <FlowchartCanvas
+      {...actions}
+      readingHref="#read"
+      nodes={[{ node, x: 0, y: 0, height: 60 }]}
+      size={{ width: 800, height: 600 }}
+      edges={[
+        { id: 'record', from: 'b', to: 'join', path: 'M1 60V100' },
+        { id: 'advice', from: 'a', to: 'join', path: 'M1 60V100', state: 'plan' },
+        { id: 'next', from: 'p', to: 'end', path: 'M2 60V100', state: 'plan' },
+        { id: 'neutral', from: 'n', to: 'end', path: 'M2 60V100' },
+      ]}
+    />,
+  )
   const paths = html.match(/<path data-from[^>]+/g)!
-  expect(paths.map(path => path.match(/data-from="(.*?)"/)![1])).toEqual(['n', 'a', 'p', 'b'])
-  expect(paths.map(path => path.includes('marker-end'))).toEqual([false, false, true, true])
+  expect(paths.map((path) => path.match(/data-from="(.*?)"/)![1])).toEqual(['n', 'a', 'p', 'b'])
+  expect(paths.map((path) => path.includes('marker-end'))).toEqual([false, false, true, true])
   expect(paths[0]).toContain('stroke-width="1.5"')
   expect(paths[2]).toContain('stroke-width="2.5"')
   expect(paths[3]).toContain('stroke-width="3"')
@@ -196,7 +202,11 @@ it('uses measured widths in the chart and map, with independent pin and inspecti
     <FlowchartCanvas
       {...actions}
       nodes={[examples['choice-menu'], examples.condition].map((node, i) => ({
-        node, x: 8 + 170 * i, y: 32, width: 154, height: 60,
+        node,
+        x: 8 + 170 * i,
+        y: 32,
+        width: 154,
+        height: 60,
       }))}
       size={{ width: 340, height: 124 }}
       currentId="menu"
@@ -222,7 +232,13 @@ it('groups answers by their menu in source order and shows one shared notice', (
       {...actions}
       title="Reading"
       overview="Overview"
-      nodes={[second, examples['choice-menu'], { ...second, id: 'a', index: 0 }, examples.condition, examples['condition-branch']]}
+      nodes={[
+        second,
+        examples['choice-menu'],
+        { ...second, id: 'a', index: 0 },
+        examples.condition,
+        examples['condition-branch'],
+      ]}
       onLocateInChart={vi.fn()}
       navigation={<a href="#next">Next section</a>}
     />,
@@ -236,13 +252,23 @@ it('groups answers by their menu in source order and shows one shared notice', (
 it('shows a branch destination once with its pin and badge, keeping distinct results', () => {
   const branch = examples['condition-branch']
   const html = render(
-    <ChapterReadingView {...actions} title="Reading" overview="Overview"
+    <ChapterReadingView
+      {...actions}
+      title="Reading"
+      overview="Overview"
       pin={{ id: branch.id, set: vi.fn(), failed: false }}
       nodes={[
-        { ...examples.condition, branches: [{ id: branch.id, label: 'Yes → Continue' }, { id: 'other', label: 'No' }] },
+        {
+          ...examples.condition,
+          branches: [
+            { id: branch.id, label: 'Yes → Continue' },
+            { id: 'other', label: 'No' },
+          ],
+        },
         { ...branch, title: 'Yes', result: 'Yes → Continue', badges: ['selectedPath'] },
         { ...branch, id: 'other', title: 'No', result: 'Start over' },
-      ]} />,
+      ]}
+    />,
   )
   expect(html.match(/>Yes → Continue</g)).toHaveLength(1)
   expect(html).toContain('data-reading-id="arm">Yes → Continue</button>')
@@ -253,13 +279,23 @@ it('shows a branch destination once with its pin and badge, keeping distinct res
 
 it('keeps the action footer inside the sheet and preserves distinct reading notes', () => {
   const html = render(
-    <NodeDetailSheet nodes={nodes} locale="en" history={{ entries: ['b'], index: 0 }}
-      onHistoryChange={vi.fn()} onClose={vi.fn()} footer={<button>Locate</button>} />,
+    <NodeDetailSheet
+      nodes={nodes}
+      locale="en"
+      history={{ entries: ['b'], index: 0 }}
+      onHistoryChange={vi.fn()}
+      onClose={vi.fn()}
+      footer={<button>Locate</button>}
+    />,
   )
   expect(html).toMatch(/role="region".*<footer><button>Locate<\/button><\/footer><\/aside>/)
   const reading = render(
-    <ChapterReadingView {...actions} title="Reading" overview="Overview"
-      nodes={[examples['choice-menu'], { ...examples['choice-option'], note: { outcome: 'Wait until tomorrow' } }]} />,
+    <ChapterReadingView
+      {...actions}
+      title="Reading"
+      overview="Overview"
+      nodes={[examples['choice-menu'], { ...examples['choice-option'], note: { outcome: 'Wait until tomorrow' } }]}
+    />,
   )
   expect(reading).toMatch(/Save here.*2\. Wait.*Wait until tomorrow/)
 })

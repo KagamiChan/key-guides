@@ -4,13 +4,7 @@ import { Languages, SunMoon } from 'lucide-react'
 import { messages } from './messages'
 import { InspectedNode, SetInspectedNode } from './inspection'
 import { rootTheme, saveAppearance, subscribeAppearance } from './theme'
-import type {
-  Appearance,
-  AppearanceSwitcherProps,
-  Locale,
-  LocaleSwitcherProps,
-  SiteShellProps,
-} from './types'
+import type { Appearance, AppearanceSwitcherProps, Locale, LocaleSwitcherProps, SiteShellProps } from './types'
 
 export function AppearanceSwitcher({ theme, locale }: AppearanceSwitcherProps) {
   const t = messages[locale]

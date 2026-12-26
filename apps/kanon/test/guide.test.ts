@@ -20,7 +20,7 @@ const start = analyze(guide, p)
 const general = opportunities(guide.planner)
 const nodes = buildNodes(guide, 'en', p, start, general)
 
-test.each(languages)('exports the complete verified walkthrough in %s without internal keys', locale => {
+test.each(languages)('exports the complete verified walkthrough in %s without internal keys', (locale) => {
   const i = positions[locale]
   const md = exportMarkdown(guide, locale)
   expect(md).toBe(exportMarkdown(guide, locale))
@@ -126,7 +126,7 @@ test.each(languages)('projects all 163 spoiler-controlled outcomes and five arti
   const samples = {
     intro: editorial.intro[0]!.heading,
     timeline: editorial.timeline[0]!.title,
-    staff: editorial.staffGroups!.find(group => group.id === 'cast')!.title,
+    staff: editorial.staffGroups!.find((group) => group.id === 'cast')!.title,
     buy: editorial.editions[0]!.title,
     about: editorial.about.sections[0]!.heading,
   }

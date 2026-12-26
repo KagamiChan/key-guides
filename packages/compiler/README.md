@@ -17,4 +17,4 @@ Call `plan(planner, run, goal)` with a physical exit or an event key from `plann
 
 `opportunities(planner)` aggregates route losses over all contexts. Supplying a replay limits warnings to its current checkpoints. `savePoints(planner, run, exitA, exitB)` returns pairs of distinct simultaneous answers that preserve the respective endings in every compatible context. No load or persistence rule is assumed.
 
-The Kanon metadata readers in `@key-guides/model` accept byte views. They validate the observed profiles only. They return no progress, raw save payload or narrative preview.
+The Kanon metadata readers in `@key-guides/kanon/slot` accept byte views. They validate the observed profiles only. They return no progress, raw save payload or narrative preview.

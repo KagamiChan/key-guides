@@ -1,5 +1,12 @@
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { buyingNotes, loadAchievements, loadEditorial, loadKanon, loadSavePoints, loadSkipCauses } from '@key-guides/kanon'
+import {
+  buyingNotes,
+  loadAchievements,
+  loadEditorial,
+  loadKanon,
+  loadSavePoints,
+  loadSkipCauses,
+} from '@key-guides/kanon'
 import { AchievementSchema, EditorialBundleSchema, SavePointSchema, SkipCauseSchema } from '@key-guides/model'
 
 export function loadData() {

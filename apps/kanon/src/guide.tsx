@@ -101,7 +101,15 @@ export function Companion({
               <strong>
                 {number(site)}.{i + 1}
               </strong>{' '}
-              <span>{answer.title}{answer.note?.hint && <><br /><small>{answer.note.hint}</small></>}</span>
+              <span>
+                {answer.title}
+                {answer.note?.hint && (
+                  <>
+                    <br />
+                    <small>{answer.note.hint}</small>
+                  </>
+                )}
+              </span>
               <small className={required ? 'kg-plan' : 'kg-neutral'}>{required ? m.required : m.free}</small>
             </button>
           )
@@ -248,14 +256,19 @@ export function Companion({
             {last && a.run.conflict === undefined && (
               <>
                 {t('已记录', 'Recorded', '記録済み')} {number(last[0])}.{last[1] + 1}
-                {a.sites.length === 1 && <> · {m.next} {nodes.get(a.sites[0]!)!.kind === 'choice-menu'
-                  ? number(a.sites[0]!) : m.ending}</>}
+                {a.sites.length === 1 && (
+                  <>
+                    {' '}
+                    · {m.next} {nodes.get(a.sites[0]!)!.kind === 'choice-menu' ? number(a.sites[0]!) : m.ending}
+                  </>
+                )}
               </>
             )}
           </span>
           {!!visits.length && (
             <button className="kg-link" onClick={() => rollback(visits.length - 1)}>
-              <Undo2 size={16} aria-hidden />{t('撤销', 'Undo', '元に戻す')}
+              <Undo2 size={16} aria-hidden />
+              {t('撤销', 'Undo', '元に戻す')}
             </button>
           )}
         </div>
@@ -304,7 +317,9 @@ export function Companion({
                             {o.index + 1}. {o.label}
                             {gain && <small className="kg-badge score">{gain}</small>}
                             {a.advice.has(o.id) && <small className="kg-plan">{m[a.advice.get(o.id)!]}</small>}
-                            {!a.advice.has(o.id) && next?.[0] === id && next[1] === o.index && <small className="kg-plan">{m.next}</small>}
+                            {!a.advice.has(o.id) && next?.[0] === id && next[1] === o.index && (
+                              <small className="kg-plan">{m.next}</small>
+                            )}
                             {option.badges?.includes('trap') && <small className="kg-trap">{m.trap}</small>}
                             {option.note?.caution && <small className="kg-neutral">{option.note.caution}</small>}
                           </span>

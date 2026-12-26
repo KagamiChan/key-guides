@@ -11,7 +11,7 @@ export interface SkipCause {
   id: string
   symptom: Triple
   cause: Triple
-  refs: { menu: string, pick?: number, label: Triple }[]
+  refs: { menu: string; pick?: number; label: Triple }[]
 }
 
 export interface SavePoint {
@@ -21,7 +21,7 @@ export interface SavePoint {
   date: Triple
   title: Triple
   purpose: Triple
-  branches: { label: Triple, pick: number, leadsTo: Triple }[]
+  branches: { label: Triple; pick: number; leadsTo: Triple }[]
 }
 
 export type Achievement = {
@@ -30,10 +30,7 @@ export type Achievement = {
   title: Triple
   description: Triple
   unlockHint: Triple
-} & (
-  | { hidden: true, marker: number, exitId: string }
-  | { hidden: false, marker?: never, exitId?: never }
-)
+} & ({ hidden: true; marker: number; exitId: string } | { hidden: false; marker?: never; exitId?: never })
 
 function readGuideData(filename: string) {
   const url = new URL('../../../data/steam/AIR/' + filename, import.meta.url)

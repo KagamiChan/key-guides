@@ -56,7 +56,10 @@ export function restore(guide: Guide, raw: string): Progress {
   function checked(ids: string[], saved: unknown) {
     return Array.isArray(saved) ? ids.filter((id) => saved.includes(id)) : []
   }
-  const achievements = checked(guide.achievements.map(({ id }) => id), p.achievements)
+  const achievements = checked(
+    guide.achievements.map(({ id }) => id),
+    p.achievements,
+  )
   const events = checked(guide.eventGoals, p.events)
   const exits = checked(guide.exits, p.exits)
   const achievementGoal = guide.achievements.find((item) => item.id === p.achievementGoal && item.exitId === p.goal)?.id
@@ -119,10 +122,14 @@ export function analyze(guide: Guide, p: Progress) {
   }
   // Different histories can agree on the immediate answer but diverge later.
   const first = plans[0]?.result?.witness[0]
-  const next = first && plans.every(({ keep, result }) => {
-    const step = result?.witness[0]
-    return result?.eventDoneAt !== 0 && keep === p.visits.length && step?.[0] === first[0] && step[1] === first[1]
-  }) ? first : undefined
+  const next =
+    first &&
+    plans.every(({ keep, result }) => {
+      const step = result?.witness[0]
+      return result?.eventDoneAt !== 0 && keep === p.visits.length && step?.[0] === first[0] && step[1] === first[1]
+    })
+      ? first
+      : undefined
   const agreed = groups.size === 1 ? plans[0] : undefined
   const advice = new Map<string, 'required' | 'free'>()
   if (agreed?.result && agreed.keep === p.visits.length) {

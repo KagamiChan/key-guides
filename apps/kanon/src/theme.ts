@@ -1,4 +1,4 @@
-import { kanonTheme as base } from '../../../packages/ui/src/theme.tsx'
+import { kanonTheme as base } from '@key-guides/ui/theme'
 
 export const kanonTheme = {
   ...base,

@@ -13,26 +13,41 @@ import type {
 } from './types'
 
 export function ChapterReadingView({
-  title, overview, rail, nodes, onSelect, locale, onLocateInChart, navigation, spoilerNotice, pin,
+  title,
+  overview,
+  rail,
+  nodes,
+  onSelect,
+  locale,
+  onLocateInChart,
+  navigation,
+  spoilerNotice,
+  pin,
 }: ChapterReadingViewProps) {
   const t = messages[locale]
-  const byId = new Map(nodes.map(node => [node.id, node]))
-  const grouped = new Set(nodes.flatMap(node => {
-    if (node.kind === 'choice-menu') return node.options.map(option => option.id)
-    if (node.kind === 'condition') return node.branches.map(branch => branch.id)
-    return []
-  }))
+  const byId = new Map(nodes.map((node) => [node.id, node]))
+  const grouped = new Set(
+    nodes.flatMap((node) => {
+      if (node.kind === 'choice-menu') return node.options.map((option) => option.id)
+      if (node.kind === 'condition') return node.branches.map((branch) => branch.id)
+      return []
+    }),
+  )
   // Hosts can supply the notice explicitly. Older catalogs put the same
   // placeholder on every menu and answer when outcomes are concealed.
-  const choices = nodes.filter(node => node.kind === 'choice-menu' || node.kind === 'choice-option')
-  const repeated = choices.length > 1 && choices.every(node => node.note?.outcome === choices[0]!.note?.outcome)
+  const choices = nodes.filter((node) => node.kind === 'choice-menu' || node.kind === 'choice-option')
+  const repeated = choices.length > 1 && choices.every((node) => node.note?.outcome === choices[0]!.note?.outcome)
   const notice = spoilerNotice ?? (repeated ? choices[0]!.note?.outcome : undefined)
 
   function prose(node: GuideNode, buttonLabel = node.title) {
     const note = node.note
     return (
       <>
-        {!!node.badges?.length && <div className="kg-row"><NodeBadges values={node.badges} locale={locale} /></div>}
+        {!!node.badges?.length && (
+          <div className="kg-row">
+            <NodeBadges values={node.badges} locale={locale} />
+          </div>
+        )}
         {note?.title && <p>{note.title}</p>}
         {note?.outcome && note.outcome !== notice && <p>{note.outcome}</p>}
         {note?.hint && <p>{note.hint}</p>}
@@ -41,8 +56,12 @@ export function ChapterReadingView({
         {node.kind === 'event' && node.description !== notice && <p>{node.description}</p>}
         {node.kind === 'condition' && (
           <details>
-            <summary>{t.basis} · {node.result}</summary>
-            {node.checks.map((check, index) => <p key={index}>{check}</p>)}
+            <summary>
+              {t.basis} · {node.result}
+            </summary>
+            {node.checks.map((check, index) => (
+              <p key={index}>{check}</p>
+            ))}
           </details>
         )}
         {node.kind === 'condition-branch' && node.result !== buttonLabel && <p>{node.result}</p>}
@@ -57,44 +76,61 @@ export function ChapterReadingView({
         <h2>{title}</h2>
         {overview}
         {notice && <p className="kg-reading-notice">{notice}</p>}
-        {nodes.filter(node => !grouped.has(node.id)).map(node => {
-          const items: readonly (Option | Destination)[] =
-            node.kind === 'choice-menu' ? node.options : node.kind === 'condition' ? node.branches : []
-          return (
-            <article key={node.id} data-kind={node.kind}>
-              <div className="kg-eyebrow">{t[node.kind]}</div>
-              <div className="kg-reading-title">
-                <h3><button type="button" className="kg-link" data-reading-id={node.id}
-                  onClick={() => onSelect(node.id)}>{nodeTitle(node)}</button></h3>
-                {pin && <ReadingPinButton pin={pin} locale={locale} id={node.id} label={nodeTitle(node)} />}
-              </div>
-              {prose(node)}
-              {!!items.length && (
-                <ol className="kg-options">
-                  {items.map(item => {
-                    const child = byId.get(item.id)
-                    return (
-                      <li key={item.id}>
-                        <div className="kg-reading-title">
-                          <button type="button" className="kg-link" data-reading-id={item.id} onClick={() => onSelect(item.id)}>
-                            {'index' in item && `${item.index + 1}. `}{item.label}
-                          </button>
-                          {pin && <ReadingPinButton pin={pin} locale={locale} id={item.id} label={item.label} />}
-                        </div>
-                        {child && prose(child, item.label)}
-                      </li>
-                    )
-                  })}
-                </ol>
-              )}
-              {onLocateInChart && (
-                <button type="button" className="kg-row kg-locate" onClick={() => onLocateInChart(node.id)}>
-                  <LocateFixed size={16} aria-hidden />{t.locate}
-                </button>
-              )}
-            </article>
-          )
-        })}
+        {nodes
+          .filter((node) => !grouped.has(node.id))
+          .map((node) => {
+            const items: readonly (Option | Destination)[] =
+              node.kind === 'choice-menu' ? node.options : node.kind === 'condition' ? node.branches : []
+            return (
+              <article key={node.id} data-kind={node.kind}>
+                <div className="kg-eyebrow">{t[node.kind]}</div>
+                <div className="kg-reading-title">
+                  <h3>
+                    <button
+                      type="button"
+                      className="kg-link"
+                      data-reading-id={node.id}
+                      onClick={() => onSelect(node.id)}
+                    >
+                      {nodeTitle(node)}
+                    </button>
+                  </h3>
+                  {pin && <ReadingPinButton pin={pin} locale={locale} id={node.id} label={nodeTitle(node)} />}
+                </div>
+                {prose(node)}
+                {!!items.length && (
+                  <ol className="kg-options">
+                    {items.map((item) => {
+                      const child = byId.get(item.id)
+                      return (
+                        <li key={item.id}>
+                          <div className="kg-reading-title">
+                            <button
+                              type="button"
+                              className="kg-link"
+                              data-reading-id={item.id}
+                              onClick={() => onSelect(item.id)}
+                            >
+                              {'index' in item && `${item.index + 1}. `}
+                              {item.label}
+                            </button>
+                            {pin && <ReadingPinButton pin={pin} locale={locale} id={item.id} label={item.label} />}
+                          </div>
+                          {child && prose(child, item.label)}
+                        </li>
+                      )
+                    })}
+                  </ol>
+                )}
+                {onLocateInChart && (
+                  <button type="button" className="kg-row kg-locate" onClick={() => onLocateInChart(node.id)}>
+                    <LocateFixed size={16} aria-hidden />
+                    {t.locate}
+                  </button>
+                )}
+              </article>
+            )
+          })}
         {navigation && <footer className="kg-row">{navigation}</footer>}
       </div>
     </section>

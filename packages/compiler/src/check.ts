@@ -13,12 +13,20 @@ export function checkCatalog(c: Catalog, policy: GamePolicy) {
   for (const source of [graph, audit, report, c.references, c.diagram]) {
     ok(source.build === policy.build, 'Build mismatch')
   }
-  ok(report.game === policy.game && audit.game === policy.game && audit.sha256 === policy.sha256,
-    'Steam identity mismatch')
+  ok(
+    report.game === policy.game && audit.game === policy.game && audit.sha256 === policy.sha256,
+    'Steam identity mismatch',
+  )
   keys(events.sections, policy.sections, 'Unknown section')
-  deepStrictEqual(policy.chapters.flatMap(chapter => chapter.sections), policy.sections, 'Chapter order')
+  deepStrictEqual(
+    policy.chapters.flatMap((chapter) => chapter.sections),
+    policy.sections,
+    'Chapter order',
+  )
   deepStrictEqual(events.routes, policy.routes)
-  const menus = [], gates = [], endings = []
+  const menus = [],
+    gates = [],
+    endings = []
   for (const [site, node] of Object.entries(nodes)) {
     ok(events.sections[node.section], `Missing section at ${site}`)
     for (const dst of successors(node)) ok(nodes[dst], `Missing child ${dst}`)
@@ -29,10 +37,16 @@ export function checkCatalog(c: Catalog, policy: GamePolicy) {
   for (const table of [anchors, notes, report.optionWitnessIndexes]) keys(table, menus, 'Menu inventory')
   for (const table of [events.terminals, report.exitWitnessIndexes]) keys(table, endings, 'Exit inventory')
   keys(c.conditions, gates, 'Condition inventory')
-  keys(report.gateWitnessIndexes, gates.flatMap(k => [k + ':True', k + ':False']), 'Gate witnesses')
+  keys(
+    report.gateWitnessIndexes,
+    gates.flatMap((k) => [k + ':True', k + ':False']),
+    'Gate witnesses',
+  )
   keys(report.eventWitnessIndexes, Object.keys(events.events), 'Event witnesses')
-  ok(report.exits === endings.length && report.guardArms === Object.keys(report.guardWitnessIndexes).length,
-    'Incorrect verification counts')
+  ok(
+    report.exits === endings.length && report.guardArms === Object.keys(report.guardWitnessIndexes).length,
+    'Incorrect verification counts',
+  )
 
   function checkPick([site, index]: Pick) {
     ok(anchors[site]?.options[index], `Invalid answer ${site}/${index}`)
@@ -40,11 +54,21 @@ export function checkCatalog(c: Catalog, policy: GamePolicy) {
   function checkTest(test: Predicate) {
     switch (test[0]) {
       case 'picked':
-      case 'carried': checkPick([test[1], test[2]]); break
-      case 'visited': ok(anchors[test[1]], 'Unknown menu'); break
-      case 'score': ok(policy.scoreRegister, 'Unexpected score'); break
-      case 'clear': ok(policy.clearBits[test[1]], 'Unknown clear bit'); break
-      case 'not': checkTest(test[1]); break
+      case 'carried':
+        checkPick([test[1], test[2]])
+        break
+      case 'visited':
+        ok(anchors[test[1]], 'Unknown menu')
+        break
+      case 'score':
+        ok(policy.scoreRegister, 'Unexpected score')
+        break
+      case 'clear':
+        ok(policy.clearBits[test[1]], 'Unknown clear bit')
+        break
+      case 'not':
+        checkTest(test[1])
+        break
       default: {
         const [, ...terms] = test
         terms.forEach(checkTest)
@@ -57,9 +81,13 @@ export function checkCatalog(c: Catalog, policy: GamePolicy) {
     const anchor = anchors[site]!
     const count = successors(nodes[site]!).length
     options += count
-    ok(anchor.build === policy.build && anchor.options.length === count &&
-      notes[site]!.options.length === count && report.optionWitnessIndexes[site]!.length === count,
-      `Incorrect menu at ${site}`)
+    ok(
+      anchor.build === policy.build &&
+        anchor.options.length === count &&
+        notes[site]!.options.length === count &&
+        report.optionWitnessIndexes[site]!.length === count,
+      `Incorrect menu at ${site}`,
+    )
     if ('promptDigests' in anchor) ok(anchor.promptOffsets.length === anchor.promptDigests.length)
     if ('promptByPick' in anchor) {
       const { menu, offsets } = anchor.promptByPick
@@ -89,8 +117,10 @@ export function checkCatalog(c: Catalog, policy: GamePolicy) {
     if (event.relatedEvent) ok(events.events[event.relatedEvent])
     ok(Object.hasOwn(report.guardWitnessIndexes, event.guard), 'Unwitnessed event guard')
   }
-  for (const [plans, indexes] of [[c.goals, report.goalWitnessIndexes],
-    [c['event-goals'], report.eventPlanWitnessIndexes]] as const) {
+  for (const [plans, indexes] of [
+    [c.goals, report.goalWitnessIndexes],
+    [c['event-goals'], report.eventPlanWitnessIndexes],
+  ] as const) {
     keys(plans, policy.roots, 'Plan roots')
     keys(indexes, policy.roots, 'Witness roots')
     for (const root of policy.roots) keys(plans[root]!, Object.keys(indexes[root]!), 'Plan inventory')

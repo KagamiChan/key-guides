@@ -13,26 +13,30 @@ export function restoreEdges(diagram: Diagram) {
   for (const group of Object.values(diagram.groups)) {
     for (const [id, links] of Object.entries(group)) {
       if (edges[id]) throw new Error(`Duplicate group owner for ${id}`)
-      edges[id] = links.map(link => diagram.hidden[link] ?? link)
+      edges[id] = links.map((link) => diagram.hidden[link] ?? link)
     }
   }
   return edges
 }
 
 type Measure = (card: SemanticNode, locale: Locale, width: number) => number
-type Box = { id: string, x: number, y: number, width: number, height: number }
-type Link = { from: string, to: string, port: number, count: number }
-type Tracks = { link: Link, low: number, high: number }[][]
+type Box = { id: string; x: number; y: number; width: number; height: number }
+type Link = { from: string; to: string; port: number; count: number }
+type Tracks = { link: Link; low: number; high: number }[][]
 const spacing = 12
 
 // Pack disjoint spans on the same track. Only a split or a true join can
 // share ink. Use row indices for vertical gutters and pixels for row gaps.
 function reserve(tracks: Tracks, link: Link, a: number, b: number) {
-  const low = Math.min(a, b), high = Math.max(a, b)
+  const low = Math.min(a, b),
+    high = Math.max(a, b)
   let index = 0
-  while (tracks[index]?.some(span =>
-    span.link.from !== link.from && span.link.to !== link.to && span.low <= high && low <= span.high
-  )) index++
+  while (
+    tracks[index]?.some(
+      (span) => span.link.from !== link.from && span.link.to !== link.to && span.low <= high && low <= span.high,
+    )
+  )
+    index++
   ;(tracks[index] ??= []).push({ link, low, high })
   return index
 }
@@ -45,7 +49,10 @@ export interface LayoutOptions {
 /** Longest-path ranks give shared destinations one landing below all parents.
  * Event annotations occupy space beside options but add no playable edges. */
 export function layout(
-  cards: Record<string, SemanticNode>, diagram: Diagram, locale: Locale, measure: Measure,
+  cards: Record<string, SemanticNode>,
+  diagram: Diagram,
+  locale: Locale,
+  measure: Measure,
   { cardWidth: widthOfCard = cardWidth, colGap = 32 }: LayoutOptions = {},
 ) {
   const edges = restoreEdges(diagram)
@@ -100,9 +107,9 @@ export function layout(
     ;(layers[level] ??= []).push(id)
   }
   const pitch = widthOfCard + colGap
-  const contentWidth = Math.max(1, ...layers.map(layer => layer.length)) * pitch - colGap
+  const contentWidth = Math.max(1, ...layers.map((layer) => layer.length)) * pitch - colGap
   const boxes: Record<string, Box> = {}
-  const channels = layers.map(layer => {
+  const channels = layers.map((layer) => {
     const left = (contentWidth - layer.length * pitch + colGap) / 2
     layer.forEach((id, index) => {
       boxes[id] = { id, x: left + pitch * index, y: 0, width: widthOfCard, height: heights.get(id)! }
@@ -110,11 +117,14 @@ export function layout(
     return { tracks: [] as Tracks, departures: new Map<number, Link>(), top: 0, turn: false }
   })
 
-  const left: Tracks = [], right: Tracks = []
-  const routes = links.map(link => {
+  const left: Tracks = [],
+    right: Tracks = []
+  const routes = links.map((link) => {
     const { from, to } = link
-    const first = rank.get(from) ?? 0, last = rank.get(to)! - 1
-    const start = channels[first]!, end = channels[last]!
+    const first = rank.get(from) ?? 0,
+      last = rank.get(to)! - 1
+    const start = channels[first]!,
+      end = channels[last]!
     const side = boxes[from]!.x + widthOfCard / 2 < contentWidth / 2 ? left : right
     const lane = first === last ? undefined : reserve(side, link, first, last)
     return { link, start, end, side, lane }
@@ -125,16 +135,22 @@ export function layout(
   for (const box of Object.values(boxes)) box.x += margin
 
   function portX({ from, port, count }: Link) {
-    return boxes[from]!.x + widthOfCard * (port + 1) / (count + 1)
+    return boxes[from]!.x + (widthOfCard * (port + 1)) / (count + 1)
   }
   for (const { start, link } of routes) start.departures.set(portX(link), link)
 
   const paths = routes.map(({ link, start, end, side, lane }) => {
     const { from, to, port } = link
-    const a = boxes[from]!, b = boxes[to]!
-    const x1 = portX(link), x2 = b.x + widthOfCard / 2
-    const gutter = lane === undefined ? undefined : side === left
-      ? margin - (lane + 1) * spacing : width - margin + (lane + 1) * spacing
+    const a = boxes[from]!,
+      b = boxes[to]!
+    const x1 = portX(link),
+      x2 = b.x + widthOfCard / 2
+    const gutter =
+      lane === undefined
+        ? undefined
+        : side === left
+          ? margin - (lane + 1) * spacing
+          : width - margin + (lane + 1) * spacing
     const exit = gutter === undefined ? undefined : reserve(start.tracks, link, x1, gutter)
     const approach = gutter ?? x1
     const landing = reserve(end.tracks, link, approach, x2)
@@ -158,7 +174,7 @@ export function layout(
   let y = 32
   layers.forEach((layer, index) => {
     for (const id of layer) boxes[id]!.y = y
-    const bottom = y + Math.max(...layer.map(id => heights.get(id)!))
+    const bottom = y + Math.max(...layer.map((id) => heights.get(id)!))
     const channel = channels[index]!
     const span = Math.max(0, channel.tracks.length - 1 + Number(channel.turn)) * spacing
     const clearance = Math.max(64, span + 48)
@@ -166,10 +182,14 @@ export function layout(
     // A simple fork rejoining one port needs just one short arrow shaft.
     // Keep busier channels centered so unrelated departures retain clearance.
     const track = channel.tracks[0]
-    const join = !channel.turn && channel.tracks.length === 1 && track && track.length > 1 &&
+    const join =
+      !channel.turn &&
+      channel.tracks.length === 1 &&
+      track &&
+      track.length > 1 &&
       track.every(({ link }) => link.to === track[0]!.link.to)
     channel.top = join ? y - spacing : bottom + (clearance - span) / 2
   })
-  const wires = paths.map(draw => draw())
+  const wires = paths.map((draw) => draw())
   return { boxes, wires, groups, width, height: y, landings: { ...diagram.hidden } }
 }

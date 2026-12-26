@@ -56,7 +56,7 @@ export function buildNodes(
   const { notes, events, anchors } = g.details
   const { spoilers } = p
   const goal = g.cards[p.goal]
-  const plans = a.groups.flatMap(({ path }) => path.result ? [path.result] : [])
+  const plans = a.groups.flatMap(({ path }) => (path.result ? [path.result] : []))
   function title(c: SemanticNode): string {
     switch (c.semanticKind) {
       case 'choice-menu':
@@ -82,21 +82,26 @@ export function buildNodes(
     const labels = []
     if (w?.lose.length) {
       const routes = list(w.lose)
-      labels.push(spoilers
-        ? t('关闭' + routes + '线', 'Closes ' + routes, routes + 'ルート消失')
-        : t('路线分支', 'Route split', 'ルート分岐'))
+      labels.push(
+        spoilers
+          ? t('关闭' + routes + '线', 'Closes ' + routes, routes + 'ルート消失')
+          : t('路线分支', 'Route split', 'ルート分岐'),
+      )
     }
     if (w?.risk.length) {
       labels.push(spoilers ? t('可能错过', 'At risk', '逃す可能性') + ' · ' + list(w.risk) : m.risk)
     }
     const next = g.cards[c.next]!
     // A bad ending can itself be the goal and may have more than one entry.
-    const wrongEnd = next.semanticKind === 'ending' && next.id !== p.goal &&
+    const wrongEnd =
+      next.semanticKind === 'ending' &&
+      next.id !== p.goal &&
       (badEndingMarkers.has(next.marker!) || g.edges[c.owner]!.includes(p.goal))
     // A goal may require a specific answer even within a single route.
-    const blocksGoal = (goal?.semanticKind === 'ending' && w?.lose.includes(goal.section)) ||
-      (plans.length > 0 && plans.every(plan =>
-        plan.required.some(([site, index]) => site === c.owner && index !== c.source.index)))
+    const blocksGoal =
+      (goal?.semanticKind === 'ending' && w?.lose.includes(goal.section)) ||
+      (plans.length > 0 &&
+        plans.every((plan) => plan.required.some(([site, index]) => site === c.owner && index !== c.source.index)))
     return { trap: wrongEnd || blocksGoal, text: labels.join(' / ') }
   }
   const nodes = new Map<string, GuideNode>()
@@ -167,9 +172,13 @@ export function buildNodes(
           impacts,
           note: {
             outcome: spoilers ? notes[card.owner]!.options[index]![l] : m.next + ' · ' + impacts[0]!.label,
-            hint: p.goal === 'event/quiet-prank-week' && owner.semanticKind === 'choice-menu' && owner.number === 60 && index === 0
-              ? t('ME 版请选择 #60.2。', 'ME players choose #60.2.', 'ME版では #60.2 を選んでください。')
-              : undefined,
+            hint:
+              p.goal === 'event/quiet-prank-week' &&
+              owner.semanticKind === 'choice-menu' &&
+              owner.number === 60 &&
+              index === 0
+                ? t('ME 版请选择 #60.2。', 'ME players choose #60.2.', 'ME版では #60.2 を選んでください。')
+                : undefined,
             caution: w.text,
           },
         }

@@ -49,7 +49,7 @@ cd ..
 python -B tools/verify_steam.py --check-planners
 ```
 
-`pnpm check` builds both apps, typechecks the workspace and runs Vitest.
+`pnpm check` runs oxlint and oxfmt, builds both apps, typechecks the workspace including package tests, and runs Vitest.
 Both Playwright suites use the same Chromium revision and exercise the
 production builds on desktop and mobile. The optional RealLive archive
 test skips when `REAL_LIVE_ME_ROOT` is unset.

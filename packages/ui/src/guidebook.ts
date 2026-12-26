@@ -4,7 +4,7 @@ type Editorial = EditorialPageProps['editorial']
 export type Edition = Editorial['editions'][number]
 export type TimelineCategory = Editorial['timeline'][number]['tag']
 export const filters = ['all', 'games', 'pc', 'console', 'anime', 'steam', 'media'] as const
-export type TimelineFilter = typeof filters[number]
+export type TimelineFilter = (typeof filters)[number]
 
 export function category(tag: TimelineCategory) {
   return tag === 'game' ? 'pc' : tag === 'release' ? 'steam' : tag
@@ -20,7 +20,8 @@ export function filterTimeline(entries: Editorial['timeline'], filter: TimelineF
 
 export function timelineDate(date: string, locale: Locale) {
   return new Intl.DateTimeFormat(locale, {
-    timeZone: 'UTC', year: 'numeric',
+    timeZone: 'UTC',
+    year: 'numeric',
     month: date.length >= 7 ? 'long' : undefined,
     day: date.length === 10 ? 'numeric' : undefined,
   }).format(new Date(date))

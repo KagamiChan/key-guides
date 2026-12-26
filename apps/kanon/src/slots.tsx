@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { parseKanonDat, parseKanonInfo } from '@key-guides/model'
+import { parseKanonDat, parseKanonInfo } from '@key-guides/kanon/slot'
 import { messages, type Locale } from '@key-guides/ui'
 import { Files, FolderOpen } from 'lucide-react'
 import { type Guide } from './catalog'

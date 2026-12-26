@@ -56,7 +56,15 @@ export function indexGuide(data: Data) {
   const saveMenus = new Set(data.savePoints.map((point) => point.menu))
   return {
     ...data,
-    aliases, goals, exits, eventGoals, menus, all, byDay, skipById, saveMenus,
+    aliases,
+    goals,
+    exits,
+    eventGoals,
+    menus,
+    all,
+    byDay,
+    skipById,
+    saveMenus,
     edges: restoreEdges(data.diagram),
   }
 }

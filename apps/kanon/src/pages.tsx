@@ -26,7 +26,7 @@ export function roadmapLabels(g: Guide, locale: Locale) {
 
 function Intro({ locale, editorial, guide }: EditorialPageProps & { guide?: Guide }) {
   const t = translate(locale)
-  const manual = editorial.editions.flatMap(edition => edition.links ?? []).find(link => link.kind === 'manual')
+  const manual = editorial.editions.flatMap((edition) => edition.links ?? []).find((link) => link.kind === 'manual')
   useEffect(() => {
     function jump() {
       const index = location.hash.match(/\/intro\/(\d+)$/)?.[1]
@@ -38,7 +38,9 @@ function Intro({ locale, editorial, guide }: EditorialPageProps & { guide?: Guid
   }, [])
   return (
     <>
-      <div className="chapter intro-town"><Town day={7} /></div>
+      <div className="chapter intro-town">
+        <Town day={7} />
+      </div>
       <IntroGuidePage
         locale={locale}
         editorial={editorial}
@@ -71,8 +73,8 @@ function Buy({ locale, editorial, guide }: EditorialPageProps & { guide: Guide }
   const t = translate(locale)
   const i = positions[locale]
   const { listening, questions, reminder } = guide.buyingNotes
-  const current = editorial.editions.filter(edition => edition.links?.some(link => link.kind === 'store'))
-  const historical = editorial.editions.filter(edition => !current.includes(edition))
+  const current = editorial.editions.filter((edition) => edition.links?.some((link) => link.kind === 'store'))
+  const historical = editorial.editions.filter((edition) => !current.includes(edition))
   return (
     <>
       <BuyEditionsPage locale={locale} editorial={{ ...editorial, editions: current }} />
@@ -83,10 +85,18 @@ function Buy({ locale, editorial, guide }: EditorialPageProps & { guide: Guide }
             <details key={index}>
               <summary>{title[i]}</summary>
               <p>{summary[i]}</p>
-              <ul>{features.map((feature, j) => <li key={j}>{feature[i]}</li>)}</ul>
+              <ul>
+                {features.map((feature, j) => (
+                  <li key={j}>{feature[i]}</li>
+                ))}
+              </ul>
               {links?.map(({ label, url, kind }) => (
                 <a key={url} data-kind={kind} href={url}>
-                  {label[i]}<span className="kg-sr">{locale === 'ja' ? '・' : ' · '}{title[i]}</span>
+                  {label[i]}
+                  <span className="kg-sr">
+                    {locale === 'ja' ? '・' : ' · '}
+                    {title[i]}
+                  </span>
                 </a>
               ))}
             </details>
@@ -140,11 +150,14 @@ export function MarkdownExport({ guide, locale }: { guide: Guide; locale: Locale
       await navigator.clipboard.writeText(markdown)
       setStatus({ message: t('已复制', 'Copied', 'コピーしました') })
     } catch {
-      setStatus({ error: true, message: t(
-        '无法复制，请下载 .md 文件。',
-        'Could not copy. Download the .md file instead.',
-        'コピーできません。.md ファイルをダウンロードしてください。',
-      ) })
+      setStatus({
+        error: true,
+        message: t(
+          '无法复制，请下载 .md 文件。',
+          'Could not copy. Download the .md file instead.',
+          'コピーできません。.md ファイルをダウンロードしてください。',
+        ),
+      })
     }
   }
   return (
@@ -153,10 +166,12 @@ export function MarkdownExport({ guide, locale }: { guide: Guide; locale: Locale
       <div className="kg-row">
         <strong>{t('完整攻略（含剧透）', 'Full walkthrough (spoilers)', '全ルート攻略（ネタバレあり）')}</strong>
         <button className="action" onClick={download}>
-          <Download aria-hidden />{t('下载 .md', 'Download .md', '.md をダウンロード')}
+          <Download aria-hidden />
+          {t('下载 .md', 'Download .md', '.md をダウンロード')}
         </button>
         <button className="action" onClick={copy}>
-          <Copy aria-hidden />{t('复制 Markdown', 'Copy Markdown', 'Markdown をコピー')}
+          <Copy aria-hidden />
+          {t('复制 Markdown', 'Copy Markdown', 'Markdown をコピー')}
         </button>
         <span role="status">{status?.message}</span>
       </div>
