@@ -1,0 +1,16 @@
+node_modules/
+.pnpm-store/
+dist/
+out/
+*.tsbuildinfo
+__pycache__/
+.pytest_cache/
+.venv/
+formal/.lake/
+*.[pP][aA][kK]
+*.[iI][sS][oO]
+[Ss][Ee][Ee][Nn].[Tt][Xx][Tt]
+data[0-9]*.dat
+data[0-9]*.info
+.wrangler/
+/witnesses.json

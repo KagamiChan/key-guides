@@ -1,0 +1,26 @@
+{
+  "name": "key-guides",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.26.0",
+  "engines": {
+    "node": "^22.19.0 || ^24.0.0 || >=26.0.0"
+  },
+  "scripts": {
+    "dev:air": "pnpm --filter @key-guides/air-app dev",
+    "dev:kanon": "pnpm --filter @key-guides/kanon-app dev",
+    "build:air": "pnpm --filter @key-guides/air-app build",
+    "build:kanon": "pnpm --filter @key-guides/kanon-app build",
+    "build": "pnpm build:air && pnpm build:kanon",
+    "typecheck": "tsc -p tsconfig.base.json --noEmit && pnpm --filter @key-guides/air-app typecheck && pnpm --filter @key-guides/kanon-app typecheck",
+    "test": "vitest run",
+    "smoke:air": "pnpm --filter @key-guides/air-app smoke",
+    "smoke:kanon": "pnpm --filter @key-guides/kanon-app smoke",
+    "check": "pnpm build && pnpm typecheck && pnpm test"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

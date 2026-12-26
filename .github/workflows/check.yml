@@ -1,0 +1,128 @@
+name: Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  scope:
+    runs-on: ubuntu-latest
+    outputs:
+      games: ${{ steps.scope.outputs.games }}
+      single: ${{ steps.scope.outputs.single }}
+      python: ${{ steps.scope.outputs.python }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          sparse-checkout: .github/workflows
+          persist-credentials: false
+      - id: scope
+        name: Classify paths against the PR base or previous push
+        shell: python
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          import json, os, subprocess
+
+          # HEAD is the synthetic merge for a PR. Include both sides of renames.
+          base = os.environ["BASE"]
+          if base and subprocess.run(["git", "cat-file", "-e", base]).returncode == 0:
+              paths = subprocess.check_output([
+                  "git", "diff", "--no-renames", "--name-only", "-z", base, "HEAD", "--"
+              ]).decode(errors="replace").split("\0")
+          else:
+              # Manual run, first push or unavailable pre-force-push commit.
+              paths = [".github/workflows/check.yml"]
+
+          games = set()
+          python = False
+          for path in paths:
+              if path.startswith(("tools/", "data/steam/", ".github/workflows/")) or (
+                  path.startswith("formal/Steam/") and path.endswith(".json")
+              ):
+                  python = True
+              if path.startswith(("apps/air/", "games/air/", "data/steam/AIR/", "formal/Steam/AIR.")):
+                  games.add("air")
+              elif path.startswith(("apps/kanon/", "games/kanon/", "data/steam/Kanon/", "formal/Steam/Kanon.")):
+                  games.add("kanon")
+              elif path.startswith(("packages/", "tools/", ".github/workflows/", "data/steam/")) or path in {
+                  "package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml", "tsconfig.base.json", ".npmrc"
+              }:
+                  games.update(["air", "kanon"])
+
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              print("games=" + json.dumps(sorted(games)), file=out)
+              print("single=" + (next(iter(games)) if len(games) == 1 else ""), file=out)
+              print("python=" + json.dumps(python), file=out)
+
+  python:
+    needs: scope
+    if: needs.scope.outputs.python == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c # v6.0.0
+        with:
+          python-version: '3.12'
+      - run: python -B -m unittest discover -s tools -p "test_*.py"
+
+  unit:
+    needs: scope
+    if: needs.scope.outputs.games != '[]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c # v6.0.0
+        with:
+          python-version: '3.12'
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Typecheck and test affected packages
+        env:
+          GAME: ${{ needs.scope.outputs.single }}
+        run: |
+          if [[ -n "$GAME" ]]; then
+            pnpm --filter "@key-guides/$GAME-app" typecheck
+            pnpm test "games/$GAME/" "apps/$GAME/"
+          else
+            pnpm typecheck
+            pnpm test
+          fi
+
+  smoke:
+    needs: scope
+    if: needs.scope.outputs.games != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        game: ${{ fromJSON(needs.scope.outputs.games) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c # v6.0.0
+        with:
+          python-version: '3.12'
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build:${{ matrix.game }}
+      - run: pnpm --filter @key-guides/${{ matrix.game }}-app exec playwright install --with-deps chromium
+      - run: pnpm smoke:${{ matrix.game }}
