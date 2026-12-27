@@ -47,7 +47,9 @@ test('linked goals resume the projected prefix without granting direct bird root
     alternative: 1,
     beforeLink: true,
   })
-  expect(lost.scope?.recovery?.save).toEqual(lost.scope?.recovery?.loss)
+  const { save, loss } = lost.scope!.recovery!
+  expect(save).toMatchObject({ menu: loss.menu, step: loss.step, beforeLink: true })
+  expect([...wrong.picks.slice(0, save!.step), ...save!.suffix]).toEqual(path)
 })
 
 test('a same-site diamond stays ambiguous until earlier picks are checked, confirmed and undone', async () => {

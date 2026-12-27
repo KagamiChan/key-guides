@@ -1,4 +1,5 @@
 import KeyGuides.Monitor
+import KeyGuides.Sibling
 import KeyGuides.Goals
 import KeyGuides.Preconditions
 
@@ -333,6 +334,18 @@ theorem monitor_reaches_iff {rows post c ks i r m dest picks}
   · rintro ⟨play,result,run,hit⟩
     exact ⟨projects base play,(agree result run).mpr hit⟩
 
+/-- Reachability from a particular derivative, without requiring the
+player to follow a designated witness or discarding an earlier hit. -/
+theorem event_policy_iff {rows post c ks i r m}
+    (ok : check p g entry initial = true)
+    (path : Path p g entry initial (state c ks r) m)
+    (base : Matches p rows post (c,ks,i) r) :
+    (∃ dest picks, follows rows dest i picks = true ∧
+      completed g.pattern (picks.foldl (answer g) (shadow m)) = true) ↔
+    ∃ dest picks, Plays p dest c ks r picks ∧
+      ∃ result, Run p g dest (state c ks r) m picks result ∧ result.hit = true :=
+  exists_congr fun _ => exists_congr fun _ => monitor_reaches_iff ok path base
+
 /-- Compose the monitor and the base reduction at the same DREAM exit.
 The store and the derivative both come from that very prefix. -/
 theorem linked_start {rows post bird off on heard i s t m}
@@ -373,7 +386,7 @@ def frontier (p : Compiled) (start : Cursor) : List String := Id.run do
   return out.eraseDups
 
 def derive (p : Compiled) (graph : Graph) (air : Bool) (seen : Replay.Seen)
-    (bindings input : Json) : Except String (Array Json) := do
+    (rows : Array Row) (bindings input : Json) : Except String (Array Json) := do
   let candidates : Array Candidate ← fromJson? input
   let requested ← bindings.getObjVal? "events"
   let mut out := #[]
@@ -386,7 +399,13 @@ def derive (p : Compiled) (graph : Graph) (air : Bool) (seen : Replay.Seen)
       let c := Cursor.mk i j
       if let some ⟨line,.test ..⟩ := p.program.fetch c then
         arms := arms.insert (site p c line) c
-  for a in candidates do
+  let raw ← input.getArr?
+  for a in candidates, item in raw do
+    if ["alley","petition","quiet-prank-week"].contains a.id then
+      let proof : Sibling.Contrast ← fromJson? (← item.getObjVal? "contrast")
+      unless a.polarity && a.gap.isNone && Sibling.distinct proof a.messages a.first do
+        throw s!"Invalid sibling evidence {a.id}"
+      Sibling.check rows air a.site a.prior a.pick proof
     let some c := arms[a.site]? | throw s!"Missing event test {a.site}"
     let some ⟨_,.test _ dst⟩ := p.program.fetch c | throw "Bad test"
     let some sample := seen.samples[arm a.site a.polarity]? | throw s!"Unwitnessed {a.id}"
@@ -425,8 +444,8 @@ def derive (p : Compiled) (graph : Graph) (air : Bool) (seen : Replay.Seen)
       ("prior",toJson a.prior),("pick",toJson a.pick),("exclude",toJson a.exclude),
       ("visit",toJson (if a.before then a.visit else none)),("frontier",toJson g.frontier)]
   unless ids.size == (if air then 43 else 41) && (← requested.getObj?).size == out.size &&
-      gaps == (if air then #["alley"] else
-        #["bathroom-door","petition","quiet-prank-week","ayu-unpacking","outside-council"]) do
+      gaps == (if air then #[] else
+        #["bathroom-door","ayu-unpacking","outside-council"]) do
     throw "Incomplete event inventory"
   return out
 

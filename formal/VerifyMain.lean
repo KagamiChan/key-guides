@@ -1,96 +1,6 @@
-import KeyGuides.Event
-import KeyGuides.Unlock
-import KeyGuides.SkipCauses
-import KeyGuides.Partitions
+import KeyGuides.Verify
 
-open Lean KeyGuides
-
-def timed {α : Type} (label : String) (work : Unit → IO α) : IO α := do
-  let t ← IO.monoMsNow
-  let value ← work ()
-  IO.println s!"{label} {(← IO.monoMsNow) - t} ms"
-  return value
-
-def load (game file : String) : IO Json := do
-  IO.ofExcept (Json.parse (← IO.FS.readFile s!"../data/source/{game}/{file}.json"))
-
-def verify (strict : Bool) (game : String) : IO Json := do
-  let air := game == "AIR"
-  let build ← load game "build"
-  let vm ← load game "vm"
-  let number ← IO.ofExcept (build.getObjVal? "build" >>= Json.getNat?)
-  unless number == (if air then 25389580 else 25386434) do throw (IO.userError "Unpinned build")
-  let graph ← load game "graph"
-  let nodes ← IO.ofExcept (graph.getObjVal? "nodes")
-  let entries ← IO.ofExcept (graph.getObjVal? "entries" >>= Json.getArr?)
-  let links := entries.filter fun e => (e.getObjVal? "carry").isOk
-  unless links.size == (if air then 1 else 0) do throw (IO.userError "Unexpected links")
-  let handoff ← if air then do
-    let scene ← IO.ofExcept (links[0]!.getObjVal? "scene" >>= Json.getStr?)
-    let fromSite ← IO.ofExcept (links[0]!.getObjVal? "carry" >>= (·.getObjVal? "source") >>= Json.getStr?)
-    let carry ← IO.ofExcept (links[0]!.getObjVal? "carry")
-    unless Air.validLink fromSite scene && carry.getObjValD "first" == toJson 12001 &&
-        carry.getObjValD "last" == toJson 12069 do throw (IO.userError "Unproved chapter link")
-    pure (Json.mkObj [("source",.str fromSite),("scene",.str scene),("heardPick",toJson Air.heardPick)])
-  else pure Json.null
-  let (rows,p) ← timed "source correspondence" fun _ => do
-    let rows ← IO.ofExcept (vm.getObjVal? "program" >>= Json.getArr? >>= (·.mapM decodeRow))
-    let p ← IO.ofExcept (compile rows)
-    unless SourceSim.check rows p && (!air || Dispatch.copyBlocks rows) do
-      throw (IO.userError "Source mismatch")
-    pure (rows,p)
-  let g ← timed "candidate graph" fun _ => do
-    let out ← IO.Process.run {cmd := "python", args := #["-B","candidates.py",game]}
-    IO.ofExcept (Json.parse out >>= Graph.decode p air)
-  let closure ← IO.ofExcept (vm.getObjVal? "with_carry")
-  let missing : Array String ← IO.ofExcept (closure.getObjVal? "missing_guard_arms" >>= fromJson?)
-  IO.println s!"{game} {number}: {rows.size} instructions, {g.rows.size} planner rows"
-  timed "static dispatch" fun _ => do
-    IO.ofExcept (Dispatch.certify p g air missing nodes rows)
-  let count ← IO.ofExcept (closure.getObjVal? "guard_arms" >>= Json.getNat?)
-  let audit ← IO.ofExcept (Json.parse (← IO.FS.readFile s!"../data/evidence/{game}/persistence.json"))
-  IO.ofExcept (Persistence.verify air vm audit rows g)
-  let (exits,markers,absent) ← IO.ofExcept (Terminals.verify air vm nodes audit rows g)
-  timed "conditional title journeys" fun _ => IO.ofExcept (Unlock.checkJourneys p g air)
-  IO.println s!"{(← IO.ofExcept (vm.getObjVal? "markers" >>= Json.getArr?)).size} all-path markers, {(Persistence.clears air).length} clear exits"
-  if strict then
-    unless absent == (if air then #["seen233+31358"] else #[]) do
-      throw (IO.userError "Unexpected unreachable menu inventory")
-    if air then
-      let evidence ← IO.ofExcept (vm.getObjVal? "exclusion" >>= (·.getObjVal? "missing_menus"))
-      unless evidence == toJson absent do throw (IO.userError "Independent AIR exclusion mismatch")
-  let bindings ← IO.ofExcept (Json.parse (← IO.FS.readFile s!"../data/semantics/{game}/guide.json"))
-  let groups ← IO.ofExcept (Commit.groups bindings exits)
-  let guide ← timed "guidance" fun _ => IO.ofExcept (Guidance.derive air groups g exits)
-  let menus := rows.filterMap fun r => match r.op with
-    | .menu .. => some r.loc.key
-    | _ => none
-  let skips ← timed "static entrances" fun _ => do
-    let gates ← IO.ofExcept (SkipCauses.gates p g rows missing (if air then 6001 else 6004))
-    let picks ← IO.ofExcept (SkipCauses.choices g menus)
-    IO.println s!"{gates.size} gate cuts, {picks.size} scoped menu cuts"
-    pure (gates ++ picks)
-  let seen ← timed "replay" fun _ => IO.ofExcept (Replay.cover p g rows missing count)
-  let inventory ← IO.ofExcept (Json.parse (← IO.FS.readFile s!"../data/evidence/{game}/events.json"))
-  let events ← timed "event monitors" fun _ => IO.ofExcept (Event.derive p g air seen bindings inventory)
-  IO.println s!"{events.size} certified events"
-  let (conditions,starts,counters,arms,splits) ← timed "conditions" fun _ =>
-    IO.ofExcept (Condition.derive p g air rows seen nodes)
-  IO.println s!"{conditions.size} partitions, {counters.size} internal two-way counter tests"
-  unless Terminals.exact exits seen.exits.toList.toArray do throw (IO.userError "Missing exit")
-  IO.println s!"{count} witnessed arms, {missing.size} excluded, {exits.size} exits, unreachable menus {absent}"
-  let axes := if air then #[] else #[Kanon.nayuki, Kanon.mai]
-  let historyAxes := axes.map fun a =>
-    let present := (Array.range g.roots.size).filter fun i =>
-      (Kanon.initial g.roots[i]!.history).read a.register == 1
-    Json.mkObj [("id",toJson a.id),("register",toJson a.register),("bit",toJson a.bit),
-      ("exit",toJson a.exit),("roots",toJson present)]
-  return Json.mkObj [("build",build),("events",.arr events),("plannerGraph",toJson g),("guidance",guide),
-    ("gaps",toJson Persistence.gaps),("handoff",handoff),("historyAxes",.arr historyAxes),("conditions",.arr conditions),
-    ("phaseArms",toJson arms),("splits",toJson splits),
-    ("afterAnswers",.arr starts),("counterTests",toJson counters),
-    ("missingGuardArms",toJson missing),("terminals",markers),
-    ("skipCauses",.arr skips),("unreachable",toJson absent)]
+open Lean
 
 def main (args : List String) : IO Unit := do
   let strict := args.contains "--strict-gaps"
@@ -100,7 +10,7 @@ def main (args : List String) : IO Unit := do
     | ["--emit",file] => pure (some file)
     | _ => throw (IO.userError "Usage: key-guides-verify [--strict-gaps] [--emit [FILE]]")
   let results ← ["AIR","Kanon"].mapM fun game => do
-    let facts ← timed game fun _ => verify strict game
+    let (_,_,facts) ← timed game fun _ => verify strict game
     pure (game,facts)
   if let some file := output then
     IO.FS.writeFile file ((Json.mkObj results).compress ++ "\n")

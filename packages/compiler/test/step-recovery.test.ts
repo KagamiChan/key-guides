@@ -5,7 +5,7 @@ import {
   entryRequirements,
   recovery,
   replay,
-  suffixPlan,
+  saveEligible,
   type PickStep,
 } from '@key-guides/core'
 import { project } from '../src/compile.ts'
@@ -51,21 +51,16 @@ for (const [game, exit, menu, bad] of [
     expect(loss).toMatchObject({ step: index, menu, alternative: 1 - bad })
     expect(save?.step).toBeLessThan(index)
     for (const chance of [loss, save!]) {
-      const fixed: PickStep[] = [...picks.slice(0, chance.step), [chance.menu, chance.alternative]]
-      const suffix = suffixPlan(p, 0, replay(graph, 0, fixed).row, exit)!
-      expect(replay(graph, 0, [...fixed, ...suffix.witness]).site).toBe(exit)
+      expect(replay(graph, 0, [...picks.slice(0, chance.step), ...chance.suffix]).site).toBe(exit)
     }
     // Independent forward replay from every declared save, including later dead ones.
-    const candidates = picks.flatMap(([site, j], i) => {
+    const candidates = picks.flatMap(([site], i) => {
       const { row } = replay(graph, 0, picks.slice(0, i))
-      if (!p.saves.some((s) => s.menu === site && s.rows.includes(row))) return []
-      return graph.rows[row].children.some(
-        (child, k) => k !== j && guidance.nodes[child].reachable.exits.includes(exit),
-      )
-        ? [i]
-        : []
+      return p.saves.some((s) => s.menu === site && saveEligible(p, s, row, exit)) ? [i] : []
     })
     expect(save!.step).toBe(candidates.at(-1))
+    expect(replay(graph, 0, picks.slice(0, save!.step)).row).toBe(game === 0 ? 18 : 1673)
+    expect(save!.suffix[0]).toEqual(picks[save!.step])
     expect(recovery(p, exit, { root: 0, picks: witness })).toBeUndefined()
     expect(() => recovery(p, exit, { root: 0, picks: [[menu, bad]] })).toThrow(/prefix/)
   })

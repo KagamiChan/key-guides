@@ -1,4 +1,5 @@
 import KeyGuides.Event
+import KeyGuides.Effects
 import KeyGuides.Recovery
 import KeyGuides.Unlock
 import KeyGuides.SkipCauses
@@ -185,12 +186,22 @@ private def stepRecovery : Except String Unit := do
   let live := Recovery.exits chain (Required.bits d)
   let some turns := Recovery.trace chain 0 [("start",0),("fork",1),("late",0)] | throw "Bad trace"
   let first := turns.find? (Recovery.lost live)
-  let latest := Recovery.resume live (fun _ => true) turns
-  let save := Recovery.resume live (fun t => t.row != 1) turns
+  let latest := Recovery.change live (fun _ => true) turns
+  let save := Recovery.reload live (fun t => t.row != 1) turns
   expect "First loss, last chance and resumable save"
     (first == some ⟨1,1⟩ && latest == first && save == some ⟨0,0⟩ && Recovery.alternate live ⟨0,0⟩ == some 1)
     [first == some ⟨0,0⟩,first == some ⟨2,0⟩,save == latest,save == some ⟨2,0⟩,
-     (Recovery.resume live (fun t => t.row == 2) turns).isSome]
+     (Recovery.reload live (fun t => t.row == 2) turns).isSome]
+  let retained : Recovery.Live := fun t => if t.row == 0 then [0] else []
+  expect "Reload with unchanged first answer" (Recovery.reload retained (fun _ => true) turns == some ⟨0,0⟩)
+    [(Recovery.change retained (fun _ => true) turns).isSome]
+  let join := Recovery.resumeRows chain 0 [] "fork" [[("start",0)]] [("fork",1)]
+  expect "Observed suffix" (join (some "late") == [2]) [!(join (some "win")).isEmpty]
+  let some firstRule := (Condition.splits false).head? | throw "Missing priority"
+  let both : Condition.MemoryAtMenu := {picks := [("seen140+171428",0),("seen130+158864",1)]}
+  let reversed := {firstRule with cases := firstRule.cases.reverse}
+  expect "First match at fifteen points" (firstRule.result both 15 == "seen160+192752")
+    [reversed.result both 15 == "seen160+192752"]
   let some split := (Condition.splits false).getLast? | throw "Missing score split"
   let s : Condition.MemoryAtMenu := {picks := [("seen130+158864",1)]}
   let withLater := {s with picks := ("seen160+213314",1)::s.picks}
@@ -222,10 +233,24 @@ private def persistence : Except String Unit := do
   let kept := fun s => Unlock.restart s == Kanon.initial 2
   expect "missing Mai clear or unrelated history" (kept ((Kanon.initial 2).write 6005 19))
     [kept (Kanon.initial 0),kept (Kanon.initial 1)]
+  let silent := fun op => (Persistence.joinPC #[#[⟨0,op⟩,⟨1,.returnmenu⟩]] ⟨0,0⟩ 3).map Subtype.val == some ⟨0,1⟩
+  expect "System arms rejoin before writing" (silent (.jump ⟨0,1⟩)) [silent (.set 10 (.lit 1))]
+  let tail := Persistence.expectedWrites true "seen420+355798"
+  expect "Last write after repeated clear" (Unlock.applyWrites 12077 0 tail == 1)
+    [Unlock.applyWrites 12077 0 tail.dropLast == 1,Unlock.applyWrites 12077 1 [] == 0]
   expect "catalog index is not a grant" (Persistence.noGrants (.arr #[]))
     [Persistence.noGrants (.arr #[Lean.toJson (1,"ACHIEVEMENT_001")])]
 
 def run : Except String Unit := do
+  let span : Sibling.Contrast := ⟨[],0,10,30,50,[10,20,30],[30]⟩
+  expect "Shared message tail" (Sibling.distinct span 2 (some 10))
+    [Sibling.distinct span 3 (some 10),Sibling.distinct {span with negative := []} 3 (some 10)]
+  let menu : Row := ⟨⟨"seen050",0⟩,.menu 6004 2,10⟩
+  let code := #[menu,⟨⟨"seen050",10⟩,.test (.bin .eq (.read 6004) (.lit 1)) ⟨"seen050",30⟩,20⟩,
+    ⟨⟨"seen050",40⟩,.returnmenu,50⟩]
+  let check := fun prior j => (Sibling.check code false "seen050+10" prior ("seen050+0",1)
+    {span with start := 20,sibling := j,stop := 40}).isOk
+  expect "Selectable sibling" (check [] 0) [check [] 2,check [] 1,check [("absent",0)] 0]
   persistence
   stepRecovery
   events

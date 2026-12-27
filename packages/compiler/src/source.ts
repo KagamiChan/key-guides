@@ -7,6 +7,7 @@ import {
   date,
   eventGoal,
   decision,
+  displayPath,
   pick,
   conditionPartition,
   guidance,
@@ -37,6 +38,7 @@ const build = z.strictObject({
 const factsSchema = z.strictObject({
   build,
   plannerGraph,
+  paths: z.array(displayPath),
   events: z.array(eventGoal),
   guidance,
   missingGuardArms: z.array(id),

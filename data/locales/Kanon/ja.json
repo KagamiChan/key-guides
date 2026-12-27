@@ -58,6 +58,14 @@
     }
   },
   "events": {
+    "quiet-prank-week": {
+      "safe": "一週間の振り返り",
+      "full": "いたずらのない一週間"
+    },
+    "petition": {
+      "safe": "校長室の話",
+      "full": "佐祐理に校長の説得を任せる案"
+    },
     "second-taiyaki": {
       "safe": "街のおやつ",
       "full": "もう一つのたい焼き"

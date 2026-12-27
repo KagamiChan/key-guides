@@ -242,7 +242,7 @@ test('event publication rejects late requirements, exclusions, substituted arms 
   expect(event('dishwater', { exclude: null })).toThrow(/exclude/)
   expect(event('cupboard', { trigger: source.events.fridge.trigger })).toThrow(/Unproved event/)
   expect(event('cupboard', { scope: { kind: 'episode', entry: 'seen163' } })).toThrow(/Unproved event/)
-  expect(event('alley', source.events['alley-rematch'])).toThrow(/Event inventory/)
+  expect(event('undeclared', source.events['alley-rematch'])).toThrow(/Event inventory/)
 })
 
 test('all three storage answers survive both merges and only real DREAM prefixes enter AIR', () => {

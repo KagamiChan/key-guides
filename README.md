@@ -102,8 +102,8 @@ lake exe key-guides-verify-tests
 lake exe key-guides-verify --strict-gaps
 ```
 
-The four source files per game supply the gameplay facts. In addition,
-`VerifyMain.lean` reads candidate declarations from `data/semantics/<Game>/guide.json`
+The four source files per game supply the gameplay facts. The shared verifier
+in `KeyGuides/Verify.lean` reads candidate declarations from `data/semantics/<Game>/guide.json`
 and the event and persistence inventories in `data/evidence/<Game>/`. The Python helper
 rechecks label digests and the extracted graph, then proposes a choice DAG.
 Lean checks instruction relocation, all legal continuations, guard exclusions,
@@ -111,6 +111,25 @@ scores and carry against the retained VM before replay. Every remaining guard
 outcome needs a concrete execution. Strict mode also checks the pinned missing
 menu inventory and the independent AIR exclusion evidence. A title return
 ends a run. The entry and inert-opcode assumptions above still apply.
+
+After building the Workers, run `pnpm verify:published` from the repository
+root. It checks each immutable directory digest and runs
+`lake exe key-guides-published AIR_DIR KANON_DIR` from `formal/` on those
+directories. The checker regenerates both VM certificates and compares the
+planner, manifest bindings, physical choices, ordered splits, phase rules,
+save comparisons, event references, partitions and row-scoped flow edges.
+It runs mutation controls against decoded publication values. Layout and
+localized explanations are tested separately.
+
+The literal write inventory includes nine additional unnamed AIR slots.
+In exit order by scene and offset, the bindings are `seen241+415282`
+(12085), `seen420+355798` (12089 then 12088), `seen501+354776` (12081),
+`seen501+483426` (12087), `seen607+261632` (12082), `seen610+295948`
+(12086), `seen703+119682` (12079) and `seen800+115280` (12083). Each
+receives 1. These coordinates carry no achievement interpretation.
+At nine AIR and four Kanon system-input tests both successors reach
+the same retained cursor through jumps alone. This comparison ignores
+the test observation itself and makes no claim about skipped records.
 
 The optional raw export contains one object per game. Row, root, plan and option
 indices start at zero. `plannerGraph.rows[i].children[j]` selects the next
@@ -125,6 +144,9 @@ do not imply equal event outcomes or identical future inputs. `requiredBits`
 is relative to a modelled entry scene. A linked event additionally needs
 the corresponding DREAM history. Recovery refers to the confirmed prefix
 and a hypothetical save before answering. It cannot detect a real game save.
+The last eligible save can precede the choice that loses the goal. Its
+repair suffix repeats the intervening answers, then changes the losing
+answer and follows a viable continuation. Undo changes only the guide.
 `terminals` binds `markerOnAllPaths` and `clear` to physical exits. Null
 indicates no such certified binding. `gaps` records unresolved evidence.
 The extractor retains each raw 16-bit exit operand in the VM. Both graph
@@ -154,12 +176,22 @@ the hit at each next menu or exit from the answer history and a set of
 candidate boundary sites. Lean checks both directions on every legal
 continuation, including selection tests omitted by the normalized graph.
 
-For each pinned archive, trace each side of the test through local jumps
+For ordinary local evidence, trace each side of the test through local jumps
 and skipped records to the next retained non-jump. Subtract the opposite
 side's offsets. `messages` counts remaining 0x324 records, and `first` is
 the first such offset in traversal order. Zero means a local evidence gap.
 This check supports editorial naming only. The certified claim concerns
 the arm, without any assertion of message uniqueness, playback or unlock.
+
+For `alley`, `petition` and `quiet-prank-week`, run
+`python -B tools/audit_siblings.py` against the pinned installations.
+The optional `--common` points to the Steam common directory and `--write`
+refreshes the coordinate evidence. Lean replays the shared prefix and
+both selectable answers, using zero for intervening choices. The first
+two comparisons end at different menu boundaries. The third checks
+the unchanged nonnegative 6006 value between the zero tests and excludes
+three shared messages from the 31 in the positive window. The remaining
+evidence gaps are `bathroom-door`, `ayu-unpacking` and `outside-council`.
 
 The lazy planner explores one event at a time. An example stops at the
 first input or exit boundary after the hit. AIR bird goals require the
@@ -222,6 +254,11 @@ cross-section links using the current planner row. Combining every edge at
 a physical menu can mix incompatible histories. The verifier retains gate
 cuts for entrance analysis. The guide displays scoped answer destinations
 and proved pick prerequisites until a readable automatic check is certified.
+For a condition-routed answer, `paths` records the caller pick, rows,
+ordered test polarities and first boundary. Multiple paths may share a row.
+Match the earlier choices or clear bits before highlighting a branch.
+A checkpoint takes the first matching rule. Running a points test does
+not imply that the points rule was selected.
 A comparison save needs a reachable occurrence where the declared dimension
 differs across answers. A resume point needs a reachable target. The AIR
 handoff supplies a history for a subsequent entry without asserting a

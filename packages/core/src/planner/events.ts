@@ -90,11 +90,9 @@ export function eventMonitor(graph: PlannerGraph, goal: EventGoal, link?: Handof
       seen.add(id)
       const r = graph.rows[s.row]
       if (r.site === target) found.push(s)
-      else {
-        r.children.forEach((_, j) => queue.push(answer(s, j)))
-        const next = transfer(s)
-        if (next) queue.push(next)
-      }
+      r.children.forEach((_, j) => queue.push(answer(s, j)))
+      const next = transfer(s)
+      if (next) queue.push(next)
     }
     return found
   }

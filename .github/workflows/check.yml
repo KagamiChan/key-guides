@@ -28,5 +28,9 @@ jobs:
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
+      - name: Verify compiled Worker publications
+        run: |
+          curl --fail --silent --show-error --location https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          PATH="$HOME/.elan/bin:$PATH" pnpm verify:published
       - run: pnpm --filter key-guides-air exec playwright install --with-deps chromium
       - run: pnpm test:e2e

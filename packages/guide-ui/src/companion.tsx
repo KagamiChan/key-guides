@@ -339,7 +339,13 @@ export function CompanionPanel({
                     </p>
                     {save && (
                       <p>
-                        {m.ui_reload({}, opts)} {reference(save.menu)} → {reference(save.menu + ':' + save.alternative)}
+                        {m.ui_reload({}, opts)} {reference(save.menu)}
+                        {save.suffix.length > loss.suffix.length && (
+                          <>
+                            {' '}
+                            {m.ui_repeat_until({}, opts)} {reference(loss.menu)}
+                          </>
+                        )}
                       </p>
                     )}
                     <p>{m.ui_guide_only({}, opts)}</p>

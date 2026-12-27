@@ -92,7 +92,13 @@ export function endingGuidance(p: PlannerArtifact, exit: string) {
 }
 
 type Confirmed = { root: number; picks: PickStep[] }
-type Chance = { step: number; menu: string; pick: number; alternative: number; beforeLink: boolean }
+export function saveEligible(p: PlannerArtifact, save: PlannerArtifact['saves'][number], row: number, goal?: string) {
+  if (!save.rows.includes(row)) return false
+  if (!goal) return true
+  if (save.kind === 'events')
+    return save.comparisons.find((c) => c.row === row)!.outcomes.some((ids) => ids.includes(goal))
+  return (save.kind === 'compare' || save.exits.includes(goal)) && p.guidance.nodes[row].reachable.exits.includes(goal)
+}
 
 // Replay only confirmed prefixes. Event derivatives must survive a handoff
 // even when the exit graph merges different DREAM answers.
@@ -101,35 +107,38 @@ export function recovery(p: PlannerArtifact, goal: string, run: Confirmed & { li
   const monitor = event && eventMonitor(p.graph, event, p.handoff)
   const start = monitor && run.linked ? run.linked : run
   let state = monitor?.start(start.root)
-  let save: Chance | undefined
+  let save: { step: number; menu: string; beforeLink: boolean; offset: number } | undefined
+  const replayed: PickStep[] = []
   for (const part of start === run ? [run] : [start, run]) {
-    if (part !== start) state = monitor!.transfer(state!)!
+    if (part !== start) {
+      state = monitor!.transfer(state!)
+      if (!state || state.row !== p.graph.roots[part.root].row) throw Error('Invalid recovery handoff')
+    }
     let row = p.graph.roots[part.root].row
     for (const [step, [menu, pick]] of part.picks.entries()) {
       const current = p.graph.rows[row]
       if (current.site !== menu || current.children[pick] === undefined) throw Error('Invalid recovery prefix')
-      const survives = (j: number) =>
-        monitor
-          ? !!monitor.plan(monitor.answer(state!, j))
-          : p.guidance.nodes[current.children[j]].reachable.exits.includes(goal)
-      const alternative = current.children.findIndex((_, j) => j !== pick && survives(j))
-      if (alternative !== -1) {
-        const chance = { step, menu, pick, alternative, beforeLink: part !== run }
-        if (
-          p.saves.some(
-            (s) =>
-              s.menu === menu &&
-              s.rows.includes(row) &&
-              (s.kind === 'resume'
-                ? s.exits.includes(goal)
-                : s.kind === 'events'
-                  ? s.comparisons.some((c) => c.row === row && c.outcomes[alternative].includes(goal))
-                  : true),
-          )
-        )
-          save = chance
-        if (!survives(pick)) return { loss: chance, save }
+      if (state?.hit) return
+      const continuation = (j: number) =>
+        monitor ? monitor.plan(monitor.answer(state!, j)) : suffixPlan(p, part.root, current.children[j], goal)?.witness
+      const beforeLink = part !== run
+      if (p.saves.some((s) => s.menu === menu && saveEligible(p, s, row, goal)))
+        save = { step, menu, beforeLink, offset: replayed.length }
+      const survives = monitor
+        ? !!continuation(pick)
+        : p.guidance.nodes[current.children[pick]].reachable.exits.includes(goal)
+      if (!survives) {
+        for (const alternative of current.children.keys()) {
+          if (alternative === pick) continue
+          const tail = continuation(alternative)
+          if (!tail) continue
+          const suffix: PickStep[] = [[menu, alternative], ...tail]
+          const loss = { step, menu, pick, alternative, beforeLink, suffix }
+          return { loss, save: save && { ...save, suffix: [...replayed.slice(save.offset), ...suffix] } }
+        }
+        return
       }
+      replayed.push([menu, pick])
       if (monitor) state = monitor.answer(state!, pick)
       row = current.children[pick]
     }

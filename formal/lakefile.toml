@@ -1,6 +1,6 @@
 name = "key-guides"
 version = "0.1.0"
-defaultTargets = ["key-guides-verify", "key-guides-verify-tests"]
+defaultTargets = ["key-guides-verify", "key-guides-verify-tests", "key-guides-published"]
 
 [leanOptions]
 autoImplicit = false
@@ -21,3 +21,7 @@ root = "VerifyMain"
 [[lean_exe]]
 name = "key-guides-verify-tests"
 root = "VerifyTestsMain"
+
+[[lean_exe]]
+name = "key-guides-published"
+root = "PublishedMain"

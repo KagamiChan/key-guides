@@ -144,6 +144,20 @@
   },
   "conditions": {},
   "events": {
+    "alley": {
+      "scope": {
+        "kind": "linked",
+        "entry": "seen163",
+        "from": "seen241+415282"
+      },
+      "trigger": {
+        "kind": "arm",
+        "site": "seen203+72536",
+        "pass": true
+      },
+      "source": "scene-review",
+      "visibility": "spoiler"
+    },
     "ramen-redial": {
       "scope": {
         "kind": "episode",

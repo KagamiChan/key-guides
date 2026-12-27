@@ -1,7 +1,7 @@
 [
   {"id":"ramen-redial","site":"seen170+151472","polarity":true,"prior":[],"pick":["seen170+151270",0],"exclude":null,"visit":null,"before":false,"gap":null,"messages":67,"first":151536},
   {"id":"haruko-story","site":"seen190+183140","polarity":true,"prior":[],"pick":["seen190+183028",0],"exclude":null,"visit":null,"before":false,"gap":null,"messages":55,"first":183204},
-  {"id":"alley","site":"seen203+72536","polarity":true,"prior":[],"pick":["seen203+72298",1],"exclude":null,"visit":"seen203+75234","before":false,"gap":"no-distinct-message","messages":0,"first":null},
+  {"id":"alley","site":"seen203+72536","polarity":true,"prior":[],"pick":["seen203+72298",1],"exclude":null,"visit":"seen203+75234","before":false,"gap":null,"messages":25,"first":72596,"contrast":{"answers":[0,0,0,0,0,0,0,0,0,1,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,1,0],"sibling":0,"start":72568,"other":83368,"stop":75234,"positive":[72596,72712,72770,72860,73128,73186,73274,73486,73572,73624,73740,73810,73920,73994,74132,74264,74352,74418,74468,74570,74690,74810,74922,75032,75130],"negative":[]}},
   {"id":"alley-rematch","site":"seen203+75344","polarity":true,"prior":[],"pick":["seen203+75234",0],"exclude":null,"visit":"seen203+76456","before":false,"gap":null,"messages":12,"first":75440},
   {"id":"straw-prank","site":"seen230+144368","polarity":true,"prior":[],"pick":["seen230+144176",0],"exclude":null,"visit":"seen230+145892","before":false,"gap":null,"messages":11,"first":144432},
   {"id":"lab-coat","site":"seen285+225046","polarity":true,"prior":[],"pick":["seen285+224846",1],"exclude":null,"visit":null,"before":false,"gap":null,"messages":6,"first":238822},

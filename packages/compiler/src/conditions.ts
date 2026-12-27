@@ -1,4 +1,11 @@
-import { localize, type ConditionStep, type GuideNode, type GuideRef, type ReferenceToken } from '@key-guides/core'
+import {
+  localize,
+  pathNodes,
+  type ConditionStep,
+  type GuideNode,
+  type GuideRef,
+  type ReferenceToken,
+} from '@key-guides/core'
 import type { Facts } from './source.ts'
 import type { Edge } from './layout.ts'
 
@@ -27,46 +34,53 @@ export function insertConditions(
     next.set(id, target)
     return target
   }
-  const complete = new Map<string, boolean>()
-  function expandable(id: string): boolean {
-    if (complete.has(id)) return complete.get(id)!
-    const step = material.get(id)
-    const result = step
-      ? !['phase', 'threshold', 'outcomes'].includes(step.basis.kind) && expandable(step.yes) && expandable(step.no)
-      : nodes.has(id)
-    complete.set(id, result)
-    return result
-  }
+  const routes = Map.groupBy(facts.paths, (p) => p.pick.join(':'))
   const used = new Set<string>()
-  function expand(id: string) {
-    if (nodes.has(id)) return
-    const { basis, yesPass, yes, no } = material.get(id)!
-    const partition = stages.get(id)!.partition
-    used.add(partition)
-    if (basis.kind === 'phase' || basis.kind === 'threshold' || basis.kind === 'outcomes')
-      throw Error('Unrenderable checkpoint')
-    const ref: GuideRef =
-      basis.kind === 'priorClear'
-        ? { kind: 'exit', id: facts.historyAxes.find((a) => a.id === basis.axis)!.exit }
-        : { kind: 'choice', id: basis.menu, index: basis.index }
-    const label = resolve(ref).label
-    add(id, { kind: 'condition', id, partition, ref, label, details: [] })
-    for (const pass of [yesPass, !yesPass]) {
-      const to = pass === yesPass ? yes : no
-      const branch = id + ':' + Number(pass)
-      add(id, {
-        kind: 'condition_branch',
-        condition: id,
-        id: branch,
-        pass,
-        label: localize(() => (pass === yesPass ? '✓' : '−')),
-        details: [],
-      })
-      edges.push(
-        { kind: 'flow', from: id, to: branch, port: Number(pass) },
-        { kind: 'flow', from: branch, to, port: 0 },
-      )
-      expand(to)
+  const segments = new Map<string, string>()
+  function expand(from: string, rows: number[]) {
+    const paths = routes.get(from)!
+    const covered = new Set(paths.flatMap((p) => p.rows))
+    if (covered.size !== rows.length || rows.some((i) => !covered.has(i))) throw Error('Incomplete display domain')
+    for (const path of paths) {
+      const ids = pathNodes(path)
+      for (const [id, pass] of path.via) {
+        const {
+          step: { basis, yesPass },
+          partition,
+        } = stages.get(id)!
+        if (basis.kind !== 'priorClear' && basis.kind !== 'picked' && basis.kind !== 'carried')
+          throw Error('Invalid question')
+        used.add(partition)
+        if (!nodes.has(id)) {
+          const ref: GuideRef =
+            basis.kind === 'priorClear'
+              ? { kind: 'exit', id: facts.historyAxes.find((a) => a.id === basis.axis)!.exit }
+              : { kind: 'choice', id: basis.menu, index: basis.index }
+          add(id, { kind: 'condition', id, partition, ref, label: resolve(ref).label, details: [] })
+        }
+        const branch = id + ':' + Number(pass)
+        if (!nodes.has(branch)) {
+          add(id, {
+            kind: 'condition_branch',
+            condition: id,
+            id: branch,
+            pass,
+            label: localize(() => (pass === yesPass ? '✓' : '−')),
+            details: [],
+          })
+          edges.push({ kind: 'flow', from: id, to: branch, port: Number(pass) })
+        }
+      }
+      for (let i = 0; i < ids.length - 1; i += 2) {
+        const source = ids[i],
+          to = ids[i + 1]
+        if (segments.has(source)) {
+          if (segments.get(source) !== to) throw Error('Ambiguous display continuation')
+          continue
+        }
+        segments.set(source, to)
+        edges.push({ from: source, to, port: 0, kind: 'flow', ...(i === 0 ? { rows } : {}) })
+      }
     }
   }
   const starts = new Map(facts.afterAnswers.map((a) => [a.menu + ':' + a.index, fold(a.at)]))
@@ -110,7 +124,7 @@ export function insertConditions(
       scope: { kind: 'all' },
       purpose: 'outcome',
       priority: 'rule',
-      fact: { kind: 'checkpoint', cases, otherwise },
+      fact: { kind: 'checkpoint', priority: 'first', cases, otherwise },
     })
   }
   for (const { step } of stages.values())
@@ -119,9 +133,11 @@ export function insertConditions(
   for (const [from, group] of Map.groupBy(original, (e) => e.from)) {
     const id = starts.get(from)
     const step = id && material.get(id)
-    if (id && step && expandable(id)) {
-      expand(id)
-      edges.push({ from, to: id, port: 0, kind: 'flow', rows: group.flatMap((e) => e.rows!) })
+    if (routes.has(from)) {
+      expand(
+        from,
+        group.flatMap((e) => e.rows!),
+      )
     } else {
       // A repeated physical gate can lead back to an earlier menu. Explain
       // its phase on this occurrence without creating a chart cycle.

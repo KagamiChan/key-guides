@@ -169,4 +169,88 @@ def groups (guide : Json) (exits : Array String) : Except String (Array Group) :
   if result.any (·.exits.isEmpty) then throw "Empty route"
   return result
 
+abbrev Tape := String → List Nat
+
+def pop (t : Tape) (site : String) : Tape :=
+  fun x => if x = site then (t x).tail else t x
+
+def encode : List Required.Pick → Tape
+  | [] => fun _ => []
+  | (id,j)::xs => fun x => if x = id then j :: encode xs x else encode xs x
+
+/-- Visit counts advance only at the physical menu that consumed an
+answer. An absent or invalid entry selects the first legal option. -/
+def reads (rows : Rows) : Nat → Tape → List Required.Pick → Prop
+  | _, _, [] => True
+  | i, t, (id,j)::xs =>
+    let kids := rows[i]!.children
+    let v := (t id).headD 0
+    j = (if v < kids.size then v else 0) ∧ reads rows kids[j]! (pop t id) xs
+
+private theorem encoded {rows goal i xs} (ok : follows rows goal i xs = true) :
+    reads rows i (encode xs) xs := by
+  induction xs generalizing i with
+  | nil => trivial
+  | cons a xs ih =>
+    obtain ⟨id,j⟩ := a
+    rw [follows] at ok
+    split at ok <;> try contradiction
+    split at ok <;> try contradiction
+    rename_i b v
+    have e : pop (encode ((id,j)::xs)) id = encode xs := by
+      funext x
+      by_cases h : x = id <;> simp [pop,encode,h]
+    rw [reads,e]
+    simp [encode,List.headD,getElem!_pos,b,v,ih (Bool.and_eq_true_iff.mp ok).2]
+
+private theorem playTape {p rows post q s} (m : Matches p rows post q s) (t : Tape) :
+    ∃ goal xs, follows rows goal q.2.2 xs = true ∧ reads rows q.2.2 t xs := by
+  induction m generalizing t with
+  | @exit c ks i s line f e b name leaf _ =>
+    exact ⟨site p c line ,[],by simp [follows,b,name]; simpa using leaf,trivial⟩
+  | advance _ _ _ ih => exact ih t
+  | @menu c ks i s line k n f b name arity pos _ _ ih =>
+    let id := rows[i].site
+    let v := (t id).headD 0
+    let j := if v < rows[i].children.size then v else 0
+    have valid : j < rows[i].children.size := by unfold j; split <;> omega
+    obtain ⟨goal,xs,h,r⟩ := ih j valid (pop t id)
+    refine ⟨goal,(id,j)::xs,by simp [follows,b,valid,h,id],?_⟩
+    simp only [reads,getElem!_pos,b,valid]
+    exact ⟨rfl,r⟩
+
+/-- Turn an outside continuation into one shared input tape. The locked
+answer must finish inside the group even on that very tape. -/
+theorem commit_shared_tape {p rows post c ks i s line k n}
+    (m : Matches p rows post (c,ks,i) s)
+    (fetch : p.program.fetch c = some ⟨line,.menu k n⟩)
+    (b : i < rows.size) (j : Nat) (v : j < rows[i].children.size)
+    {before after group : Array String}
+    (lock : locks before after group = true)
+    (parent : ∀ goal ∈ before, ∃ xs, follows rows goal i xs = true)
+    (child : ∀ goal xs, follows rows goal rows[i].children[j] xs = true → goal ∈ after) :
+    ∃ u, ∃ w : u < rows[i].children.size, u ≠ j ∧ ∃ t inside outside a d,
+      inside ∈ group ∧ outside ∉ group ∧
+      reads rows rows[i].children[j] t a ∧ reads rows rows[i].children[u] t d ∧
+      Plays p inside (next c) ks (s.write k j) a ∧
+      Plays p outside (next c) ks (s.write k u) d := by
+  obtain ⟨⟨out,mem,no⟩,_,all⟩ := (first_commit_iff ..).mp lock
+  obtain ⟨xs,h⟩ := parent out mem
+  obtain ⟨_,_,siblings⟩ := compare_siblings m fetch
+  cases xs with
+  | nil => simp [follows,b] at h; simp [h.2] at v
+  | cons pair d =>
+    obtain ⟨id,u⟩ := pair
+    rw [follows,dif_pos b] at h
+    split at h <;> try contradiction
+    rename_i w
+    have suffix := (Bool.and_eq_true_iff.mp h).2
+    have ne : u ≠ j := by
+      intro eq
+      subst u
+      exact no (all _ (child _ _ suffix))
+    obtain ⟨goal,a,path,r⟩ := playTape (siblings j v) (encode d)
+    exact ⟨u,w,ne,encode d,goal,out,a,d,all _ (child _ _ path),no,r,encoded suffix,
+      realizes (siblings j v) path,realizes (siblings u w) suffix⟩
+
 end KeyGuides.Commit

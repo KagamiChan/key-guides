@@ -336,7 +336,8 @@ export function planRun(p: PlannerArtifact, history: History, goal: string): Run
     const option = site + ':' + i
     traversed.add(site + '>' + option)
     const destinations = new Set(positions.map(({ row }) => graph.rows[row].site))
-    if (destinations.size === 1) traversed.add(option + '>' + graph.rows[positions[0].row].site)
+    if (destinations.size === 1 && !p.paths.some((path) => path.pick.join(':') === option))
+      traversed.add(option + '>' + graph.rows[positions[0].row].site)
   }
   if (history.kind === 'inferred' && history.observed) {
     positions = positions.filter(({ row }) => graph.rows[row].site === history.observed)

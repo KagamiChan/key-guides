@@ -74,6 +74,10 @@
     }
   },
   "events": {
+    "alley": {
+      "safe": "A narrow path",
+      "full": "The first alley challenge"
+    },
     "ramen-redial": {
       "safe": "A phone call",
       "full": "Ramen redial"

@@ -128,4 +128,23 @@ def checkJourneys (p : Compiled) (g : Graph) (air : Bool) : Except String Unit :
       if first.bit == Kanon.mai.bit then
         let _ ← episode g one root saved "seen248+235764"
 
+/-- A restart copies the projected store. Within each admitted episode
+the last literal write wins, including overwrites and repeated clears. -/
+def applyWrites (k : Slot) (value : Int) (writes : List (Slot × Int)) :=
+  writes.foldl (fun old w => if w.1 == k then w.2 else old) value
+
+inductive Restarts (k : Slot) (project : Store → Store) : Store → List (List (Slot × Int)) → Store → Prop where
+  | nil (s) : Restarts k project s [] s
+  | play {s xs t u writes} (before : Restarts k project s xs t)
+      (episode : u.read k = applyWrites k (project t |>.read k) writes) :
+      Restarts k project s (writes::xs) u
+
+theorem restart_trace_preserves {k project s xs t}
+    (projection : ∀ store : Store, (project store : Store).read k = store.read k)
+    (run : Restarts k project s xs t) :
+    t.read k = applyWrites k (s.read k) xs.reverse.flatten := by
+  induction run with
+  | nil => rfl
+  | play _ episode ih => rw [episode,projection,ih]; simp [applyWrites]
+
 end KeyGuides.Unlock

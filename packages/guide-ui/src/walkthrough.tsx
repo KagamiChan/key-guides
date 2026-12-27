@@ -186,6 +186,13 @@ function ChapterView({ manifest, sections, locale, source, reading, node }: Chap
                   {guide.sep}
                   {m.ui_retry({}, opts)}
                 </button>
+              ) : tab === 'read' ? (
+                <p>
+                  {m.ui_static_notice({}, opts)}{' '}
+                  <a className="underline" href={'/' + guide.key + '/guide-markdown/' + section.id}>
+                    {m.ui_static_link({}, opts)}
+                  </a>
+                </p>
               ) : (
                 <p role="status">{m.ui_loading({}, opts)}</p>
               ))}

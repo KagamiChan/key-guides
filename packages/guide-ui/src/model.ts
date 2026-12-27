@@ -11,6 +11,8 @@ import {
   endingGuidance,
   entryRequirements,
   saveGuidance,
+  saveEligible,
+  pathNodes,
   type Lang,
   type GuideNode,
   type PlannerArtifact,
@@ -119,19 +121,14 @@ export function createGuide(
   }
   function eligible(save: PlannerArtifact['saves'][number], goal = scope?.goal) {
     const rows = applicable(save.menu, save.rows).filter((i) => !future || future.has(i))
-    if (save.kind === 'events') {
-      if (scope && planner?.graph.roots[scope.root].scene === planner?.handoff?.scene && !scope.linked) return []
-      if (goal)
-        return rows.filter((row) =>
-          save.comparisons.find((c) => c.row === row)?.outcomes.some((ids) => ids.includes(goal)),
-        )
-    }
-    if (!goal) return rows
-    return rows.filter((i) =>
-      save.kind === 'resume'
-        ? save.exits.includes(goal) && planner!.guidance.nodes[i].reachable.exits.includes(goal)
-        : planner!.guidance.nodes[i].choices.some((c) => c.excludes.includes(goal)),
+    if (
+      save.kind === 'events' &&
+      scope &&
+      planner?.graph.roots[scope.root].scene === planner?.handoff?.scene &&
+      !scope.linked
     )
+      return []
+    return rows.filter((i) => saveEligible(planner!, save, i, goal))
   }
   const projected = new Map<SectionArtifact, ReturnType<typeof projectEdges>>()
   function edges(section: SectionArtifact) {
@@ -147,31 +144,50 @@ export function createGuide(
       visible.filter((e) => !('kind' in e) || e.kind === 'flow'),
       (e) => e.from,
     )
-    // A row can restrict the next boundary, never the truth of a test
-    // whose two paths both reach that boundary.
+    const walked = new Set<string>()
     const restricted = new Set<string>()
     const allowed = new Set<string>()
     if (scope && planner) {
-      const rows = planner.graph.rows
-      function reaches(id: string, target: string): boolean {
-        const kind = nodes.get(id)?.kind
-        if (kind !== 'condition' && kind !== 'condition_branch') return id === target
-        restricted.add(id)
-        const branches = bySource.get(id) ?? []
-        const possible = branches.filter((e) => reaches(e.to, target))
-        for (const edge of possible) allowed.add(edge.from + '>' + edge.to)
-        return possible.length > 0
-      }
-      for (const i of scope.rows) {
-        const r = rows[i]
-        r.children.forEach((j, pick) => {
-          for (const e of bySource.get(r.site + ':' + pick) ?? []) reaches(e.to, rows[j].site)
-        })
+      for (const path of planner.paths) {
+        const ids = pathNodes(path)
+        const menu = path.pick[0]
+        const live = applicable(menu, path.rows).length > 0
+        const past = scope.past?.has(menu)
+        const known = scope.confirmed && (past || scope.rows.some((i) => planner.graph.rows[i].site === menu))
+        const answered = scope.picks.findIndex(([site]) => site === menu)
+        const matches =
+          !known ||
+          path.via.every(([id, pass]) => {
+            const stage = stages.get(id)!.step
+            const b = stage.basis
+            const yes =
+              b.kind === 'priorClear'
+                ? planner.historyAxes.find((a) => a.id === b.axis)!.roots.includes(scope.root)
+                : 'menu' in b &&
+                  [...scope.picks.slice(0, past ? answered : undefined), path.pick].some(
+                    ([site, j]) => site === b.menu && j === b.index,
+                  )
+            return yes === (pass === stage.yesPass)
+          })
+        const played =
+          matches &&
+          past &&
+          scope.picks[answered]?.[1] === path.pick[1] &&
+          scope.past!.get(menu)!.some((i) => path.rows.includes(i))
+        if (played) for (let i = 0; i < ids.length - 1; i++) walked.add(ids[i] + '>' + ids[i + 1])
+        for (let i = 1; i < ids.length - 1; i++) {
+          restricted.add(ids[i])
+          if (live && matches) allowed.add(ids[i] + '>' + ids[i + 1])
+        }
       }
     }
     return visible
       .filter((e) => !restricted.has(e.from) || allowed.has(e.from + '>' + e.to))
-      .map((edge) => ({ edge, conditional: !!edge.rows?.length && (bySource.get(edge.from)?.length ?? 0) > 1 }))
+      .map((edge) => ({
+        edge,
+        walked: walked.has(edge.from + '>' + edge.to),
+        conditional: !!edge.rows?.length && (bySource.get(edge.from)?.length ?? 0) > 1,
+      }))
   }
   return {
     manifest,
@@ -375,6 +391,8 @@ function details(g: Guide, n: GuideNode, d: Detail, examples: Example[]): Line[]
   if (d.source === 'editorial') return [g.segments(d.content[g.key])]
   const f = d.fact
   switch (f.kind) {
+    case 'related':
+      return [[m.ui_event_related({}, opts) + sep, g.titles.get(f.event.section)! + sep, g.token(f.event)]]
     case 'prompt':
       return [promptLine(f.text[g.key], sep)]
     case 'unreachable':
@@ -385,12 +403,12 @@ function details(g: Guide, n: GuideNode, d: Detail, examples: Example[]): Line[]
       if (n.kind !== 'option') return []
       const lines: Line[] = []
       const choice = ([id, j]: [string, number]) => id + ':' + j
-      for (const c of f.cases) {
+      for (const [i, c] of f.cases.entries()) {
         const and = ' ' + m.ui_and({}, opts) + ' '
         const parts: Line = c.picks.flatMap((a, i) => (i ? [and, link(choice(a))] : [link(choice(a))]))
         if (c.minimum !== null) parts.push(and, m.ui_threshold({ minimum: c.minimum }, opts))
         if (c.exclude) parts.push(and, m.ui_not_picked({}, opts) + ' ', link(choice(c.exclude)))
-        lines.push([m.ui_check_if({}, opts) + ' ', ...parts, ' → ', link(c.target)])
+        lines.push([(i ? m.ui_else_if : m.ui_check_if)({}, opts) + ' ', ...parts, ' → ', link(c.target)])
       }
       lines.push([m.ui_otherwise({}, opts), ' → ', link(f.otherwise)])
       const threshold = f.cases.find((c) => c.minimum !== null)
@@ -440,7 +458,16 @@ function details(g: Guide, n: GuideNode, d: Detail, examples: Example[]): Line[]
       }
       const values = [...new Set(here.map((i) => p.graph.scores[i]))].sort((a, b) => a - b)
       lines.push([m.ui_score({}, opts) + sep + values.join(' / ')])
-      if (scope?.confirmed && prefix) lines.push(counted(prefix))
+      if (scope?.confirmed && prefix) {
+        const selected = new Set(prefix.picks.map(choice))
+        const first = f.cases.find(
+          (c) =>
+            c.picks.every((a) => selected.has(choice(a))) &&
+            (!c.exclude || !selected.has(choice(c.exclude))) &&
+            (c.minimum === null || values[0] >= c.minimum),
+        )
+        lines.push([(first === threshold ? m.ui_score_matched : m.ui_score_tested)({}, opts)], counted(prefix))
+      }
       return lines
     }
     case 'phase':

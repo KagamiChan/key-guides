@@ -84,6 +84,14 @@ export function workerSuite(game: string, section: string) {
   })
   test.describe('server rendering', () => {
     test.use({ javaScriptEnabled: false })
+    test('reading offers reference paths without JavaScript @server', async ({ page, request }) => {
+      await page.goto(path + '?view=reading')
+      const link = page.getByRole('link', { name: 'Read the Markdown guide' })
+      await expect(link).toBeVisible()
+      await expect(link).toHaveAttribute('href', '/en/guide-markdown/' + section)
+      await expect(page.locator('main')).not.toContainText('Loading…')
+      expect(await (await request.get((await link.getAttribute('href'))!)).text()).toContain('Example path')
+    })
     test('localized documents and semantic content without JavaScript @server', async ({ page }) => {
       for (const [url, lang] of [
         ['/zh/', 'zh-CN'],
@@ -207,14 +215,33 @@ export function workerSuite(game: string, section: string) {
       },
       { game, picks, goal },
     )
-    await ready(page, path)
+    const save = air ? 'seen501+292662' : 'seen110+173686'
+    const atSave = picks.findIndex(([site]) => site === save)
+    expect(atSave).toBeGreaterThan(0)
+    const key = 'key-guides:' + game + ':v1:history'
+    await page.evaluate(
+      ({ key, picks }) => localStorage.setItem(key, JSON.stringify({ kind: 'confirmed', root: 0, picks })),
+      { key, picks: picks.slice(0, atSave) },
+    )
+    await ready(page, air ? '/en/guide/kano' : path)
     await page.getByRole('button', { name: 'My Guide' }).click()
     const panel = page.getByRole('complementary')
+    await panel.getByRole('button', { name: 'Save points' }).click()
+    await expect(dialog.locator(href(save))).toBeVisible()
+    await page.keyboard.press('Escape')
+    await page.evaluate(
+      ({ key, picks }) => localStorage.setItem(key, JSON.stringify({ kind: 'confirmed', root: 0, picks })),
+      { key, picks },
+    )
+    await ready(page, path)
+    await page.getByRole('button', { name: 'My Guide' }).click()
     const arrow = panel.locator('button[data-status=forced]')
     await expect(arrow).toContainText('→')
     await panel.locator('button[data-status=trap]').click()
     await expect(panel).toContainText('First choice that lost the goal')
-    await expect(panel).toContainText('reload here')
+    const reload = panel.locator('p').filter({ hasText: 'reload here' })
+    await expect(reload.locator(href(save))).toBeVisible()
+    await expect(reload.locator(href(menu))).toBeVisible()
     await panel
       .locator(href(menu + ':' + (1 - pick)))
       .filter({ visible: true })

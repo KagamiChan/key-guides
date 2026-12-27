@@ -1,0 +1,375 @@
+import KeyGuides.Verify
+
+namespace KeyGuides.Published
+open Lean Reduction
+
+def field := Json.getObjValD
+def str (o : Json) (k : String) := (field o k).getStr?
+def arr (o : Json) (k : String) := (field o k).getArr?
+def option (a : Required.Pick) := s!"{a.1}:{a.2}"
+def branch (s : String) (b : Bool) := s!"{s}:{b.toNat}"
+def eventId (e : Json) : Except String String := do
+  let t := field e "trigger"
+  return "event:" ++ branch (← str t "site") (← (field t "pass").getBool?)
+
+/-- Transfer the checked policy through equality of the published columns.
+The next choice may be read at any compatible row, including deviations. -/
+theorem published_policy_sound {p rows post c ks i s goal rank nextPick published}
+    (m : Matches p rows post (c,ks,i) s)
+    (ok : Guidance.certified rows (Commit.target rows goal) rank = true)
+    (guide : StepPlan.checked rows rank nextPick = true)
+    (equal : ∀ j, published j = nextPick j)
+    (b : i < rows.size) (pos : 0 < rank i) :
+    ∃ path, StepPlan.Recommended rows published i path ∧ Plays p goal c ks s path := by
+  rw [funext equal]
+  exact StepPlan.suffix_plan m ok guide b pos
+
+abbrev Wires := Std.HashMap (String × String × Nat) (Array Nat)
+
+def expectedFlow (g : Graph) (paths : Array Display.Path) : Wires := Id.run do
+  let mut first : Std.HashMap Required.Pick String := {}
+  let mut edges : Wires := {}
+  for path in paths do
+    let mut dest := path.target
+    for (id,pass) in path.via.reverse do
+      let arm := branch id pass
+      edges := (edges.insert (id,arm,pass.toNat) #[]).insert (arm,dest,0) #[]
+      dest := id
+    first := first.insert path.pick dest
+  for h : i in [:g.rows.size] do
+    let r := g.rows[i]
+    for v : j in [:r.children.size] do
+      let pick := (r.site,j)
+      let dest := first[pick]?.getD g.rows[r.children[j]]!.site
+      let key := (option pick,dest,0)
+      edges := edges.insert key ((edges[key]?.getD #[]).push i)
+  return edges
+
+def checkPlanner (g : Graph) (paths : Array Display.Path) (facts planner : Json) : Except String Unit := do
+  unless field planner "graph" == toJson g && field planner "paths" == toJson paths do
+    throw "Changed graph, root, score or display domain"
+  for k in ["historyAxes","handoff","guidance"] do
+    unless field planner k == field facts k do throw s!"Changed published {k}"
+  let events ← (← arr facts "events").mapM fun e => do
+    return e.setObjVal! "id" (.str (← eventId e))
+  unless field planner "events" == .arr events do throw "Changed event monitor"
+
+def details (n : Json) (kind : String) : Except String (Array Json) := do
+  return (← arr n "details").filter fun d => field (field d "fact") "kind" == .str kind
+
+def exactFact (n : Json) (kind : String) (expected : Option Json) : Except String Unit := do
+  let ds ← details n kind
+  unless ds.map (field · "fact") == expected.toArray &&
+      ds.all (fun d => field (field d "scope") "kind" == .str "all") do
+    throw s!"Changed {kind} on {field n "id"}"
+
+def splitFact (s : Condition.Split) :=
+  Json.mkObj [("kind",.str "checkpoint"),("priority",.str "first"),
+    ("cases",toJson s.cases),("otherwise",.str s.otherwise)]
+
+-- Track the save occurrence through a complete event product, including
+-- the particular DREAM leaf that feeds the linked chapter.
+def eventOutcomes (g : Graph) (goal : Event.Goal) (menu : String) :
+    Except String (Std.HashSet (Nat × Nat)) := do
+  let mut pending : List (Nat × Event.Memory × Option (Nat × Nat)) := [(g.roots[0]!.row,{},none)]
+  let mut visited : Std.HashSet (Nat × Event.Memory × Option (Nat × Nat)) := {}
+  let mut live : Std.HashSet (Nat × Nat) := {}
+  for _ in [:g.rows.size*2+1] do
+    if pending.isEmpty then return live
+    let mut work := []
+    for x in pending do
+      if visited.contains x then continue
+      visited := visited.insert x
+      let (i,m,origin) := x
+      let r := g.rows[i]!
+      if Event.predict goal m r.site then
+        if let some a := origin then live := live.insert a
+        continue
+      if r.site == "seen241+415282" && goal.linked then
+        let some root := g.roots.find? (fun b => b.scene == "seen163" &&
+          b.history == (g.heard.contains i).toNat) | throw "Missing linked root"
+        work := (root.row,{m with linked := true},origin)::work
+      for h : j in [:r.children.size] do
+        let next := Event.consume goal (Event.consume goal m (.beforeMenu r.site)) (.answered r.site j)
+        let src := if r.site == menu then some (i,j) else origin
+        work := (r.children[j],next,src)::work
+    pending := work
+  throw "Non-terminating save comparison"
+
+def checkSaves (g : Graph) (guide facts planner inventory : Json)
+    (nodes : Std.HashMap String Json) : Except String Unit := do
+  let saves ← arr planner "saves"
+  let intents ← (field guide "saves").getObj?
+  unless saves.size == intents.size do throw "Save inventory"
+  let policy ← arr (field facts "guidance") "nodes"
+  let candidates : Array Event.Candidate ← fromJson? inventory
+  for intent in intents.fold (fun xs _ v => v::xs) [] do
+    let menu ← str intent "at"
+    let axis ← str intent "dimension"
+    let entry ← str (field intent "scope") "entry"
+    let seeds := (g.roots.filter (·.scene == entry)).map (·.row)
+    let d := Required.levels g.rows.size (fun i => g.rows[i]!.children) seeds g.rows.size
+    let mut rows := #[]
+    let mut comparisons := #[]
+    let mut products := #[]
+    let mut linked := false
+    let goals ← arr intent "goals"
+    if axis == "events" then
+      for target in goals do
+        let id ← str target "id"
+        let some c := candidates.find? (·.id == id) | throw "Unknown event"
+        let some e := (← arr facts "events").find? (field · "id" == .str id) | throw "Uncertified event"
+        let link := field (field e "scope") "kind" == .str "linked"
+        linked := linked || link
+        let goal : Event.Goal := ⟨c,.tested c.site c.polarity,link,← fromJson? (field e "frontier")⟩
+        products := products.push (← eventId e,← eventOutcomes g goal menu)
+    else unless goals.isEmpty do throw "Unsupported comparison"
+    for h : i in [:g.rows.size] do
+      let r := g.rows[i]
+      if r.site != menu || d[i]! == 0 then continue
+      if axis == "events" then
+        let outcomes := (Array.range r.children.size).map fun j =>
+          products.filterMap fun (id,live) => if live.contains (i,j) then some id else none
+        if outcomes.all (· == outcomes[0]!) then continue
+        comparisons := comparisons.push (Json.mkObj [("row",toJson i),("outcomes",toJson outcomes)])
+      else if field (field policy[i]! "changes") axis != .bool true then continue
+      rows := rows.push i
+    let base := [("menu",.str menu),("rows",toJson rows)]
+    let save := Json.mkObj (base ++ if axis == "events" then
+        [("kind",.str "events"),("linked",toJson linked),("comparisons",.arr comparisons)]
+      else [("kind",.str "compare"),("dimension",.str axis)])
+    unless saves.contains save do throw s!"Wrong save comparison at {menu}"
+    let some n := nodes[menu]? | throw "Missing save menu"
+    let ds ← details n "fork"
+    unless ds.map (fun a => field (field a "scope") "rows") == #[toJson rows] do throw "Wrong save scope"
+
+def check (g : Graph) (paths : Array Display.Path) (facts guide menus manifest planner inventory : Json)
+    (sections : Array Json) : Except String Unit := do
+  checkPlanner g paths facts planner
+  let game ← str guide "game"
+  let air := game == "AIR"
+  let axes ← arr facts "historyAxes"
+  let ends ← arr facts "terminals"
+  let bindings ← arr guide "sections"
+  let ids := fun (xs : Array Json) => xs.map (field · "id")
+  unless field manifest "game" == .str game && field manifest "build" == field guide "build" &&
+      field manifest "exits" == .arr (ends.map (field · "site")) &&
+      field manifest "markedExits" == toJson (ends.filter (field · "markerOnAllPaths" != .null)).size &&
+      ids bindings == ids (← arr manifest "sections") && ids sections == ids bindings &&
+      (← arr manifest "achievements").all (fun a => field a "status" == .str "unverified") do
+    throw "Manifest inventory"
+  let routes ← arr manifest "routes"
+  let declared ← (field guide "routes").getObj?
+  unless routes.size == declared.size do throw "Route inventory"
+  for (id,binding) in declared.fold (fun xs k v => (k,v)::xs) [] do
+    let some route := routes.find? (field · "id" == .str id) | throw "Missing route"
+    unless field route "section" == field binding "section" &&
+        field route "parent" == field binding "parent" do throw "Wrong route binding"
+  let entry := field manifest "entry"
+  if air then
+    let hand := field facts "handoff"
+    unless field entry "kind" == .str "carry" &&
+        field (field (field entry "source") "ref") "id" == field hand "source" &&
+        field (field (field entry "menu") "ref") "id" == (← (field hand "heardPick").getArrVal? 0) do
+      throw "Changed DREAM entry"
+  else
+    unless field entry "kind" == .str "history" &&
+        (← arr entry "sources").map (fun a => field (field a "ref") "id") == axes.map (field · "exit") do
+      throw "Changed clear sources"
+  let mut scenes : Std.HashMap String String := {}
+  for b in bindings do
+    for s in ← arr b "scenes" do scenes := scenes.insert (← s.getStr?) (← str b "id")
+  let owners := field manifest "owners"
+  let mut nodes : Std.HashMap String Json := {}
+  let mut wires := expectedFlow g paths
+  let mut partitions := #[]
+  let mut seenEdges : Std.HashSet (String × String) := {}
+  let mut actual : Wires := {}
+  let mut related : Std.HashSet (String × String) := {}
+  for chapter in sections do
+    let id ← str chapter "id"
+    partitions := partitions ++ (← arr chapter "partitions")
+    for node in ← arr chapter "nodes" do
+      let key ← str node "id"
+      let physical ← if field node "kind" == .str "event" then str node "occurrence" else pure key
+      unless !nodes.contains key && field owners key == .str id &&
+          scenes[(physical.splitOn "+").head!]? == some id do throw s!"Invalid owner {key}"
+      nodes := nodes.insert key node
+      for d in ← details node "related" do
+        let t := field (field d "fact") "event"
+        let dest ← str (field t "ref") "id"
+        unless field owners dest == field t "section" && field t "section" != .str id &&
+            !related.contains (key,dest) do throw "Invalid cross-chapter reference"
+        related := related.insert (key,dest)
+    for e in (← arr chapter "edges") ++ (← arr chapter "links") do
+      let src ← str e "from"
+      let dst ← str e "to"
+      let other := field e "section"
+      let localEdge := other == .null
+      unless field owners src == .str id && field owners dst == (if localEdge then .str id else other) &&
+          !seenEdges.contains (src,dst) do throw "Invalid edge ownership"
+      seenEdges := seenEdges.insert (src,dst)
+      if field e "kind" == .str "requires" then
+        related := related.insert (src,dst)
+      else
+        let port ← if localEdge then (field e "port").getNat? else pure 0
+        let rows : Array Nat ← if field e "rows" == .null then pure #[] else fromJson? (field e "rows")
+        actual := actual.insert (src,dst,port) (rows.qsort (· < ·))
+  unless (← owners.getObj?).size == nodes.size do throw "Orphan owner"
+  checkSaves g guide facts planner inventory nodes
+  let mut pending := nodes
+  let takeNode := fun (id kind : String) => (do
+    let some n := nodes[id]? | throw s!"Missing {id}"
+    unless field n "kind" == .str kind do throw s!"Wrong type at {id}"
+    pure n : Except String Json)
+  let phases ← arr facts "phaseArms"
+  let absent ← arr facts "unreachable"
+  let skips ← arr facts "skipCauses"
+  let saves ← arr planner "saves"
+  for (site,menu) in (← menus.getObj?).fold (fun xs k v => (k,v)::xs) [] do
+    let n ← takeNode site "menu"
+    pending := pending.erase site
+    unless field n "date" == field menu "date" do throw "Changed menu date"
+    exactFact n "unreachable" (if absent.contains (.str site) then
+      some (Json.mkObj [("kind",.str "unreachable")]) else none)
+    unless (← details n "fork").size == (saves.filter (field · "menu" == .str site)).size do
+      throw "Unexpected save advice"
+    let mut remaining := skips.filter fun a => field a "target" == .str site && field a "root" != .null
+    for d in ← details n "skip" do
+      let rule := field (field d "fact") "rule"
+      let roots ← arr (field d "scope") "roots"
+      if roots.isEmpty then throw "Empty skip scope"
+      for root in roots do
+        let key := rule.setObjVal! "root" root
+        let some i := remaining.findIdx? (· == key) | throw s!"Invalid skip rule at {site}"
+        remaining := remaining.eraseIdx! i
+    unless remaining.isEmpty do throw s!"Missing skip rule at {site}"
+    let labels ← arr menu "options"
+    let names := (Array.range labels.size).map fun j => option (site,j)
+    unless field n "options" == toJson names do throw s!"Wrong options at {site}"
+    for h : j in [:labels.size] do
+      let key := option (site,j)
+      let o ← takeNode key "option"
+      pending := pending.erase key
+      unless field o "menu" == .str site && field o "index" == toJson j && field o "label" == labels[j] do
+        throw s!"Wrong physical pick {key}"
+      wires := wires.insert (site,key,j) #[]
+      let split := (Condition.splits air).find? (·.pick == (site,j))
+      exactFact o "checkpoint" (split.map splitFact)
+      let phase := phases.find? (field · "pick" == toJson (site,j))
+      exactFact o "phase" (phase.map fun a => Json.mkObj [("kind",.str "phase"),
+        ("search",field a "search"),("later",field a "later")])
+      let mut delta := 0
+      let mut affected := #[]
+      let policy ← arr (field planner "guidance") "nodes"
+      for h : i in [:g.rows.size] do
+        if g.rows[i].site != site then continue
+        if !air then delta := g.scores[g.rows[i].children[j]!]! - g.scores[i]!
+        let choices ← arr policy[i]! "choices"
+        if !(← arr choices[j]! "excludes").isEmpty then affected := affected.push i
+      exactFact o "score" (if delta == 0 then none else some (Json.mkObj [("kind",.str "score"),("delta",toJson delta)]))
+      let effects ← details o "choice_effect"
+      unless effects.map (fun d => field (field d "scope") "rows") ==
+          (if affected.isEmpty then #[] else #[toJson affected]) do throw "Wrong exclusion scope"
+  for t in ends do
+    let id ← str t "site"
+    let n ← takeNode id "ending"
+    pending := pending.erase id
+    unless field n "route" == field (field (field guide "endings") id) "route" do throw "Wrong route"
+    exactFact n "clearWrite" (if field t "clear" == .null then none else some (Json.mkObj [("kind",.str "clearWrite")]))
+    let marker := field t "markerOnAllPaths"
+    exactFact n "marker" (if marker == .null then none else some (Json.mkObj [("kind",.str "marker"),("number",marker)]))
+  for e in ← arr planner "events" do
+    let id ← str e "id"
+    let n ← takeNode id "event"
+    pending := pending.erase id
+    unless field n "occurrence" == field (field e "trigger") "site" do throw "Wrong event trigger"
+    for a in (← arr e "prior").push (field e "pick") do
+      let src := option (← fromJson? a)
+      unless related.contains (src,id) do throw s!"Missing reverse link {src} → {id}"
+      related := related.erase (src,id)
+  unless related.isEmpty do throw "Unexpected event reference"
+  let mut live : Std.HashSet String := {}
+  for path in paths do
+    for (id,pass) in path.via do
+      let key := branch id pass
+      let n ← takeNode key "condition_branch"
+      unless field n "pass" == toJson pass && field n "condition" == .str id do throw "Changed polarity"
+      pending := pending.erase key
+      live := live.insert id
+  let mut count := 0
+  for part in ← arr facts "conditions" do
+    let steps ← arr part "steps"
+    if !steps.any (fun s => live.contains ((str s "site").toOption.getD "")) then continue
+    unless partitions.contains part do throw "Changed partition"
+    count := count+1
+    for stage in steps do
+      let id ← str stage "site"
+      if !live.contains id then continue
+      let n ← takeNode id "condition"
+      pending := pending.erase id
+      let b := field stage "basis"
+      let ref ← if field b "kind" == .str "priorClear" then do
+          let some axis := axes.find? (field · "id" == field b "axis") | throw "Invalid axis"
+          pure (Json.mkObj [("kind",.str "exit"),("id",field axis "exit")])
+        else pure (Json.mkObj [("kind",.str "choice"),("id",field b "menu"),("index",field b "index")])
+      unless field n "ref" == ref && field n "partition" == field steps[0]! "site" do throw "Changed question"
+  unless pending.isEmpty && count == partitions.size do throw "Orphan node or partition"
+  unless wires.size == actual.size do throw "Extra or missing displayed arm"
+  for (key,rows) in wires.toList do
+    unless actual[key]? == some rows do throw s!"Wrong display domain {key}"
+
+def readJson (dir : System.FilePath) (name : String) : IO Json := do
+  IO.ofExcept (Json.parse (← IO.FS.readFile (dir / (name ++ ".json"))))
+
+-- Apply mutations after decoding the real files. No checksum failure can
+-- accidentally satisfy a negative control here.
+def controls (planner : Json) (sections : Array Json)
+    (accepts : Json → Array Json → Except String Unit) : Except String Unit := do
+  let reject := fun (name : String) p ss => do
+    if (accepts p ss).isOk then throw s!"Accepted mutated {name}"
+  let graph := field planner "graph"
+  let roots ← arr graph "roots"
+  let borrowed := roots.modify 0 (·.setObjVal! "row" (field roots[1]! "row"))
+  reject "entry" (planner.setObjVal! "graph" (graph.setObjVal! "roots" (.arr borrowed))) sections
+  let rows ← arr graph "rows"
+  let child := rows.modify 12755 (·.setObjVal! "children" (toJson #[12754,12755]))
+  reject "child" (planner.setObjVal! "graph" (graph.setObjVal! "rows" (.arr child))) sections
+  let guide := field planner "guidance"
+  let policy ← arr guide "nodes"
+  let changed := policy.modify 0 (·.setObjVal! "next" (.arr #[]))
+  reject "next" (planner.setObjVal! "guidance" (guide.setObjVal! "nodes" (.arr changed))) sections
+  let common := sections[0]!
+  let nodes ← arr common "nodes"
+  let some i := nodes.findIdx? (field · "id" == .str "seen160+165324:0") | throw "Missing #79"
+  let ds ← arr nodes[i]! "details"
+  let some k := ds.findIdx? (fun d => field (field d "fact") "kind" == .str "checkpoint") | throw "Missing split"
+  let f := field ds[k]! "fact"
+  let cases ← arr f "cases"
+  for bad in [f.setObjVal! "priority" .null, f.setObjVal! "cases" (.arr cases.reverse),
+      f.setObjVal! "cases" (.arr (cases.modify 1 (·.setObjVal! "minimum" (toJson 16))))] do
+    let changed := ds.modify k (·.setObjVal! "fact" bad)
+    let ns := nodes.modify i (·.setObjVal! "details" (.arr changed))
+    reject "first match" planner (sections.modify 0 (·.setObjVal! "nodes" (.arr ns)))
+  let edges ← arr sections[1]! "edges"
+  let some j := edges.findIdx? (field · "from" == .str "seen236+10306:1") | throw "Missing #99"
+  let dead := edges[j]!.setObjVal! "to" (.str "seen236+115026")
+  for bad in [edges.eraseIdx! j,edges.push dead,edges.modify j (·.setObjVal! "rows" (toJson #[0]))] do
+    reject "display arm" planner (sections.modify 1 (·.setObjVal! "edges" (.arr bad)))
+
+def run (game : String) (dir : System.FilePath) : IO Unit := do
+  let manifest ← readJson dir "manifest"
+  unless dir.fileName == (str manifest "hash").toOption do throw (IO.userError "Publication directory mismatch")
+  let guide ← readJson ("../data/semantics" / game : System.FilePath) "guide"
+  let menus ← load game "menus"
+  let planner ← readJson dir "planner"
+  let inventory ← readJson ("../data/evidence" / game : System.FilePath) "events"
+  let sections ← (← IO.ofExcept (arr guide "sections")).mapM fun s => do
+    readJson (dir / "sections") (← IO.ofExcept (str s "id"))
+  let (g,paths,facts) ← verify true game
+  let accept := fun p ss => check g paths facts guide menus manifest p inventory ss
+  IO.ofExcept (accept planner sections)
+  if game == "Kanon" then IO.ofExcept (controls planner sections accept)
+  IO.println s!"{game}: checked {sections.size} sections, {paths.size} caller paths and {g.rows.size} rows"
+
+end KeyGuides.Published

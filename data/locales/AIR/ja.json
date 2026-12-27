@@ -74,6 +74,10 @@
     }
   },
   "events": {
+    "alley": {
+      "safe": "細い道",
+      "full": "路地での最初の挑戦"
+    },
     "ramen-redial": {
       "safe": "電話のひと幕",
       "full": "ラーメン店に再び電話"

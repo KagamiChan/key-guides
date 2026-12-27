@@ -12,6 +12,7 @@
     "compile": "node scripts/certify.ts --if-missing && node scripts/compile.ts",
     "build": "node scripts/certify.ts --if-missing && pnpm --filter \"key-guides-*\" run build",
     "test:e2e": "pnpm --filter \"key-guides-*\" --workspace-concurrency=1 run test:e2e",
+    "verify:published": "node scripts/verify-published.ts",
     "check": "pnpm generate && pnpm lint && pnpm format --check && pnpm build && pnpm typecheck && pnpm test",
     "generate": "pnpm --filter @key-guides/web-kit generate"
   },

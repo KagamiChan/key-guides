@@ -74,6 +74,10 @@
     }
   },
   "events": {
+    "alley": {
+      "safe": "狭路探险",
+      "full": "小巷里的第一次挑战"
+    },
     "ramen-redial": {
       "safe": "电话里的插曲",
       "full": "再拨拉面店"

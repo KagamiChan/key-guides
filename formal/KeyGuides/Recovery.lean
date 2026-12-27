@@ -31,7 +31,7 @@ def lost (live : Live) (t : Turn) :=
 
 def alternate (live : Live) (t : Turn) := (live t).find? (· != t.pick)
 
-def resume (live : Live) (declared : Turn → Bool) (xs : List Turn) :=
+def change (live : Live) (declared : Turn → Bool) (xs : List Turn) :=
   xs.reverse.find? fun t => declared t && (alternate live t).isSome
 
 theorem first_loss {live : Live} {xs : List Turn} {t}
@@ -44,8 +44,8 @@ theorem first_loss {live : Live} {xs : List Turn} {t}
 
 /-- No later eligible save has a different answer preserving the goal.
 A declaration alone is insufficient, even on the very same menu. -/
-theorem resumable_save {live declared xs t j}
-    (found : resume live declared xs = some t) (pick : alternate live t = some j) :
+theorem last_alternate {live declared xs t j}
+    (found : change live declared xs = some t) (pick : alternate live t = some j) :
     declared t = true ∧ j ≠ t.pick ∧ j ∈ live t ∧
     ∃ before after, xs = before ++ t :: after ∧
       ∀ u ∈ after, declared u = true → alternate live u = none := by
@@ -57,10 +57,10 @@ theorem resumable_save {live declared xs t j}
   simpa [eligible] using last u (List.mem_reverse.mp mem)
 
 theorem last_chance {live xs t j}
-    (found : resume live (fun _ => true) xs = some t) (pick : alternate live t = some j) :
+    (found : change live (fun _ => true) xs = some t) (pick : alternate live t = some j) :
     j ≠ t.pick ∧ j ∈ live t ∧ ∃ before after, xs = before ++ t :: after ∧
       ∀ u ∈ after, alternate live u = none := by
-  simpa using resumable_save found pick
+  simpa using last_alternate found pick
 
 /-- From a lost row every subsequent confirmed answer has no saving
 sibling. This turns the first loss into the last repairable question. -/
@@ -99,11 +99,129 @@ theorem reload_play {p rows post c ks s line k n goal rank declared xs j} {t : T
     (ok : certified rows (Commit.target rows goal) rank = true)
     (b : t.row < rows.size) (v : j < rows[t.row].children.size)
     (child : rows[t.row].children[j] < rows.size)
-    (found : resume (exits rows rank) declared xs = some t)
+    (found : change (exits rows rank) declared xs = some t)
     (pick : alternate (exits rows rank) t = some j) :
     j ≠ t.pick ∧ ∃ path, Plays p goal (next c) ks (s.write k j) path := by
-  have h := resumable_save found pick
+  have h := last_alternate found pick
   exact ⟨h.2.1,(StepPlan.survives m fetch ok b v child).mp
     (by simpa [exits,getElem!_pos,b] using h.2.2.1)⟩
+
+def reload (live : Live) (declared : Turn → Bool) (xs : List Turn) :=
+  xs.reverse.find? fun t => declared t && !(live t).isEmpty
+
+theorem resumable_save {live declared xs t} (found : reload live declared xs = some t) :
+    declared t = true ∧ live t ≠ [] ∧ ∃ before after, xs = before ++ t :: after ∧
+      ∀ u ∈ after, declared u = true → live u = [] := by
+  obtain ⟨ok,a,b,eq,last⟩ := List.find?_eq_some_iff_append.mp found
+  simp at ok
+  refine ⟨ok.1,ok.2,b.reverse,a.reverse,by simpa using congrArg List.reverse eq,?_⟩
+  intro u mem eligible
+  simpa [eligible] using last u (List.mem_reverse.mp mem)
+
+def replay (rows : Rows) (i : Nat) : List Required.Pick → Option Nat
+  | [] => some i
+  | (id,j)::xs => do
+    let r ← rows[i]?
+    guard (r.site == id)
+    let nextRow ← r.children[j]?
+    replay rows nextRow xs
+
+/-- Candidate prefixes between the last confirmed prior and the join can
+have different lengths. Observation filters the row after the suffix. -/
+def resumeRows (rows : Rows) (root : Nat) (prior : List Required.Pick)
+    (join : String) (gaps : List (List Required.Pick)) (picks : List Required.Pick)
+    (observed : Option String) :=
+  gaps.filterMap fun gap => do
+    let j ← replay rows root (prior ++ gap)
+    guard (rows[j]!.site == join)
+    let i ← replay rows j picks
+    guard (observed.all (· == rows[i]!.site))
+    return i
+
+private theorem filter_iff {rows root prior join gaps picks observed i} :
+    i ∈ resumeRows rows root prior join gaps picks observed ↔
+    ∃ gap ∈ gaps, ∃ j, replay rows root (prior ++ gap) = some j ∧
+      rows[j]!.site = join ∧ replay rows j picks = some i ∧
+      ∀ site ∈ observed, site = rows[i]!.site := by
+  rw [resumeRows,List.mem_filterMap]
+  apply exists_congr
+  intro gap
+  apply and_congr_right
+  intro _
+  cases a : replay rows root (prior ++ gap) with
+  | none => simp
+  | some j =>
+    by_cases e : rows[j]!.site = join
+    · cases b : replay rows j picks with
+      | none => simp [guard,e,b]
+      | some k =>
+        by_cases eq : k = i
+        · subst k; cases observed <;> simp [guard,e,b,failure] <;> split <;> simp_all [failure]
+        · simp [guard,e,b,failure,eq] <;> split <;> simp_all [failure]
+    · simp [guard,e,failure]
+
+theorem replay_append (rows : Rows) (i : Nat) (a b : List Required.Pick) :
+    replay rows i (a ++ b) = (replay rows i a).bind (fun j => replay rows j b) := by
+  induction a generalizing i with
+  | nil => rfl
+  | cons pair tail ih =>
+    obtain ⟨site,k⟩ := pair
+    simp [replay,ih,Option.bind_assoc]
+
+/-- A forward index needs a witness for each retained origin and closure
+under every legal extension. One witness per row suffices for the exit
+projection. Event joins use the full derivative as their index. -/
+theorem resume_rows_iff {rows root prior join gaps picks observed i}
+    (seed : [] ∈ gaps)
+    (closed : ∀ gap ∈ gaps, ∀ a j, replay rows root (prior ++ gap ++ [a]) = some j →
+      ∃ other ∈ gaps, replay rows root (prior ++ other) = some j) :
+    i ∈ resumeRows rows root prior join gaps picks observed ↔
+    ∃ gap j, replay rows root (prior ++ gap) = some j ∧
+      rows[j]!.site = join ∧ replay rows j picks = some i ∧
+      ∀ site ∈ observed, site = rows[i]!.site := by
+  rw [filter_iff]
+  constructor
+  · rintro ⟨gap,_,h⟩
+    exact ⟨gap,h⟩
+  rintro ⟨gap,j,h,rest⟩
+  suffices ∃ other ∈ gaps, replay rows root (prior ++ other) = some j by
+    obtain ⟨other,inSet,ok⟩ := this
+    exact ⟨other,inSet,j,ok,rest⟩
+  clear rest
+  rw [← List.reverse_reverse gap] at h
+  generalize gap.reverse = xs at h
+  induction xs generalizing j with
+  | nil => exact ⟨[],seed,h⟩
+  | cons a xs ih =>
+    rw [List.reverse_cons,← List.append_assoc,replay_append] at h
+    cases e : replay rows root (prior ++ xs.reverse) with
+    | none => simp [e] at h
+    | some k =>
+      obtain ⟨other,mem,ok⟩ := ih k e
+      apply closed other mem a
+      rw [replay_append,ok,← e]
+      exact h
+
+theorem reload_suffix_sound {p rows post c ks s i goal j repeated tail}
+    (m : Matches p rows post (c,ks,i) s)
+    (keep : replay rows i repeated = some j)
+    (repair : follows rows goal j tail = true) :
+    Plays p goal c ks s (repeated ++ tail) := by
+  apply realizes m
+  clear m
+  induction repeated generalizing i with
+  | nil => simp [replay] at keep; subst j; exact repair
+  | cons a rest ih =>
+    obtain ⟨id,k⟩ := a
+    rw [List.cons_append,follows]
+    split
+    · split
+      · rename_i b v
+        simp [replay,b,v,guard] at keep
+        split at keep <;> simp_all [failure]
+      · rename_i b v
+        simp [replay,b,Array.getElem?_eq_none (Nat.le_of_not_lt v)] at keep
+    · rename_i b
+      simp [replay,Array.getElem?_eq_none (Nat.le_of_not_lt b)] at keep
 
 end KeyGuides.Recovery

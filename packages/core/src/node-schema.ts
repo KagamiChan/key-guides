@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { localized } from './language.ts'
-import { guideRef, id, index, segments } from './references.ts'
+import { referenceToken, guideRef, id, index, segments } from './references.ts'
 import { pick } from './planner/replay.ts'
 import { skipCause } from './skip-causes.ts'
 
@@ -59,12 +59,13 @@ const detail = z.discriminatedUnion('source', [
       z.strictObject({ kind: z.literal('skip'), rule: skipCause }),
       z.strictObject({ kind: z.literal('fork') }),
       z.strictObject({ kind: z.literal('event') }),
+      z.strictObject({ kind: z.literal('related'), event: referenceToken }),
       z.strictObject({ kind: z.literal('guidance') }),
       z.strictObject({ kind: z.literal('choice_effect') }),
       z.strictObject({ kind: z.literal('marker'), number: index }),
       z.strictObject({ kind: z.literal('clearWrite') }),
       z.strictObject({ kind: z.literal('score'), delta: z.int() }),
-      decision.extend({ kind: z.literal('checkpoint') }),
+      decision.extend({ kind: z.literal('checkpoint'), priority: z.literal('first') }),
       z.strictObject({ kind: z.literal('phase'), search: z.boolean(), later: z.boolean() }),
       z.strictObject({ kind: z.literal('prompt'), text: localized }),
       z.strictObject({ kind: z.literal('unreachable') }),

@@ -1,6 +1,7 @@
 import Lean.Util.CollectAxioms
 import Lean.Elab.Command
 import VerifyMain
+import KeyGuides.Published
 import Checks.Regression
 
 open Lean Elab Command

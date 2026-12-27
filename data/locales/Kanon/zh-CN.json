@@ -58,6 +58,14 @@
     }
   },
   "events": {
+    "quiet-prank-week": {
+      "safe": "一周回顾",
+      "full": "没有恶作剧的一周"
+    },
+    "petition": {
+      "safe": "校长室的提议",
+      "full": "让佐祐理去说服校长"
+    },
     "second-taiyaki": {
       "safe": "街上的小吃",
       "full": "第二份鲷鱼烧"

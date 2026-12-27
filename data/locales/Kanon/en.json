@@ -58,6 +58,14 @@
     }
   },
   "events": {
+    "quiet-prank-week": {
+      "safe": "Looking back",
+      "full": "A week without pranks"
+    },
+    "petition": {
+      "safe": "A proposal",
+      "full": "Asking Sayuri to persuade the principal"
+    },
     "second-taiyaki": {
       "safe": "A street snack",
       "full": "Another taiyaki"

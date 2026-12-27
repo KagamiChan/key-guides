@@ -382,10 +382,11 @@ structure Split where
   otherwise : String
   deriving Lean.ToJson
 
-def Split.result (d : Split) (m : MemoryAtMenu) (score : Int) :=
-  let selected := d.cases.find? fun c => c.picks.all m.picks.contains &&
+def applies (m : MemoryAtMenu) (score : Int) (c : Case) :=
+  c.picks.all m.picks.contains &&
     c.minimum.all (fun n => n ≤ score) && !c.exclude.any m.picks.contains
-  (selected.map Case.target).getD d.otherwise
+def Split.result (d : Split) (m : MemoryAtMenu) (score : Int) :=
+  ((d.cases.find? (applies m score)).map Case.target).getD d.otherwise
 
 /-- Candidates only. The score is the certified pre-answer total. A
 missing earlier menu does not satisfy a positive pick test. -/
@@ -434,5 +435,14 @@ theorem decision_split (ok : valid graph arms ds = true)
     d.result mem (graph.scores[i]?.getD 0) = graph.rows[graph.rows[i].children[j]]!.site := by
   have h := Monitor.Table.all_prefixes ok path b v
   simpa [getElem!_pos,b,v,same] using List.all_eq_true.mp (Bool.and_eq_true_iff.mp h).2 d bound
+
+theorem published_split_unique (ok : valid graph arms ds = true)
+    (path : Monitor.Table.AtRow graph {} (remember (watch ds)) i mem)
+    (b : i < graph.rows.size) (v : j < graph.rows[i].children.size)
+    {d : Split} (bound : d ∈ ds) (same : d.pick = (graph.rows[i].site,j)) :
+    UniqueResult fun selected : Option Case =>
+      selected = d.cases.find? (applies mem (graph.scores[i]?.getD 0)) ∧
+      (selected.map Case.target).getD d.otherwise = graph.rows[graph.rows[i].children[j]]!.site := by
+  exact ⟨_,⟨rfl,decision_split ok path b v bound same⟩,fun _ h => h.1⟩
 
 end KeyGuides.Condition

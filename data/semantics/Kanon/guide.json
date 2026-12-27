@@ -135,6 +135,32 @@
   },
   "conditions": {},
   "events": {
+    "quiet-prank-week": {
+      "scope": {
+        "kind": "episode",
+        "entry": "seen050"
+      },
+      "trigger": {
+        "kind": "arm",
+        "site": "seen140+302966",
+        "pass": true
+      },
+      "source": "scene-review",
+      "visibility": "spoiler"
+    },
+    "petition": {
+      "scope": {
+        "kind": "episode",
+        "entry": "seen050"
+      },
+      "trigger": {
+        "kind": "arm",
+        "site": "seen198+178580",
+        "pass": true
+      },
+      "source": "scene-review",
+      "visibility": "spoiler"
+    },
     "second-taiyaki": {
       "scope": {
         "kind": "episode",

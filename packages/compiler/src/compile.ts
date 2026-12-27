@@ -76,6 +76,7 @@ export function project({ config, facts, nodes: physical, menus, handoff }: Sour
   const { saves } = config
   const planner = plannerArtifact.parse({
     graph,
+    paths: facts.paths,
     events: config.events.map((e) => e.goal),
     guidance,
     handoff,
@@ -159,6 +160,7 @@ export function project({ config, facts, nodes: physical, menus, handoff }: Sour
     detail(node, { kind: 'event' }, 'prerequisite', 'rule')
     for (const from of choices)
       if (owners.get(from) === owners.get(id)) edges.push({ from, to: id, kind: 'requires', port: 0 })
+      else detail(nodes.get(from)!, { kind: 'related', event: resolve({ kind: 'event', id }) }, 'outcome', 'path')
   }
   const choices = Object.values(menus).flatMap((m) => m.options)
   unique(
@@ -226,7 +228,13 @@ export function project({ config, facts, nodes: physical, menus, handoff }: Sour
         if (d.source === 'editorial')
           parts.add(d.content[lang].map((s) => selectSegmentText(s, lang, spoilers)).join(''))
         else if (d.fact.kind === 'prompt') parts.add(d.fact.text[lang])
-        else if (d.fact.kind === 'skip') {
+        else if (d.fact.kind === 'checkpoint') {
+          for (const c of d.fact.cases) {
+            for (const [id, index] of [...c.picks, ...(c.exclude ? [c.exclude] : [])])
+              parts.add(resolve({ kind: 'choice', id, index }).label[lang])
+            if (c.minimum !== null) parts.add('≥ ' + c.minimum)
+          }
+        } else if (d.fact.kind === 'skip') {
           const explanation = explainSkip(d.fact.rule, resolve, lang)
           for (const segment of [...explanation.when, ...explanation.bypasses.flat()]) {
             if (typeof segment !== 'string') parts.add(segment.label[lang])
@@ -241,12 +249,36 @@ export function project({ config, facts, nodes: physical, menus, handoff }: Sour
       section.nodes
         .filter((n) => n.kind !== 'condition_branch')
         .map((node) => {
+          const facets = new Set<string>()
+          if (node.kind === 'condition') {
+            facets.add('condition')
+            if (node.ref.kind === 'exit') facets.add('inherited')
+          }
+          for (const detail of node.details) {
+            if (detail.source !== 'derived') continue
+            const f = detail.fact
+            if (f.kind === 'fork') facets.add('save_points')
+            if (f.kind === 'score') facets.add('score')
+            if (
+              f.kind === 'clearWrite' ||
+              (f.kind === 'event' && planner.events.find((e) => e.id === node.id)?.scope.kind === 'linked')
+            )
+              facets.add('inherited')
+            if (f.kind === 'checkpoint') {
+              facets.add('condition')
+              if (f.cases.some((c) => c.minimum !== null)) {
+                facets.add('points_check')
+                facets.add('score')
+              }
+            }
+          }
           const text = searchText(node, false)
           const revealed = searchText(node, true)
           return {
             id: node.id,
             section: section.id,
             kind: node.kind,
+            facets: [...facets],
             text,
             ...(JSON.stringify(text) === JSON.stringify(revealed) ? {} : { revealed }),
           }
@@ -280,7 +312,7 @@ export function project({ config, facts, nodes: physical, menus, handoff }: Sour
     exits: terminals.map((t) => t.site),
     owners: Object.fromEntries(owners),
   }
-  const hash = digest([summary, artifacts, planner, search])
+  const hash = digest([publicationManifest.omit({ hash: true }).parse(summary), artifacts, planner, search])
   const manifest = publicationManifest.parse({ ...summary, hash })
   return { manifest, sections: artifacts, planner, search }
 }

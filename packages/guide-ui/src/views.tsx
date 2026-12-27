@@ -125,10 +125,10 @@ export function FlowchartView({
           <div className="relative origin-top-left" style={{ width, height, transform: 'scale(' + scale + ')' }}>
             <svg width={width} height={height} className="absolute" aria-hidden>
               <g transform="translate(24 24)">
-                {visible.map(({ edge, conditional }) => {
+                {visible.map(({ edge, conditional, walked }) => {
                   if (!('points' in edge)) return null
                   const { from, to, points, kind } = edge
-                  const active = traversed?.has(from + '>' + to)
+                  const active = walked || traversed?.has(from + '>' + to)
                   return (
                     <polyline
                       key={from + '>' + to}

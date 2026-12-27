@@ -82,7 +82,17 @@ export const historyAxis = z.strictObject({
   roots: z.array(index).min(1),
 })
 const save = { menu: id, rows: z.array(index).min(1) }
+export const displayPath = z.strictObject({
+  pick,
+  rows: z.array(index).min(1),
+  via: z.array(z.tuple([id, z.boolean()])).min(1),
+  target: id,
+})
+export function pathNodes({ pick, via, target }: z.infer<typeof displayPath>) {
+  return [pick.join(':'), ...via.flatMap(([id, pass]) => [id, id + ':' + Number(pass)]), target]
+}
 export const plannerArtifact = z.strictObject({
+  paths: z.array(displayPath),
   graph: plannerGraph,
   events: z.array(eventGoal),
   guidance,
@@ -108,6 +118,7 @@ export const searchArtifact = z.strictObject({
       id,
       section: sectionId,
       kind: z.enum(nodeSchema.options.map((o) => o.shape.kind.value)),
+      facets: z.array(z.enum(['condition', 'inherited', 'points_check', 'score', 'save_points'])),
       text: localized,
       revealed: localized.optional(),
     }),
