@@ -48,6 +48,7 @@ const detail = z.discriminatedUnion('source', [
     fact: z.discriminatedUnion('kind', [
       z.strictObject({ kind: z.literal('skip'), rule: skipCause }),
       z.strictObject({ kind: z.literal('fork') }),
+      z.strictObject({ kind: z.literal('event') }),
       z.strictObject({ kind: z.literal('guidance') }),
       z.strictObject({ kind: z.literal('choice_effect') }),
       z.strictObject({ kind: z.literal('marker'), number: index }),
@@ -80,7 +81,7 @@ export const nodeSchema = z.discriminatedUnion('kind', [
   z.strictObject({ ...base, kind: z.literal('condition'), partition: id, ref: guideRef }),
   z.strictObject({ ...base, kind: z.literal('condition_branch'), condition: id, pass: z.boolean() }),
   z.strictObject({ ...base, kind: z.literal('ending'), name: id, route: id.optional(), full: localized }),
-  z.strictObject({ ...base, kind: z.literal('event'), occurrence: id }),
+  z.strictObject({ ...base, kind: z.literal('event'), occurrence: id, full: localized }),
 ])
 export type GuideNode = z.infer<typeof nodeSchema>
 

@@ -1,3 +1,4 @@
+import KeyGuides.Event
 import KeyGuides.Terminals
 import KeyGuides.SkipCauses
 import KeyGuides.Partitions
@@ -127,7 +128,39 @@ private def scopedGuidance : Except String Unit := do
   expect "same score, different siblings" (Guidance.changes #[ayu,other]).exits
     [(Guidance.changes #[other,other]).exits]
 
+private def events : Except String Unit := do
+  -- The next menu is visited on every complete path, strictly after the arm.
+  let p : Compiled := ⟨#[#[
+    ⟨144176,.menu 7 2⟩,⟨144368,.test (.bin .eq (.read 7) (.lit 0)) ⟨0,2⟩⟩,
+    ⟨145892,.menu 8 2⟩,⟨150000,.returnmenu⟩]],#["seen230"]⟩
+  let pick := ("seen230+144176",0)
+  let a : Event.Candidate := ⟨"straw-prank","seen230+144368",true,[],pick,none,some "seen230+145892",false,none,1,some 144432⟩
+  let verify := fun b => Event.check p ⟨b,.tested a.site true,false,["seen230+145892"]⟩ 0 {}
+  expect "first-hit visit and earlier exclusion" (verify a)
+    [verify {a with before := true},verify {a with exclude := some pick}]
+  let direct := fun trigger => Event.check p ⟨a,trigger,false,["seen230+145892"]⟩ 0 {}
+  expect "physical pick distinct from a later visit" (direct (.answered pick.1 pick.2))
+    [direct (.beforeMenu "seen230+145892")]
+  -- A second execution after the prerequisite cannot rescue an early hit.
+  let repeated : Compiled := ⟨#[#[
+    ⟨10,.menu 8 1⟩,⟨20,.test (.lit 1) ⟨0,2⟩⟩,
+    ⟨32,.test (.bin .ne (.read 69) (.lit 1)) ⟨0,6⟩⟩,
+    ⟨317108,.menu 7 1⟩,⟨321930,.set 69 (.lit 1)⟩,⟨321940,.jump ⟨0,1⟩⟩,
+    ⟨322000,.returnmenu⟩]],#["seen230"]⟩
+  let b := {a with pick := ("seen230+10",0),visit := none}
+  let second := fun x => Event.check repeated
+    ⟨x,.tested "seen230+20" true,false,["seen230+317108","seen230+322000"]⟩ 0 {}
+  expect "second-trigger substitution" (second b) [second {b with pick := ("seen230+317108",0)}]
+  let linked : Compiled := ⟨#[#[
+    ⟨102110,.menu 12001 3⟩,⟨102120,.jump ⟨1,0⟩⟩],#[⟨415282,.returnmenu⟩],#[
+    ⟨280266,.test (.bin .eq (.read 12001) (.lit 0)) ⟨2,1⟩⟩,⟨315372,.menu 7 2⟩,⟨315400,.returnmenu⟩]],
+    #["seen190","seen241","seen163"]⟩
+  let storage := fun j root => Event.check linked
+    ⟨{b with pick := ("seen190+102110",j),visit := some "seen163+315372"},.tested "seen163+280266" true,true,["seen163+315372"]⟩ root {}
+  expect "merged storage choices and direct entry" (storage 0 0) [storage 1 0,storage 2 0,storage 0 2]
+
 def run : Except String Unit := do
+  events
   scopedGuidance
   dispatch
   plans

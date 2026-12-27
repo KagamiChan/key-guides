@@ -5,6 +5,8 @@ import {
   index,
   replay,
   forward,
+  eventMonitor,
+  type EventGoal,
   type PublicationManifest,
   type PlannerArtifact,
   type PickStep,
@@ -82,7 +84,8 @@ export function useProgress(manifest: PublicationManifest, section: string) {
   const base = 'key-guides:' + manifest.game + ':'
   const prefix = base + 'v1:'
   const validPin = (id: string) => (manifest.owners[id] === section ? id : '')
-  const validGoal = (id: string) => (manifest.exits.includes(id) ? id : '')
+  const validGoal = (id: string) =>
+    manifest.exits.includes(id) || (id.startsWith('event:') && manifest.owners[id]) ? id : ''
   const pinKey = 'pin:' + section
   useEffect(() => {
     function read() {
@@ -194,9 +197,22 @@ function toggle(set: ReadonlySet<string>, id: string, checked: boolean) {
 }
 export type ProgressStore = ReturnType<typeof useProgress>
 // Goals share an entry scene, even if a particular clear history excludes one.
-export function chapterGoals(p: PlannerArtifact, root: number) {
+export function chapterGoals(p: PlannerArtifact, root: number, linkedRoot?: number) {
   const scene = p.graph.roots[root]?.scene
-  return new Set(p.graph.roots.filter((r) => r.scene === scene).flatMap((r) => p.guidance.nodes[r.row].reachable.exits))
+  const goals = new Set(
+    p.graph.roots.filter((r) => r.scene === scene).flatMap((r) => p.guidance.nodes[r.row].reachable.exits),
+  )
+  const origin = p.graph.roots[linkedRoot ?? root]
+  if (origin)
+    for (const { id, scope } of p.events) {
+      if (
+        scope.kind === 'episode'
+          ? scope.entry === scene
+          : p.guidance.nodes[origin.row].reachable.exits.includes(scope.from)
+      )
+        goals.add(id)
+    }
+  return goals
 }
 
 export type RunScope = {
@@ -204,6 +220,7 @@ export type RunScope = {
   rows: number[]
   picks: PickStep[]
   confirmed?: boolean
+  linked?: boolean
   goal?: string
   prefix?: (origin: number) => PickStep[]
 }
@@ -215,12 +232,51 @@ type Run = {
   scope?: RunScope
   sites?: string[]
   partial?: boolean
+  eventHit?: boolean
+  eventPath?: PickStep[]
   unreachable?: boolean
   plan?: PlannerArtifact['guidance']['plans'][number]
   sample?: PickStep[]
   earlier?: string
   current?: { site: string; terminal: boolean; nextRoot?: number }
 }
+function planEvent(
+  p: PlannerArtifact,
+  event: EventGoal,
+  history: Exclude<History, { kind: 'unknown' }>,
+  rows: number[],
+  status: Map<string, Status>,
+) {
+  const monitor = eventMonitor(p.graph, event, p.handoff)
+  const linked = history.kind === 'confirmed' ? history.linked : undefined
+  let initial = monitor.start(linked?.root ?? history.root)
+  if (linked) initial = monitor.transfer(monitor.follow(initial, linked.picks))!
+  const candidates =
+    history.kind === 'inferred' ? monitor.positions([monitor.follow(initial, history.prior)], history.join!) : [initial]
+  // Keep distinct derivatives even when earlier answers converge in the
+  // exit graph. Drop incompatible inferred prefixes before giving advice.
+  const states = candidates.flatMap((s) => {
+    for (const [site, j] of history.picks) {
+      if (p.graph.rows[s.row].site !== site) return []
+      s = monitor.answer(s, j)
+    }
+    return rows.includes(s.row) ? [s] : []
+  })
+  const pending = states.filter((s) => !s.hit && monitor.plan(s))
+  const reached = states.filter((s) => s.hit).length
+  const eventHit = reached === states.length
+  const partial = (reached > 0 && !eventHit) || (pending.length > 0 && pending.length !== states.length)
+  const eventPath = history.kind === 'confirmed' && pending.length ? monitor.plan(pending[0]) : undefined
+  const menu = p.graph.rows[rows[0]]
+  if (pending.length && !reached && rows.every((i) => p.graph.rows[i].site === menu.site)) {
+    menu.children.forEach((_, j) => {
+      const kept = pending.filter((s) => monitor.plan(monitor.answer(s, j))).length
+      status.set(menu.site + ':' + j, !kept ? 'trap' : kept === states.length ? 'viable' : 'risk')
+    })
+  }
+  return { eventHit, eventPath, partial, unreachable: !pending.length && !reached }
+}
+
 export function planRun(p: PlannerArtifact, history: History, goal: string): Run {
   const status = new Map<string, Status>()
   const traversed = new Set<string>()
@@ -287,14 +343,29 @@ export function planRun(p: PlannerArtifact, history: History, goal: string): Run
   // Keep a witness from a compatible origin for every future row. A
   // root-wide shortest path could contradict an already confirmed answer.
   const origins = new Map(positions.map(({ row, origin }) => [row, origin]))
-  const active = chapterGoals(p, root).has(goal)
+  const linked = history.kind === 'confirmed' ? history.linked : undefined
+  const active = chapterGoals(p, root, linked?.root).has(goal)
   const scope: RunScope = {
     root,
     rows,
     picks: [...prior, ...picks],
+    linked: !!linked,
     confirmed: history.kind === 'confirmed',
     goal: active ? goal : undefined,
     prefix: (row) => [...prior, ...(tree?.pathTo(origins.get(row)!) ?? []), ...picks],
+  }
+  const event = active && p.events.find((e) => e.id === goal)
+  if (event) {
+    const result = planEvent(p, event, history, rows, status)
+    return {
+      ...empty,
+      scope,
+      sites,
+      sample,
+      earlier: graph.rows[start].site,
+      current: sites.length === 1 ? { site: current.site, terminal: current.terminal, nextRoot } : undefined,
+      ...result,
+    }
   }
   const viable = active ? rows.filter((i) => guidance.nodes[i].reachable.exits.includes(goal)) : []
   const unreachable = active && !viable.length

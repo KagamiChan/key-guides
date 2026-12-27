@@ -65,7 +65,7 @@ export function project({ config, facts, nodes: physical, menus, handoff }: Sour
   const nodes = new Map<string, GuideNode>()
   const edges: Edge[] = []
   function add(site: string, node: GuideNode) {
-    const section = sceneSections.get(physical[site].scene)
+    const section = sceneSections.get(site.split('+')[0])
     if (!section) throw Error('Unknown section for ' + site)
     if (nodes.has(node.id)) throw Error('Duplicate node owner ' + node.id)
     owners.set(node.id, section)
@@ -74,7 +74,14 @@ export function project({ config, facts, nodes: physical, menus, handoff }: Sour
   }
   const occurrences = Map.groupBy(graph.rows.keys(), (i) => graph.rows[i].site)
   const { saves } = config
-  const planner = plannerArtifact.parse({ graph, guidance, handoff, historyAxes: facts.historyAxes, saves })
+  const planner = plannerArtifact.parse({
+    graph,
+    events: config.events.map((e) => e.goal),
+    guidance,
+    handoff,
+    historyAxes: facts.historyAxes,
+    saves,
+  })
   const achievements = config.achievements.map((a) => ({ ...a, status: 'unverified' as const }))
   const ordered = [...occurrences.keys(), ...facts.unreachable].filter((site) => menus[site])
   // Use script order within a scene, independent of planner row allocation.
@@ -142,6 +149,15 @@ export function project({ config, facts, nodes: physical, menus, handoff }: Sour
     return nodeReference(ref, nodes, (id) => owners.get(id)!)
   }
   const partitions = insertConditions(facts, nodes, edges, add, resolve)
+  for (const { goal, label, full } of config.events) {
+    const { id, trigger, prior, pick } = goal
+    const option = ([site, index]: [string, number]) => site + ':' + index
+    const node = add(trigger.site, { id, kind: 'event', occurrence: trigger.site, label, full, details: [] })
+    const choices = [...prior, pick].map(option)
+    detail(node, { kind: 'event' }, 'prerequisite', 'rule')
+    for (const from of choices)
+      if (owners.get(from) === owners.get(id)) edges.push({ from, to: id, kind: 'requires', port: 0 })
+  }
   const choices = Object.values(menus).flatMap((m) => m.options)
   unique(
     config.notes.map((n) => JSON.stringify([n.owner, n.template])),
@@ -162,6 +178,9 @@ export function project({ config, facts, nodes: physical, menus, handoff }: Sour
       content,
     })
   }
+  const eventBoundaries = new Map(
+    planner.events.map((e) => [e.id, e.frontier.filter((id) => !facts.unreachable.includes(id))]),
+  )
   const artifacts = sections.map(({ id }) => {
     const local = [...nodes.values()].filter((node) => owners.get(node.id) === id)
     const links: SectionArtifact['links'] = []
@@ -173,7 +192,7 @@ export function project({ config, facts, nodes: physical, menus, handoff }: Sour
       links.push({ from: edge.from, to: edge.to, section, rows: edge.rows ?? [] })
       return false
     })
-    const positions = layout(local, within, undefined, links)
+    const positions = layout(local, within, undefined, links, eventBoundaries)
     // Keep each question or check next to its alternatives in reading and export.
     const branches = Map.groupBy(
       local.filter((n) => n.kind === 'condition_branch'),

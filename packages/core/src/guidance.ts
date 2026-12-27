@@ -62,7 +62,7 @@ export function saveGuidance(
 ) {
   const save = saves.find((s) => s.menu === menu.id)
   if (!save?.rows.includes(row)) throw Error('Ineligible save occurrence')
-  if (save.kind === 'resume') throw Error('Resume points do not compare alternatives')
+  if (save.kind !== 'compare') throw Error('Expected an exit or carry comparison')
   const { changes } = guidance.nodes[row]
   const choices = graph.rows[row].children.map((child, index) => ({
     ref: { kind: 'choice' as const, id: menu.id, index },

@@ -36,7 +36,7 @@ function render(element: React.ReactNode) {
   return container
 }
 test('real chart labels and detail blocks follow the active visibility policy', () => {
-  for (const kind of ['menu', 'option', 'ending'] as const) {
+  for (const kind of ['menu', 'option', 'ending', 'event'] as const) {
     const node = nodes.find((n) => n.kind === kind)!
     const card = render(<FlowchartNodeCard node={node} guide={g} />).querySelector('button')!
     expect(card.textContent).toContain(g.label(node.id))
@@ -67,6 +67,13 @@ test('skip chips, save outcomes and scoped guidance survive Markdown serializati
   const text = ChapterMarkdown(hidden, manifest.owners[ending.id], 'https://guide.test')
   expect(text).not.toContain(g.label(ending.id))
   expect(text).toContain(hidden.label(ending.id))
+  const event = 'event:seen163+280296:1'
+  for (const section of ['dream', 'air']) {
+    const markdown = ChapterMarkdown(hidden, section, 'https://guide.test')
+    expect(markdown).toContain(hidden.label(event))
+    expect(markdown).not.toContain(g.label(event))
+    expect(markdown).not.toContain('rice-cooker')
+  }
 })
 test('ambiguous inline chips preserve section identity and zero-based picks', () => {
   const refs: ReferenceToken[] = sections.slice(0, 2).map((s) => ({
@@ -166,7 +173,7 @@ test('chapter loads resolve cross-section skip references without requesting pla
   await expect(source.section(manifest, '../planner')).rejects.toThrow()
 })
 test('only the destination for the active menu occurrence appears in detail', () => {
-  const edges = sections.flatMap((s) => [...s.edges, ...s.links])
+  const edges = sections.flatMap((s) => [...s.edges.filter((e) => e.kind === 'flow'), ...s.links])
   const option = nodes.find((n) => n.kind === 'option' && edges.filter((e) => e.from === n.id).length > 1)!
   const [first, other] = edges.filter((e) => e.from === option.id)
   const scoped = createGuide(manifest, sections, 'en', true, planner, new Map(), {

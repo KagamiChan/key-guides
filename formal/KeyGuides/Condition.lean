@@ -1,4 +1,4 @@
-import KeyGuides.Observation
+import KeyGuides.Monitor
 
 namespace KeyGuides.Condition
 open Reduction Observation
@@ -41,10 +41,8 @@ def watches (e : Event) : Basis → Bool
 def update (b : Basis) (m : Memory) (e : Event) : Memory :=
   let m := if watches e b && !m.hits.contains e then {m with hits := e :: m.hits} else m
   match e with
-  | .answered "seen230+317108" 0 => {m with again := true}
-  | .answered id _ =>
-    if ["seen501+305410","seen501+318248","seen501+330448"].contains id then
-      {m with second := true} else m
+  | .answered id j =>
+    {m with again := m.again || Monitor.again id j, second := m.second || Monitor.second id}
   | .chapterLink .. => {m with saved := some m.hits, hits := []}
   | _ => m
 
@@ -103,205 +101,22 @@ def requirement (q : Query) (m : Memory) (ks : List Cursor) (id : String) (pass 
     if caller != ks || m.saved.isSome != q.linkedScope then .lit false
     else meaning q.initial m (if pass == yes then q.basis else .not q.basis)
 
-abbrev Point := Cursor × List Cursor × Memory
-
-def respects (q : Query) (m : Memory) (ks : List Cursor) (s : Store) : List Event → Prop
-  | [.tested id pass] => (requirement q m ks id pass).eval s = true
-  | _ => True
-
-def linked (b : Basis) (m : Memory) (entry : Nat) :=
-  ([Event.exit "seen241+415282",.chapterLink "seen241+415282" entry,.enter entry].foldl (update b) m)
-
-/-- Universal tree over the concrete VM. No planner row is used as a proxy
-for the history. A link is optional and has its own projected precondition. -/
-inductive Safe (p : Compiled) (q : Query) : Point → Store → Prop where
-  | exit {c m s line} (f : p.program.fetch c = some ⟨line,.returnmenu⟩)
-      (saved : site p c line = "seen241+415282" → (provenance q m).eval s = true)
-      (bird : ∀ entry, site p c line = "seen241+415282" →
-        p.scenes.findIdx? (· == "seen163") = some entry →
-        Safe p q (⟨entry,0⟩,[],linked q.basis m entry) (Replay.project s)) :
-      Safe p q (c,[],m) s
-  | menu {c m s line k n} (f : p.program.fetch c = some ⟨line,.menu k n⟩)
-      (all : ∀ j, j < n →
-        Safe p q (next c,[],[Event.beforeMenu (site p c line),.answered (site p c line) j].foldl
-          (update q.basis) m) (s.write k j)) : Safe p q (c,[],m) s
-  | auto {c ks m s d rest t es}
-      (move : step p (state c ks s) .advance = some (state d rest t,es))
-      (ok : respects q m ks s es)
-      (tail : Safe p q (d,rest,es.foldl (update q.basis) m) t) : Safe p q (c,ks,m) s
+def spec (q : Query) : Monitor.Spec Memory where
+  initial := q.initial
+  start := {}
+  update := update q.basis
+  again := Memory.again
+  second := Memory.second
+  requirement := requirement q
+  provenance := provenance q
 
 variable {p : Compiled} {q : Query}
 
-abbrev Result (p : Compiled) (q : Query) (k : Point) := Formula.Cert (Safe p q k)
-abbrev Memo (p : Compiled) (q : Query) := Formula.Memo Point (Safe p q)
-
-private def calculate (recall : ∀ k, StateM (Memo p q) (Result p q k))
-    (key : Point) : StateM (Memo p q) (Result p q key) := do
-  let (c,ks,m) := key
-  let follow (frames : List Cursor) (d : Cursor) (rest : List Cursor)
-      (move : ∀ s, step p (state c frames s) .advance = some (state d rest s,[])) :
-      StateM (Memo p q) (Result p q (c,frames,m)) := do
-    let r ← recall (d,rest,m)
-    return ⟨r.val,fun s ok => .auto (move s) trivial (r.property s ok)⟩
-  match h : p.program.fetch c with
-  | none => return Formula.reject
-  | some ⟨line,op⟩ =>
-    let id := site p c line
-    match op with
-    | .returnmenu =>
-      if empty : ks = [] then
-        if atSave : id = "seen241+415282" then
-          match dest : p.scenes.findIdx? (· == "seen163") with
-          | some entry =>
-            let r ← recall (⟨entry,0⟩,[],linked q.basis m entry)
-            let keep := fun k => 12001 ≤ k && k ≤ 12069
-            let out ← Formula.liftF (Formula.guardedJoin (provenance q m) (Formula.project keep r.val))
-            return ⟨out.val, by
-              intro s pass
-              simp only [out.property,Bool.and_eq_true,Formula.project_eval keep s (Replay.project s) (Replay.projected s)] at pass
-              subst ks
-              refine .exit h (fun _ => pass.1) fun j _ found => ?_
-              cases Option.some.inj (found.symm.trans dest)
-              exact r.property _ pass.2⟩
-          | none => return Formula.reject
-        else return ⟨.lit true,by
-          subst ks
-          exact fun _ _ => .exit h (fun eq => False.elim (atSave eq)) fun _ eq _ => False.elim (atSave eq)⟩
-      return Formula.reject
-    | .menu k n =>
-      let [] := ks | return Formula.reject
-      let child := fun j => (next c,[],[Event.beforeMenu id,.answered id j].foldl (update q.basis) m)
-      let r ← Formula.allChoices (fun (j : Fin n) s =>
-          Safe p q (child j.val) (s.write k j.val)) fun j => do
-        let a ← recall (child j.val)
-        let out ← Formula.liftF (Formula.rewrite k (.lit j.val) a.val)
-        return ⟨out.val,fun s ok => a.property _ (by simpa only [out.property,Expr.eval] using ok)⟩
-      return ⟨r.val,fun s ok => .menu h fun j hj => r.property s ok ⟨j,hj⟩⟩
-    | .test e dst =>
-      let branch := fun pass d => (d,ks,update q.basis m (.tested id pass))
-      -- Cut back edges at the phase test. A wrong phase guess makes the
-      -- root precondition fail, even when both arms later rejoin.
-      let predicted := if id == "seen230+32" then some (!m.again)
-        else if id.startsWith "seen501+" && e == .bin .ne (.read 93) (.lit 0) then some m.second
-        else none
-      let a ← if predicted == some false then pure Formula.reject else recall (branch true (next c))
-      let b ← if predicted == some true then pure Formula.reject else recall (branch false dst)
-      let yes ← Formula.liftF (Formula.join none (requirement q m ks id true) a.val)
-      let no ← Formula.liftF (Formula.join none (requirement q m ks id false) b.val)
-      let out ← Formula.liftF (Formula.join (some e) yes.val no.val)
-      return ⟨out.val,by
-        intro s pass
-        simp only [out.property,yes.property,no.property,Formula.combine,Bool.and_eq_true] at pass
-        cases test : (e.eval s != 0) <;> simp [test] at pass
-        · exact .auto (es := [.tested id false])
-            (by simp [step,transition,events,state,h,execute,id,test] <;> simp_all [bne_iff_ne]) pass.1 (b.property s pass.2)
-        · exact .auto (es := [.tested id true])
-            (by simp [step,transition,events,state,h,execute,id,test] <;> simp_all [bne_iff_ne]) pass.1 (a.property s pass.2)⟩
-    | .set k e =>
-      let r ← recall (next c,ks,update q.basis m (.wrote id))
-      let out ← Formula.liftF (Formula.rewrite k e r.val)
-      return ⟨out.val,by
-        intro s pass
-        rw [out.property] at pass
-        exact .auto (es := [.wrote id]) (by simp [step,transition,events,state,h,execute,id]) trivial (r.property _ pass)⟩
-    | .jump d => follow ks d ks (by simp [step,transition,events,state,h,execute])
-    | .call d => follow ks d (next c :: ks) (by simp [step,transition,events,state,h,execute])
-    | .ret =>
-      match ks with
-      | [] => return Formula.reject
-      | d :: rest => follow (d :: rest) d rest (by simp [step,transition,events,state,h,execute])
-    | .stop => return Formula.reject
-
-/-- Pending recurrences and exhaustion contribute false, never a proof. -/
-private def solve (key : Point) : Nat → StateM (Memo p q) (Result p q key)
-  | 0 => pure Formula.reject
-  | fuel+1 => do
-    if let some r := (← get).states.get? key then return r
-    modify fun m => {m with states := m.states.insert key Formula.reject}
-    let r ← calculate (fun k => solve k fuel) key
-    modify fun m => {m with states := m.states.insert key r}
-    return r
-
-def proofTree (p : Compiled) (q : Query) (entry : Nat) :=
-  (solve (p := p) (q := q) (⟨entry,0⟩,[],update q.basis {} (.enter entry))
-    (p.program.foldl (fun n xs => n + xs.size) 0 * 2)).run' {}
-
-def check (p : Compiled) (q : Query) (entry : Nat) :=
-  ((Formula.evaluate q.initial (proofTree p q entry).val).run' {}).val
-
-theorem check_sound {entry} (ok : check p q entry = true) :
-    Safe p q (⟨entry,0⟩,[],update q.basis {} (.enter entry)) q.initial :=
-  (proofTree p q entry).property q.initial (((Formula.evaluate q.initial _).run' {}).property.trans ok)
-
-def Live (p : Compiled) (q : Query) (s : State) (m : Memory) : Prop :=
-  ∀ c, s.cursor = some c → Safe p q (c,s.stack,m) s.regs
-
-private theorem live_move {s t a m es} (live : Live p q s m)
-    (taken : step p s a = some (t,es)) : Live p q t (es.foldl (update q.basis) m) := by
-  obtain ⟨_|c,ks,r⟩ := s
-  · simp [step,transition] at taken
-  have safe := live c rfl
-  change Safe p q (c,ks,m) r at safe
-  cases safe with
-  | exit f =>
-    cases a <;> simp [step,transition,f,execute,guard] at taken
-    obtain ⟨rfl,rfl⟩ := taken
-    simp [Live]
-  | menu f all =>
-    cases a <;> simp [step,transition,events,f,execute,guard] at taken
-    split at taken <;> try contradiction
-    obtain ⟨rfl,rfl⟩ := taken
-    intro d eq
-    cases eq
-    exact all _ (by assumption)
-  | auto move _ tail =>
-    cases a with
-    | advance =>
-      have eq := Option.some.inj (taken.symm.trans move)
-      cases eq
-      intro d pos
-      cases pos
-      exact tail
-    | choose =>
-      cases f : p.program.fetch c with
-      | none => simp [step,transition,f] at taken
-      | some ins =>
-        cases ins with
-        | mk line op =>
-          cases op <;> simp [step,transition,execute,state,f] at taken move
+def check (p : Compiled) (q : Query) := Monitor.check p (spec q)
 
 theorem prefix_safe {entry s m} (ok : check p q entry = true)
     (path : Prefix p (update q.basis) {} (state ⟨entry,0⟩ [] q.initial) s m) :
-    Live p q s m := by
-  induction path with
-  | enter origin =>
-    cases origin
-    intro c pos
-    cases pos
-    exact check_sound ok
-  | move _ taken ih => exact live_move ih taken
-  | @link s t m bird _ taken dest ih =>
-    obtain ⟨_|c,ks,r⟩ := s
-    · simp [step,transition] at taken
-    have safe := ih c rfl
-    change Safe p q (c,ks,m) r at safe
-    cases safe with
-    | exit f _ link =>
-      simp [step,transition,events,f,execute,guard] at taken
-      intro d pos
-      cases pos
-      exact link bird taken.2 dest
-    | menu f => simp [step,transition,f,execute] at taken
-    | auto move _ _ =>
-      cases f : p.program.fetch c with
-      | none => simp [step,transition,f] at taken
-      | some ins =>
-        cases ins with
-        | mk line op =>
-          cases op <;> simp [step,transition,events,execute,state,f,guard] at taken move
-          split at move
-          · simp at move
-          · contradiction
+    Monitor.Live p (spec q) s m := Monitor.prefix_safe ok path
 
 theorem invariant_at_test {entry c ks r m line e dst inv}
     (ok : check p q entry = true)
@@ -310,13 +125,13 @@ theorem invariant_at_test {entry c ks r m line e dst inv}
     (free : q.tests[site p c line]? = none)
     (bound : q.invariants[site p c line]? = some inv) : inv.eval r = true := by
   have safe := prefix_safe ok path c rfl
-  change Safe p q (c,ks,m) r at safe
+  change Monitor.Safe p (spec q) (c,ks,m) r at safe
   cases safe with
   | exit f | menu f => simp [fetch] at f
   | @auto _ _ _ _ _ _ _ es move test _ =>
     simp [step,transition,state,events,fetch,execute] at move
     rw [← move.2] at test
-    simpa [respects,requirement,free,bound] using test
+    simpa [Monitor.respects,spec,requirement,free,bound] using test
 
 theorem saved_at_exit {entry c ks r m line slot menu j}
     (ok : check p q entry = true)
@@ -327,15 +142,15 @@ theorem saved_at_exit {entry c ks r m line slot menu j}
     (lo : 12001 ≤ slot) (hi : slot ≤ 12069) :
     (Replay.project r).read slot = 1 ↔ Event.answered menu j ∈ m.hits := by
   have safe := prefix_safe ok path c rfl
-  change Safe p q (c,ks,m) r at safe
+  change Monitor.Safe p (spec q) (c,ks,m) r at safe
   cases safe with
   | menu f => simp [fetch] at f
   | auto move => cases ks <;> simp [step,transition,state,fetch,execute,guard] at move <;> contradiction
-  | exit f saved =>
+  | exit f _ saved =>
     simp [fetch] at f
     subst_vars
     have h := saved hit
-    simp only [provenance,track,dest] at h
+    simp only [spec,provenance,track,dest] at h
     rw [Replay.projected,if_pos (by simp [lo,hi])]
     simpa using Air.saved_pick_iff h
 
@@ -349,7 +164,7 @@ theorem basis_iff_arm {entry c ks r m line e dst caller yes}
     ks = caller ∧ m.saved.isSome = q.linkedScope ∧
       ((meaning q.initial m q.basis).eval r = true ↔ (e.eval r != 0) = yes) := by
   have safe := prefix_safe ok path c rfl
-  change Safe p q (c,ks,m) r at safe
+  change Monitor.Safe p (spec q) (c,ks,m) r at safe
   cases safe with
   | exit f | menu f => simp [fetch] at f
   | @auto _ _ _ _ _ _ _ es move test _ =>
@@ -357,7 +172,7 @@ theorem basis_iff_arm {entry c ks r m line e dst caller yes}
       simp [step,transition,state,events,fetch,execute] at move
       exact move.2.symm
     subst es
-    simp only [respects,requirement,bound] at test
+    simp only [Monitor.respects,spec,requirement,bound] at test
     split at test
     · contradiction
     rename_i scope
@@ -552,7 +367,7 @@ theorem menu_caller {entry c ks r m line k n}
     (path : Prefix p (update q.basis) {} (state ⟨entry,0⟩ [] q.initial) (state c ks r) m)
     (fetch : p.program.fetch c = some ⟨line,.menu k n⟩) : ks = [] := by
   have safe := prefix_safe ok path c rfl
-  change Safe p q (c,ks,m) r at safe
+  change Monitor.Safe p (spec q) (c,ks,m) r at safe
   cases safe with
   | exit f => simp [fetch] at f
   | menu => rfl

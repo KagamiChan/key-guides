@@ -73,7 +73,176 @@
       "full": "初空の章・終幕"
     }
   },
-  "events": {},
+  "events": {
+    "ramen-redial": {
+      "safe": "電話のひと幕",
+      "full": "ラーメン店に再び電話"
+    },
+    "haruko-story": {
+      "safe": "庭での夜",
+      "full": "晴子の話"
+    },
+    "alley-rematch": {
+      "safe": "路地で再会",
+      "full": "路地で再戦"
+    },
+    "straw-prank": {
+      "safe": "落とし物",
+      "full": "ストローのいたずら"
+    },
+    "lab-coat": {
+      "safe": "試着",
+      "full": "白衣の袖"
+    },
+    "kitchen": {
+      "safe": "家の片隅",
+      "full": "台所の様子"
+    },
+    "cards": {
+      "safe": "ひとりの時間",
+      "full": "一人で並べるトランプ"
+    },
+    "wet-shirt": {
+      "safe": "洗濯の日",
+      "full": "濡れたシャツ"
+    },
+    "haruko-shirt": {
+      "safe": "別の服",
+      "full": "晴子のシャツ"
+    },
+    "return-stego": {
+      "safe": "着替えの後",
+      "full": "恐竜シャツを脱いで"
+    },
+    "keep-stego": {
+      "safe": "服選び",
+      "full": "恐竜シャツのままで"
+    },
+    "tadpole": {
+      "safe": "干し物",
+      "full": "オタマジャクシの柄"
+    },
+    "tadpole-after-fitting": {
+      "safe": "試着の後",
+      "full": "再びオタマジャクシの柄"
+    },
+    "ramen-lunch": {
+      "safe": "昼食の約束",
+      "full": "ラーメンセット"
+    },
+    "dinner-instead": {
+      "safe": "予定変更",
+      "full": "代わりの夕食"
+    },
+    "bedroom-cake": {
+      "safe": "扉の向こう",
+      "full": "寝室のケーキ"
+    },
+    "living-room-cake": {
+      "safe": "待ち時間",
+      "full": "居間のケーキ"
+    },
+    "solar-doll": {
+      "safe": "人形の秘密",
+      "full": "太陽電池の人形"
+    },
+    "alien-doll": {
+      "safe": "人形の来歴",
+      "full": "宇宙人の人形"
+    },
+    "teatime-doll": {
+      "safe": "人形の役目",
+      "full": "お茶のお供"
+    },
+    "dishwater": {
+      "safe": "家事のひと幕",
+      "full": "洗い物の水"
+    },
+    "bedding": {
+      "safe": "部屋の一角",
+      "full": "布団のそば"
+    },
+    "ice-cream-silence": {
+      "safe": "道端のひととき",
+      "full": "アイスと沈黙"
+    },
+    "ice-cream-show": {
+      "safe": "子供たちの反応",
+      "full": "アイスと芸"
+    },
+    "cupboard": {
+      "safe": "おやつ探し・一",
+      "full": "戸棚のおやつ"
+    },
+    "rice-cooker": {
+      "safe": "おやつ探し・二",
+      "full": "炊飯器のそば"
+    },
+    "fridge": {
+      "safe": "おやつ探し・三",
+      "full": "冷蔵庫の箱"
+    },
+    "fight-again": {
+      "safe": "再び対決",
+      "full": "再び立ち向かう"
+    },
+    "defend-again": {
+      "safe": "翼の使い道",
+      "full": "再び身を守る"
+    },
+    "flee-again": {
+      "safe": "逃げ道",
+      "full": "再び逃げる"
+    },
+    "classmate-call": {
+      "safe": "一本の電話",
+      "full": "同級生への電話"
+    },
+    "dictionary": {
+      "safe": "手元の本",
+      "full": "辞書の思い出"
+    },
+    "lunch-delivery": {
+      "safe": "学校でのひと幕",
+      "full": "昼食の差し入れ"
+    },
+    "bread": {
+      "safe": "贈り物・一",
+      "full": "パンの贈り物"
+    },
+    "sweets": {
+      "safe": "贈り物・二",
+      "full": "お菓子の贈り物"
+    },
+    "jump-rope": {
+      "safe": "贈り物・三",
+      "full": "縄跳び"
+    },
+    "bike": {
+      "safe": "移動手段・一",
+      "full": "バイクで出発"
+    },
+    "cart": {
+      "safe": "移動手段・二",
+      "full": "カートで出発"
+    },
+    "pretend-pain": {
+      "safe": "痛みへの反応",
+      "full": "痛がるふり"
+    },
+    "pass-pain": {
+      "safe": "痛みの行方",
+      "full": "痛みを移す"
+    },
+    "focus": {
+      "safe": "芸のこつ",
+      "full": "精神集中"
+    },
+    "strength": {
+      "safe": "腕の見せどころ",
+      "full": "力自慢"
+    }
+  },
   "menuTitles": {
     "seen170+49474": "歩くか走るか",
     "seen170+151270": "ラーメン屋への電話",

@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { id, index } from './references.ts'
 import { localized } from './language.ts'
 import { conditionPartition, nodeSchema } from './node-schema.ts'
+import { eventGoal } from './planner/events.ts'
 import { plannerGraph, pick, handoff } from './planner/replay.ts'
 
 export const sectionId = z.string().regex(/^[a-z0-9-]+$/)
@@ -78,12 +79,19 @@ export const historyAxis = z.strictObject({
 const save = { menu: id, rows: z.array(index).min(1) }
 export const plannerArtifact = z.strictObject({
   graph: plannerGraph,
+  events: z.array(eventGoal),
   guidance,
   handoff: handoff.optional(),
   historyAxes: z.array(historyAxis),
   saves: z.array(
     z.discriminatedUnion('kind', [
       z.strictObject({ ...save, kind: z.literal('compare'), dimension: z.enum(['carry', 'exits']) }),
+      z.strictObject({
+        ...save,
+        kind: z.literal('events'),
+        linked: z.boolean(),
+        comparisons: z.array(z.strictObject({ row: index, outcomes: z.array(z.array(id)) })).min(1),
+      }),
       z.strictObject({ ...save, kind: z.literal('resume'), exits: z.array(id).min(1) }),
     ]),
   ),

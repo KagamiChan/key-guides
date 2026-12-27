@@ -38,7 +38,8 @@ function examples({ manifest, sections, planner }: Data, locale: Lang) {
   for (const schema of nodeSchema.options) {
     const kind = schema.shape.kind.value
     const node = nodes.find((n) => n.kind === kind)
-    if (node) add(kind, node.id)
+    if (!node) throw Error('Missing real node ' + kind)
+    add(kind, node.id)
   }
   add('Long title', nodes.toSorted((a, b) => g.label(b.id).length - g.label(a.id).length)[0].id)
   add(
@@ -55,9 +56,11 @@ function examples({ manifest, sections, planner }: Data, locale: Lang) {
   for (const save of planner.saves)
     for (const row of save.rows) {
       const effect =
-        save.kind === 'resume'
-          ? 'resume'
-          : JSON.stringify(guidance.nodes[row].changes) + ' × ' + graph.rows[row].children.length
+        save.kind === 'events'
+          ? 'events'
+          : save.kind === 'resume'
+            ? 'resume'
+            : JSON.stringify(guidance.nodes[row].changes) + ' × ' + graph.rows[row].children.length
       if (seen.has(effect)) continue
       seen.add(effect)
       const root = graph.roots.findIndex((_, i) => g.tree(i).has(row))

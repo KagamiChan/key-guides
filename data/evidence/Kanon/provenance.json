@@ -17,12 +17,17 @@
     "verified": {
       "kind": "archive",
       "locator": "formal/certified-facts.json#Kanon",
-      "sha256": "d3fe716b1fc652ac376f43c1b96a74940ff0b96f59723d3e0b99d4100378cf0e"
+      "sha256": "36756a9de2e7460c27b75e0f73f09281e47aac8af5b6e5a4b19475e8addeed07"
     },
     "ending-review": {
       "kind": "editorial",
       "locator": "6e0764c4296d4f83b88f16fd5b510c0d63262b44696180c6234bb5225cb2d150:data/steam/Kanon/events.json#terminals",
       "sha256": "c95d1226da72e6d58966cfe9d873c18236f6061829be908494321c56e9016cbf"
+    },
+    "scene-review": {
+      "kind": "editorial",
+      "locator": "data/evidence/Kanon/events.json",
+      "sha256": "2826293967e9c212810eaa8ae63c0519d20dcee674cdf6415f32ad260f758272"
     }
   },
   "catalog": "steam",

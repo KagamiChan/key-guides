@@ -8,7 +8,7 @@ import { FlowchartView, ChapterReadingView } from './views.tsx'
 import { SearchSpotlight } from './search.tsx'
 import { SideSheet } from './sheet.tsx'
 import { CompanionPanel } from './companion.tsx'
-import { planRun, useProgress } from './progress.ts'
+import { chapterGoals, planRun, useProgress } from './progress.ts'
 
 type Chapter = {
   manifest: PublicationManifest
@@ -83,6 +83,7 @@ function ChapterView({ manifest, sections, locale, source, reading, node }: Chap
     const n = guide.nodes.get(id)!
     if (
       n.kind === 'option' ||
+      n.kind === 'event' ||
       n.details.some(
         (d) => d.scope.kind === 'roots' || (d.source === 'derived' && ['fork', 'guidance'].includes(d.fact.kind)),
       )
@@ -244,6 +245,25 @@ function ChapterView({ manifest, sections, locale, source, reading, node }: Chap
           actions={(id, leave) => (
             <>
               {requested && !full && <p role="status">{failed ? m.ui_failure({}, opts) : m.ui_loading({}, opts)}</p>}
+              {guide.nodes.get(id)?.kind === 'event' &&
+                full &&
+                chapterGoals(
+                  full.planner,
+                  store.history.kind === 'unknown' ? 0 : store.history.root,
+                  store.history.kind === 'confirmed' ? store.history.linked?.root : undefined,
+                ).has(id) && (
+                  <button
+                    className="kg-button"
+                    onClick={() =>
+                      leave(() => {
+                        store.setGoal(id)
+                        showGuide()
+                      })
+                    }
+                  >
+                    {m.ui_plan_event({}, opts)}
+                  </button>
+                )}
               {guide.nodes.get(id)?.kind === 'menu' && store.history.kind === 'unknown' && (
                 <button
                   className="kg-button"

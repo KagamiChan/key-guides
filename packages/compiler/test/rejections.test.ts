@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { backward, localize, parseSelectTemplate, type ReferencedTemplate } from '@key-guides/core'
+import { eventMonitor, backward, localize, parseSelectTemplate, type ReferencedTemplate } from '@key-guides/core'
 import { project } from '../src/compile.ts'
 import { parseJson, currentCertificate, digest } from '../src/certificate.ts'
 import { load, readInputs, type GamePolicy, type Facts } from '../src/source.ts'
@@ -231,6 +231,42 @@ test('matching a menu and 19 points cannot justify a fork, and equality fails ea
       expect(() => load({ game: 'Kanon', calendar: true }, { ...data, facts: other })).toThrow(/threshold/)
       basis.minimum--
     }
+})
+
+test('event publication rejects late requirements, exclusions, substituted arms and invented links', () => {
+  const source = structuredClone(input.guide) as { events: Record<string, Record<string, unknown>> }
+  const event = (id: string, override: Record<string, unknown>) => () =>
+    load(policy, {
+      ...input,
+      guide: { ...source, events: { ...source.events, [id]: { ...source.events[id], ...override } } },
+    })
+  expect(event('straw-prank', { visit: 'seen230+145892' })).toThrow(/visit/)
+  expect(event('dishwater', { exclude: null })).toThrow(/exclude/)
+  expect(event('cupboard', { trigger: source.events.fridge.trigger })).toThrow(/Unproved event/)
+  expect(event('cupboard', { scope: { kind: 'episode', entry: 'seen163' } })).toThrow(/Unproved event/)
+  expect(event('alley', source.events['alley-rematch'])).toThrow(/Event inventory/)
+})
+
+test('all three storage answers survive both merges and only real DREAM prefixes enter AIR', () => {
+  const { planner: p } = project(load(policy, input))
+  const save = p.saves.find((s) => s.menu === 'seen190+102110')
+  if (save?.kind !== 'events') throw Error('Missing storage save')
+  const ids = ['event:seen163+280266:1', 'event:seen163+280296:1', 'event:seen163+280326:1']
+  expect(save.comparisons).toEqual([508, 543].map((row) => ({ row, outcomes: ids.map((id) => [id]) })))
+  for (const [j, id] of ids.entries()) {
+    const goal = p.events.find((e) => e.id === id)!
+    const mon = eventMonitor(p.graph, goal, p.handoff)
+    expect(() => mon.start(3)).toThrow(/Unproved/)
+    const states = mon.positions([mon.start(0)], save.menu).filter((s) => save.rows.includes(s.row))
+    expect(states.map((s) => s.row).sort()).toEqual([508, 543])
+    for (const state of states) {
+      const prefix = mon.answer(state, j)
+      const path = mon.plan(prefix)!
+      expect(path.some(([site]) => site === 'seen163+315372')).toBe(false)
+      expect(path.some(([site, k]) => site === 'seen163+245570' && k === 1)).toBe(false)
+      expect(mon.plan(mon.answer(state, (j + 1) % 3))).toBeUndefined()
+    }
+  }
 })
 
 test('a graph edit cannot redirect a verified DREAM handoff into SUMMER', () => {

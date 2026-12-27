@@ -116,6 +116,13 @@ export function createGuide(
   }
   function eligible(save: PlannerArtifact['saves'][number], goal = scope?.goal) {
     const rows = applicable(save.menu, save.rows)
+    if (save.kind === 'events') {
+      if (scope && planner?.graph.roots[scope.root].scene === planner?.handoff?.scene && !scope.linked) return []
+      if (goal)
+        return rows.filter((row) =>
+          save.comparisons.find((c) => c.row === row)?.outcomes.some((ids) => ids.includes(goal)),
+        )
+    }
     if (!goal) return rows
     return rows.filter((i) =>
       save.kind === 'resume'
@@ -133,7 +140,10 @@ export function createGuide(
       const n = nodes.get(e.from)
       return !e.rows?.length || n?.kind !== 'option' || applicable(n.menu, e.rows).length
     })
-    const bySource = Map.groupBy(visible, (e) => e.from)
+    const bySource = Map.groupBy(
+      visible.filter((e) => !('kind' in e) || e.kind === 'flow'),
+      (e) => e.from,
+    )
     // A row can restrict the next boundary, never the truth of a test
     // whose two paths both reach that boundary.
     const restricted = new Set<string>()
@@ -158,7 +168,7 @@ export function createGuide(
     }
     return visible
       .filter((e) => !restricted.has(e.from) || allowed.has(e.from + '>' + e.to))
-      .map((edge) => ({ edge, conditional: !!edge.rows?.length && bySource.get(edge.from)!.length > 1 }))
+      .map((edge) => ({ edge, conditional: !!edge.rows?.length && (bySource.get(edge.from)?.length ?? 0) > 1 }))
   }
   return {
     manifest,
@@ -381,10 +391,33 @@ function details(g: Guide, n: GuideNode, d: Detail, examples: Example[]): Line[]
     }
     case 'marker':
       return []
+    case 'event': {
+      const event = p?.events.find((e) => e.id === n.id)
+      if (!event) return []
+      const option = ([site, index]: [string, number]) => site + ':' + index
+      const lines: Line[] = [[m.ui_event_picks({}, opts) + sep, ...links([...event.prior, event.pick].map(option))]]
+      if (event.scope.kind === 'linked') lines.unshift([m.ui_event_link({}, opts)])
+      if (event.visit) lines.push([m.ui_event_visit({}, opts) + sep, link(event.visit)])
+      if (event.exclude) lines.push([m.ui_event_avoid({}, opts) + sep, link(option(event.exclude))])
+      return lines
+    }
     case 'fork': {
       if (!p || n.kind !== 'menu') return []
       const save = p.saves.find((s) => s.menu === n.id)!
       const rows = g.eligible(save)
+      if (save.kind === 'events')
+        return byHistory(g, n.id, rows, examples, (i) => {
+          const { outcomes } = save.comparisons.find((c) => c.row === i)!
+          return [
+            [m.ui_save_before({}, opts) + sep + m.ui_event_fork({}, opts)],
+            ...(save.linked ? [[m.ui_event_link({}, opts)]] : []),
+            ...outcomes.map((ids, j) => [
+              link(n.options[j]),
+              ' → ',
+              ...(ids.length ? links(ids) : [m.ui_event_empty({}, opts)]),
+            ]),
+          ]
+        })
       if (save.kind === 'resume')
         return byHistory(g, n.id, rows, examples, (i) => [
           [
@@ -467,7 +500,8 @@ export function semanticBlocks(g: Guide, node: GuideNode) {
     if (roots && roots.length !== g.planner?.graph.roots.length)
       lines[0].unshift(roots.map((i) => rootTitle(g, i)).join(' / ') + sep)
   }
-  const destinations = g.edges(section).flatMap(({ edge }) => (edge.from === node.id ? [edge] : []))
+  const outgoing = g.edges(section).flatMap(({ edge }) => (edge.from === node.id ? [edge] : []))
+  const destinations = outgoing.filter((e) => !('kind' in e) || e.kind === 'flow')
   const targets = destinations.map((e) => e.to)
   switch (node.kind) {
     case 'menu':
@@ -476,12 +510,16 @@ export function semanticBlocks(g: Guide, node: GuideNode) {
           (b) =>
             b.detail?.source === 'derived' &&
             b.detail.fact.kind === 'fork' &&
-            g.planner?.saves.some((s) => s.menu === node.id && s.kind === 'compare'),
+            g.planner?.saves.some((s) => s.menu === node.id && s.kind !== 'resume'),
         )
       )
         add(kindLabel('option', locale), node.options)
       break
     case 'option':
+      add(
+        m.ui_event_related({}, { locale }),
+        outgoing.filter((e) => 'kind' in e && e.kind === 'requires').map((e) => e.to),
+      )
       add(m.ui_from_menu({}, { locale }), [node.menu])
       if (destinations.length > 1) {
         for (const edge of destinations) {

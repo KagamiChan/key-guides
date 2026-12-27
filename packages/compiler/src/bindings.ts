@@ -1,5 +1,14 @@
 import { z } from 'zod'
-import { achievement, forward, hash, index, localize, type Handoff, type Localized } from '@key-guides/core'
+import {
+  achievement,
+  eventMonitor,
+  forward,
+  hash,
+  index,
+  localize,
+  type Handoff,
+  type Localized,
+} from '@key-guides/core'
 import { digest } from './certificate.ts'
 import type { Facts } from './source.ts'
 
@@ -17,20 +26,18 @@ const target = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('exit'), id: site }),
   z.strictObject({ kind: z.literal('route'), id: slug }),
 ])
+const eventTarget = z.strictObject({ kind: z.literal('event'), id: slug })
 const save = { at: site, timing: z.literal('beforeAnswer'), scope }
-const intent = z.discriminatedUnion('kind', [
-  z.strictObject({
-    ...save,
-    kind: z.literal('compare'),
-    dimension: z.enum(['exits', 'carry']),
-    goals: z.array(target),
-  }),
+const compare = { ...save, kind: z.literal('compare') }
+const intent = z.union([
+  z.strictObject({ ...compare, dimension: z.enum(['exits', 'carry']), goals: z.array(target) }),
+  z.strictObject({ ...compare, dimension: z.literal('events'), goals: z.array(eventTarget) }),
   z.strictObject({ ...save, kind: z.literal('resume'), goal: target }),
 ])
 const ref = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('choice'), id: site, index }),
   z.strictObject({ kind: z.enum(['menu', 'exit']), id: site }),
-  z.strictObject({ kind: z.enum(['section', 'route']), id: slug }),
+  z.strictObject({ kind: z.enum(['section', 'route', 'event']), id: slug }),
 ])
 // Automatic checkpoints come exclusively from the verifier.
 const empty = z.strictObject({})
@@ -40,7 +47,15 @@ const guideSchema = z.strictObject({
   routes: z.record(slug, z.strictObject({ section: slug, parent: slug.optional() })),
   endings: z.record(site, z.strictObject({ name: slug, route: slug.optional(), source: slug })),
   conditions: empty,
-  events: empty,
+  events: z.record(
+    slug,
+    z.strictObject({
+      scope,
+      trigger: z.strictObject({ kind: z.literal('arm'), site, pass: z.boolean() }),
+      source: slug,
+      visibility: z.enum(['open', 'spoiler']),
+    }),
+  ),
   saves: z.record(slug, intent),
   menuTitles: z.array(site),
   notes: z.record(
@@ -53,7 +68,7 @@ const localeSchema = z.strictObject({
   sections: z.record(slug, text),
   routes: z.record(slug, text),
   endings: z.record(slug, z.strictObject({ safe: text, full: text })),
-  events: empty,
+  events: z.record(slug, z.strictObject({ safe: text, full: text })),
   menuTitles: z.record(site, text),
   notes: z.record(slug, text),
 })
@@ -79,7 +94,7 @@ function exact(actual: string[], expected: string[], what: string) {
 }
 
 export function bindings(
-  input: { guide: unknown; locales: unknown; provenance: unknown; catalog: unknown },
+  input: { inventory: unknown; guide: unknown; locales: unknown; provenance: unknown; catalog: unknown },
   facts: Facts,
   menus: Record<string, { date: unknown; prompt?: Localized }>,
   sourceHash: string,
@@ -154,7 +169,7 @@ export function bindings(
     })
     .sort()
   const editorial = sources['ending-review']
-  exact(Object.keys(sources), [catalog, 'source', 'verified', 'ending-review'], 'Evidence')
+  exact(Object.keys(sources), [catalog, 'source', 'verified', 'ending-review', 'scene-review'], 'Evidence')
   if (
     editorial?.kind !== 'editorial' ||
     !new RegExp('^[a-f0-9]{64}:data/steam/' + game + '/events[.]json#terminals$').test(editorial.locator) ||
@@ -180,6 +195,31 @@ export function bindings(
     [...groups.values()].filter((group) => group.length > 1 || !menus[group[0]].prompt).flat(),
     'Menu title',
   )
+  const ids = facts.events.map((e) => e.id)
+  exact(Object.keys(guide.events), ids, 'Event')
+  unique(
+    facts.events.map((e) => eventId(e)),
+    'event trigger',
+  )
+  const scenesReview = sources['scene-review']
+  for (const e of facts.events) {
+    const decl = guide.events[e.id]
+    if (
+      decl.source !== 'scene-review' ||
+      decl.trigger.site !== e.trigger.site ||
+      decl.trigger.pass !== e.trigger.pass ||
+      decl.scope.kind !== e.scope.kind ||
+      decl.scope.entry !== e.scope.entry ||
+      (decl.scope.kind === 'linked' && (e.scope.kind !== 'linked' || decl.scope.from !== e.scope.from))
+    )
+      throw Error('Unproved event binding ' + e.id)
+  }
+  if (
+    scenesReview?.kind !== 'editorial' ||
+    scenesReview.locator !== 'data/evidence/' + game + '/events.json' ||
+    scenesReview.sha256 !== digest([input.inventory, ids.map((k) => [k, guide.events[k].visibility])])
+  )
+    throw Error('Reviewed event binding mismatch')
   const locales = z.strictObject({ zh: localeSchema, en: localeSchema, ja: localeSchema }).parse(input.locales)
   for (const locale of Object.values(locales)) {
     exact(
@@ -190,6 +230,12 @@ export function bindings(
     exact(Object.keys(locale.routes), Object.keys(routes), 'Locale route')
     exact(Object.keys(locale.endings), names, 'Locale ending')
     exact(Object.keys(locale.menuTitles), menuTitles, 'Locale menu title')
+    exact(Object.keys(locale.events), ids, 'Locale event')
+    for (const mode of ['safe', 'full'] as const)
+      unique(
+        ids.map((id) => locale.events[id][mode]),
+        mode + ' event label',
+      )
     exact(Object.keys(locale.notes), Object.keys(notes), 'Locale note')
     for (const mode of ['safe', 'full'] as const)
       unique(
@@ -199,6 +245,12 @@ export function bindings(
   }
   const label = (get: (locale: Locale) => string) => localize((k) => get(locales[k]))
   const saves = saveRows(guide, facts, handoff)
+  function nodeRef(reference: z.infer<typeof ref>) {
+    if (reference.kind !== 'event') return reference
+    const event = facts.events.find((e) => e.id === reference.id)
+    if (!event) throw Error('Unknown event reference')
+    return { ...reference, id: eventId(event) }
+  }
   return {
     sections: sections.map(({ id, scenes }) => ({ id, scenes, label: label((l) => l.sections[id] ?? l.routes[id]) })),
     routes: Object.entries(routes).map(([id, r]) => ({ id, ...r, label: label((l) => l.routes[id]) })),
@@ -208,15 +260,25 @@ export function bindings(
         { name, route, label: label((l) => l.endings[name].safe), full: label((l) => l.endings[name].full) },
       ]),
     ),
+    events: facts.events.map((e) => ({
+      goal: { ...e, id: eventId(e) },
+      label: label((l) => l.events[e.id][guide.events[e.id].visibility === 'open' ? 'full' : 'safe']),
+      full: label((l) => l.events[e.id].full),
+    })),
     menuTitles: Object.fromEntries(menuTitles.map((site) => [site, label((l) => l.menuTitles[site])])),
     notes: Object.entries(notes).map(([id, { owner, selectRefs, visibility }]) => ({
-      owner,
+      owner: nodeRef(owner),
       visibility,
-      template: { refs: selectRefs, text: label((l) => l.notes[id]) },
+      template: { refs: selectRefs.map(nodeRef), text: label((l) => l.notes[id]) },
     })),
     saves,
     achievements,
   }
+}
+
+// Keep title-bearing editorial slugs out of public URLs and Markdown.
+function eventId(e: Facts['events'][number]) {
+  return 'event:' + e.trigger.site + ':' + Number(e.trigger.pass)
 }
 
 function saveRows(guide: Guide, facts: Facts, handoff?: Handoff) {
@@ -247,19 +309,63 @@ function saveRows(guide: Guide, facts: Facts, handoff?: Handoff) {
       goals.map((g) => g.id),
       'save goal',
     )
-    const targets = goals.map(exits)
+
     const live = (byMenu.get(menu) ?? []).filter(
       (i) =>
         graph.rows[i].children.length && starts.some((tree, j) => graph.roots[j].scene === scope.entry && tree.has(i)),
     )
+    if (s.kind === 'compare' && s.dimension === 'events') {
+      const events = goals.length
+        ? goals.map((goal) => {
+            const e = facts.events.find((e) => e.id === goal.id)
+            if (goal.kind !== 'event' || !e) throw Error('Unknown event goal')
+            return e
+          })
+        : facts.events
+      if (scope.kind === 'episode' && scope.entry === handoff?.scene) throw Error('Unproved direct event save')
+      const comparisons = live.map((row) => ({ row, outcomes: graph.rows[row].children.map(() => [] as string[]) }))
+      for (const e of events) {
+        const monitor = eventMonitor(graph, e, handoff)
+        const starts = monitor.origins.map(monitor.start)
+        const positions = monitor.positions(starts, menu)
+        let useful = false
+        for (const { row, outcomes } of comparisons) {
+          const siblings = positions
+            .filter((pos) => pos.row === row)
+            .map((pos) => outcomes.map((_, j) => !pos.hit && !!monitor.plan(monitor.answer(pos, j))))
+          const [first] = siblings
+          if (!first) continue
+          if (siblings.some((set) => set.some((v, i) => v !== first[i])))
+            throw Error('Ambiguous event comparison ' + menu)
+          if (first.every((v) => v === first[0])) continue
+          useful = true
+          first.forEach((v, j) => {
+            if (v) outcomes[j].push(eventId(e))
+          })
+        }
+        if (!useful && goals.length) throw Error('No comparison for ' + e.id)
+      }
+      const useful = comparisons.filter((c) => c.outcomes.some((a) => a.length))
+      if (!useful.length) throw Error('No comparison at ' + menu)
+      return {
+        kind: 'events' as const,
+        menu,
+        rows: useful.map((c) => c.row),
+        comparisons: useful,
+        linked: events.some((e) => e.scope.kind === 'linked'),
+      }
+    }
+    const targets = (s.kind === 'resume' ? [s.goal] : s.goals).map(exits)
     const possible = (i: number, ids: string[]) => guidance.nodes[i].reachable.exits.some((id) => ids.includes(id))
     if (!live.length || targets.some((ids) => !live.some((i) => possible(i, ids))))
       throw Error('Unreachable save ' + menu)
     if (s.kind === 'resume')
       return { kind: s.kind, menu, rows: live.filter((i) => possible(i, targets[0])), exits: targets[0] }
     if (s.dimension === 'carry' && targets.length) throw Error('Carry classes are derived')
+    const dimension = s.dimension
+
     const rows = live.filter((i) => {
-      if (!targets.length) return guidance.nodes[i].changes[s.dimension]
+      if (!targets.length) return guidance.nodes[i].changes[dimension]
       const sets = graph.rows[i].children.map((j) => targets.map((ids) => possible(j, ids)))
       return new Set(sets.map((v) => JSON.stringify(v))).size > 1
     })

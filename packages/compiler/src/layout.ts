@@ -14,6 +14,7 @@ export function layout(
   edges: Edge[],
   measure: MeasureCard = measureCard,
   links: SectionArtifact['links'] = [],
+  eventBoundaries: ReadonlyMap<string, string[]> = new Map(),
 ) {
   const byId = new Map(nodes.map((n) => [n.id, n]))
   if (byId.size !== nodes.length) throw Error('Duplicate node owner')
@@ -46,6 +47,22 @@ export function layout(
     }
   }
   if (queue.length !== nodes.length) throw Error('Cyclic section')
+  // A callback whose prerequisites all live in another chapter has
+  // no local wire. Group these cards just before the nearest boundary
+  // without suggesting an extra input or an automatic transition.
+  const callbacks = queue.filter(
+    (n): n is Extract<GuideNode, { kind: 'event' }> => n.kind === 'event' && !ranks.get(n.id),
+  )
+  const groups = Map.groupBy(callbacks, (n) =>
+    Math.min(...(eventBoundaries.get(n.id) ?? []).map((id) => ranks.get(id) ?? Infinity)),
+  )
+  for (const [rank, group] of [...groups].sort(([a], [b]) => b - a)) {
+    if (!Number.isFinite(rank)) continue
+    const height = Math.ceil(group.length / 3)
+    for (const [id, r] of ranks) if (r >= rank) ranks.set(id, r + height)
+    group.sort((a, b) => a.occurrence.localeCompare(b.occurrence, 'en', { numeric: true }))
+    group.forEach(({ id }, i) => ranks.set(id, rank + Math.floor(i / 3)))
+  }
   queue.sort(
     (a, b) =>
       ranks.get(a.id)! - ranks.get(b.id)! ||

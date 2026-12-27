@@ -1,0 +1,379 @@
+import KeyGuides.Monitor
+import KeyGuides.Goals
+
+namespace KeyGuides.Event
+open Lean Reduction
+abbrev Obs := Observation.Event
+
+/-- The archived language is an untrusted conjecture. The designated answer
+is consumed once, even if the ordered prior sequence was incomplete. -/
+structure Candidate where
+  id : String
+  site : String
+  polarity : Bool
+  prior : List Required.Pick
+  pick : Required.Pick
+  exclude : Option Required.Pick
+  visit : Option String
+  before : Bool
+  gap : Option String
+  messages : Nat
+  first : Option Nat
+  deriving FromJson
+
+structure Goal where
+  pattern : Candidate
+  trigger : Obs
+  linked : Bool
+  frontier : List String
+
+structure Memory where
+  progress : Nat := 0
+  chosen : Option Bool := none
+  excluded : Bool := false
+  visited : Bool := false
+  linked : Bool := false
+  hit : Bool := false
+  announced : Bool := false
+  again : Bool := false
+  second : Bool := false
+  deriving DecidableEq, Hashable
+
+def ready (g : Goal) (m : Memory) :=
+  m.linked == g.linked && m.chosen == some true && !m.excluded && (!g.pattern.before || m.visited)
+
+def completed (c : Candidate) (m : Memory) :=
+  m.chosen == some true && !m.excluded && (c.visit.isNone || m.visited)
+
+/-- Predict at the first input/exit boundary after the arm. No dependency
+on the physical hit bit, future answers or the final pattern verdict. -/
+def predict (g : Goal) (m : Memory) (id : String) :=
+  m.announced || (ready g m && g.frontier.contains id)
+
+def consume (g : Goal) (m : Memory) : Obs → Memory
+  | .beforeMenu id => {m with announced := predict g m id, visited := m.visited || g.pattern.visit == some id}
+  | .answered id j =>
+    let c := g.pattern
+    let a := (id,j)
+    {m with
+      progress := if c.prior[m.progress]? == some a then m.progress+1 else m.progress
+      chosen := if m.chosen.isNone && c.pick == a then some (m.progress == c.prior.length) else m.chosen
+      excluded := m.excluded || c.exclude == some a
+      again := m.again || Monitor.again id j
+      second := m.second || Monitor.second id}
+  | .exit id => {m with announced := predict g m id}
+  | .chapterLink .. => {m with linked := true}
+  | _ => m
+
+def update (g : Goal) (m : Memory) (e : Obs) :=
+  {consume g m e with hit := m.hit || e == g.trigger}
+
+def spec (g : Goal) (initial : Store) : Monitor.Spec Memory where
+  initial := initial
+  start := {}
+  update := update g
+  again := Memory.again
+  second := Memory.second
+  requirement m stack id pass := .lit (g.trigger != .tested id pass || m.hit || (stack.isEmpty && ready g m))
+  boundary m id terminal := (predict g m id == m.hit) &&
+    (!terminal || completed g.pattern m == m.hit)
+
+def check (p : Compiled) (g : Goal) (entry : Nat) (initial : Store) :=
+  Monitor.check p (spec g initial) entry
+
+variable {p : Compiled} {g : Goal} {entry : Nat} {initial : Store}
+
+theorem hit_fold (m : Memory) (es : List Obs) :
+    (es.foldl (update g) m).hit = true ↔ m.hit = true ∨ g.trigger ∈ es := by
+  induction es generalizing m with
+  | nil => simp
+  | cons e es ih => rw [List.foldl_cons,ih]; simp [update,or_assoc,eq_comm (a := e)]
+
+theorem first_hit_iff (es : List Obs) :
+    (es.foldl (update g) {}).hit = true ↔
+      ∃ front back, es = front ++ g.trigger :: back ∧ g.trigger ∉ front := by
+  rw [hit_fold]
+  simp only [Bool.false_eq_true,false_or]
+  constructor
+  · intro h
+    induction es with
+    | nil => contradiction
+    | cons a es ih =>
+      by_cases eq : g.trigger = a
+      · exact ⟨[],es,by simp [eq],by simp⟩
+      obtain ⟨l,r,rfl,absent⟩ := ih ((List.mem_cons.mp h).resolve_left eq)
+      exact ⟨a::l,r,rfl,by simp [eq,absent]⟩
+  · rintro ⟨l,r,rfl,_⟩
+    simp
+
+abbrev Path (p : Compiled) (g : Goal) (entry : Nat) (initial : Store) :=
+  Observation.Prefix p (update g) {} (state ⟨entry,0⟩ [] initial)
+
+theorem requires_before {c ks r m line e dst}
+    (ok : check p g entry initial = true)
+    (path : Path p g entry initial (state c ks r) m)
+    (fetch : p.program.fetch c = some ⟨line,.test e dst⟩)
+    (first : m.hit = false)
+    (fires : g.trigger = .tested (site p c line) (e.eval r != 0)) :
+    ks = [] ∧ ready g m = true := by
+  have safe := Monitor.prefix_safe ok path c rfl
+  change Monitor.Safe p (spec g initial) (c,ks,m) r at safe
+  cases safe with
+  | exit f | menu f => simp [fetch] at f
+  | @auto _ _ _ _ _ _ _ es move test _ =>
+    simp [Observation.step,Observation.events,transition,state,fetch,execute] at move
+    rw [← move.2] at test
+    simpa [Monitor.respects,spec,Formula.eval,fires,first] using test
+
+theorem pattern_iff_hit {c r m line}
+    (ok : check p g entry initial = true)
+    (path : Path p g entry initial (state c [] r) m)
+    (fetch : p.program.fetch c = some ⟨line,.returnmenu⟩) :
+    completed g.pattern m = true ↔ m.hit = true := by
+  have safe := Monitor.prefix_safe ok path c rfl
+  change Monitor.Safe p (spec g initial) (c,[],m) r at safe
+  cases safe with
+  | menu f => simp [fetch] at f
+  | auto move => simp [Observation.step,transition,state,fetch,execute,guard] at move
+  | exit f accept =>
+    simp [spec] at accept
+    rw [accept.2]
+
+theorem boundary_iff {c r m line k n}
+    (ok : check p g entry initial = true)
+    (path : Path p g entry initial (state c [] r) m)
+    (fetch : p.program.fetch c = some ⟨line,.menu k n⟩) :
+    predict g m (site p c line) = true ↔ m.hit = true := by
+  have safe := Monitor.prefix_safe ok path c rfl
+  change Monitor.Safe p (spec g initial) (c,[],m) r at safe
+  cases safe with
+  | exit f => simp [fetch] at f
+  | auto move => simp [Observation.step,transition,state,fetch,execute] at move
+  | menu f accept =>
+    simp [fetch] at f
+    rw [← f.1] at accept
+    simpa [spec] using accept
+
+private theorem segment_path {rows i s t m es}
+    (path : Path p g entry initial s m) (run : Observation.Segment p rows i s es t) :
+    Path p g entry initial t (es.foldl (update g) m) := by
+  induction run generalizing m with
+  | done => exact path
+  | more move _ _ ih =>
+    rw [List.foldl_append]
+    exact ih (.move path move)
+
+/-- At the first boundary, an announcement newly earned by an automatic
+suffix has a physical first occurrence inside that suffix. No later answer
+or continuation at a title screen can supply the witness. -/
+theorem grant_before_input {rows i s c r m es line op}
+    (ok : check p g entry initial = true)
+    (path : Path p g entry initial s m) (fresh : m.hit = false)
+    (run : Observation.Segment p rows i s es (state c [] r))
+    (fetch : p.program.fetch c = some ⟨line,op⟩)
+    (boundary : (∃ k n, op = .menu k n) ∨ op = .returnmenu)
+    (grant : predict g (es.foldl (update g) m) (site p c line) = true) :
+    ∃ front back, es = front ++ g.trigger :: back ∧ g.trigger ∉ front := by
+  have dest := segment_path path run
+  have hit : (es.foldl (update g) m).hit = true := by
+    rcases boundary with ⟨k,n,rfl⟩ | rfl
+    · exact (boundary_iff ok dest fetch).mp grant
+    have safe := Monitor.prefix_safe ok dest c rfl
+    change Monitor.Safe p (spec g initial) (c,[],es.foldl (update g) m) r at safe
+    cases safe with
+    | menu f => simp [fetch] at f
+    | auto move => simp [Observation.step,transition,state,fetch,execute,guard] at move
+    | exit f accept =>
+      simp [fetch] at f
+      rw [← f] at accept
+      simp [spec,grant] at accept
+      exact accept.1
+  apply (first_hit_iff es).mp
+  simpa [hit_fold,fresh] using hit
+
+/-- The planner only consumes picks. The concrete execution below also
+consumes every automatic observation, including selection dispatch. -/
+def answer (g : Goal) (m : Memory) (a : Required.Pick) :=
+  consume g (consume g m (.beforeMenu a.1)) (.answered a.1 a.2)
+
+def shadow (m : Memory) := {m with hit := false}
+
+inductive Run (p : Compiled) (g : Goal) (dest : String) :
+    State → Memory → List Required.Pick → Memory → Prop where
+  | done {c s m line} (fetch : p.program.fetch c = some ⟨line,.returnmenu⟩)
+      (name : site p c line = dest) : Run p g dest (state c [] s) m [] m
+  | more {s t a es m picks result}
+      (move : Observation.step p s a = some (t,es)) (live : t.cursor ≠ none)
+      (tail : Run p g dest t (es.foldl (update g) m) picks result) :
+      Run p g dest s m ((es.filterMap fun e => match e with
+        | .answered id j => some (id,j)
+        | _ => none) ++ picks) result
+
+private theorem run_exists {dest c ks r picks} (m : Memory)
+    (play : Plays p dest c ks r picks) :
+    ∃ result, Run p g dest (state c ks r) m picks result := by
+  induction play generalizing m with
+  | done f n => exact ⟨_,.done f n⟩
+  | @advance c ks r d rest t picks move _ ih =>
+    let es := Observation.events p (state c ks r) .advance
+    obtain ⟨result,tail⟩ := ih (es.foldl (update g) m)
+    have h := Run.more (a := .advance) (es := es) (s := state c ks r) (m := m)
+      (by simp [Observation.step,move,es]) (by simp [state]) tail
+    refine ⟨result,?_⟩
+    cases f : p.program.fetch c with
+    | none => simp [transition,state,f] at move
+    | some ins =>
+      obtain ⟨line,op⟩ := ins
+      cases op <;> simpa [es,Observation.events,state,f] using h
+  | @choose c ks r line k n j picks f v _ ih =>
+    let es : List Obs := [.beforeMenu (site p c line),.answered (site p c line) j]
+    obtain ⟨result,tail⟩ := ih (es.foldl (update g) m)
+    exact ⟨result,.more (a := .choose j) (es := es)
+      (by simp [Observation.step,Observation.events,state,transition,execute,f,v,guard,es])
+      (by simp [state]) tail⟩
+
+private theorem run_final {dest s m picks result}
+    (run : Run p g dest s m picks result)
+    (path : Path p g entry initial s m) :
+    (∃ c r line, Path p g entry initial (state c [] r) result ∧
+      p.program.fetch c = some ⟨line,.returnmenu⟩) ∧
+    shadow result = picks.foldl (answer g) (shadow m) := by
+  induction run with
+  | done f => exact ⟨⟨_,_,_,path,f⟩,rfl⟩
+  | @more s t a es m picks result move live _ ih =>
+    obtain ⟨endPath,eq⟩ := ih (.move path move)
+    refine ⟨endPath,?_⟩
+    rw [eq,List.foldl_append]
+    congr 1
+    obtain ⟨_|c,ks,r⟩ := s
+    · simp [Observation.step,transition] at move
+    cases f : p.program.fetch c with
+    | none => simp [Observation.step,transition,f] at move
+    | some ins =>
+      obtain ⟨line,op⟩ := ins
+      have emitted : es = Observation.events p ⟨some c,ks,r⟩ a := by
+        simp [Observation.step] at move
+        obtain ⟨_,_,_,eq⟩ := move
+        exact eq.symm
+      subst es
+      cases a <;> cases op <;> simp only [Observation.events,f] <;> try rfl
+      simp [Observation.step,transition,f,execute,guard] at move
+      split at move
+      · simp at move
+        exact False.elim (live (by rw [← move]))
+      · contradiction
+
+/-- Any complete continuation from any compatible prefix (also after a
+real link) is accepted by the pick-only product exactly when the concrete
+execution has hit the trigger. Both directions preserve the same answers. -/
+theorem monitor_reaches_iff {rows post c ks i r m dest picks}
+    (ok : check p g entry initial = true)
+    (path : Path p g entry initial (state c ks r) m)
+    (base : Matches p rows post (c,ks,i) r) :
+    (follows rows dest i picks = true ∧
+      completed g.pattern (picks.foldl (answer g) (shadow m)) = true) ↔
+    Plays p dest c ks r picks ∧ ∃ result, Run p g dest (state c ks r) m picks result ∧ result.hit = true := by
+  have agree : ∀ result, Run p g dest (state c ks r) m picks result →
+      (completed g.pattern (picks.foldl (answer g) (shadow m)) = true ↔ result.hit = true) := by
+    intro result run
+    obtain ⟨⟨_,_,_,last,fetch⟩,eq⟩ := run_final run path
+    rw [← eq]
+    exact pattern_iff_hit ok last fetch
+  constructor
+  · rintro ⟨legal,yes⟩
+    have play := realizes base legal
+    obtain ⟨result,run⟩ := run_exists (g := g) m play
+    exact ⟨play,result,run,(agree result run).mp yes⟩
+  · rintro ⟨play,result,run,hit⟩
+    exact ⟨projects base play,(agree result run).mpr hit⟩
+
+/-- Compose the monitor and the base reduction at the same DREAM exit.
+The store and the derivative both come from that very prefix. -/
+theorem linked_start {rows post bird off on heard i s t m}
+    (path : Path p g entry initial s m)
+    (taken : Observation.step p s .advance = some (t,[.exit "seen241+415282"]))
+    (dest : p.scenes.findIdx? (· == "seen163") = some bird)
+    (chain : (Air.chain p rows post bird off on heard i "seen241+415282").eval s.regs = true) :
+    Path p g entry initial (state ⟨bird,0⟩ [] (Replay.project s.regs))
+      (Monitor.linked (spec g initial) m bird) ∧
+    Matches p rows post (⟨bird,0⟩,[],if s.regs.read 12019 != 0 then on else off)
+      (Replay.project s.regs) :=
+  ⟨.link path taken dest,Air.chain_sound s.regs _ (Replay.projected s.regs) chain⟩
+
+theorem erase (g : Goal) (m : Memory) (rows : Rows) (post : Post) (q : Key) (s : Store) :
+    Observation.Monitored p rows post (update g) q s m ↔ Matches p rows post q s :=
+  Observation.monitored_matches _ _ _ _
+
+/-- The proposed next boundaries need not be exact. A false positive
+or a missing destination invalidates the universal VM check. -/
+def frontier (p : Compiled) (start : Cursor) : List String := Id.run do
+  let mut pending := [(start,([] : List Cursor))]
+  let mut visited : Std.HashSet (Cursor × List Cursor) := {}
+  let mut out := []
+  for _ in [:p.program.foldl (fun n xs => n + xs.size) 0] do
+    let (c,ks)::tail := pending | break
+    pending := tail
+    if visited.contains (c,ks) then continue
+    visited := visited.insert (c,ks)
+    let some ins := p.program.fetch c | continue
+    match ins.op with
+    | .menu .. | .returnmenu => out := site p c ins.line :: out
+    | .test _ d => pending := (next c,ks)::(d,ks)::pending
+    | .jump d => pending := (d,ks)::pending
+    | .set .. => pending := (next c,ks)::pending
+    | .call d => pending := (d,next c::ks)::pending
+    | .ret => if let d::rest := ks then pending := (d,rest)::pending
+    | .stop => continue
+  return out.eraseDups
+
+def derive (p : Compiled) (graph : Graph) (air : Bool) (seen : Replay.Seen)
+    (bindings input : Json) : Except String (Array Json) := do
+  let candidates : Array Candidate ← fromJson? input
+  let requested ← bindings.getObjVal? "events"
+  let mut out := #[]
+  let mut gaps := #[]
+  let mut triggers : Std.HashSet String := {}
+  let mut ids : Std.HashSet String := {}
+  let mut arms : Std.HashMap String Cursor := {}
+  for h : i in [:p.program.size] do
+    for j in [:p.program[i].size] do
+      let c := Cursor.mk i j
+      if let some ⟨line,.test ..⟩ := p.program.fetch c then
+        arms := arms.insert (site p c line) c
+  for a in candidates do
+    let some c := arms[a.site]? | throw s!"Missing event test {a.site}"
+    let some ⟨_,.test _ dst⟩ := p.program.fetch c | throw "Bad test"
+    let some sample := seen.samples[arm a.site a.polarity]? | throw s!"Unwitnessed {a.id}"
+    let key := arm a.site a.polarity
+    if triggers.contains key || (a.messages == 0) != a.gap.isSome || a.first.isSome == a.gap.isSome then
+      throw s!"Invalid scene evidence {a.id}"
+    triggers := triggers.insert key
+    if ids.contains a.id || (a.before && a.visit.isNone) then throw s!"Invalid event {a.id}"
+    ids := ids.insert a.id
+    let g : Goal := ⟨a,.tested a.site a.polarity,sample.linked,frontier p (if a.polarity then next c else dst)⟩
+    let roots := graph.roots.filter (·.scene == (if air then "seen170" else "seen050"))
+    unless roots.size == (if air then 1 else 4) do throw "Incomplete event roots"
+    for root in roots do
+      unless check p g root.entry (if air then {} else Kanon.initial root.history) do
+        throw s!"Event mismatch {a.id}/{root.history} {g.frontier}"
+    if let some reason := a.gap then
+      unless reason == "no-distinct-message" do throw "Unknown evidence gap"
+      gaps := gaps.push a.id
+      continue
+    let event ← requested.getObjVal? a.id
+    let scope := if g.linked then
+        Json.mkObj [("kind",.str "linked"),("entry",.str "seen163"),("from",.str "seen241+415282")]
+      else Json.mkObj [("kind",.str "episode"),("entry",.str (if air then "seen170" else "seen050"))]
+    let trigger := Json.mkObj [("kind",.str "arm"),("site",.str a.site),("pass",toJson a.polarity)]
+    unless (← event.getObjVal? "scope") == scope && (← event.getObjVal? "trigger") == trigger do
+      throw s!"Unproved event binding {a.id}"
+    out := out.push <| Json.mkObj [("id",.str a.id),("scope",scope),("trigger",trigger),
+      ("prior",toJson a.prior),("pick",toJson a.pick),("exclude",toJson a.exclude),
+      ("visit",toJson (if a.before then a.visit else none)),("frontier",toJson g.frontier)]
+  unless ids.size == (if air then 43 else 41) && (← requested.getObj?).size == out.size &&
+      gaps == (if air then #["alley"] else
+        #["bathroom-door","petition","quiet-prank-week","ayu-unpacking","outside-council"]) do
+    throw "Incomplete event inventory"
+  return out
+
+end KeyGuides.Event

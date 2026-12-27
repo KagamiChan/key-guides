@@ -10,7 +10,7 @@ export const measureCard: MeasureCard = (node) => {
   const units =
     (node.kind === 'condition' || phase ? 32 : 0) +
     Math.max(
-      ...[...Object.values(node.label), ...(node.kind === 'ending' ? Object.values(node.full) : [])].map((text) =>
+      ...[...Object.values(node.label), ...('full' in node ? Object.values(node.full) : [])].map((text) =>
         [...text].reduce((n, c) => n + (c.codePointAt(0)! > 255 ? 2 : 1), 0),
       ),
     )

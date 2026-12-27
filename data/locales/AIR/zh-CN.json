@@ -73,7 +73,176 @@
       "full": "初空篇 · 尾声"
     }
   },
-  "events": {},
+  "events": {
+    "ramen-redial": {
+      "safe": "电话里的插曲",
+      "full": "再拨拉面店"
+    },
+    "haruko-story": {
+      "safe": "后院的夜晚",
+      "full": "晴子的故事"
+    },
+    "alley-rematch": {
+      "safe": "小巷里的再会",
+      "full": "小巷再战"
+    },
+    "straw-prank": {
+      "safe": "掉落的东西",
+      "full": "吸管恶作剧"
+    },
+    "lab-coat": {
+      "safe": "试穿",
+      "full": "白大褂的袖子"
+    },
+    "kitchen": {
+      "safe": "家中一角",
+      "full": "厨房一瞥"
+    },
+    "cards": {
+      "safe": "独处的时光",
+      "full": "独自摆牌"
+    },
+    "wet-shirt": {
+      "safe": "洗衣日",
+      "full": "湿衬衫"
+    },
+    "haruko-shirt": {
+      "safe": "另一件衣服",
+      "full": "晴子的衬衫"
+    },
+    "return-stego": {
+      "safe": "换装之后",
+      "full": "换下恐龙衫"
+    },
+    "keep-stego": {
+      "safe": "穿搭的选择",
+      "full": "穿着恐龙衫"
+    },
+    "tadpole": {
+      "safe": "晾晒时",
+      "full": "蝌蚪图案"
+    },
+    "tadpole-after-fitting": {
+      "safe": "试穿之后",
+      "full": "再见蝌蚪图案"
+    },
+    "ramen-lunch": {
+      "safe": "午餐的约定",
+      "full": "拉面套餐"
+    },
+    "dinner-instead": {
+      "safe": "改约",
+      "full": "改吃晚饭"
+    },
+    "bedroom-cake": {
+      "safe": "门后的声音",
+      "full": "卧室里的蛋糕"
+    },
+    "living-room-cake": {
+      "safe": "等待的片刻",
+      "full": "客厅里的蛋糕"
+    },
+    "solar-doll": {
+      "safe": "人偶的秘密",
+      "full": "太阳能人偶"
+    },
+    "alien-doll": {
+      "safe": "人偶的来历",
+      "full": "外星人偶"
+    },
+    "teatime-doll": {
+      "safe": "人偶的用途",
+      "full": "茶点伙伴"
+    },
+    "dishwater": {
+      "safe": "家务插曲",
+      "full": "洗碗水"
+    },
+    "bedding": {
+      "safe": "房间一角",
+      "full": "被褥旁"
+    },
+    "ice-cream-silence": {
+      "safe": "路边的片刻",
+      "full": "冰淇淋与沉默"
+    },
+    "ice-cream-show": {
+      "safe": "孩子们的反应",
+      "full": "冰淇淋与表演"
+    },
+    "cupboard": {
+      "safe": "寻找点心（一）",
+      "full": "橱柜里的点心"
+    },
+    "rice-cooker": {
+      "safe": "寻找点心（二）",
+      "full": "电饭锅旁"
+    },
+    "fridge": {
+      "safe": "寻找点心（三）",
+      "full": "冰箱里的盒子"
+    },
+    "fight-again": {
+      "safe": "又一次交锋",
+      "full": "再次迎战"
+    },
+    "defend-again": {
+      "safe": "翅膀的用处",
+      "full": "再次防御"
+    },
+    "flee-again": {
+      "safe": "脱身之计",
+      "full": "再次逃跑"
+    },
+    "classmate-call": {
+      "safe": "一通电话",
+      "full": "给同学打电话"
+    },
+    "dictionary": {
+      "safe": "手边的书",
+      "full": "字典的回忆"
+    },
+    "lunch-delivery": {
+      "safe": "学校里的插曲",
+      "full": "送午餐"
+    },
+    "bread": {
+      "safe": "送礼（一）",
+      "full": "面包"
+    },
+    "sweets": {
+      "safe": "送礼（二）",
+      "full": "糖果"
+    },
+    "jump-rope": {
+      "safe": "送礼（三）",
+      "full": "跳绳"
+    },
+    "bike": {
+      "safe": "出门的方式（一）",
+      "full": "骑车出门"
+    },
+    "cart": {
+      "safe": "出门的方式（二）",
+      "full": "推车出门"
+    },
+    "pretend-pain": {
+      "safe": "疼痛的反应",
+      "full": "假装受伤"
+    },
+    "pass-pain": {
+      "safe": "疼痛的去向",
+      "full": "转移疼痛"
+    },
+    "focus": {
+      "safe": "表演的诀窍",
+      "full": "集中精神"
+    },
+    "strength": {
+      "safe": "展示本领",
+      "full": "大力表演"
+    }
+  },
   "menuTitles": {
     "seen170+49474": "走还是跑",
     "seen170+151270": "拉面店的电话",

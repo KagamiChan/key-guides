@@ -57,7 +57,152 @@
       "full": "栞バッドエンド"
     }
   },
-  "events": {},
+  "events": {
+    "second-taiyaki": {
+      "safe": "街のおやつ",
+      "full": "もう一つのたい焼き"
+    },
+    "club-followup": {
+      "safe": "放課後の話題",
+      "full": "再び部活の話"
+    },
+    "makoto-breakfast": {
+      "safe": "朝食の空想",
+      "full": "真琴と子猫"
+    },
+    "sayuri-past": {
+      "safe": "思い出",
+      "full": "佐祐理の過去"
+    },
+    "snowball-fight": {
+      "safe": "公園の遊び",
+      "full": "雪合戦"
+    },
+    "nayuki-lunch": {
+      "safe": "昼休み",
+      "full": "名雪との昼食"
+    },
+    "jam-at-breakfast": {
+      "safe": "朝の食卓",
+      "full": "朝食のジャム"
+    },
+    "landscape": {
+      "safe": "スケッチブック・一",
+      "full": "風景画"
+    },
+    "portrait": {
+      "safe": "スケッチブック・二",
+      "full": "人物画"
+    },
+    "unpacking-spill": {
+      "safe": "荷ほどき",
+      "full": "散らばった荷物"
+    },
+    "alarm-battle": {
+      "safe": "朝の難題",
+      "full": "目覚まし時計との戦い"
+    },
+    "waiting-in-snow": {
+      "safe": "雪の日の約束",
+      "full": "雪の中で待つ人"
+    },
+    "konnyaku-morning": {
+      "safe": "朝のいたずら",
+      "full": "こんにゃく騒動"
+    },
+    "smoke-retort": {
+      "safe": "朝の反撃",
+      "full": "煙の中の反撃"
+    },
+    "books-and-buns": {
+      "safe": "夜食探し",
+      "full": "本と肉まん"
+    },
+    "hair-in-mirror": {
+      "safe": "鏡の前",
+      "full": "鏡に映る髪"
+    },
+    "ice-cream": {
+      "safe": "冬のおやつ",
+      "full": "冬のアイス"
+    },
+    "second-parfait": {
+      "safe": "喫茶店で",
+      "full": "二つ目のいちごパフェ"
+    },
+    "beef-bowls": {
+      "safe": "廊下の夕食",
+      "full": "牛丼を持って走る"
+    },
+    "midnight-noodles": {
+      "safe": "夜食の時間",
+      "full": "真夜中の麺"
+    },
+    "lunch-detour": {
+      "safe": "昼の寄り道",
+      "full": "家での昼食"
+    },
+    "bonsai": {
+      "safe": "映画の約束",
+      "full": "盆栽の映画"
+    },
+    "miso-retort": {
+      "safe": "夜の返事",
+      "full": "味噌の仕返し"
+    },
+    "amano-chat": {
+      "safe": "校内の雑談",
+      "full": "天野との会話"
+    },
+    "snow-chime": {
+      "safe": "雪の夜",
+      "full": "雪の中の鈴の音"
+    },
+    "paper-wakeup": {
+      "safe": "朝の呼びかけ",
+      "full": "紙で起こす朝"
+    },
+    "after-practice": {
+      "safe": "学校帰り",
+      "full": "練習後の帰り道"
+    },
+    "ceiling": {
+      "safe": "昼休みの推測",
+      "full": "剣と天井"
+    },
+    "mai-balance": {
+      "safe": "戦いの一幕",
+      "full": "舞に代わって"
+    },
+    "training-embrace": {
+      "safe": "稽古の心得",
+      "full": "稽古中の抱擁"
+    },
+    "sayuri-nickname": {
+      "safe": "名前の由来",
+      "full": "佐祐理のあだ名"
+    },
+    "cake-recalled": {
+      "safe": "昨日のおやつ",
+      "full": "いちごケーキの思い出"
+    },
+    "nayuki-door": {
+      "safe": "扉の前",
+      "full": "名雪の部屋をノック"
+    },
+    "ayu-kitchen": {
+      "safe": "夕食の支度",
+      "full": "あゆの料理"
+    },
+    "second-knock": {
+      "safe": "窓辺の気配",
+      "full": "二度目のノック"
+    },
+    "shiori-guides": {
+      "safe": "散歩の行き先",
+      "full": "栞の案内"
+    }
+  },
   "menuTitles": {
     "seen050+121510": "言い訳するかどうか",
     "seen080+12510": "もう少し粘るか",

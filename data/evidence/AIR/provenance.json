@@ -17,12 +17,17 @@
     "verified": {
       "kind": "archive",
       "locator": "formal/certified-facts.json#AIR",
-      "sha256": "7367ade1325e27e6c3255cbbba608cacac282bc46f083bb13f356479116486d3"
+      "sha256": "966256b3a477d31ad81c44ef4feda97c86f58cab992486dfc5b5282b78383e3c"
     },
     "ending-review": {
       "kind": "editorial",
       "locator": "6e0764c4296d4f83b88f16fd5b510c0d63262b44696180c6234bb5225cb2d150:data/steam/AIR/events.json#terminals",
       "sha256": "e179353086bf8881fa13fe340594fa25d633c7ba8de89ff955e62016e0cda73f"
+    },
+    "scene-review": {
+      "kind": "editorial",
+      "locator": "data/evidence/AIR/events.json",
+      "sha256": "d747f234b865ba618b2f951939db686ce276f0accce6947a127f88a3c4665526"
     }
   },
   "catalog": "steam",

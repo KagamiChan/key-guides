@@ -134,7 +134,476 @@
     }
   },
   "conditions": {},
-  "events": {},
+  "events": {
+    "second-taiyaki": {
+      "scope": {
+        "kind": "episode",
+        "entry": "seen050"
+      },
+      "trigger": {
+        "kind": "arm",
+        "site": "seen080+156652",
+        "pass": true
+      },
+      "source": "scene-review",
+      "visibility": "spoiler"
+    },
+    "club-followup": {
+      "scope": {
+        "kind": "episode",
+        "entry": "seen050"
+      },
+      "trigger": {
+        "kind": "arm",
+        "site": "seen120+116884",
+        "pass": false
+      },
+      "source": "scene-review",
+      "visibility": "spoiler"
+    },
+    "makoto-breakfast": {
+      "scope": {
+        "kind": "episode",
+        "entry": "seen050"
+      },
+      "trigger": {
+        "kind": "arm",
+        "site": "seen166+87146",
+        "pass": true
+      },
+      "source": "scene-review",
+      "visibility": "spoiler"
+    },
+    "sayuri-past": {
+      "scope": {
+        "kind": "episode",
+        "entry": "seen050"
+      },
+      "trigger": {
+        "kind": "arm",
+        "site": "seen248+107146",
+        "pass": true
+      },
+      "source": "scene-review",
+      "visibility": "spoiler"
+    },
+    "snowball-fight": {
+      "scope": {
+        "kind": "episode",
+        "entry": "seen050"
+      },
+      "trigger": {
+        "kind": "arm",
+        "site": "seen420+30356",
+        "pass": true
+      },
+      "source": "scene-review",
+      "visibility": "spoiler"
+    },
+    "nayuki-lunch": {
+      "scope": {
+        "kind": "episode",
+        "entry": "seen050"
+      },
+      "trigger": {
+        "kind": "arm",
+        "site": "seen401+227482",
+        "pass": true
+      },
+      "source": "scene-review",
+      "visibility": "spoiler"
+    },
+    "jam-at-breakfast": {
+      "scope": {
+        "kind": "episode",
+        "entry": "seen050"
+      },
+      "trigger": {
+        "kind": "arm",
+        "site": "seen411+72082",
+        "pass": false
+      },
+      "source": "scene-review",
+      "visibility": "spoiler"
+    },
+    "landscape": {
+      "scope": {
+        "kind": "episode",
+        "entry": "seen050"
+      },
+      "trigger": {
+        "kind": "arm",
+        "site": "seen420+117082",
+        "pass": false
+      },
+      "source": "scene-review",
+      "visibility": "spoiler"
+    },
+    "portrait": {
+      "scope": {
+        "kind": "episode",
+        "entry": "seen050"
+      },
+      "trigger": {
+        "kind": "arm",
+        "site": "seen420+126274",
+        "pass": false
+      },
+      "source": "scene-review",
+      "visibility": "spoiler"
+    },
+    "unpacking-spill": {
+      "scope": {
+        "kind": "episode",
+        "entry": "seen050"
+      },
+      "trigger": {
+        "kind": "arm",
+        "site": "seen050+66632",
+        "pass": true
+      },
+      "source": "scene-review",
+      "visibility": "spoiler"
+    },
+    "alarm-battle": {
+      "scope": {
+        "kind": "episode",
+        "entry": "seen050"
+      },
+      "trigger": {
+        "kind": "arm",
+        "site": "seen080+12660",
+        "pass": true
+      },
+      "source": "scene-review",
+      "visibility": "spoiler"
+    },
+    "waiting-in-snow": {
+      "scope": {
+        "kind": "episode",
+        "entry": "seen050"
+      },
+      "trigger": {
+        "kind": "arm",
+        "site": "seen090+82044",
+        "pass": true
+      },
+      "source": "scene-review",
+      "visibility": "spoiler"
+    },
+    "konnyaku-morning": {
+      "scope": {
+        "kind": "episode",
+        "entry": "seen050"
+      },
+      "trigger": {
+        "kind": "arm",
+        "site": "seen110+1740",
+        "pass": false
+      },
+      "source": "scene-review",
+      "visibility": "spoiler"
+    },
+    "smoke-retort": {
+      "scope": {
+        "kind": "episode",
+        "entry": "seen050"
+      },
+      "trigger": {
+        "kind": "arm",
+        "site": "seen120+1464",
+        "pass": false
+      },
+      "source": "scene-review",
+      "visibility": "spoiler"
+    },
+    "books-and-buns": {
+      "scope": {
+        "kind": "episode",
+        "entry": "seen050"
+      },
+      "trigger": {
+        "kind": "arm",
+        "site": "seen120+168352",
+        "pass": false
+      },
+      "source": "scene-review",
+      "visibility": "spoiler"
+    },
+    "hair-in-mirror": {
+      "scope": {
+        "kind": "episode",
+        "entry": "seen050"
+      },
+      "trigger": {
+        "kind": "arm",
+        "site": "seen130+360",
+        "pass": false
+      },
+      "source": "scene-review",
+      "visibility": "spoiler"
+    },
+    "ice-cream": {
+      "scope": {
+        "kind": "episode",
+        "entry": "seen050"
+      },
+      "trigger": {
+        "kind": "arm",
+        "site": "seen130+94284",
+        "pass": true
+      },
+      "source": "scene-review",
+      "visibility": "spoiler"
+    },
+    "second-parfait": {
+      "scope": {
+        "kind": "episode",
+        "entry": "seen050"
+      },
+      "trigger": {
+        "kind": "arm",
+        "site": "seen140+139410",
+        "pass": true
+      },
+      "source": "scene-review",
+      "visibility": "spoiler"
+    },
+    "beef-bowls": {
+      "scope": {
+        "kind": "episode",
+        "entry": "seen050"
+      },
+      "trigger": {
+        "kind": "arm",
+        "site": "seen140+277666",
+        "pass": true
+      },
+      "source": "scene-review",
+      "visibility": "spoiler"
+    },
+    "midnight-noodles": {
+      "scope": {
+        "kind": "episode",
+        "entry": "seen050"
+      },
+      "trigger": {
+        "kind": "arm",
+        "site": "seen160+1482",
+        "pass": false
+      },
+      "source": "scene-review",
+      "visibility": "spoiler"
+    },
+    "lunch-detour": {
+      "scope": {
+        "kind": "episode",
+        "entry": "seen050"
+      },
+      "trigger": {
+        "kind": "arm",
+        "site": "seen160+134674",
+        "pass": true
+      },
+      "source": "scene-review",
+      "visibility": "spoiler"
+    },
+    "bonsai": {
+      "scope": {
+        "kind": "episode",
+        "entry": "seen050"
+      },
+      "trigger": {
+        "kind": "arm",
+        "site": "seen160+213480",
+        "pass": true
+      },
+      "source": "scene-review",
+      "visibility": "spoiler"
+    },
+    "miso-retort": {
+      "scope": {
+        "kind": "episode",
+        "entry": "seen050"
+      },
+      "trigger": {
+        "kind": "arm",
+        "site": "seen140+314210",
+        "pass": false
+      },
+      "source": "scene-review",
+      "visibility": "spoiler"
+    },
+    "amano-chat": {
+      "scope": {
+        "kind": "episode",
+        "entry": "seen050"
+      },
+      "trigger": {
+        "kind": "arm",
+        "site": "seen166+228576",
+        "pass": false
+      },
+      "source": "scene-review",
+      "visibility": "spoiler"
+    },
+    "snow-chime": {
+      "scope": {
+        "kind": "episode",
+        "entry": "seen050"
+      },
+      "trigger": {
+        "kind": "arm",
+        "site": "seen236+88144",
+        "pass": true
+      },
+      "source": "scene-review",
+      "visibility": "spoiler"
+    },
+    "paper-wakeup": {
+      "scope": {
+        "kind": "episode",
+        "entry": "seen050"
+      },
+      "trigger": {
+        "kind": "arm",
+        "site": "seen180+150480",
+        "pass": true
+      },
+      "source": "scene-review",
+      "visibility": "spoiler"
+    },
+    "after-practice": {
+      "scope": {
+        "kind": "episode",
+        "entry": "seen050"
+      },
+      "trigger": {
+        "kind": "arm",
+        "site": "seen180+235104",
+        "pass": false
+      },
+      "source": "scene-review",
+      "visibility": "spoiler"
+    },
+    "ceiling": {
+      "scope": {
+        "kind": "episode",
+        "entry": "seen050"
+      },
+      "trigger": {
+        "kind": "arm",
+        "site": "seen198+44838",
+        "pass": true
+      },
+      "source": "scene-review",
+      "visibility": "spoiler"
+    },
+    "mai-balance": {
+      "scope": {
+        "kind": "episode",
+        "entry": "seen050"
+      },
+      "trigger": {
+        "kind": "arm",
+        "site": "seen248+156452",
+        "pass": false
+      },
+      "source": "scene-review",
+      "visibility": "spoiler"
+    },
+    "training-embrace": {
+      "scope": {
+        "kind": "episode",
+        "entry": "seen050"
+      },
+      "trigger": {
+        "kind": "arm",
+        "site": "seen248+262924",
+        "pass": true
+      },
+      "source": "scene-review",
+      "visibility": "spoiler"
+    },
+    "sayuri-nickname": {
+      "scope": {
+        "kind": "episode",
+        "entry": "seen050"
+      },
+      "trigger": {
+        "kind": "arm",
+        "site": "seen288+14828",
+        "pass": true
+      },
+      "source": "scene-review",
+      "visibility": "spoiler"
+    },
+    "cake-recalled": {
+      "scope": {
+        "kind": "episode",
+        "entry": "seen050"
+      },
+      "trigger": {
+        "kind": "arm",
+        "site": "seen401+263808",
+        "pass": false
+      },
+      "source": "scene-review",
+      "visibility": "spoiler"
+    },
+    "nayuki-door": {
+      "scope": {
+        "kind": "episode",
+        "entry": "seen050"
+      },
+      "trigger": {
+        "kind": "arm",
+        "site": "seen401+275666",
+        "pass": true
+      },
+      "source": "scene-review",
+      "visibility": "spoiler"
+    },
+    "ayu-kitchen": {
+      "scope": {
+        "kind": "episode",
+        "entry": "seen050"
+      },
+      "trigger": {
+        "kind": "arm",
+        "site": "seen410+66172",
+        "pass": true
+      },
+      "source": "scene-review",
+      "visibility": "spoiler"
+    },
+    "second-knock": {
+      "scope": {
+        "kind": "episode",
+        "entry": "seen050"
+      },
+      "trigger": {
+        "kind": "arm",
+        "site": "seen412+62232",
+        "pass": true
+      },
+      "source": "scene-review",
+      "visibility": "spoiler"
+    },
+    "shiori-guides": {
+      "scope": {
+        "kind": "episode",
+        "entry": "seen050"
+      },
+      "trigger": {
+        "kind": "arm",
+        "site": "seen420+17972",
+        "pass": false
+      },
+      "source": "scene-review",
+      "visibility": "spoiler"
+    }
+  },
   "saves": {
     "compare-110-173686": {
       "kind": "compare",

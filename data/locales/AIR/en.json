@@ -73,7 +73,176 @@
       "full": "End of First Sky"
     }
   },
-  "events": {},
+  "events": {
+    "ramen-redial": {
+      "safe": "A phone call",
+      "full": "Ramen redial"
+    },
+    "haruko-story": {
+      "safe": "An evening outside",
+      "full": "Haruko’s story"
+    },
+    "alley-rematch": {
+      "safe": "Back in the alley",
+      "full": "Alley rematch"
+    },
+    "straw-prank": {
+      "safe": "Something dropped",
+      "full": "The straw prank"
+    },
+    "lab-coat": {
+      "safe": "Trying it on",
+      "full": "Lab coat sleeves"
+    },
+    "kitchen": {
+      "safe": "A corner of the house",
+      "full": "A kitchen glimpse"
+    },
+    "cards": {
+      "safe": "A quiet moment",
+      "full": "Laying out the cards"
+    },
+    "wet-shirt": {
+      "safe": "Laundry day",
+      "full": "The wet shirt"
+    },
+    "haruko-shirt": {
+      "safe": "Another outfit",
+      "full": "Haruko’s shirt"
+    },
+    "return-stego": {
+      "safe": "After changing",
+      "full": "Taking off the dinosaur shirt"
+    },
+    "keep-stego": {
+      "safe": "An outfit choice",
+      "full": "Keeping the dinosaur shirt"
+    },
+    "tadpole": {
+      "safe": "Out to dry",
+      "full": "The tadpole design"
+    },
+    "tadpole-after-fitting": {
+      "safe": "After the fitting",
+      "full": "The tadpole design returns"
+    },
+    "ramen-lunch": {
+      "safe": "Lunch plans",
+      "full": "The ramen set"
+    },
+    "dinner-instead": {
+      "safe": "A change of plans",
+      "full": "Dinner instead"
+    },
+    "bedroom-cake": {
+      "safe": "Behind the door",
+      "full": "Cake in the bedroom"
+    },
+    "living-room-cake": {
+      "safe": "A short wait",
+      "full": "Cake in the living room"
+    },
+    "solar-doll": {
+      "safe": "A puppet’s secret",
+      "full": "The solar puppet"
+    },
+    "alien-doll": {
+      "safe": "A puppet’s origins",
+      "full": "The alien puppet"
+    },
+    "teatime-doll": {
+      "safe": "A puppet’s role",
+      "full": "A teatime companion"
+    },
+    "dishwater": {
+      "safe": "Household chores",
+      "full": "Dishwater"
+    },
+    "bedding": {
+      "safe": "Inside the room",
+      "full": "By the bedding"
+    },
+    "ice-cream-silence": {
+      "safe": "By the roadside",
+      "full": "Ice cream in silence"
+    },
+    "ice-cream-show": {
+      "safe": "The children’s reaction",
+      "full": "Ice cream and a show"
+    },
+    "cupboard": {
+      "safe": "Snack hunt I",
+      "full": "Cupboard snacks"
+    },
+    "rice-cooker": {
+      "safe": "Snack hunt II",
+      "full": "By the rice cooker"
+    },
+    "fridge": {
+      "safe": "Snack hunt III",
+      "full": "Boxes in the fridge"
+    },
+    "fight-again": {
+      "safe": "Another encounter",
+      "full": "Fighting back again"
+    },
+    "defend-again": {
+      "safe": "Using those wings",
+      "full": "Defending again"
+    },
+    "flee-again": {
+      "safe": "An escape plan",
+      "full": "Fleeing again"
+    },
+    "classmate-call": {
+      "safe": "On the line",
+      "full": "Calling a classmate"
+    },
+    "dictionary": {
+      "safe": "A book at hand",
+      "full": "The dictionary recalled"
+    },
+    "lunch-delivery": {
+      "safe": "A school visit",
+      "full": "Lunch delivery"
+    },
+    "bread": {
+      "safe": "A gift I",
+      "full": "A gift of bread"
+    },
+    "sweets": {
+      "safe": "A gift II",
+      "full": "A gift of candy"
+    },
+    "jump-rope": {
+      "safe": "A gift III",
+      "full": "A jump rope"
+    },
+    "bike": {
+      "safe": "Getting around I",
+      "full": "A bike ride"
+    },
+    "cart": {
+      "safe": "Getting around II",
+      "full": "A cart ride"
+    },
+    "pretend-pain": {
+      "safe": "Reacting to pain",
+      "full": "Feigning pain"
+    },
+    "pass-pain": {
+      "safe": "Where the pain goes",
+      "full": "Passing on the pain"
+    },
+    "focus": {
+      "safe": "A performance trick",
+      "full": "Concentration"
+    },
+    "strength": {
+      "safe": "Showing off",
+      "full": "A feat of strength"
+    }
+  },
   "menuTitles": {
     "seen170+49474": "Walk or run",
     "seen170+151270": "Calling the ramen shop",

@@ -140,6 +140,39 @@ export function workerSuite(game: string, section: string) {
     await expect(page).toHaveTitle(game + ' · Offline')
     await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark')
   })
+  test('search conceals event names until consent and opens a playable goal', async ({ page }) => {
+    await ready(page, path)
+    const word = game === 'AIR' ? 'redial' : 'taiyaki'
+    const dialog = page.getByRole('dialog')
+    async function search() {
+      await page.keyboard.press('Control+k')
+      await dialog.getByRole('button', { name: 'Event', exact: true }).click()
+      await dialog.getByRole('textbox').fill(word)
+    }
+    await search()
+    await expect(dialog.getByRole('status')).toContainText('0 results')
+    await expect(dialog.getByRole('link')).toHaveCount(0)
+    await page.keyboard.press('Escape')
+    const toggle = page.getByRole('button', { name: 'Show spoilers' })
+    await toggle.click()
+    await search()
+    await dialog.getByRole('link').filter({ hasText: word }).click()
+    await dialog.getByRole('button', { name: 'Plan this event' }).click()
+    const panel = page.getByRole('complementary')
+    await panel.getByRole('button', { name: 'Start here' }).click()
+    await expect(panel.getByLabel('Choose a goal')).toHaveValue(/^event:/)
+    await expect(panel.locator('option:checked')).toContainText(word)
+    await toggle.click()
+    await expect(panel).not.toContainText(word)
+    const steps = await panel
+      .locator('details')
+      .filter({ hasText: 'Example path' })
+      .getByRole('link', { includeHidden: true })
+      .count()
+    expect(steps).toBeGreaterThan(0)
+    for (let i = 0; i < steps; i++) await panel.locator('button[data-status]').filter({ hasText: '→' }).click()
+    await expect(panel).toContainText('Event reached on this path')
+  })
   interactions(path)
 }
 async function ready(page: Page, path: string) {
@@ -278,7 +311,7 @@ function interactions(path: string) {
     page.on('request', (r) => urls.push(r.url()))
     await ready(page, path)
     expect(urls.some((u) => /\/(planner|search)\.json/.test(u))).toBe(false)
-    await page.getByRole('button', { name: 'Search menus or prompts' }).click()
+    await page.getByRole('button', { name: 'Search the guide' }).click()
     await page.getByRole('textbox').fill('#1')
     const hit = page.getByRole('dialog').getByRole('link').first()
     const href = await hit.getAttribute('href')
@@ -286,7 +319,7 @@ function interactions(path: string) {
     await hit.click()
     await expect(page.getByRole('dialog', { name: 'Details' })).toBeVisible()
     await page.keyboard.press('Escape')
-    await expect(page.getByRole('button', { name: 'Search menus or prompts' })).toBeFocused()
+    await expect(page.getByRole('button', { name: 'Search the guide' })).toBeFocused()
     const url = path + '?view=reading&node=' + href!.split('#')[1]
     await ready(page, url)
     await expect(page.getByRole('dialog', { name: 'Details' })).toBeVisible()

@@ -88,7 +88,7 @@ export function SearchSpotlight({
         />
       </label>
       <div className="flex flex-wrap gap-1">
-        {([undefined, 'menu', 'option', 'ending'] as const).map((k) => (
+        {([undefined, 'menu', 'option', 'ending', 'event'] as const).map((k) => (
           <button className="kg-button" key={k ?? 'all'} aria-pressed={k === kind} onClick={() => filter(k)}>
             {k ? kindLabel(k, guide.locale) : m.ui_all_kinds({}, opts)}
           </button>

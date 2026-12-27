@@ -82,6 +82,33 @@ precludes subsequent entrance. The gate analysis includes all potential
 return addresses, so it may omit a cause when callers cannot be distinguished.
 `unreachable` and `missingGuardArms` refer to the complete entry model.
 
+### Optional scenes
+
+`data/evidence/<Game>/events.json` is a regression inventory of candidate
+coordinates from `6e0764c:data/steam/<Game>/events.json`. Each candidate
+pairs a physical VM test arm with a conjectured language over completed
+plays. The monitor consumes the first designated answer, checks ordered
+prior picks and records any excluded choice. Only visits marked `before`
+are checked as prerequisites. All other visits are completion checks.
+The hit bit is independent and absorbing. A separate projection predicts
+the hit at each next menu or exit from the answer history and a set of
+candidate boundary sites. Lean checks both directions on every legal
+continuation, including selection tests omitted by the normalized graph.
+
+For each pinned archive, trace each side of the test through local jumps
+and skipped records to the next retained non-jump. Subtract the opposite
+side's offsets. `messages` counts remaining 0x324 records, and `first` is
+the first such offset in traversal order. Zero means a local evidence gap.
+This check supports editorial naming only. The certified claim concerns
+the arm, without any assertion of message uniqueness, playback or unlock.
+
+The lazy planner explores one event at a time. An example stops at the
+first input or exit boundary after the hit. AIR bird goals require the
+actual DREAM prefix and its projected continuation. Direct bird starts
+cannot establish that history. Save comparisons retain only goals whose
+possibilities differ between siblings at the same occurrence. Dashed
+event references indicate prerequisites and never replace flow edges.
+
 ## Guide compiler
 
 Use Node.js 24 or later and the pnpm version in `package.json`. From the
@@ -106,6 +133,8 @@ SHA-256 digests of UTF-8 JSON.stringify output in producer key order.
 
 - The source bundle is the array `[build, graph, menus, vm]`.
 - The verifier pin covers the complete per-game result.
+- The scene review pin covers the pair of the event inventory and the
+  published `[id, visibility]` tuples in inventory order.
 - The catalog pin covers the unchanged Steam metadata array.
 - The editorial pin covers the sorted reviewed tuples
   `[site, exitId, marker, name, route]` with null for absent values.

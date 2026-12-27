@@ -57,7 +57,152 @@
       "full": "Shiori’s bad ending"
     }
   },
-  "events": {},
+  "events": {
+    "second-taiyaki": {
+      "safe": "A street snack",
+      "full": "Another taiyaki"
+    },
+    "club-followup": {
+      "safe": "An after-school topic",
+      "full": "The club question returns"
+    },
+    "makoto-breakfast": {
+      "safe": "Breakfast daydream",
+      "full": "Makoto and the kitten"
+    },
+    "sayuri-past": {
+      "safe": "A memory",
+      "full": "Sayuri’s past"
+    },
+    "snowball-fight": {
+      "safe": "A game in the park",
+      "full": "A snowball fight"
+    },
+    "nayuki-lunch": {
+      "safe": "Lunch break",
+      "full": "Lunch with Nayuki"
+    },
+    "jam-at-breakfast": {
+      "safe": "At the breakfast table",
+      "full": "Breakfast jam"
+    },
+    "landscape": {
+      "safe": "Sketchbook I",
+      "full": "A landscape sketch"
+    },
+    "portrait": {
+      "safe": "Sketchbook II",
+      "full": "A portrait sketch"
+    },
+    "unpacking-spill": {
+      "safe": "Unpacking",
+      "full": "Spilled luggage"
+    },
+    "alarm-battle": {
+      "safe": "A morning challenge",
+      "full": "The alarm clock battle"
+    },
+    "waiting-in-snow": {
+      "safe": "A snowy meeting",
+      "full": "Waiting in the snow"
+    },
+    "konnyaku-morning": {
+      "safe": "A morning prank",
+      "full": "The jelly prank"
+    },
+    "smoke-retort": {
+      "safe": "A morning comeback",
+      "full": "A smoky comeback"
+    },
+    "books-and-buns": {
+      "safe": "A snack hunt",
+      "full": "Books and pork buns"
+    },
+    "hair-in-mirror": {
+      "safe": "At the mirror",
+      "full": "Hair in the mirror"
+    },
+    "ice-cream": {
+      "safe": "A winter treat",
+      "full": "Ice cream in winter"
+    },
+    "second-parfait": {
+      "safe": "At the café",
+      "full": "Another strawberry parfait"
+    },
+    "beef-bowls": {
+      "safe": "Dinner in the hall",
+      "full": "Running with beef bowls"
+    },
+    "midnight-noodles": {
+      "safe": "A late snack",
+      "full": "Midnight noodles"
+    },
+    "lunch-detour": {
+      "safe": "A lunch detour",
+      "full": "Lunch at home"
+    },
+    "bonsai": {
+      "safe": "A movie date",
+      "full": "The bonsai movie"
+    },
+    "miso-retort": {
+      "safe": "A nighttime reply",
+      "full": "Miso payback"
+    },
+    "amano-chat": {
+      "safe": "School chatter",
+      "full": "Talking with Amano"
+    },
+    "snow-chime": {
+      "safe": "A snowy evening",
+      "full": "Chimes in the snow"
+    },
+    "paper-wakeup": {
+      "safe": "A wake-up call",
+      "full": "A paper wake-up call"
+    },
+    "after-practice": {
+      "safe": "The way home",
+      "full": "Home after practice"
+    },
+    "ceiling": {
+      "safe": "A lunchtime guess",
+      "full": "The sword and the ceiling"
+    },
+    "mai-balance": {
+      "safe": "A moment in battle",
+      "full": "Taking Mai’s place"
+    },
+    "training-embrace": {
+      "safe": "A lesson in training",
+      "full": "An embrace in training"
+    },
+    "sayuri-nickname": {
+      "safe": "A name’s origin",
+      "full": "Sayuri’s nickname"
+    },
+    "cake-recalled": {
+      "safe": "Yesterday’s treat",
+      "full": "Remembering strawberry cake"
+    },
+    "nayuki-door": {
+      "safe": "At the door",
+      "full": "Knocking on Nayuki’s door"
+    },
+    "ayu-kitchen": {
+      "safe": "Dinner preparations",
+      "full": "Ayu in the kitchen"
+    },
+    "second-knock": {
+      "safe": "At the window",
+      "full": "A second knock"
+    },
+    "shiori-guides": {
+      "safe": "A place for a walk",
+      "full": "Shiori leads the way"
+    }
+  },
   "menuTitles": {
     "seen050+121510": "Making an excuse",
     "seen080+12510": "One more try",

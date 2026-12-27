@@ -25,6 +25,22 @@ beforeAll(async () => {
 })
 beforeEach(() => localStorage.clear())
 
+test('linked goals resume the projected prefix without granting direct bird roots its choices', () => {
+  const goal = 'event:seen163+280296:1'
+  const path = planRun(planner, { kind: 'confirmed', root: 0, picks: [] }, goal).eventPath!
+  const split = path.findIndex(([s]) => s.startsWith('seen163+'))
+  expect(split).toBeGreaterThan(0)
+  const linked = { root: 0, picks: path.slice(0, split) }
+  const root = planRun(planner, { kind: 'confirmed', ...linked }, goal).current!.nextRoot!
+  expect(chapterGoals(planner, root).has(goal)).toBe(false)
+  const resume = { kind: 'confirmed' as const, root, picks: [], linked }
+  expect(planRun(planner, resume, goal).eventPath).toEqual(path.slice(split))
+  expect(planRun(planner, { ...resume, picks: path.slice(split) }, goal).eventHit).toBe(true)
+  const wrong = structuredClone(linked)
+  wrong.picks.find(([s]) => s === 'seen190+102110')![1] = 2
+  expect(planRun(planner, { ...resume, linked: wrong }, goal).unreachable).toBe(true)
+})
+
 test('a same-site diamond stays ambiguous until earlier picks are checked, confirmed and undone', async () => {
   const first = 'seen170+28458',
     join = 'seen170+49474'

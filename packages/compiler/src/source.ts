@@ -5,6 +5,7 @@ import { isDeepStrictEqual } from 'node:util'
 import { z } from 'zod'
 import {
   date,
+  eventGoal,
   conditionPartition,
   guidance,
   hash,
@@ -34,6 +35,7 @@ const build = z.strictObject({
 const factsSchema = z.strictObject({
   build,
   plannerGraph,
+  events: z.array(eventGoal),
   guidance,
   missingGuardArms: z.array(id),
   unreachable: z.array(id),
@@ -109,6 +111,7 @@ export function readInputs(root: string, game: string) {
     facts: (all as Record<string, unknown>)[game],
     guide: json('data/semantics/' + game + '/guide.json'),
     locales: { zh: locale('zh-CN'), en: locale('en'), ja: locale('ja') },
+    inventory: json('data/evidence/' + game + '/events.json'),
     provenance: json('data/evidence/' + game + '/provenance.json'),
     catalog: json('data/evidence/' + game + '/catalog.json'),
   }
@@ -239,6 +242,16 @@ export function load(policy: GamePolicy, inputs: ReturnType<typeof readInputs>) 
       )
     )
       throw Error('Invalid scoped skip ' + target)
+  }
+  const testSites = new Set(tests.map(([s, o]) => s + '+' + o))
+  for (const e of facts.events) {
+    if (
+      !testSites.has(e.trigger.site) ||
+      !e.frontier.every((s) => menus[s] || nodes[s]?.kind === 'exit') ||
+      (e.visit && !menus[e.visit]) ||
+      [...e.prior, e.pick, ...(e.exclude ? [e.exclude] : [])].some(([m, j]) => !menus[m]?.options[j])
+    )
+      throw Error('Invalid physical event ' + e.id)
   }
   const data = bindings(
     inputs,

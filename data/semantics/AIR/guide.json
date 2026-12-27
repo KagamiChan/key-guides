@@ -143,7 +143,586 @@
     }
   },
   "conditions": {},
-  "events": {},
+  "events": {
+    "ramen-redial": {
+      "scope": {
+        "kind": "episode",
+        "entry": "seen170"
+      },
+      "trigger": {
+        "kind": "arm",
+        "site": "seen170+151472",
+        "pass": true
+      },
+      "source": "scene-review",
+      "visibility": "spoiler"
+    },
+    "haruko-story": {
+      "scope": {
+        "kind": "episode",
+        "entry": "seen170"
+      },
+      "trigger": {
+        "kind": "arm",
+        "site": "seen190+183140",
+        "pass": true
+      },
+      "source": "scene-review",
+      "visibility": "spoiler"
+    },
+    "alley-rematch": {
+      "scope": {
+        "kind": "linked",
+        "entry": "seen163",
+        "from": "seen241+415282"
+      },
+      "trigger": {
+        "kind": "arm",
+        "site": "seen203+75344",
+        "pass": true
+      },
+      "source": "scene-review",
+      "visibility": "spoiler"
+    },
+    "straw-prank": {
+      "scope": {
+        "kind": "episode",
+        "entry": "seen170"
+      },
+      "trigger": {
+        "kind": "arm",
+        "site": "seen230+144368",
+        "pass": true
+      },
+      "source": "scene-review",
+      "visibility": "spoiler"
+    },
+    "lab-coat": {
+      "scope": {
+        "kind": "episode",
+        "entry": "seen170"
+      },
+      "trigger": {
+        "kind": "arm",
+        "site": "seen285+225046",
+        "pass": true
+      },
+      "source": "scene-review",
+      "visibility": "spoiler"
+    },
+    "kitchen": {
+      "scope": {
+        "kind": "linked",
+        "entry": "seen163",
+        "from": "seen241+415282"
+      },
+      "trigger": {
+        "kind": "arm",
+        "site": "seen233+84742",
+        "pass": false
+      },
+      "source": "scene-review",
+      "visibility": "spoiler"
+    },
+    "cards": {
+      "scope": {
+        "kind": "linked",
+        "entry": "seen163",
+        "from": "seen241+415282"
+      },
+      "trigger": {
+        "kind": "arm",
+        "site": "seen233+94200",
+        "pass": false
+      },
+      "source": "scene-review",
+      "visibility": "spoiler"
+    },
+    "wet-shirt": {
+      "scope": {
+        "kind": "linked",
+        "entry": "seen163",
+        "from": "seen241+415282"
+      },
+      "trigger": {
+        "kind": "arm",
+        "site": "seen233+8018",
+        "pass": true
+      },
+      "source": "scene-review",
+      "visibility": "spoiler"
+    },
+    "haruko-shirt": {
+      "scope": {
+        "kind": "linked",
+        "entry": "seen163",
+        "from": "seen241+415282"
+      },
+      "trigger": {
+        "kind": "arm",
+        "site": "seen233+8048",
+        "pass": true
+      },
+      "source": "scene-review",
+      "visibility": "spoiler"
+    },
+    "return-stego": {
+      "scope": {
+        "kind": "linked",
+        "entry": "seen163",
+        "from": "seen241+415282"
+      },
+      "trigger": {
+        "kind": "arm",
+        "site": "seen233+14330",
+        "pass": false
+      },
+      "source": "scene-review",
+      "visibility": "spoiler"
+    },
+    "keep-stego": {
+      "scope": {
+        "kind": "linked",
+        "entry": "seen163",
+        "from": "seen241+415282"
+      },
+      "trigger": {
+        "kind": "arm",
+        "site": "seen233+14330",
+        "pass": true
+      },
+      "source": "scene-review",
+      "visibility": "spoiler"
+    },
+    "tadpole": {
+      "scope": {
+        "kind": "linked",
+        "entry": "seen163",
+        "from": "seen241+415282"
+      },
+      "trigger": {
+        "kind": "arm",
+        "site": "seen233+9718",
+        "pass": false
+      },
+      "source": "scene-review",
+      "visibility": "spoiler"
+    },
+    "tadpole-after-fitting": {
+      "scope": {
+        "kind": "linked",
+        "entry": "seen163",
+        "from": "seen241+415282"
+      },
+      "trigger": {
+        "kind": "arm",
+        "site": "seen233+15640",
+        "pass": false
+      },
+      "source": "scene-review",
+      "visibility": "spoiler"
+    },
+    "ramen-lunch": {
+      "scope": {
+        "kind": "linked",
+        "entry": "seen163",
+        "from": "seen241+415282"
+      },
+      "trigger": {
+        "kind": "arm",
+        "site": "seen233+39432",
+        "pass": true
+      },
+      "source": "scene-review",
+      "visibility": "spoiler"
+    },
+    "dinner-instead": {
+      "scope": {
+        "kind": "linked",
+        "entry": "seen163",
+        "from": "seen241+415282"
+      },
+      "trigger": {
+        "kind": "arm",
+        "site": "seen233+39432",
+        "pass": false
+      },
+      "source": "scene-review",
+      "visibility": "spoiler"
+    },
+    "bedroom-cake": {
+      "scope": {
+        "kind": "linked",
+        "entry": "seen163",
+        "from": "seen241+415282"
+      },
+      "trigger": {
+        "kind": "arm",
+        "site": "seen233+62150",
+        "pass": false
+      },
+      "source": "scene-review",
+      "visibility": "spoiler"
+    },
+    "living-room-cake": {
+      "scope": {
+        "kind": "linked",
+        "entry": "seen163",
+        "from": "seen241+415282"
+      },
+      "trigger": {
+        "kind": "arm",
+        "site": "seen233+62150",
+        "pass": true
+      },
+      "source": "scene-review",
+      "visibility": "spoiler"
+    },
+    "solar-doll": {
+      "scope": {
+        "kind": "episode",
+        "entry": "seen170"
+      },
+      "trigger": {
+        "kind": "arm",
+        "site": "seen230+243498",
+        "pass": true
+      },
+      "source": "scene-review",
+      "visibility": "spoiler"
+    },
+    "alien-doll": {
+      "scope": {
+        "kind": "episode",
+        "entry": "seen170"
+      },
+      "trigger": {
+        "kind": "arm",
+        "site": "seen230+243528",
+        "pass": true
+      },
+      "source": "scene-review",
+      "visibility": "spoiler"
+    },
+    "teatime-doll": {
+      "scope": {
+        "kind": "episode",
+        "entry": "seen170"
+      },
+      "trigger": {
+        "kind": "arm",
+        "site": "seen230+243558",
+        "pass": true
+      },
+      "source": "scene-review",
+      "visibility": "spoiler"
+    },
+    "dishwater": {
+      "scope": {
+        "kind": "linked",
+        "entry": "seen163",
+        "from": "seen241+415282"
+      },
+      "trigger": {
+        "kind": "arm",
+        "site": "seen233+84742",
+        "pass": true
+      },
+      "source": "scene-review",
+      "visibility": "spoiler"
+    },
+    "bedding": {
+      "scope": {
+        "kind": "linked",
+        "entry": "seen163",
+        "from": "seen241+415282"
+      },
+      "trigger": {
+        "kind": "arm",
+        "site": "seen233+94200",
+        "pass": true
+      },
+      "source": "scene-review",
+      "visibility": "spoiler"
+    },
+    "ice-cream-silence": {
+      "scope": {
+        "kind": "linked",
+        "entry": "seen163",
+        "from": "seen241+415282"
+      },
+      "trigger": {
+        "kind": "arm",
+        "site": "seen163+269396",
+        "pass": false
+      },
+      "source": "scene-review",
+      "visibility": "spoiler"
+    },
+    "ice-cream-show": {
+      "scope": {
+        "kind": "linked",
+        "entry": "seen163",
+        "from": "seen241+415282"
+      },
+      "trigger": {
+        "kind": "arm",
+        "site": "seen163+269396",
+        "pass": true
+      },
+      "source": "scene-review",
+      "visibility": "spoiler"
+    },
+    "cupboard": {
+      "scope": {
+        "kind": "linked",
+        "entry": "seen163",
+        "from": "seen241+415282"
+      },
+      "trigger": {
+        "kind": "arm",
+        "site": "seen163+280266",
+        "pass": true
+      },
+      "source": "scene-review",
+      "visibility": "spoiler"
+    },
+    "rice-cooker": {
+      "scope": {
+        "kind": "linked",
+        "entry": "seen163",
+        "from": "seen241+415282"
+      },
+      "trigger": {
+        "kind": "arm",
+        "site": "seen163+280296",
+        "pass": true
+      },
+      "source": "scene-review",
+      "visibility": "spoiler"
+    },
+    "fridge": {
+      "scope": {
+        "kind": "linked",
+        "entry": "seen163",
+        "from": "seen241+415282"
+      },
+      "trigger": {
+        "kind": "arm",
+        "site": "seen163+280326",
+        "pass": true
+      },
+      "source": "scene-review",
+      "visibility": "spoiler"
+    },
+    "fight-again": {
+      "scope": {
+        "kind": "linked",
+        "entry": "seen163",
+        "from": "seen241+415282"
+      },
+      "trigger": {
+        "kind": "arm",
+        "site": "seen163+322286",
+        "pass": true
+      },
+      "source": "scene-review",
+      "visibility": "spoiler"
+    },
+    "defend-again": {
+      "scope": {
+        "kind": "linked",
+        "entry": "seen163",
+        "from": "seen241+415282"
+      },
+      "trigger": {
+        "kind": "arm",
+        "site": "seen163+325304",
+        "pass": true
+      },
+      "source": "scene-review",
+      "visibility": "spoiler"
+    },
+    "flee-again": {
+      "scope": {
+        "kind": "linked",
+        "entry": "seen163",
+        "from": "seen241+415282"
+      },
+      "trigger": {
+        "kind": "arm",
+        "site": "seen163+327816",
+        "pass": true
+      },
+      "source": "scene-review",
+      "visibility": "spoiler"
+    },
+    "classmate-call": {
+      "scope": {
+        "kind": "episode",
+        "entry": "seen170"
+      },
+      "trigger": {
+        "kind": "arm",
+        "site": "seen241+259112",
+        "pass": false
+      },
+      "source": "scene-review",
+      "visibility": "spoiler"
+    },
+    "dictionary": {
+      "scope": {
+        "kind": "episode",
+        "entry": "seen170"
+      },
+      "trigger": {
+        "kind": "arm",
+        "site": "seen287+302020",
+        "pass": false
+      },
+      "source": "scene-review",
+      "visibility": "spoiler"
+    },
+    "lunch-delivery": {
+      "scope": {
+        "kind": "episode",
+        "entry": "seen170"
+      },
+      "trigger": {
+        "kind": "arm",
+        "site": "seen501+309844",
+        "pass": false
+      },
+      "source": "scene-review",
+      "visibility": "spoiler"
+    },
+    "bread": {
+      "scope": {
+        "kind": "linked",
+        "entry": "seen163",
+        "from": "seen241+415282"
+      },
+      "trigger": {
+        "kind": "arm",
+        "site": "seen203+22298",
+        "pass": true
+      },
+      "source": "scene-review",
+      "visibility": "spoiler"
+    },
+    "sweets": {
+      "scope": {
+        "kind": "linked",
+        "entry": "seen163",
+        "from": "seen241+415282"
+      },
+      "trigger": {
+        "kind": "arm",
+        "site": "seen203+22328",
+        "pass": true
+      },
+      "source": "scene-review",
+      "visibility": "spoiler"
+    },
+    "jump-rope": {
+      "scope": {
+        "kind": "linked",
+        "entry": "seen163",
+        "from": "seen241+415282"
+      },
+      "trigger": {
+        "kind": "arm",
+        "site": "seen203+22358",
+        "pass": true
+      },
+      "source": "scene-review",
+      "visibility": "spoiler"
+    },
+    "bike": {
+      "scope": {
+        "kind": "linked",
+        "entry": "seen163",
+        "from": "seen241+415282"
+      },
+      "trigger": {
+        "kind": "arm",
+        "site": "seen203+159042",
+        "pass": false
+      },
+      "source": "scene-review",
+      "visibility": "spoiler"
+    },
+    "cart": {
+      "scope": {
+        "kind": "linked",
+        "entry": "seen163",
+        "from": "seen241+415282"
+      },
+      "trigger": {
+        "kind": "arm",
+        "site": "seen203+159042",
+        "pass": true
+      },
+      "source": "scene-review",
+      "visibility": "spoiler"
+    },
+    "pretend-pain": {
+      "scope": {
+        "kind": "linked",
+        "entry": "seen163",
+        "from": "seen241+415282"
+      },
+      "trigger": {
+        "kind": "arm",
+        "site": "seen163+179244",
+        "pass": false
+      },
+      "source": "scene-review",
+      "visibility": "spoiler"
+    },
+    "pass-pain": {
+      "scope": {
+        "kind": "linked",
+        "entry": "seen163",
+        "from": "seen241+415282"
+      },
+      "trigger": {
+        "kind": "arm",
+        "site": "seen163+179244",
+        "pass": true
+      },
+      "source": "scene-review",
+      "visibility": "spoiler"
+    },
+    "focus": {
+      "scope": {
+        "kind": "linked",
+        "entry": "seen163",
+        "from": "seen241+415282"
+      },
+      "trigger": {
+        "kind": "arm",
+        "site": "seen203+54340",
+        "pass": false
+      },
+      "source": "scene-review",
+      "visibility": "spoiler"
+    },
+    "strength": {
+      "scope": {
+        "kind": "linked",
+        "entry": "seen163",
+        "from": "seen241+415282"
+      },
+      "trigger": {
+        "kind": "arm",
+        "site": "seen203+147344",
+        "pass": true
+      },
+      "source": "scene-review",
+      "visibility": "spoiler"
+    }
+  },
   "saves": {
     "compare-190-183028": {
       "kind": "compare",
@@ -166,19 +745,6 @@
       },
       "dimension": "exits",
       "goals": []
-    },
-    "resume-230-93886": {
-      "kind": "resume",
-      "at": "seen230+93886",
-      "timing": "beforeAnswer",
-      "scope": {
-        "kind": "episode",
-        "entry": "seen170"
-      },
-      "goal": {
-        "kind": "exit",
-        "id": "seen241+415282"
-      }
     },
     "compare-230-317108": {
       "kind": "compare",
@@ -279,19 +845,6 @@
       "dimension": "exits",
       "goals": []
     },
-    "resume-203-72298": {
-      "kind": "resume",
-      "at": "seen203+72298",
-      "timing": "beforeAnswer",
-      "scope": {
-        "kind": "episode",
-        "entry": "seen163"
-      },
-      "goal": {
-        "kind": "exit",
-        "id": "seen420+355798"
-      }
-    },
     "compare-203-130550": {
       "kind": "compare",
       "at": "seen203+130550",
@@ -324,6 +877,67 @@
       },
       "dimension": "exits",
       "goals": []
+    },
+    "compare-190-102110": {
+      "kind": "compare",
+      "at": "seen190+102110",
+      "timing": "beforeAnswer",
+      "scope": {
+        "kind": "episode",
+        "entry": "seen170"
+      },
+      "dimension": "events",
+      "goals": [
+        {
+          "kind": "event",
+          "id": "cupboard"
+        },
+        {
+          "kind": "event",
+          "id": "rice-cooker"
+        },
+        {
+          "kind": "event",
+          "id": "fridge"
+        }
+      ]
+    },
+    "compare-230-93886": {
+      "kind": "compare",
+      "at": "seen230+93886",
+      "timing": "beforeAnswer",
+      "scope": {
+        "kind": "episode",
+        "entry": "seen170"
+      },
+      "dimension": "events",
+      "goals": [
+        {
+          "kind": "event",
+          "id": "kitchen"
+        },
+        {
+          "kind": "event",
+          "id": "dishwater"
+        }
+      ]
+    },
+    "compare-203-72298": {
+      "kind": "compare",
+      "at": "seen203+72298",
+      "timing": "beforeAnswer",
+      "scope": {
+        "kind": "linked",
+        "entry": "seen163",
+        "from": "seen241+415282"
+      },
+      "dimension": "events",
+      "goals": [
+        {
+          "kind": "event",
+          "id": "alley-rematch"
+        }
+      ]
     }
   },
   "menuTitles": [

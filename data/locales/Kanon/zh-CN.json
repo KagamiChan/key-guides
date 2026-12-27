@@ -57,7 +57,152 @@
       "full": "栞坏结局"
     }
   },
-  "events": {},
+  "events": {
+    "second-taiyaki": {
+      "safe": "街上的小吃",
+      "full": "第二份鲷鱼烧"
+    },
+    "club-followup": {
+      "safe": "课后的话题",
+      "full": "再谈社团"
+    },
+    "makoto-breakfast": {
+      "safe": "早餐时的想象",
+      "full": "真琴与小猫"
+    },
+    "sayuri-past": {
+      "safe": "往事",
+      "full": "佐祐理的过去"
+    },
+    "snowball-fight": {
+      "safe": "公园里的游戏",
+      "full": "打雪仗"
+    },
+    "nayuki-lunch": {
+      "safe": "午休",
+      "full": "和名雪吃午饭"
+    },
+    "jam-at-breakfast": {
+      "safe": "早餐桌旁",
+      "full": "早餐的果酱"
+    },
+    "landscape": {
+      "safe": "素描本（一）",
+      "full": "风景画"
+    },
+    "portrait": {
+      "safe": "素描本（二）",
+      "full": "肖像画"
+    },
+    "unpacking-spill": {
+      "safe": "整理行李",
+      "full": "散落的行李"
+    },
+    "alarm-battle": {
+      "safe": "清晨的挑战",
+      "full": "闹钟大战"
+    },
+    "waiting-in-snow": {
+      "safe": "雪中的约定",
+      "full": "雪中等待"
+    },
+    "konnyaku-morning": {
+      "safe": "早晨的恶作剧",
+      "full": "蒟蒻风波"
+    },
+    "smoke-retort": {
+      "safe": "早晨的反击",
+      "full": "烟雾中的反击"
+    },
+    "books-and-buns": {
+      "safe": "找点吃的",
+      "full": "书与肉包"
+    },
+    "hair-in-mirror": {
+      "safe": "镜子前",
+      "full": "镜中的头发"
+    },
+    "ice-cream": {
+      "safe": "冬日甜品",
+      "full": "冬天的冰淇淋"
+    },
+    "second-parfait": {
+      "safe": "甜品店里",
+      "full": "第二杯草莓芭菲"
+    },
+    "beef-bowls": {
+      "safe": "走廊上的晚餐",
+      "full": "端着牛肉饭奔跑"
+    },
+    "midnight-noodles": {
+      "safe": "深夜食堂",
+      "full": "午夜的面条"
+    },
+    "lunch-detour": {
+      "safe": "午间绕路",
+      "full": "回家吃午饭"
+    },
+    "bonsai": {
+      "safe": "电影之约",
+      "full": "盆栽电影"
+    },
+    "miso-retort": {
+      "safe": "夜里的回应",
+      "full": "味噌反击"
+    },
+    "amano-chat": {
+      "safe": "校内闲聊",
+      "full": "和天野聊天"
+    },
+    "snow-chime": {
+      "safe": "雪夜",
+      "full": "雪中的铃声"
+    },
+    "paper-wakeup": {
+      "safe": "叫醒服务",
+      "full": "纸上的叫醒方式"
+    },
+    "after-practice": {
+      "safe": "放学回家",
+      "full": "训练后的归途"
+    },
+    "ceiling": {
+      "safe": "午餐时的猜想",
+      "full": "剑与天花板"
+    },
+    "mai-balance": {
+      "safe": "战斗中的一刻",
+      "full": "替舞迎战"
+    },
+    "training-embrace": {
+      "safe": "训练的心得",
+      "full": "练习时的拥抱"
+    },
+    "sayuri-nickname": {
+      "safe": "名字的由来",
+      "full": "佐祐理的绰号"
+    },
+    "cake-recalled": {
+      "safe": "昨天的点心",
+      "full": "草莓蛋糕的回忆"
+    },
+    "nayuki-door": {
+      "safe": "房门前",
+      "full": "敲名雪的房门"
+    },
+    "ayu-kitchen": {
+      "safe": "晚餐准备",
+      "full": "亚由下厨"
+    },
+    "second-knock": {
+      "safe": "窗边的动静",
+      "full": "第二次敲窗"
+    },
+    "shiori-guides": {
+      "safe": "散步的去处",
+      "full": "栞带路"
+    }
+  },
   "menuTitles": {
     "seen050+121510": "要不要辩解",
     "seen080+12510": "再坚持一下吗",

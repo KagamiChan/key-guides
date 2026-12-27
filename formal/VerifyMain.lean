@@ -1,3 +1,4 @@
+import KeyGuides.Event
 import KeyGuides.Terminals
 import KeyGuides.SkipCauses
 import KeyGuides.Partitions
@@ -64,6 +65,9 @@ def verify (strict : Bool) (game : String) : IO Json := do
     IO.println s!"{gates.size} gate cuts, {picks.size} scoped menu cuts"
     pure (gates ++ picks)
   let seen ← timed "replay" fun _ => IO.ofExcept (Replay.cover p g rows missing count)
+  let inventory ← IO.ofExcept (Json.parse (← IO.FS.readFile s!"../data/evidence/{game}/events.json"))
+  let events ← timed "event monitors" fun _ => IO.ofExcept (Event.derive p g air seen bindings inventory)
+  IO.println s!"{events.size} certified events"
   let (conditions,starts,counters) ← timed "conditions" fun _ =>
     IO.ofExcept (Condition.derive p g air rows seen nodes)
   IO.println s!"{conditions.size} partitions, {counters.size} internal two-way counter tests"
@@ -75,7 +79,7 @@ def verify (strict : Bool) (game : String) : IO Json := do
       (Kanon.initial g.roots[i]!.history).read a.register == 1
     Json.mkObj [("id",toJson a.id),("register",toJson a.register),("bit",toJson a.bit),
       ("exit",toJson a.exit),("roots",toJson present)]
-  return Json.mkObj [("build",build),("plannerGraph",toJson g),("guidance",guide),
+  return Json.mkObj [("build",build),("events",.arr events),("plannerGraph",toJson g),("guidance",guide),
     ("handoff",handoff),("historyAxes",.arr historyAxes),("conditions",.arr conditions),
     ("afterAnswers",.arr starts),("counterTests",toJson counters),
     ("missingGuardArms",toJson missing),("terminals",markers),

@@ -19,18 +19,21 @@ function historySummary(g: Guide, history: History) {
   ].join(g.sep)
 }
 
-function SavePoints({ guide: g, goal, open }: Navigation & { goal: string }) {
+function SavePoints({ guide: g, goal, open, start }: Navigation & { goal: string; start: number }) {
   const p = g.planner!
   const opts = { locale: g.locale }
   const saves = p.saves.flatMap((save) => {
     const { menu } = save
-    const live = g.eligible(save, goal)
+    if (!g.scope && save.kind === 'events' && p.graph.roots[start].scene === p.handoff?.scene) return []
+    const live = g.eligible(save, goal).filter((i) => g.scope || g.tree(start).has(i))
     if (!live.length) return []
     const changes = live.map((i) => p.guidance.nodes[i].changes)
     const effect =
-      save.kind === 'resume'
-        ? m.ui_resume_point({}, opts)
-        : forkLabel({ exits: changes.some((c) => c.exits), carry: changes.some((c) => c.carry) }, g)
+      save.kind === 'events'
+        ? m.ui_event_fork({}, opts)
+        : save.kind === 'resume'
+          ? m.ui_resume_point({}, opts)
+          : forkLabel({ exits: changes.some((c) => c.exits), carry: changes.some((c) => c.carry) }, g)
     const occurrences = g.applicable(
       menu,
       p.graph.rows.flatMap((r, i) => (r.site === menu ? [i] : [])),
@@ -82,7 +85,9 @@ export function CompanionPanel({
   const exits = [...g.nodes.values()].filter((n) => n.kind === 'ending')
   const start = history.kind === 'unknown' ? root : history.root
   const first = p.graph.roots[start] && p.graph.rows[p.graph.roots[start].row].site
-  const goals = chapterGoals(p, start)
+  const goals = chapterGoals(p, start, history.kind === 'confirmed' ? history.linked?.root : undefined)
+  const events = p.events.filter((e) => goals.has(e.id))
+  const event = events.find((e) => e.id === goal)
   const groups = Map.groupBy(
     exits.filter((n) => goals.has(n.id)),
     (n) => manifest.owners[n.id],
@@ -272,10 +277,33 @@ export function CompanionPanel({
                       ))}
                     </details>
                   )}
+                {event && (
+                  <div className="space-y-1">
+                    <p>
+                      {run.eventHit ? m.ui_event_hit({}, opts) : m.ui_event({}, opts)}
+                      {g.sep}
+                      {reference(event.id)}
+                    </p>
+                    {event.scope.kind === 'linked' && !run.scope?.linked && <p>{m.ui_event_link({}, opts)}</p>}
+                    {run.eventPath?.length ? (
+                      <details>
+                        <summary>{m.ui_path({}, opts)}</summary>
+                        {run.eventPath.map(([site, j], i, path) => (
+                          <p key={site}>
+                            {(i === 0 || manifest.owners[path[i - 1][0]] !== manifest.owners[site]) && (
+                              <strong className="block">{g.titles.get(manifest.owners[site])}</strong>
+                            )}
+                            {reference(site + ':' + j)}
+                          </p>
+                        ))}
+                      </details>
+                    ) : null}
+                  </div>
+                )}
                 {run.partial && <p role="status">{m.ui_possible_some({}, opts)}</p>}
                 {run.unreachable && (
                   <p role="alert">
-                    {m.ui_unreachable({}, opts)} {reference(goal)}
+                    {m.ui_unreachable({}, opts)} {!event && reference(goal)}
                   </p>
                 )}
                 {choices &&
@@ -297,7 +325,10 @@ export function CompanionPanel({
                           )
                         }}
                       >
-                        {plan?.witness[0]?.[1] === i ? '→ ' : ''}
+                        {plan?.witness[0]?.[1] === i ||
+                        (run.eventPath?.[0]?.[0] === current.site && run.eventPath[0][1] === i)
+                          ? '→ '
+                          : ''}
                         {g.label(id)}
                         {status && g.sep + m[`ui_${status}`]({}, opts)}
                       </button>
@@ -404,6 +435,17 @@ export function CompanionPanel({
               ))}
             </optgroup>
           ))}
+          {events.length > 0 && (
+            <optgroup label={m.ui_event({}, opts)}>
+              {events.map(({ id }) => (
+                <option key={id} value={id}>
+                  {g.titles.get(manifest.owners[id])}
+                  {g.sep}
+                  {g.label(id)}
+                </option>
+              ))}
+            </optgroup>
+          )}
         </select>
       </fieldset>
       <details>
@@ -441,6 +483,7 @@ export function CompanionPanel({
           {dialog === 'save_points' ? (
             <SavePoints
               guide={g}
+              start={start}
               goal={goals.has(goal) ? goal : ''}
               open={(id) => {
                 pending.current = id

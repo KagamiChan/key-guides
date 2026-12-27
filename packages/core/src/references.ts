@@ -104,5 +104,5 @@ export function nodeReference(
     node.kind === 'option'
       ? localize((lang) => nodes.get(node.menu)!.label[lang] + localeSeparator(lang) + choiceLabel(node, lang))
       : node.label
-  return { ref, section: owner(id), label, ...(node.kind === 'ending' ? { full: node.full } : {}) }
+  return { ref, section: owner(id), label, ...('full' in node ? { full: node.full } : {}) }
 }
