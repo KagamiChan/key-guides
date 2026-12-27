@@ -56,7 +56,7 @@ export function compile(policy: GamePolicy, root = process.cwd()): Publication {
   return project(load(policy, readInputs(root, policy.game)))
 }
 
-export function project({ config, facts, nodes: physical, menus, handoff }: Source): Publication {
+export function project({ config, facts, nodes: physical, menus, handoff, trophies }: Source): Publication {
   const { sections, routes, game } = config
   const { plannerGraph: graph, guidance, terminals } = facts
   const sceneSections = new Map(sections.flatMap((s) => s.scenes.map((scene) => [scene, s.id] as const)))
@@ -83,8 +83,15 @@ export function project({ config, facts, nodes: physical, menus, handoff }: Sour
     historyAxes: facts.historyAxes,
     saves,
   })
-  if (!facts.gaps.includes('steamGrant')) throw Error('Missing Steam evidence status')
-  const achievements = config.achievements.map((a) => ({ ...a, status: 'unverified' as const }))
+  const requests = new Set(
+    [trophies.completion, ...trophies.story, trophies.gallery, trophies.music].map((n) =>
+      trophies.format.replace('%03d', String(n).padStart(3, '0')),
+    ),
+  )
+  const achievements: Publication['manifest']['achievements'] = config.achievements.map((a) => ({
+    ...a,
+    status: requests.has(a.apiKey) ? 'native_request_checked' : 'unverified',
+  }))
   const ordered = [...occurrences.keys(), ...facts.unreachable].filter((site) => menus[site])
   // Use script order within a scene, independent of planner row allocation.
   const sceneOrder = sections.flatMap((s) => s.scenes)

@@ -125,6 +125,7 @@ export function readInputs(root: string, game: string) {
     inventory: json('data/evidence/' + game + '/events.json'),
     provenance: json('data/evidence/' + game + '/provenance.json'),
     catalog: json('data/evidence/' + game + '/catalog.json'),
+    native: json('data/evidence/' + game + '/native.json'),
   }
 }
 
@@ -167,6 +168,23 @@ export function load(policy: GamePolicy, inputs: ReturnType<typeof readInputs>) 
   if (tests.length * 2 !== vm.with_carry.guard_arms + facts.missingGuardArms.length)
     throw Error('Incomplete guard arms')
   if (new Set(vm.markers.map((m) => m[2])).size !== vm.markers.length) throw Error('Duplicate marker')
+  const story = vm.markers.map((m) => m[2]).sort((a, b) => a - b)
+  const { trophies } = z
+    .object({
+      game: z.literal(meta.game),
+      build: z.literal(meta.build),
+      archiveSha256: z.literal(meta.sha256),
+      exeSha256: hash,
+      trophies: z.strictObject({
+        format: z.literal('ACHIEVEMENT_%03d'),
+        story: z.array(index),
+        completion: z.literal(0),
+        gallery: z.literal(story.length + 1),
+        music: z.literal(story.length + 2),
+      }),
+    })
+    .parse(inputs.native)
+  if (!isDeepStrictEqual(story, trophies.story)) throw Error('Native trophy markers mismatch')
   if (new Set(axes.map((a) => a.id)).size !== axes.length) throw Error('Duplicate history axis')
   for (const { id, bit, register, exit, roots: present } of axes) {
     if (
@@ -281,7 +299,7 @@ export function load(policy: GamePolicy, inputs: ReturnType<typeof readInputs>) 
     handoff,
   )
   verifyPlanner(facts)
-  return { config: { ...config, ...data }, facts, nodes, menus, handoff }
+  return { config: { ...config, ...data }, facts, nodes, menus, handoff, trophies }
 }
 type GraphInput = z.infer<typeof graphSchema>
 

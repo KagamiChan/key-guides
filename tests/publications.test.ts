@@ -99,7 +99,7 @@ test('Kanon routes preserve clear history, scores and occurrence-specific edges'
     (e) => e.from === option.id && e.rows?.includes(parent),
   )
   expect(transitions).toMatchObject([{ to: graph.rows[scored].site }])
-  expect(manifest.achievements.every((a) => a.status === 'unverified')).toBe(true)
+  expect(manifest.achievements.every((a) => a.status === 'native_request_checked')).toBe(true)
 })
 
 test('game policy cannot override evidence or verified semantics', () => {

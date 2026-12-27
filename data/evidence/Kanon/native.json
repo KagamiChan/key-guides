@@ -1,0 +1,121 @@
+{
+  "game": "Kanon",
+  "build": 25386434,
+  "exeSha256": "489539ed9e2a1c6423d5ad4237af3906ef2e4b4769f08b93690e8054946b0b85",
+  "archiveSha256": "aea74b16f0970c31fca1dbecacb1a5bf698689345342e31acf998d9c3b6f432d",
+  "rvas": {
+    "opcode89": null,
+    "selectors": [],
+    "opcode17A": 1653840,
+    "setter": 2942928,
+    "initializer": 2942000,
+    "gallery": 442812,
+    "music": 529026
+  },
+  "trophies": {
+    "format": "ACHIEVEMENT_%03d",
+    "story": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "gallery": 12,
+    "music": 13,
+    "completion": 0
+  },
+  "taskCalls": [
+    {
+      "scene": "seen236",
+      "pc": 345996,
+      "after": 346008,
+      "opcode": 892,
+      "key": 12,
+      "task": "task::Kanon_EndRoll",
+      "args": [
+        0
+      ],
+      "sha256": "6400aa9e9e0c0076a4093ea4f662397f7cb60299bd314fbbb62b187de601f193"
+    },
+    {
+      "scene": "seen248",
+      "pc": 235700,
+      "after": 235712,
+      "opcode": 892,
+      "key": 12,
+      "task": "task::Kanon_EndRoll",
+      "args": [
+        0
+      ],
+      "sha256": "c15b04289a5c0cddd7b4ecc4a65a88fe962621de0ccbd585538571b1e033b53c"
+    },
+    {
+      "scene": "seen288",
+      "pc": 385852,
+      "after": 385866,
+      "opcode": 892,
+      "key": 12,
+      "task": "task::Kanon_EndRoll",
+      "args": [
+        1,
+        4000
+      ],
+      "sha256": "7a2cc8b7761269ebd850b2a28075b2e446ea5cbb7754a701540bc5b5b95346a0"
+    },
+    {
+      "scene": "seen401",
+      "pc": 340380,
+      "after": 340394,
+      "opcode": 892,
+      "key": 12,
+      "task": "task::Kanon_EndRoll",
+      "args": [
+        1,
+        4000
+      ],
+      "sha256": "7ed65f410d8d66eb60e1fc29a8790c606cffcafeecd2c7f4a47cbd4a48835796"
+    },
+    {
+      "scene": "seen412",
+      "pc": 300560,
+      "after": 300574,
+      "opcode": 892,
+      "key": 12,
+      "task": "task::Kanon_EndRoll",
+      "args": [
+        1,
+        4000
+      ],
+      "sha256": "de25daf9672d6e03ea7cc8c551b8fd373008329a1620a78e262c4b3d292f8442"
+    },
+    {
+      "scene": "seen424",
+      "pc": 100796,
+      "after": 100810,
+      "opcode": 892,
+      "key": 12,
+      "task": "task::Kanon_EndRoll",
+      "args": [
+        1,
+        4000
+      ],
+      "sha256": "d962de68f4b3bc7ce9cb30a0298811c5317f5569dd54c3606b8dbbca5743e461"
+    }
+  ],
+  "systemDataOffsets": {
+    "varS1": 8,
+    "cg": 25,
+    "music": 279
+  },
+  "callbackGuardIds": [
+    24006,
+    24007
+  ]
+}

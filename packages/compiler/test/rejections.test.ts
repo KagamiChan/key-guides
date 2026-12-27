@@ -95,6 +95,15 @@ test('a translation edit cannot reroute a choice or change the plan', () => {
   expect(renamed.manifest.owners).toEqual(original.manifest.owners)
   expect(renamed.planner).toEqual(original.planner)
 })
+test('native request status depends on marker evidence independently of Steam grant gaps', () => {
+  const native = structuredClone(input.native) as { trophies: { story: number[] } }
+  native.trophies.story.pop()
+  expect(() => load(policy, { ...input, native })).toThrow(/Native trophy markers/)
+  const source = load(policy, input)
+  source.facts.gaps = facts.gaps.filter((gap) => gap !== 'steamGrant')
+  const { achievements } = project(source).manifest
+  expect(achievements.filter((a) => a.status === 'native_request_checked')).toHaveLength(15)
+})
 test('catalog keys are pinned independently of evidence and cannot assert ownership', () => {
   const catalog = structuredClone(input.catalog) as { apiKey: string }[]
   ;[catalog[0].apiKey, catalog[1].apiKey] = [catalog[1].apiKey, catalog[0].apiKey]

@@ -38,7 +38,8 @@ export const publicationManifest = z.strictObject({
       menus: z.array(z.strictObject({ id, label: localized })).min(1),
     }),
   ),
-  achievements: z.array(achievement.extend({ status: z.literal('unverified') })),
+  // Native request evidence never establishes a Steam grant.
+  achievements: z.array(achievement.extend({ status: z.enum(['unverified', 'native_request_checked']) })),
   gallery: gallerySummary,
   markedExits: index,
   entry: z.discriminatedUnion('kind', [
