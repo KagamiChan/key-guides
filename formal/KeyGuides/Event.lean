@@ -116,43 +116,95 @@ theorem requires_before {c ks r m line e dst}
     (first : m.hit = false)
     (fires : g.trigger = .tested (site p c line) (e.eval r != 0)) :
     ks = [] ∧ ready g m = true := by
-  have safe := Monitor.prefix_safe ok path c rfl
-  change Monitor.Safe p (spec g initial) (c,ks,m) r at safe
-  cases safe with
-  | exit f | menu f => simp [fetch] at f
-  | @auto _ _ _ _ _ _ _ es move test _ =>
-    simp [Observation.step,Observation.events,transition,state,fetch,execute] at move
-    rw [← move.2] at test
-    simpa [Monitor.respects,spec,Formula.eval,fires,first] using test
+  have test := (Monitor.prefix_safe (q := spec g initial) ok path).at_test fetch
+  simpa [spec,Formula.eval,fires,first] using test
+
+def picked (a : Required.Pick) : Obs := .answered a.1 a.2
+
+/-- TrackedHistory-style projection for ordered answers. A later visit
+cannot discharge an obligation at an earlier cut. -/
+private structure Tracks (a : Candidate) (xs : List Obs) (m : Memory) : Prop where
+  prior : ((a.prior.take m.progress).map picked).Sublist xs
+  chosen : m.chosen = some true → ((a.prior ++ [a.pick]).map picked).Sublist xs
+  allowed : ∀ x, a.exclude = some x → m.excluded = false → picked x ∉ xs
+  visited : ∀ id, a.visit = some id → m.visited = true → .beforeMenu id ∈ xs
+
+private theorem Tracks.step {xs m} (h : Tracks g.pattern xs m) (e : Obs) :
+    Tracks g.pattern (xs ++ [e]) (update g m e) := by
+  constructor
+  · have old := h.prior.trans (List.sublist_append_left xs [e])
+    cases e <;> try exact old
+    rename_i id j
+    simp only [update,consume]
+    split
+    · rename_i eq
+      simpa [List.take_add_one,eq_of_beq eq,picked] using h.prior.append_right [.answered id j]
+    · exact old
+  · have old := fun yes => (h.chosen yes).trans (List.sublist_append_left xs [e])
+    cases e <;> try exact old
+    rename_i id j
+    simp only [update,consume]
+    split
+    · rename_i fresh
+      simp at fresh
+      intro ok
+      simp at ok
+      simpa [fresh.2,ok,picked] using h.prior.append_right [.answered id j]
+    · exact old
+  · rintro ⟨id,j⟩ ex ok
+    rw [List.mem_append,not_or]
+    constructor
+    · apply h.allowed _ ex
+      cases e <;> simp [update,consume] at ok <;> simp [ok]
+    · cases e <;> simp [picked]
+      simp [update,consume,ex] at ok
+      exact ok.2
+  · intro id visit ok
+    rw [List.mem_append]
+    cases e <;> try exact .inl (h.visited id visit ok)
+    simp [update,consume,visit] at ok
+    exact ok.imp (h.visited id visit) (by simp)
+
+/-- A first physical arm forces the ordered picks, the absence of any
+excluded answer and every claimed prior visit in the actual VM prefix. -/
+theorem first_hit_history {c ks r xs line e dst}
+    (ok : check p g entry initial = true)
+    (path : Observation.History p (state ⟨entry,0⟩ [] initial) (state c ks r) xs)
+    (fetch : p.program.fetch c = some ⟨line,.test e dst⟩)
+    (first : g.trigger ∉ xs)
+    (fires : g.trigger = .tested (site p c line) (e.eval r != 0)) :
+    ((g.pattern.prior ++ [g.pattern.pick]).map picked).Sublist xs ∧
+    (∀ x, g.pattern.exclude = some x → picked x ∉ xs) ∧
+    (∀ id, g.pattern.before = true → g.pattern.visit = some id → .beforeMenu id ∈ xs) := by
+  have tracks (ys : List Obs) : Tracks g.pattern ys.reverse (ys.reverse.foldl (update g) {}) := by
+    induction ys with
+    | nil => constructor <;> simp
+    | cons e ys ih =>
+      rw [List.reverse_cons,List.foldl_append]
+      exact ih.step e
+  have fresh : (xs.foldl (update g) {}).hit = false := by simp [hit_fold,first,Bool.eq_false_iff]
+  have valid := (requires_before ok (path.project (update g) {}) fetch fresh fires).2
+  simp [ready] at valid
+  have h := tracks xs.reverse
+  rw [List.reverse_reverse] at h
+  exact ⟨h.chosen valid.1.1.2,fun x ex => h.allowed x ex valid.1.2,
+    fun id before visit => h.visited id visit (by simpa [before] using valid.2)⟩
 
 theorem pattern_iff_hit {c r m line}
     (ok : check p g entry initial = true)
     (path : Path p g entry initial (state c [] r) m)
     (fetch : p.program.fetch c = some ⟨line,.returnmenu⟩) :
     completed g.pattern m = true ↔ m.hit = true := by
-  have safe := Monitor.prefix_safe ok path c rfl
-  change Monitor.Safe p (spec g initial) (c,[],m) r at safe
-  cases safe with
-  | menu f => simp [fetch] at f
-  | auto move => simp [Observation.step,transition,state,fetch,execute,guard] at move
-  | exit f accept =>
-    simp [spec] at accept
-    rw [accept.2]
+  have accept := ((Monitor.prefix_safe ok path).at_exit fetch).1
+  simp [spec] at accept
+  rw [accept.2]
 
 theorem boundary_iff {c r m line k n}
     (ok : check p g entry initial = true)
     (path : Path p g entry initial (state c [] r) m)
     (fetch : p.program.fetch c = some ⟨line,.menu k n⟩) :
     predict g m (site p c line) = true ↔ m.hit = true := by
-  have safe := Monitor.prefix_safe ok path c rfl
-  change Monitor.Safe p (spec g initial) (c,[],m) r at safe
-  cases safe with
-  | exit f => simp [fetch] at f
-  | auto move => simp [Observation.step,transition,state,fetch,execute] at move
-  | menu f accept =>
-    simp [fetch] at f
-    rw [← f.1] at accept
-    simpa [spec] using accept
+  simpa [spec] using ((Monitor.prefix_safe ok path).at_menu fetch).2
 
 private theorem segment_path {rows i s t m es}
     (path : Path p g entry initial s m) (run : Observation.Segment p rows i s es t) :
@@ -178,16 +230,9 @@ theorem grant_before_input {rows i s c r m es line op}
   have hit : (es.foldl (update g) m).hit = true := by
     rcases boundary with ⟨k,n,rfl⟩ | rfl
     · exact (boundary_iff ok dest fetch).mp grant
-    have safe := Monitor.prefix_safe ok dest c rfl
-    change Monitor.Safe p (spec g initial) (c,[],es.foldl (update g) m) r at safe
-    cases safe with
-    | menu f => simp [fetch] at f
-    | auto move => simp [Observation.step,transition,state,fetch,execute,guard] at move
-    | exit f accept =>
-      simp [fetch] at f
-      rw [← f] at accept
-      simp [spec,grant] at accept
-      exact accept.1
+    have accept := ((Monitor.prefix_safe ok dest).at_exit fetch).1
+    simp [spec,grant] at accept
+    exact accept.1
   apply (first_hit_iff es).mp
   simpa [hit_fold,fresh] using hit
 

@@ -124,14 +124,7 @@ theorem invariant_at_test {entry c ks r m line e dst inv}
     (fetch : p.program.fetch c = some ⟨line,.test e dst⟩)
     (free : q.tests[site p c line]? = none)
     (bound : q.invariants[site p c line]? = some inv) : inv.eval r = true := by
-  have safe := prefix_safe ok path c rfl
-  change Monitor.Safe p (spec q) (c,ks,m) r at safe
-  cases safe with
-  | exit f | menu f => simp [fetch] at f
-  | @auto _ _ _ _ _ _ _ es move test _ =>
-    simp [step,transition,state,events,fetch,execute] at move
-    rw [← move.2] at test
-    simpa [Monitor.respects,spec,requirement,free,bound] using test
+  simpa [spec,requirement,free,bound] using (prefix_safe ok path).at_test fetch
 
 theorem saved_at_exit {entry c ks r m line slot menu j}
     (ok : check p q entry = true)
@@ -141,18 +134,10 @@ theorem saved_at_exit {entry c ks r m line slot menu j}
     (track : q.basis = .picked menu j) (dest : q.saveSlot = some slot)
     (lo : 12001 ≤ slot) (hi : slot ≤ 12069) :
     (Replay.project r).read slot = 1 ↔ Event.answered menu j ∈ m.hits := by
-  have safe := prefix_safe ok path c rfl
-  change Monitor.Safe p (spec q) (c,ks,m) r at safe
-  cases safe with
-  | menu f => simp [fetch] at f
-  | auto move => cases ks <;> simp [step,transition,state,fetch,execute,guard] at move <;> contradiction
-  | exit f _ saved =>
-    simp [fetch] at f
-    subst_vars
-    have h := saved hit
-    simp only [spec,provenance,track,dest] at h
-    rw [Replay.projected,if_pos (by simp [lo,hi])]
-    simpa using Air.saved_pick_iff h
+  have h := (prefix_safe ok path).at_exit fetch |>.2 hit
+  simp only [spec,provenance,track,dest] at h
+  rw [Replay.projected,if_pos (by simp [lo,hi])]
+  simpa using Air.saved_pick_iff h
 
 /-- Agreement holds at each reached parent, before observing its arm.
 Missing (short-circuited) parents do not acquire a Boolean value. -/
@@ -163,30 +148,22 @@ theorem basis_iff_arm {entry c ks r m line e dst caller yes}
     (bound : q.tests[site p c line]? = some (caller,yes)) :
     ks = caller ∧ m.saved.isSome = q.linkedScope ∧
       ((meaning q.initial m q.basis).eval r = true ↔ (e.eval r != 0) = yes) := by
-  have safe := prefix_safe ok path c rfl
-  change Monitor.Safe p (spec q) (c,ks,m) r at safe
-  cases safe with
-  | exit f | menu f => simp [fetch] at f
-  | @auto _ _ _ _ _ _ _ es move test _ =>
-    have obs : es = [.tested (site p c line) (e.eval r != 0)] := by
-      simp [step,transition,state,events,fetch,execute] at move
-      exact move.2.symm
-    subst es
-    simp only [Monitor.respects,spec,requirement,bound] at test
-    split at test
-    · contradiction
-    rename_i scope
-    simp at scope
-    refine ⟨scope.1.symm,scope.2,?_⟩
-    split at test
-    · rename_i eq
-      exact iff_of_true test (eq_of_beq eq)
-    · rename_i ne
-      rw [meaning,decideBasis,decision] at test
-      change (decideBasis _ _ _ _ _).eval _ = true ↔ _
-      simp [Formula.eval] at test
-      simp [meaning] at test
-      exact iff_of_false (by simp [test]) (fun eq => ne (by simp [eq]))
+  have test := (prefix_safe ok path).at_test fetch
+  simp only [spec,requirement,bound] at test
+  split at test
+  · contradiction
+  rename_i scope
+  simp at scope
+  refine ⟨scope.1.symm,scope.2,?_⟩
+  split at test
+  · rename_i eq
+    exact iff_of_true test (eq_of_beq eq)
+  · rename_i ne
+    rw [meaning,decideBasis,decision] at test
+    change (decideBasis _ _ _ _ _).eval _ = true ↔ _
+    simp [Formula.eval] at test
+    simp [meaning] at test
+    exact iff_of_false (by simp [test]) (fun eq => ne (by simp [eq]))
 
 /-- An automatic interval stops before the first test, input or exit, with
 the exact caller. No selection or test can occur in the interior. -/
@@ -366,11 +343,6 @@ theorem menu_caller {entry c ks r m line k n}
     (ok : check p q entry = true)
     (path : Prefix p (update q.basis) {} (state ⟨entry,0⟩ [] q.initial) (state c ks r) m)
     (fetch : p.program.fetch c = some ⟨line,.menu k n⟩) : ks = [] := by
-  have safe := prefix_safe ok path c rfl
-  change Monitor.Safe p (spec q) (c,ks,m) r at safe
-  cases safe with
-  | exit f => simp [fetch] at f
-  | menu => rfl
-  | auto move => simp [step,transition,state,fetch,execute] at move
+  exact ((prefix_safe ok path).at_menu fetch).1
 
 end KeyGuides.Condition

@@ -51,6 +51,28 @@ inductive Prefix (p : Compiled) (update : α → Event → α) (initial : α) (s
       Prefix p update initial start (state ⟨entry,0⟩ [] (Replay.project s.regs))
         ([.exit "seen241+415282",.chapterLink "seen241+415282" entry,.enter entry].foldl update m)
 
+/-- A proof-only log. Projecting it at any legal cut gives the same state
+as running the finite observer, including across a real chapter link. -/
+abbrev History (p : Compiled) :=
+  Prefix p (fun (xs : List Event) e => xs ++ [e]) []
+
+theorem History.project {start s xs} (path : History p start s xs)
+    (update : α → Event → α) (initial : α) :
+    Prefix p update initial start s (xs.foldl update initial) := by
+  have append (ys es : List Event) :
+      es.foldl (fun zs e => zs ++ [e]) ys = ys ++ es := by
+    induction es generalizing ys with
+    | nil => simp
+    | cons e es ih => simp [ih]
+  induction path with
+  | enter origin => exact .enter origin
+  | move _ taken ih =>
+    rw [append,List.foldl_append]
+    exact .move ih taken
+  | link _ taken bird ih =>
+    rw [append,List.foldl_append]
+    exact .link ih taken bird
+
 /-- Monitor every branch of the reduction tree, retaining the original row,
 postcondition and caller frames. -/
 inductive Monitored (p : Compiled) (rows : Rows) (post : Post) (update : α → Event → α) :

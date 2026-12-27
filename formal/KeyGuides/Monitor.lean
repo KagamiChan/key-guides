@@ -50,6 +50,52 @@ inductive Safe (p : Compiled) (q : Spec α) : Point α → Store → Prop where
 
 variable {p : Compiled} {q : Spec α}
 
+def Live (p : Compiled) (q : Spec α) (s : State) (m : α) : Prop :=
+  ∀ c, s.cursor = some c → Safe p q (c,s.stack,m) s.regs
+
+/-- As in Clannad's RunMonitor, discharge the policy on the concrete
+pre-state and the arm actually taken, independently of its successor. -/
+theorem Live.at_test {c ks r m line e dst}
+    (live : Live p q (state c ks r) m)
+    (fetch : p.program.fetch c = some ⟨line,.test e dst⟩) :
+    (q.requirement m ks (site p c line) (e.eval r != 0)).eval r = true := by
+  have safe := live c rfl
+  change Safe p q (c,ks,m) r at safe
+  cases safe with
+  | exit f | menu f => simp [fetch] at f
+  | auto move test =>
+    simp [step,transition,state,events,fetch,execute] at move
+    rw [← move.2] at test
+    exact test
+
+theorem Live.at_menu {c ks r m line k n}
+    (live : Live p q (state c ks r) m)
+    (fetch : p.program.fetch c = some ⟨line,.menu k n⟩) :
+    ks = [] ∧ q.boundary m (site p c line) false = true := by
+  have safe := live c rfl
+  change Safe p q (c,ks,m) r at safe
+  cases safe with
+  | exit f => simp [fetch] at f
+  | auto move => simp [step,transition,state,fetch,execute] at move
+  | menu f accept =>
+    simp [fetch] at f
+    exact ⟨rfl,f.1.symm ▸ accept⟩
+
+theorem Live.at_exit {c ks r m line}
+    (live : Live p q (state c ks r) m)
+    (fetch : p.program.fetch c = some ⟨line,.returnmenu⟩) :
+    q.boundary m (site p c line) true = true ∧
+    (site p c line = "seen241+415282" → (q.provenance m).eval r = true) := by
+  have safe := live c rfl
+  change Safe p q (c,ks,m) r at safe
+  cases safe with
+  | menu f => simp [fetch] at f
+  | auto move => cases ks <;> simp [step,transition,state,fetch,execute,guard] at move <;> contradiction
+  | exit f accept saved =>
+    simp [fetch] at f
+    subst_vars
+    exact ⟨accept,saved⟩
+
 abbrev Result (p : Compiled) (q : Spec α) (k : Point α) := Formula.Cert (Safe p q k)
 variable [DecidableEq α] [Hashable α]
 
@@ -155,9 +201,6 @@ def check (p : Compiled) (q : Spec α) (entry : Nat) :=
 theorem check_sound {entry} (ok : check p q entry = true) :
     Safe p q (⟨entry,0⟩,[],q.update q.start (.enter entry)) q.initial :=
   (proofTree p q entry).property q.initial (((Formula.evaluate q.initial _).run' {}).property.trans ok)
-
-def Live (p : Compiled) (q : Spec α) (s : State) (m : α) : Prop :=
-  ∀ c, s.cursor = some c → Safe p q (c,s.stack,m) s.regs
 
 omit [DecidableEq α] [Hashable α] in
 private theorem live_move {s t a m es} (live : Live p q s m)
