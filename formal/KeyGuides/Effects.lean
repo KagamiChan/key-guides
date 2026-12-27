@@ -5,6 +5,22 @@ open Reduction
 
 abbrev Writes := List (Slot × Int)
 
+def applyWrites (k : Slot) (value : Int) (writes : Writes) :=
+  writes.foldl (fun old w => if k = w.1 then w.2 else old) value
+
+def bank (k : Slot) := 12000 ≤ k && k < 13000
+
+def tracked (air : Bool) (k : Slot) := bank k && !(air && Air.retained k)
+
+def literalOnly (air : Bool) : Op Cursor → Bool
+  | .set _ (.lit _) => true
+  | .set k _ | .menu k _ => !tracked air k
+  | _ => true
+
+def record (xs : Writes) : Op Cursor → Writes
+  | .set k (.lit v) => if bank k then xs ++ [(k,v)] else xs
+  | _ => xs
+
 /-- Only literal writes. Copying the DREAM record has its own certificate. -/
 def expectedWrites (air : Bool) (exit : String) : Writes :=
   let extra := match exit with
@@ -35,8 +51,8 @@ def nextPoints (x : Point) (op : Op Cursor) : List Point :=
   | .ret => match x.stack with
     | d::ks => [⟨d,ks,x.writes⟩]
     | [] => []
-  | .set k (.lit v) => [{y with writes := if 12000 ≤ k && k < 13000 then x.writes ++ [(k,v)] else x.writes}]
-  | .set .. | .menu .. => [y]
+  | .set .. => [{y with writes := record x.writes op}]
+  | .menu .. => [y]
   | .returnmenu | .stop => []
 
 def initialPoints (g : Graph) : List Point := g.roots.toList.map fun r => ⟨⟨r.entry,0⟩,[],[]⟩
@@ -50,18 +66,15 @@ inductive At (p : Compiled) (g : Graph) : Point → Prop where
 theorem covers_step {p : Compiled} {g x ins s a d ks t}
     (h : At p g x) (f : p.program.fetch x.pc = some ins)
     (step : transition p.program (state x.pc x.stack s) a = some (state d ks t)) :
-    ∃ w, At p g ⟨d,ks,w⟩ := by
-  suffices ∃ w, Point.mk d ks w ∈ nextPoints x ins.op by
-    obtain ⟨w,hw⟩ := this
-    exact ⟨w,.step h f hw⟩
+    At p g ⟨d,ks,record x.writes ins.op⟩ := by
+  apply At.step h f
   obtain ⟨pc,stack,w⟩ := x
   obtain ⟨line,op⟩ := ins
   simp only [transition,state,f,Option.bind_eq_bind,Option.bind] at step
   cases op <;> cases a <;> simp [execute,guard] at step
   all_goals try split at step
   all_goals try cases stack
-  all_goals simp_all [execute,guard,nextPoints,failure]
-  all_goals split <;> simp_all
+  all_goals simp_all [execute,guard,nextPoints,failure,record]
 
 abbrev Table := Std.HashSet Point
 
@@ -71,17 +84,19 @@ def closed (p : Compiled) (g : Graph) (air : Bool) (table : Table) :=
     | none => false
     | some ins =>
       (nextPoints x ins.op).all table.contains &&
-      (ins.op != .returnmenu || x.writes == expectedWrites air (site p x.pc ins.line))
+      (literalOnly air ins.op &&
+        (ins.op != .returnmenu || x.writes == expectedWrites air (site p x.pc ins.line)))
 
-theorem terminal_writes_iff {p g air table x line}
+theorem at_rule {p g air table x ins}
     (ok : closed p g air table = true) (path : At p g x)
-    (exit : p.program.fetch x.pc = some ⟨line,.returnmenu⟩) (writes : Writes) :
-    x.writes = writes ↔ expectedWrites air (site p x.pc line) = writes := by
+    (fetch : p.program.fetch x.pc = some ins) :
+    literalOnly air ins.op = true ∧
+    (ins.op = .returnmenu → x.writes = expectedWrites air (site p x.pc ins.line)) := by
   obtain ⟨starts,all⟩ := Bool.and_eq_true_iff.mp ok
   have rule {y : Point} (hy : table.contains y = true) :=
     List.all_eq_true.mp all y (by simpa using hy)
   have mem : table.contains x = true := by
-    clear exit
+    clear fetch
     induction path with
     | root h => exact List.all_eq_true.mp starts _ h
     | step _ f move ih =>
@@ -89,8 +104,64 @@ theorem terminal_writes_iff {p g air table x line}
       rw [f] at h
       exact List.all_eq_true.mp (Bool.and_eq_true_iff.mp h).1 _ move
   have h := rule mem
-  simp [exit] at h
-  rw [h.2]
+  simp only [fetch,Bool.and_eq_true] at h
+  refine ⟨h.2.1,fun term => ?_⟩
+  simpa [term] using h.2.2
+
+theorem terminal_writes_iff {p g air table x line}
+    (ok : closed p g air table = true) (path : At p g x)
+    (exit : p.program.fetch x.pc = some ⟨line,.returnmenu⟩) (writes : Writes) :
+    x.writes = writes ↔ expectedWrites air (site p x.pc line) = writes := by
+  rw [(at_rule ok path exit).2 rfl]
+
+theorem read_step {p : Program} {c ks s ins a d rest t k air xs init}
+    (slot : tracked air k = true) (f : p.fetch c = some ins)
+    (safe : literalOnly air ins.op = true)
+    (prior : s.read k = applyWrites k init xs)
+    (step : transition p (state c ks s) a = some (state d rest t)) :
+    t.read k = applyWrites k init (record xs ins.op) := by
+  obtain ⟨line,op⟩ := ins
+  have inside := (Bool.and_eq_true_iff.mp slot).1
+  simp only [transition,state,f,Option.bind_eq_bind,Option.bind] at step
+  cases op <;> cases a <;> simp [execute,guard] at step
+  all_goals try split at step
+  all_goals simp_all [execute,guard,failure,record,Store.read_write]
+  case set.advance r e =>
+    rw [← step.2.2,Store.read_write]
+    cases e <;> by_cases eq : k = r <;> simp_all [literalOnly,record,applyWrites,Expr.eval] <;>
+      split <;> simp_all
+  case menu.choose.isTrue =>
+    rw [← step.2.2,Store.read_write]
+    split <;> simp_all [literalOnly]
+
+theorem episode_read {p g air table k start s c t line}
+    (ok : closed p g air table = true) (slot : tracked air k = true)
+    (root : Point.mk start [] [] ∈ initialPoints g)
+    (run : Reachable p.program (state start [] s) (state c [] t))
+    (exit : p.program.fetch c = some ⟨line,.returnmenu⟩) :
+    t.read k = applyWrites k (s.read k) (expectedWrites air (site p c line)) := by
+  have invariant {u} (path : Reachable p.program (state start [] s) u) :
+      ∀ pc, u.cursor = some pc → ∃ xs, At p g ⟨pc,u.stack,xs⟩ ∧
+        u.regs.read k = applyWrites k (s.read k) xs := by
+    induction path with
+    | refl =>
+      intro pc eq
+      cases eq
+      exact ⟨[],.root root,rfl⟩
+    | @step u v a _ move ih =>
+      obtain ⟨_|src,ks,before⟩ := u
+      · simp [transition] at move
+      rintro pc eq
+      obtain ⟨dest,rest,after⟩ := v
+      cases eq
+      obtain ⟨xs,h,read⟩ := ih src rfl
+      cases f : p.program.fetch src with
+      | none => simp [transition,f] at move
+      | some ins =>
+        exact ⟨_,covers_step h f move,read_step slot f (at_rule ok h f).1 read move⟩
+  obtain ⟨xs,h,read⟩ := invariant run c rfl
+  have eq : xs = _ := (at_rule ok h exit).2 rfl
+  exact eq ▸ read
 
 def inventory (p : Compiled) (g : Graph) (air : Bool) : Bool := Id.run do
   let mut table : Table := {}

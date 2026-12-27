@@ -2,6 +2,20 @@ import KeyGuides.Replay
 
 namespace KeyGuides.Sibling
 
+structure Window where
+  scene : String
+  start : Nat
+  stop : Nat
+  offsets : List Nat
+  deriving Lean.FromJson
+
+def windows (build vm table : Lean.Json) : Except String (Array Window) := do
+  for key in ["build","sha256"] do
+    let pin ← build.getObjVal? key
+    unless (← vm.getObjVal? key) == pin && (← table.getObjVal? key) == pin do
+      throw "Wrong sibling archive"
+  Lean.fromJson? (← table.getObjVal? "windows")
+
 structure Contrast where
   answers : List Nat
   sibling : Nat
@@ -14,18 +28,23 @@ structure Contrast where
 
 def unique (a : Contrast) := a.positive.filter fun pc => !a.negative.contains pc
 
-def distinct (a : Contrast) (count : Nat) (first : Option Nat) :=
+def distinct (w : Window) (a : Contrast) (count : Nat) (first : Option Nat) :=
+  w.start == a.start && w.stop == a.stop && w.offsets == a.positive &&
   (unique a).length == count && (unique a).head? == first && count > 0 &&
   decide a.positive.Nodup && a.positive.all (fun pc => a.start ≤ pc && pc < a.stop) &&
   a.negative == a.positive.filter (a.other ≤ ·)
 
 /-- The two raw fetch windows are checked by replay. Only coordinates
 strictly before their common tail may contribute to this contrast. -/
-theorem sibling_message_span {a count first} (ok : distinct a count first = true) :
-    (unique a).length = count ∧ ∀ pc ∈ unique a,
+theorem sibling_message_span {w a count first} (ok : distinct w a count first = true) :
+    unique a = w.offsets.filter (· < a.other) ∧ (unique a).length = count ∧ ∀ pc ∈ unique a,
       a.start ≤ pc ∧ pc < a.stop ∧ pc < a.other ∧ pc ∉ a.negative := by
   simp [distinct] at ok
-  refine ⟨ok.1.1.1.1.1,fun pc h => ?_⟩
+  refine ⟨?_,ok.1.1.1.1.1.2,fun pc h => ?_⟩
+  · rw [ok.1.1.1.1.1.1.2,unique,ok.2]
+    apply List.filter_congr
+    intro pc mem
+    by_cases h : pc < a.other <;> simp [mem,h,Nat.not_le.mpr,Nat.le_of_not_lt]
   obtain ⟨mem,miss⟩ := List.mem_filter.mp h
   have range := ok.1.2 pc mem
   have out : pc ∉ a.negative := by simpa using miss
@@ -92,6 +111,7 @@ def check (rows : Array Row) (air : Bool) (site : String) (prior : List Required
       s := ⟨some ⟨"seen163",0⟩,[],Replay.project s.regs⟩
     | .menu .. =>
       if r.loc.key == pick.1 then
+        unless site.startsWith (r.loc.scene ++ "+") do throw "Wrong sibling scene"
         unless answers.isEmpty && progress == prior.length && a.sibling != pick.2 do throw "Wrong prefix"
         window rows (← move s r (.choose pick.2)) r.loc.scene site true a.start a.stop []
         window rows (← move s r (.choose a.sibling)) r.loc.scene site false a.other a.stop (unique a)

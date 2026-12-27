@@ -1,4 +1,5 @@
 import KeyGuides.StepPlan
+import KeyGuides.Event
 
 namespace KeyGuides.Recovery
 open Reduction Guidance
@@ -223,5 +224,63 @@ theorem reload_suffix_sound {p rows post c ks s i goal j repeated tail}
         simp [replay,b,Array.getElem?_eq_none (Nat.le_of_not_lt v)] at keep
     · rename_i b
       simp [replay,Array.getElem?_eq_none (Nat.le_of_not_lt b)] at keep
+
+/-- Replay the actual returned answers, without extending the repair to
+an arbitrary exit. An exhausted answer list can still take automatic steps. -/
+def toHit (p : Compiled) (g : Event.Goal) (dest : String) (s : State) (m : Event.Memory)
+    (xs : List Required.Pick) : Nat → Option {link // Event.ToHit p g dest s m xs link}
+  | 0 => none
+  | fuel+1 => do
+    match h : Event.boundary p s with
+    | none =>
+      match step : Observation.step p s .advance with
+      | none => none
+      | some (t,es) =>
+        let tail ← toHit p g dest t (es.foldl (Event.update g) m) xs fuel
+        return ⟨tail.val,.auto h step tail.property⟩
+    | some id =>
+      if hit : m.hit = true then
+        match xs with
+        | [] =>
+          if stop : id = dest then
+            if shown : Event.predict g m dest = true then
+              return ⟨none,.done (stop ▸ h) hit shown⟩
+            else none
+          else none
+        | _ => none
+      else
+        have fresh : m.hit = false := by simpa using hit
+        if id == "seen241+415282" then
+          match step : Observation.step p s .advance, entry : p.scenes.findIdx? (· == "seen163") with
+          | some (t,es), some bird =>
+            if exit : es = [.exit "seen241+415282"] then
+              let tail ← toHit p g dest (state ⟨bird,0⟩ [] (Replay.project s.regs))
+                (Monitor.linked (Event.spec g {}) m bird) xs fuel
+              if once : tail.val = none then
+                return ⟨_,.link fresh (exit ▸ step) entry (once ▸ tail.property)⟩
+              else none
+            else none
+          | _,_ => none
+        else
+          match xs with
+          | [] => none
+          | (menu,j)::rest =>
+            if same : id = menu then
+              match step : Observation.step p s (.choose j) with
+              | none => none
+              | some (t,es) =>
+                let tail ← toHit p g dest t (es.foldl (Event.update g) m) rest fuel
+                return ⟨tail.val,.pick (same ▸ h) fresh step tail.property⟩
+            else none
+
+theorem event_reload_sound {p g dest entry initial kept suffix fuel link}
+    (ok : (toHit p g dest (state ⟨entry,0⟩ [] initial) (Event.update g {} (.enter entry))
+      (kept ++ suffix) fuel).map Subtype.val = some link) :
+    Event.ToHit p g dest (state ⟨entry,0⟩ [] initial) (Event.update g {} (.enter entry))
+      (kept ++ suffix) link := by
+  cases e : toHit p g dest (state ⟨entry,0⟩ [] initial) (Event.update g {} (.enter entry))
+      (kept ++ suffix) fuel with
+  | none => simp [e] at ok
+  | some cert => simp [e] at ok; exact ok ▸ cert.property
 
 end KeyGuides.Recovery

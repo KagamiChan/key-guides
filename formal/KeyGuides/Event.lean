@@ -245,6 +245,45 @@ def answer (g : Goal) (m : Memory) (a : Required.Pick) :=
 
 def shadow (m : Memory) := {m with hit := false}
 
+def boundary (p : Compiled) (s : State) : Option String := do
+  let c ← s.cursor
+  let ins ← p.program.fetch c
+  match ins.op with
+  | .menu .. | .returnmenu => return site p c ins.line
+  | _ => none
+
+abbrev Handoff := Store × Memory
+
+/-- Stop at the first input or exit after a physical hit. The one optional
+link records the exact store and monitor entering the second episode. -/
+inductive ToHit (p : Compiled) (g : Goal) (dest : String) :
+    State → Memory → List Required.Pick → Option Handoff → Prop where
+  | done {s m} (atDest : boundary p s = some dest) (hit : m.hit = true)
+      (shown : predict g m dest = true) : ToHit p g dest s m [] none
+  | auto {s t m es xs link} (internal : boundary p s = none)
+      (step : Observation.step p s .advance = some (t,es))
+      (tail : ToHit p g dest t (es.foldl (update g) m) xs link) :
+      ToHit p g dest s m xs link
+  | pick {s t m id j es xs link} (atMenu : boundary p s = some id) (fresh : m.hit = false)
+      (step : Observation.step p s (.choose j) = some (t,es))
+      (tail : ToHit p g dest t (es.foldl (update g) m) xs link) :
+      ToHit p g dest s m ((id,j)::xs) link
+  | link {s t m bird xs} (fresh : m.hit = false)
+      (step : Observation.step p s .advance = some (t,[.exit "seen241+415282"]))
+      (entry : p.scenes.findIdx? (· == "seen163") = some bird)
+      (tail : ToHit p g dest (state ⟨bird,0⟩ [] (Replay.project s.regs))
+        (Monitor.linked (spec g {}) m bird) xs none) :
+      ToHit p g dest s m xs (some (Replay.project s.regs,Monitor.linked (spec g {}) m bird))
+
+theorem first_hit_boundary {s m xs link dest}
+    (run : ToHit p g dest s m xs link) (path : Path p g entry initial s m) :
+    ∃ t result, Path p g entry initial t result ∧ boundary p t = some dest ∧
+      result.hit = true ∧ predict g result dest = true := by
+  induction run with
+  | done stop hit shown => exact ⟨_,_,path,stop,hit,shown⟩
+  | auto _ step _ ih | pick _ _ step _ ih => exact ih (.move path step)
+  | link _ step bird _ ih => exact ih (.link path step bird)
+
 inductive Run (p : Compiled) (g : Goal) (dest : String) :
     State → Memory → List Required.Pick → Memory → Prop where
   | done {c s m line} (fetch : p.program.fetch c = some ⟨line,.returnmenu⟩)
@@ -385,7 +424,7 @@ def frontier (p : Compiled) (start : Cursor) : List String := Id.run do
     | .stop => continue
   return out.eraseDups
 
-def derive (p : Compiled) (graph : Graph) (air : Bool) (seen : Replay.Seen)
+def derive (p : Compiled) (graph : Graph) (air : Bool) (seen : Replay.Seen) (windows : Array Sibling.Window)
     (rows : Array Row) (bindings input : Json) : Except String (Array Json) := do
   let candidates : Array Candidate ← fromJson? input
   let requested ← bindings.getObjVal? "events"
@@ -403,7 +442,9 @@ def derive (p : Compiled) (graph : Graph) (air : Bool) (seen : Replay.Seen)
   for a in candidates, item in raw do
     if ["alley","petition","quiet-prank-week"].contains a.id then
       let proof : Sibling.Contrast ← fromJson? (← item.getObjVal? "contrast")
-      unless a.polarity && a.gap.isNone && Sibling.distinct proof a.messages a.first do
+      let some w := windows.find? (fun w => a.site.startsWith (w.scene ++ "+") && w.start == proof.start)
+        | throw "Missing sibling window"
+      unless a.polarity && a.gap.isNone && Sibling.distinct w proof a.messages a.first do
         throw s!"Invalid sibling evidence {a.id}"
       Sibling.check rows air a.site a.prior a.pick proof
     let some c := arms[a.site]? | throw s!"Missing event test {a.site}"

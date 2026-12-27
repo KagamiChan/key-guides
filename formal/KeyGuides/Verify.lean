@@ -15,7 +15,7 @@ def timed {α : Type} (label : String) (work : Unit → IO α) : IO α := do
 def load (game file : String) : IO Json := do
   IO.ofExcept (Json.parse (← IO.FS.readFile s!"../data/source/{game}/{file}.json"))
 
-def verify (strict : Bool) (game : String) : IO (Graph × Array Display.Path × Json) := do
+def verify (strict : Bool) (game : String) : IO (Compiled × Replay.Seen × Graph × Array Display.Path × Json) := do
   let air := game == "AIR"
   let build ← load game "build"
   let vm ← load game "vm"
@@ -73,7 +73,8 @@ def verify (strict : Bool) (game : String) : IO (Graph × Array Display.Path × 
     pure (gates ++ picks)
   let seen ← timed "replay" fun _ => IO.ofExcept (Replay.cover p g rows missing count)
   let inventory ← IO.ofExcept (Json.parse (← IO.FS.readFile s!"../data/evidence/{game}/events.json"))
-  let events ← timed "event monitors" fun _ => IO.ofExcept (Event.derive p g air seen rows bindings inventory)
+  let windows ← IO.ofExcept (Sibling.windows build vm (← load game "messages"))
+  let events ← timed "event monitors" fun _ => IO.ofExcept (Event.derive p g air seen windows rows bindings inventory)
   unless Persistence.inventory p g air do throw (IO.userError "Wrong exit write sequence")
   unless Persistence.systemTests p air events do throw (IO.userError "Observable system input")
   IO.println s!"{events.size} certified events"
@@ -89,7 +90,7 @@ def verify (strict : Bool) (game : String) : IO (Graph × Array Display.Path × 
       (Kanon.initial g.roots[i]!.history).read a.register == 1
     Json.mkObj [("id",toJson a.id),("register",toJson a.register),("bit",toJson a.bit),
       ("exit",toJson a.exit),("roots",toJson present)]
-  return (g,paths,Json.mkObj [("build",build),("events",.arr events),("plannerGraph",toJson g),("guidance",guide),
+  return (p,seen,g,paths,Json.mkObj [("build",build),("events",.arr events),("plannerGraph",toJson g),("guidance",guide),
     ("gaps",toJson Persistence.gaps),("handoff",handoff),("historyAxes",.arr historyAxes),("conditions",.arr conditions),
     ("paths",toJson paths),("phaseArms",toJson arms),("splits",toJson splits),
     ("afterAnswers",.arr starts),("counterTests",toJson counters),

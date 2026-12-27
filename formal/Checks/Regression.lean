@@ -236,15 +236,20 @@ private def persistence : Except String Unit := do
   let silent := fun op => (Persistence.joinPC #[#[⟨0,op⟩,⟨1,.returnmenu⟩]] ⟨0,0⟩ 3).map Subtype.val == some ⟨0,1⟩
   expect "System arms rejoin before writing" (silent (.jump ⟨0,1⟩)) [silent (.set 10 (.lit 1))]
   let tail := Persistence.expectedWrites true "seen420+355798"
-  expect "Last write after repeated clear" (Unlock.applyWrites 12077 0 tail == 1)
-    [Unlock.applyWrites 12077 0 tail.dropLast == 1,Unlock.applyWrites 12077 1 [] == 0]
+  expect "Last write after repeated clear" (Persistence.applyWrites 12077 0 tail == 1)
+    [Persistence.applyWrites 12077 0 tail.dropLast == 1,Persistence.applyWrites 12077 1 [] == 0]
+  let safe := Persistence.literalOnly true
+  expect "Unlogged writes to clear slots" (safe (.set 12015 (.read 15)) && safe (.set 12077 (.lit 0)))
+    [safe (.set 12077 (.read 15)),safe (.menu 12077 2),Persistence.literalOnly false (.set 12001 (.read 1))]
   expect "catalog index is not a grant" (Persistence.noGrants (.arr #[]))
     [Persistence.noGrants (.arr #[Lean.toJson (1,"ACHIEVEMENT_001")])]
 
 def run : Except String Unit := do
   let span : Sibling.Contrast := ⟨[],0,10,30,50,[10,20,30],[30]⟩
-  expect "Shared message tail" (Sibling.distinct span 2 (some 10))
-    [Sibling.distinct span 3 (some 10),Sibling.distinct {span with negative := []} 3 (some 10)]
+  let valid := Sibling.distinct ⟨"s",10,50,[10,20,30]⟩
+  expect "Shared message tail" (valid span 2 (some 10))
+    [valid span 3 (some 10),valid {span with negative := []} 3 (some 10),
+     valid {span with positive := [10,30]} 1 (some 10)]
   let menu : Row := ⟨⟨"seen050",0⟩,.menu 6004 2,10⟩
   let code := #[menu,⟨⟨"seen050",10⟩,.test (.bin .eq (.read 6004) (.lit 1)) ⟨"seen050",30⟩,20⟩,
     ⟨⟨"seen050",40⟩,.returnmenu,50⟩]

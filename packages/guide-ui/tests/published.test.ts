@@ -83,3 +83,20 @@ test('confirmed history follows the actual arms through reconverging paths', () 
     expect(ids.slice(1).every((id, i) => walked.has(ids[i] + '>' + id))).toBe(candidate === actual[0])
   }
 })
+
+test('inferred #91 and #100 keep distinct arms when previewing #102 on the same row', async () => {
+  await loadUi('en')
+  const { planner, manifest, sections } = k
+  function preview(join: string) {
+    const run = planRun(planner, { kind: 'inferred', root: 0, prior: [], join, picks: [[join, 1]] }, '')
+    expect(forward(planner.graph, run.scope!.rows).has(11668)).toBe(true)
+    const g = createGuide(manifest, sections, 'en', false, planner, run.status, run.scope)
+    return ['seen236+162930', 'seen236+219672'].map((id) =>
+      semanticBlocks(g, g.nodes.get(id)!)
+        .flatMap((block) => block.lines.flat())
+        .flatMap((part) => (typeof part !== 'string' && part.id?.startsWith(id + ':') ? [part.id] : [])),
+    )
+  }
+  expect(preview('seen166+261490')).toEqual([['seen236+162930:1'], ['seen236+219672:0']])
+  expect(preview('seen236+14444')).toEqual([['seen236+162930:0'], ['seen236+219672:1']])
+})

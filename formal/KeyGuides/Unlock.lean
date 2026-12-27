@@ -1,5 +1,6 @@
 import KeyGuides.Terminals
 import KeyGuides.Guidance
+import KeyGuides.Effects
 
 namespace KeyGuides.Unlock
 open Reduction
@@ -128,23 +129,29 @@ def checkJourneys (p : Compiled) (g : Graph) (air : Bool) : Except String Unit :
       if first.bit == Kanon.mai.bit then
         let _ ← episode g one root saved "seen248+235764"
 
-/-- A restart copies the projected store. Within each admitted episode
-the last literal write wins, including overwrites and repeated clears. -/
-def applyWrites (k : Slot) (value : Int) (writes : List (Slot × Int)) :=
-  writes.foldl (fun old w => if w.1 == k then w.2 else old) value
+open Persistence
 
-inductive Restarts (k : Slot) (project : Store → Store) : Store → List (List (Slot × Int)) → Store → Prop where
-  | nil (s) : Restarts k project s [] s
-  | play {s xs t u writes} (before : Restarts k project s xs t)
-      (episode : u.read k = applyWrites k (project t |>.read k) writes) :
-      Restarts k project s (writes::xs) u
+/-- Each title admission starts at a checked root with the projected store.
+The exit names determine the write log, including repeated overwrites. -/
+inductive Restarts (p : Compiled) (g : Graph) (admit : Admission) (project : Store → Store) :
+    Store → List String → Store → Prop where
+  | nil (s) : Restarts p g admit project s [] s
+  | play {s xs t u start c line} (before : Restarts p g admit project s xs t)
+      (entry : admit ⟨none,[],t⟩ (state start [] (project t)))
+      (root : Point.mk start [] [] ∈ initialPoints g)
+      (run : Reachable p.program (state start [] (project t)) (state c [] u))
+      (exit : p.program.fetch c = some ⟨line,.returnmenu⟩) :
+      Restarts p g admit project s (site p c line::xs) u
 
-theorem restart_trace_preserves {k project s xs t}
+theorem restart_trace_preserves {p g air table k admit project s xs t}
+    (ok : closed p g air table = true) (slot : tracked air k = true)
     (projection : ∀ store : Store, (project store : Store).read k = store.read k)
-    (run : Restarts k project s xs t) :
-    t.read k = applyWrites k (s.read k) xs.reverse.flatten := by
+    (run : Restarts p g admit project s xs t) :
+    t.read k = applyWrites k (s.read k) (xs.reverse.flatMap (expectedWrites air)) := by
   induction run with
   | nil => rfl
-  | play _ episode ih => rw [episode,projection,ih]; simp [applyWrites]
+  | play _ _ root episode exit ih =>
+    rw [episode_read ok slot root episode exit,projection,ih]
+    simp [applyWrites]
 
 end KeyGuides.Unlock

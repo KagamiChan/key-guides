@@ -22,6 +22,7 @@ import {
   type Detail,
   type ReferenceToken,
   type GuideRef,
+  type PickStep,
   forward,
   evaluate,
 } from '@key-guides/core'
@@ -135,6 +136,58 @@ export function createGuide(
     if (!projected.has(section)) projected.set(section, projectEdges(section))
     return projected.get(section)!
   }
+  // As in Display.advance, retain only picks read by this path. Joining
+  // on the row alone would mix distinct callers of the same question.
+  function compatible(path: PlannerArtifact['paths'][number], live: number[], run: RunScope, p: PlannerArtifact) {
+    const watch = new Map<string, bigint>()
+    let expected = 0n
+    for (const [id, pass] of path.via) {
+      const { basis, yesPass } = stages.get(id)!.step
+      const yes = pass === yesPass
+      if (basis.kind === 'priorClear') {
+        if (p.historyAxes.find((a) => a.id === basis.axis)!.roots.includes(run.root) !== yes) return false
+      } else if ('menu' in basis) {
+        const key = basis.menu + ':' + basis.index
+        const bit = watch.get(key) ?? 1n << BigInt(watch.size)
+        watch.set(key, bit)
+        if (yes) expected |= bit
+      }
+    }
+    const remember = (m: bigint, [site, j]: PickStep) => m | (watch.get(site + ':' + j) ?? 0n)
+    const past = run.past?.has(path.pick[0])
+    const picks = past
+      ? run.picks.slice(
+          0,
+          run.picks.findIndex(([site]) => site === path.pick[0]),
+        )
+      : run.picks
+    const known = remember(picks.reduce(remember, 0n), path.pick)
+    if (past || !watch.size) return known === expected
+
+    function explore(accept: (row: number, memory: bigint) => boolean) {
+      const seen = new Map<number, Set<bigint>>()
+      function visit(row: number, memory: bigint): boolean {
+        if ((memory & expected) !== memory || seen.get(row)?.has(memory)) return false
+        if (accept(row, memory)) return true
+        if (!seen.has(row)) seen.set(row, new Set())
+        seen.get(row)!.add(memory)
+        const { site, children } = p.graph.rows[row]
+        return children.some((child, j) => visit(child, remember(memory, [site, j])))
+      }
+      return visit
+    }
+    const targets = new Set(live)
+    const preview = explore((row, memory) => targets.has(row) && memory === expected)
+    if (run.confirmed) return run.rows.some((row) => preview(row, known))
+    // Only these joins survived the supplied suffix and observation. Each
+    // origin has a deterministic destination but may have many memories.
+    const gap = run.gap ?? {
+      start: p.graph.roots[run.root].row,
+      positions: run.rows.map((row) => ({ origin: row, row })),
+    }
+    const joins = new Map(gap.positions.map(({ origin, row }) => [origin, row]))
+    return explore((i, memory) => joins.has(i) && preview(joins.get(i)!, memory))(gap.start, known)
+  }
   function projectEdges(section: SectionArtifact) {
     const visible = [...section.edges, ...section.links].filter((e) => {
       const n = nodes.get(e.from)
@@ -149,26 +202,13 @@ export function createGuide(
     const allowed = new Set<string>()
     if (scope && planner) {
       for (const path of planner.paths) {
+        if (manifest.owners[path.pick[0]] !== section.id) continue
         const ids = pathNodes(path)
         const menu = path.pick[0]
-        const live = applicable(menu, path.rows).length > 0
+        const live = applicable(menu, path.rows)
         const past = scope.past?.has(menu)
-        const known = scope.confirmed && (past || scope.rows.some((i) => planner.graph.rows[i].site === menu))
         const answered = scope.picks.findIndex(([site]) => site === menu)
-        const matches =
-          !known ||
-          path.via.every(([id, pass]) => {
-            const stage = stages.get(id)!.step
-            const b = stage.basis
-            const yes =
-              b.kind === 'priorClear'
-                ? planner.historyAxes.find((a) => a.id === b.axis)!.roots.includes(scope.root)
-                : 'menu' in b &&
-                  [...scope.picks.slice(0, past ? answered : undefined), path.pick].some(
-                    ([site, j]) => site === b.menu && j === b.index,
-                  )
-            return yes === (pass === stage.yesPass)
-          })
+        const matches = live.length > 0 && compatible(path, live, scope, planner)
         const played =
           matches &&
           past &&
@@ -177,7 +217,7 @@ export function createGuide(
         if (played) for (let i = 0; i < ids.length - 1; i++) walked.add(ids[i] + '>' + ids[i + 1])
         for (let i = 1; i < ids.length - 1; i++) {
           restricted.add(ids[i])
-          if (live && matches) allowed.add(ids[i] + '>' + ids[i + 1])
+          if (matches) allowed.add(ids[i] + '>' + ids[i + 1])
         }
       }
     }

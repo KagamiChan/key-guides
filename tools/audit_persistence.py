@@ -117,7 +117,7 @@ def main():
             path.write_bytes((json.dumps(result, indent=2, sort_keys=True) + "\n").encode())
         elif json.loads(path.read_bytes()) != result:
             raise ValueError(f"Stale inventory {path}")
-        print(game, "four source files match,", len(result["markers"]), "marker tails,",
+        print(game, "source files match,", len(result["markers"]), "marker tails,",
               len(result["copies"]), "copies, literal keys", result["literalKeys"],
               "title matches", result["literalTitleHits"])
 

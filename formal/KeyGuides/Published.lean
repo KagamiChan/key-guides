@@ -1,4 +1,5 @@
 import KeyGuides.Verify
+import KeyGuides.Recovery
 
 namespace KeyGuides.Published
 open Lean Reduction
@@ -56,6 +57,37 @@ def checkPlanner (g : Graph) (paths : Array Display.Path) (facts planner : Json)
 
 def details (n : Json) (kind : String) : Except String (Array Json) := do
   return (← arr n "details").filter fun d => field (field d "fact") "kind" == .str kind
+
+-- Every accepted kind has a corresponding value and multiplicity check
+-- below. In particular a valid fact on the wrong type of node is invalid.
+def detailTypes (node : Json) : Except String Unit := do
+  for d in ← arr node "details" do
+    if field d "source" == .str "editorial" && field d "fact" == .null then continue
+    let kind ← str (field d "fact") "kind"
+    let (host,owner,purpose,priority,scope) ← match kind with
+      | "prompt" => pure ("menu","menu","background","summary","all")
+      | "unreachable" => pure ("menu","menu","warning","caution","all")
+      | "fork" => pure ("menu","menu","advice","hint","rows")
+      | "skip" => pure ("menu","menu","prerequisite","rule","roots")
+      | "score" => pure ("option","option","outcome","rule","all")
+      | "checkpoint" | "phase" => pure ("option","condition","outcome","rule","all")
+      | "choice_effect" => pure ("option","option","outcome","rule","rows")
+      | "related" => pure ("option","option","outcome","path","all")
+      | "guidance" => pure ("ending","path","advice","hint","all")
+      | "clearWrite" => pure ("ending","path","outcome","summary","all")
+      | "marker" => pure ("ending","path","background","path","all")
+      | "event" => pure ("event","path","prerequisite","rule","all")
+      | _ => throw s!"Unknown derived fact {kind}"
+    unless field node "kind" == .str host && field d "source" == .str "derived" &&
+        field d "ownership" == .str owner && field d "purpose" == .str purpose &&
+        field d "priority" == .str priority && field (field d "scope") "kind" == .str scope do
+      throw s!"Misplaced {kind} at {field node "id"}"
+
+def choiceCaption (menu label : Json) (index : Nat) : Except String Json := do
+  let pairs ← ["zh","en","ja"].mapM fun lang => do
+    let sep := if lang == "ja" then "・" else " · "
+    return (lang,Json.str ((← str menu lang) ++ sep ++ s!"[{index}] " ++ (← str label lang)))
+  return Json.mkObj pairs
 
 def exactFact (n : Json) (kind : String) (expected : Option Json) : Except String Unit := do
   let ds ← details n kind
@@ -165,10 +197,14 @@ def check (g : Graph) (paths : Array Display.Path) (facts guide menus manifest p
     let some route := routes.find? (field · "id" == .str id) | throw "Missing route"
     unless field route "section" == field binding "section" &&
         field route "parent" == field binding "parent" do throw "Wrong route binding"
+  let mut scenes : Std.HashMap String String := {}
+  for b in bindings do
+    for s in ← arr b "scenes" do scenes := scenes.insert (← s.getStr?) (← str b "id")
   let entry := field manifest "entry"
   if air then
     let hand := field facts "handoff"
     unless field entry "kind" == .str "carry" &&
+        scenes[← str hand "scene"]? == some (← str entry "section") &&
         field (field (field entry "source") "ref") "id" == field hand "source" &&
         field (field (field entry "menu") "ref") "id" == (← (field hand "heardPick").getArrVal? 0) do
       throw "Changed DREAM entry"
@@ -176,9 +212,6 @@ def check (g : Graph) (paths : Array Display.Path) (facts guide menus manifest p
     unless field entry "kind" == .str "history" &&
         (← arr entry "sources").map (fun a => field (field a "ref") "id") == axes.map (field · "exit") do
       throw "Changed clear sources"
-  let mut scenes : Std.HashMap String String := {}
-  for b in bindings do
-    for s in ← arr b "scenes" do scenes := scenes.insert (← s.getStr?) (← str b "id")
   let owners := field manifest "owners"
   let mut nodes : Std.HashMap String Json := {}
   let mut wires := expectedFlow g paths
@@ -190,6 +223,7 @@ def check (g : Graph) (paths : Array Display.Path) (facts guide menus manifest p
     let id ← str chapter "id"
     partitions := partitions ++ (← arr chapter "partitions")
     for node in ← arr chapter "nodes" do
+      detailTypes node
       let key ← str node "id"
       let physical ← if field node "kind" == .str "event" then str node "occurrence" else pure key
       unless !nodes.contains key && field owners key == .str id &&
@@ -198,7 +232,8 @@ def check (g : Graph) (paths : Array Display.Path) (facts guide menus manifest p
       for d in ← details node "related" do
         let t := field (field d "fact") "event"
         let dest ← str (field t "ref") "id"
-        unless field owners dest == field t "section" && field t "section" != .str id &&
+        unless field (field t "ref") "kind" == .str "event" &&
+            field owners dest == field t "section" && field t "section" != .str id &&
             !related.contains (key,dest) do throw "Invalid cross-chapter reference"
         related := related.insert (key,dest)
     for e in (← arr chapter "edges") ++ (← arr chapter "links") do
@@ -210,12 +245,25 @@ def check (g : Graph) (paths : Array Display.Path) (facts guide menus manifest p
           !seenEdges.contains (src,dst) do throw "Invalid edge ownership"
       seenEdges := seenEdges.insert (src,dst)
       if field e "kind" == .str "requires" then
+        unless localEdge && !related.contains (src,dst) do throw "Invalid event edge"
         related := related.insert (src,dst)
       else
         let port ← if localEdge then (field e "port").getNat? else pure 0
         let rows : Array Nat ← if field e "rows" == .null then pure #[] else fromJson? (field e "rows")
         actual := actual.insert (src,dst,port) (rows.qsort (· < ·))
   unless (← owners.getObj?).size == nodes.size do throw "Orphan owner"
+  let checkToken := fun (token : Json) (kind : String) => (do
+    let ref := field token "ref"
+    let id ← str ref "id"
+    let some dest := nodes[id]? | throw "Missing token target"
+    unless field ref "kind" == .str kind && field token "section" == field owners id &&
+        field token "label" == field dest "label" && field token "full" == field dest "full" do
+      throw s!"Changed reference to {id}" : Except String Unit)
+  if air then
+    checkToken (field entry "source") "exit"
+    checkToken (field entry "menu") "menu"
+  else
+    for token in ← arr entry "sources" do checkToken token "exit"
   checkSaves g guide facts planner inventory nodes
   let mut pending := nodes
   let takeNode := fun (id kind : String) => (do
@@ -230,6 +278,9 @@ def check (g : Graph) (paths : Array Display.Path) (facts guide menus manifest p
     let n ← takeNode site "menu"
     pending := pending.erase site
     unless field n "date" == field menu "date" do throw "Changed menu date"
+    let prompt := field menu "prompt"
+    exactFact n "prompt" (if prompt == .null then none else some
+      (Json.mkObj [("kind",.str "prompt"),("text",prompt)]))
     exactFact n "unreachable" (if absent.contains (.str site) then
       some (Json.mkObj [("kind",.str "unreachable")]) else none)
     unless (← details n "fork").size == (saves.filter (field · "menu" == .str site)).size do
@@ -254,6 +305,7 @@ def check (g : Graph) (paths : Array Display.Path) (facts guide menus manifest p
       unless field o "menu" == .str site && field o "index" == toJson j && field o "label" == labels[j] do
         throw s!"Wrong physical pick {key}"
       wires := wires.insert (site,key,j) #[]
+      for d in ← details o "related" do checkToken (field (field d "fact") "event") "event"
       let split := (Condition.splits air).find? (·.pick == (site,j))
       exactFact o "checkpoint" (split.map splitFact)
       let phase := phases.find? (field · "pick" == toJson (site,j))
@@ -274,6 +326,7 @@ def check (g : Graph) (paths : Array Display.Path) (facts guide menus manifest p
   for t in ends do
     let id ← str t "site"
     let n ← takeNode id "ending"
+    exactFact n "guidance" (some (Json.mkObj [("kind",.str "guidance")]))
     pending := pending.erase id
     unless field n "route" == field (field (field guide "endings") id) "route" do throw "Wrong route"
     exactFact n "clearWrite" (if field t "clear" == .null then none else some (Json.mkObj [("kind",.str "clearWrite")]))
@@ -282,6 +335,7 @@ def check (g : Graph) (paths : Array Display.Path) (facts guide menus manifest p
   for e in ← arr planner "events" do
     let id ← str e "id"
     let n ← takeNode id "event"
+    exactFact n "event" (some (Json.mkObj [("kind",.str "event")]))
     pending := pending.erase id
     unless field n "occurrence" == field (field e "trigger") "site" do throw "Wrong event trigger"
     for a in (← arr e "prior").push (field e "pick") do
@@ -313,7 +367,16 @@ def check (g : Graph) (paths : Array Display.Path) (facts guide menus manifest p
           let some axis := axes.find? (field · "id" == field b "axis") | throw "Invalid axis"
           pure (Json.mkObj [("kind",.str "exit"),("id",field axis "exit")])
         else pure (Json.mkObj [("kind",.str "choice"),("id",field b "menu"),("index",field b "index")])
-      unless field n "ref" == ref && field n "partition" == field steps[0]! "site" do throw "Changed question"
+      let target ← str ref "id"
+      let label ← if field ref "kind" == .str "exit" then do
+          pure (field (← takeNode target "ending") "label")
+        else do
+          let j ← (field ref "index").getNat?
+          let menu ← takeNode target "menu"
+          let choice ← takeNode (option (target,j)) "option"
+          choiceCaption (field menu "label") (field choice "label") j
+      unless field n "ref" == ref && field n "label" == label &&
+          field n "partition" == field steps[0]! "site" do throw "Changed question"
   unless pending.isEmpty && count == partitions.size do throw "Orphan node or partition"
   unless wires.size == actual.size do throw "Extra or missing displayed arm"
   for (key,rows) in wires.toList do
@@ -357,7 +420,50 @@ def controls (planner : Json) (sections : Array Json)
   for bad in [edges.eraseIdx! j,edges.push dead,edges.modify j (·.setObjVal! "rows" (toJson #[0]))] do
     reject "display arm" planner (sections.modify 1 (·.setObjVal! "edges" (.arr bad)))
 
-def run (game : String) (dir : System.FilePath) : IO Unit := do
+def airControls (manifest : Json) (sections : Array Json)
+    (accepts : Json → Array Json → Except String Unit) : Except String Unit := do
+  let dream := sections[0]!
+  let nodes ← arr dream "nodes"
+  let find := fun id => (do
+    let some i := nodes.findIdx? (field · "id" == .str id) | throw s!"Missing {id}"
+    return i : Except String Nat)
+  let question ← find "seen170+109764"
+  let other ← find "seen170+151242"
+  let pick ← find "seen170+49474:1"
+  let ds ← arr nodes[pick]! "details"
+  let bogus := Json.mkObj [("source",.str "derived"),("ownership",.str "option"),
+    ("purpose",.str "warning"),("priority",.str "caution"),
+    ("scope",Json.mkObj [("kind",.str "all")]),("fact",Json.mkObj [("kind",.str "unreachable")])]
+  for (name,changed) in [
+      ("condition label",nodes.modify question (·.setObjVal! "label" (field nodes[other]! "label"))),
+      ("option reachability",nodes.modify pick (·.setObjVal! "details" (.arr (ds.push bogus))))] do
+    if (accepts manifest (sections.set! 0 (dream.setObjVal! "nodes" (.arr changed)))).isOk then
+      throw s!"Accepted mutated {name}"
+  let bad := (field manifest "entry").setObjVal! "section" (.str "summer")
+  if (accepts (manifest.setObjVal! "entry" bad) sections).isOk then throw "Accepted wrong handoff chapter"
+
+def repairControls (p : Compiled) (seen : Replay.Seen) (g : Graph) (inventory planner repair : Json) :
+    Except String Unit := do
+  let (kept,suffix) ← fromJson? (α := List Required.Pick × List Required.Pick) repair
+  let candidates : Array Event.Candidate ← fromJson? inventory
+  let some a := candidates.find? (·.site == "seen163+280266") | throw "Missing event repair"
+  let some e := (← arr planner "events").find? (field · "id" == .str "event:seen163+280266:1")
+    | throw "Missing published event"
+  let goal : Event.Goal := ⟨a,.tested a.site true,true,← fromJson? (field e "frontier")⟩
+  let entry := g.roots[0]!.entry
+  let start := state ⟨entry,0⟩ [] {}
+  let replay := fun xs => (Recovery.toHit p goal g.rows[119]!.site start
+    (Event.update goal {} (.enter entry)) (kept ++ xs) 10000).map Subtype.val
+  let some (some (record,m)) := replay suffix | throw "Repair misses first linked hit"
+  let some (other,_) := seen.saves.find? (fun (s,_) => s.read 12019 != record.read 12019)
+    | throw "Missing alternate DREAM record"
+  let accepts := fun xs s memory => replay xs == some (some (s,memory))
+  unless kept.length == 13 && suffix.length == 46 && suffix.head? == some a.pick &&
+      suffix.getLast? == some ("seen163+245570",0) && record.read 12019 == 0 &&
+      accepts suffix record m && !accepts suffix other m && !accepts suffix record {linked := true} &&
+      !accepts suffix.dropLast record m do throw "Invalid linked repair or accepted mutation"
+
+def run (game : String) (dir : System.FilePath) (repair : Json := .null) : IO Unit := do
   let manifest ← readJson dir "manifest"
   unless dir.fileName == (str manifest "hash").toOption do throw (IO.userError "Publication directory mismatch")
   let guide ← readJson ("../data/semantics" / game : System.FilePath) "guide"
@@ -366,10 +472,13 @@ def run (game : String) (dir : System.FilePath) : IO Unit := do
   let inventory ← readJson ("../data/evidence" / game : System.FilePath) "events"
   let sections ← (← IO.ofExcept (arr guide "sections")).mapM fun s => do
     readJson (dir / "sections") (← IO.ofExcept (str s "id"))
-  let (g,paths,facts) ← verify true game
+  let (p,seen,g,paths,facts) ← verify true game
   let accept := fun p ss => check g paths facts guide menus manifest p inventory ss
   IO.ofExcept (accept planner sections)
   if game == "Kanon" then IO.ofExcept (controls planner sections accept)
+  else
+    IO.ofExcept (airControls manifest sections fun m => check g paths facts guide menus m planner inventory)
+    IO.ofExcept (repairControls p seen g inventory planner repair)
   IO.println s!"{game}: checked {sections.size} sections, {paths.size} caller paths and {g.rows.size} rows"
 
 end KeyGuides.Published

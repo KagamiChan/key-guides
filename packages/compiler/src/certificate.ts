@@ -26,7 +26,7 @@ export function parseJson(text: string): unknown {
 export function verifierInputs(root: string) {
   const paths = globSync(
     [
-      'data/source/*/{build,graph,menus,vm}.json',
+      'data/source/*/{build,graph,menus,messages,vm}.json',
       'data/semantics/*/guide.json',
       'data/evidence/*/{events,persistence}.json',
       'formal/**/*.lean',

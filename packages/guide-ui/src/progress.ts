@@ -226,6 +226,7 @@ export type RunScope = {
   linked?: boolean
   goal?: string
   past?: Map<string, number[]>
+  gap?: { start: number; positions: { origin: number; row: number }[] }
   recovery?: ReturnType<typeof recovery>
   prefix?: (origin: number) => PickStep[]
 }
@@ -361,6 +362,7 @@ export function planRun(p: PlannerArtifact, history: History, goal: string): Run
     confirmed: history.kind === 'confirmed',
     goal: active ? goal : undefined,
     past,
+    gap: tree ? { start, positions } : undefined,
     prefix: (row) => [...prior, ...(tree?.pathTo(origins.get(row)!) ?? []), ...picks],
   }
   const event = active && p.events.find((e) => e.id === goal)

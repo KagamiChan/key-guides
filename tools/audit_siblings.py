@@ -8,6 +8,7 @@ import sys
 
 from steam_records import scenes, decode
 from extract_source import SOURCE
+from steam_model import BUILDS
 
 sys.path.insert(0, str(SOURCE.parents[1] / "formal"))
 from candidates import candidate
@@ -52,7 +53,8 @@ def contrast(records, start, other, stop):
 def audit(game, folder, write):
     data = (folder / "SCRIPT.PAK").read_bytes()
     vm = json.loads((SOURCE / game / "vm.json").read_bytes())
-    if sha256(data).hexdigest() != vm["sha256"]:
+    _, build, digest = BUILDS[game]
+    if sha256(data).hexdigest() != digest or vm["sha256"] != digest:
         raise ValueError("Wrong archive")
     nodes = json.loads((SOURCE / game / "graph.json").read_bytes())["nodes"]
     graph = candidate(game, {(s, p): (op, arg, after) for s, p, op, arg, after in vm["program"]}, nodes)
@@ -63,12 +65,15 @@ def audit(game, folder, write):
     # Lean replays both from the same menu and checks the raw fetch intervals.
     spans = {"alley": (72568, 83368, 75234), "petition": (178612, 186142, 182060),
              "quiet-prank-week": (308548, 313730, 314210)}
+    table = json.loads((SOURCE / game / "messages.json").read_bytes())
+    windows = []
     for event in events:
         if event["id"] not in spans:
             continue
         scene = event["site"].split("+")[0]
         start, other, stop = spans[event["id"]]
         positive, negative = contrast(decode(chunks[scene]), start, other, stop)
+        windows.append(dict(scene=scene, start=start, stop=stop, offsets=positive))
         unique = [pc for pc in positive if pc not in negative]
         proof = dict(answers=witness(graph, event), sibling=0, start=start, other=other, stop=stop,
                      positive=positive, negative=negative)
@@ -77,6 +82,8 @@ def audit(game, folder, write):
             raise ValueError(f"Stale evidence for {event['id']}")
         event.update(update)
         print(event["id"], len(unique), "unique messages, first", unique[0])
+    if table != dict(build=build, sha256=digest, windows=windows):
+        raise ValueError(f"Stale message windows for {game}")
     if write:
         lines = [json.dumps(e, separators=(",", ":")) for e in events]
         path.write_bytes(("[\n  " + ",\n  ".join(lines) + "\n]\n").encode())

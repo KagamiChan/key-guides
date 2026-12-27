@@ -16,7 +16,7 @@ git diff --exit-code -- data/source
 python -m unittest discover -s tools
 ```
 
-Each directory under `data/source/{AIR,Kanon}/` contains four deterministic
+Each directory under `data/source/{AIR,Kanon}/` contains five deterministic
 UTF-8 JSON files. Site IDs use the scene name and decimal byte offset.
 Option indices start at zero.
 
@@ -34,6 +34,9 @@ Option indices start at zero.
   only when all reachable predecessors agree on one line per language, each
   at most 96 characters with alphanumeric content outside speaker markup.
   All text retains its original markup.
+- `messages.json` binds the complete lists of 0x324 record offsets in the
+  sibling windows to the build number and archive SHA-256. Each window
+  includes its start and excludes its stop. It contains no dialogue.
 - `vm.json` is the output of `steam_model.py`. Each program row holds the
   scene, offset, opcode, operands and fallthrough offset. The model records
   skipped opcode counts and guard reachability under the pinned entry and
@@ -44,7 +47,7 @@ Option indices start at zero.
 ## Phase 6 evidence and limits
 
 Run `python -B tools/audit_persistence.py` against the installed Steam builds
-(`--common PATH` selects the library). It checks all eight source JSON values
+(`--common PATH` selects the library). It checks all ten source JSON values
 by re-extraction, then compares a separate record scan with
 `data/evidence/<Game>/persistence.json`. Use `--write` to regenerate just
 these inventories. The tool reads SCRIPT.PAK, PARAM.PAK and the game
@@ -102,7 +105,7 @@ lake exe key-guides-verify-tests
 lake exe key-guides-verify --strict-gaps
 ```
 
-The four source files per game supply the gameplay facts. The shared verifier
+The five source files per game supply the gameplay facts. The shared verifier
 in `KeyGuides/Verify.lean` reads candidate declarations from `data/semantics/<Game>/guide.json`
 and the event and persistence inventories in `data/evidence/<Game>/`. The Python helper
 rechecks label digests and the extracted graph, then proposes a choice DAG.
@@ -114,10 +117,14 @@ ends a run. The entry and inert-opcode assumptions above still apply.
 
 After building the Workers, run `pnpm verify:published` from the repository
 root. It checks each immutable directory digest and runs
-`lake exe key-guides-published AIR_DIR KANON_DIR` from `formal/` on those
-directories. The checker regenerates both VM certificates and compares the
+`lake exe key-guides-published AIR_DIR KANON_DIR REPAIR_JSON` from `formal/`.
+The last argument pairs the retained DREAM picks with the suffix returned
+by the published planner. Lean replays both through the actual chapter
+handoff and stops at the first input or exit after the event trigger.
+The checker regenerates both VM certificates and compares the
 planner, manifest bindings, physical choices, ordered splits, phase rules,
-save comparisons, event references, partitions and row-scoped flow edges.
+save comparisons, derived details, question labels, event references,
+partitions and row-scoped flow edges.
 It runs mutation controls against decoded publication values. Layout and
 localized explanations are tested separately.
 
@@ -127,6 +134,10 @@ In exit order by scene and offset, the bindings are `seen241+415282`
 `seen501+483426` (12087), `seen607+261632` (12082), `seen610+295948`
 (12086), `seen703+119682` (12079) and `seen800+115280` (12083). Each
 receives 1. These coordinates carry no achievement interpretation.
+For each tracked slot, Lean derives the terminal value from the concrete
+transitions and ordered literal writes. The restart theorem assumes title
+admission and a projection that preserves that slot. AIR's copied DREAM
+record has a separate projection proof.
 At nine AIR and four Kanon system-input tests both successors reach
 the same retained cursor through jumps alone. This comparison ignores
 the test observation itself and makes no claim about skipped records.
@@ -186,7 +197,9 @@ the arm, without any assertion of message uniqueness, playback or unlock.
 For `alley`, `petition` and `quiet-prank-week`, run
 `python -B tools/audit_siblings.py` against the pinned installations.
 The optional `--common` points to the Steam common directory and `--write`
-refreshes the coordinate evidence. Lean replays the shared prefix and
+refreshes the coordinate evidence. The audit checks the extracted windows
+against the archives. Lean checks both complete offset lists and their
+difference against those windows, then replays the shared prefix and
 both selectable answers, using zero for intervening choices. The first
 two comparisons end at different menu boundaries. The third checks
 the unchanged nonnegative 6006 value between the zero tests and excludes

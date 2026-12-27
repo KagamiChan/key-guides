@@ -11,8 +11,26 @@ import kanon_graph
 import steam_anchors
 from pak_search import ADD, CALL, COPY, EXIT, JUMPS, MENU, RETURN, SET, SUB, TEST, TRANSFER
 from steam_model import BUILDS, compile_model, dispatches
+from steam_records import decode, scenes
 
 SOURCE = Path(__file__).resolve().parents[1] / "data" / "source"
+
+# Raw fetch intervals used by the selectable sibling comparisons.
+MESSAGE_WINDOWS = {
+    "AIR": [("seen203", 72568, 75234)],
+    "Kanon": [("seen198", 178612, 182060), ("seen140", 308548, 314210)],
+}
+
+
+def message_windows(game, data):
+    chunks = dict(scenes(data))
+    windows = []
+    for scene, start, stop in MESSAGE_WINDOWS[game]:
+        records = decode(chunks[scene])
+        offsets = [pc for pc, (op, _, _) in records.items()
+                   if start <= pc < stop and op == steam_anchors.MESSAGE]
+        windows.append(dict(scene=scene, start=start, stop=stop, offsets=offsets))
+    return windows
 
 
 def graph(model):
@@ -107,7 +125,8 @@ def extract(game, data):
                    options=sum(len(m["options"]) for m in menus.values()),
                    gates=counts["gate"], exits=counts["exit"], retainedInstructions=len(model["program"]))
     metadata = dict(game=game, app=app, build=build, sha256=digest, schema=1, counts=summary)
-    return dict(build=metadata, graph=flow, menus=menus, vm=model)
+    messages = dict(build=build, sha256=digest, windows=message_windows(game, data))
+    return dict(build=metadata, graph=flow, menus=menus, vm=model, messages=messages)
 
 
 def main():
