@@ -46,16 +46,6 @@ export function layout(
     }
   }
   if (queue.length !== nodes.length) throw Error('Cyclic section')
-  // Place automatic checks immediately before the first dependent branch.
-  // Checks with no local consumer stay together at the end of the section.
-  const lastRank = Math.max(...ranks.values())
-  for (const node of queue.toReversed()) {
-    if (node.kind !== 'condition' && node.kind !== 'condition_branch') continue
-    ranks.set(node.id, Math.min(lastRank, ...outgoing.get(node.id)!.map((e) => ranks.get(e.to)! - 1)))
-  }
-  for (const node of queue) {
-    if (node.kind === 'condition_branch') ranks.set(node.id, ranks.get(node.condition)! + 1)
-  }
   queue.sort(
     (a, b) =>
       ranks.get(a.id)! - ranks.get(b.id)! ||
@@ -73,6 +63,12 @@ export function layout(
     return { id: node.id, x, y: 0, width, height, rank }
   })
   const byCard = new Map(cards.map((c) => [c.id, c]))
+  const arrivals = Map.groupBy(edges, (e) => e.to)
+  // Keep distinct stems even at a shared endpoint. The two port families
+  // remain on different tracks when consecutive cards have the same center.
+  function port(group: Edge[], edge: Edge) {
+    return (2 * group.indexOf(edge) - group.length + 1) * 4
+  }
   const gutters = levels.map(() => 0)
   const ends: number[] = []
   const outer = Math.max(...widths)
@@ -96,8 +92,8 @@ export function layout(
   for (const c of cards) c.y = offsets[c.rank]
   const lane = (rank: number, index: number) => offsets[rank] + levels[rank] + 16 + index * 8
   for (const { edge, a, b, start, finish, x } of routes) {
-    const left = a.x + a.width / 2 - 3,
-      right = b.x + b.width / 2 + 3
+    const left = a.x + a.width / 2 - 3 + port(outgoing.get(a.id)!, edge),
+      right = b.x + b.width / 2 + 3 + port(arrivals.get(b.id)!, edge)
     const y = lane(a.rank, start)
     const points: Point[] = [
       [left, a.y + a.height],

@@ -1,0 +1,96 @@
+import { localize, type ConditionStep, type GuideNode, type GuideRef, type ReferenceToken } from '@key-guides/core'
+import type { Facts } from './source.ts'
+import type { Edge } from './layout.ts'
+
+export function insertConditions(
+  facts: Facts,
+  nodes: Map<string, GuideNode>,
+  edges: Edge[],
+  add: (site: string, node: GuideNode) => GuideNode,
+  resolve: (ref: GuideRef) => ReferenceToken,
+) {
+  const stages = new Map(
+    facts.conditions.flatMap((p) => p.steps.map((step) => [step.site, { step, partition: p.steps[0].site }] as const)),
+  )
+  // Collapse a test only when both certified continuations first arrive
+  // at the same observable checkpoint. Keep the original steps in the certificate.
+  const next = new Map<string, string>()
+  const material = new Map<string, ConditionStep>()
+  function fold(id: string): string {
+    const raw = stages.get(id)?.step
+    if (!raw) return id
+    if (next.has(id)) return next.get(id)!
+    const yes = fold(raw.yes),
+      no = fold(raw.no)
+    const target = yes === no ? yes : id
+    if (yes !== no) material.set(id, { ...raw, yes, no })
+    next.set(id, target)
+    return target
+  }
+  const complete = new Map<string, boolean>()
+  function expandable(id: string): boolean {
+    if (complete.has(id)) return complete.get(id)!
+    const step = material.get(id)
+    const result = step ? step.basis.kind !== 'phase' && expandable(step.yes) && expandable(step.no) : nodes.has(id)
+    complete.set(id, result)
+    return result
+  }
+  const used = new Set<string>()
+  function expand(id: string) {
+    if (nodes.has(id)) return
+    const { basis, yesPass, yes, no } = material.get(id)!
+    const partition = stages.get(id)!.partition
+    used.add(partition)
+    if (basis.kind === 'phase') throw Error('Phase checks require occurrence scope')
+    const ref: GuideRef =
+      basis.kind === 'priorClear'
+        ? { kind: 'exit', id: facts.historyAxes.find((a) => a.id === basis.axis)!.exit }
+        : { kind: 'choice', id: basis.menu, index: basis.index }
+    const label = resolve(ref).label
+    add(id, { kind: 'condition', id, partition, ref, label, details: [] })
+    for (const pass of [yesPass, !yesPass]) {
+      const to = pass === yesPass ? yes : no
+      const branch = id + ':' + Number(pass)
+      add(id, {
+        kind: 'condition_branch',
+        condition: id,
+        id: branch,
+        pass,
+        label: localize(() => (pass === yesPass ? '✓' : '−')),
+        details: [],
+      })
+      edges.push(
+        { kind: 'flow', from: id, to: branch, port: Number(pass) },
+        { kind: 'flow', from: branch, to, port: 0 },
+      )
+      expand(to)
+    }
+  }
+  const starts = new Map(facts.afterAnswers.map((a) => [a.menu + ':' + a.index, fold(a.at)]))
+  const original = edges.splice(0)
+  for (const [from, group] of Map.groupBy(original, (e) => e.from)) {
+    const id = starts.get(from)
+    const step = id && material.get(id)
+    if (id && step && expandable(id)) {
+      expand(id)
+      edges.push({ from, to: id, port: 0, kind: 'flow', rows: group.flatMap((e) => e.rows!) })
+    } else {
+      // A repeated physical gate can lead back to an earlier menu. Explain
+      // its phase on this occurrence without creating a chart cycle.
+      if (id && step && step.basis.kind === 'phase') {
+        const partition = stages.get(id)!.partition
+        used.add(partition)
+        nodes.get(from)!.details.push({
+          ownership: 'condition',
+          source: 'derived',
+          scope: { kind: 'all' },
+          purpose: 'outcome',
+          priority: 'rule',
+          fact: { kind: 'phase', partition },
+        })
+      }
+      edges.push(...group)
+    }
+  }
+  return facts.conditions.filter((p) => used.has(p.steps[0].site))
+}

@@ -1,5 +1,6 @@
 import KeyGuides.Terminals
 import KeyGuides.SkipCauses
+import KeyGuides.Partitions
 
 namespace Checks
 open KeyGuides KeyGuides.Reduction
@@ -76,9 +77,35 @@ private def carry : Except String Unit := do
   expect "signed score" (effects #[2,-1] && score.eval (({} : Store).write 6005 7))
     [effects #[2,1],score.eval (({} : Store).write 6005 6)]
 
+private def conditions : Except String Unit := do
+  -- The first menu can skip the second. Skipping leaves the flag zero.
+  let p : Compiled := ⟨#[#[
+    ⟨10,.menu 7 2⟩, ⟨20,.test (.bin .eq (.read 7) (.lit 1)) ⟨0,5⟩⟩, ⟨30,.menu 8 2⟩,
+    ⟨40,.jump ⟨0,4⟩⟩, ⟨50,.set 1 (.bin .eq (.read 8) (.lit 0))⟩,
+    ⟨60,.test (.bin .ne (.read 1) (.lit 1)) ⟨0,6⟩⟩, ⟨70,.returnmenu⟩]],#["s"]⟩
+  let verify := fun basis yes caller =>
+    Condition.check p ⟨basis,{},(∅ : Std.HashMap String (List Cursor × Bool)).insert "s+60" (caller,yes),false⟩ 0
+  let picked := Condition.Basis.picked "s+30" 0
+  expect "scoped polarity, caller and skipped menu" (verify picked false [] && verify (.not picked) true [])
+    [verify picked true [],verify picked false [⟨0,1⟩],verify (.picked "s+30" 1) true []]
+  let arrival := fun id => (Condition.dispatch p 7 1 ⟨0,1⟩ 10).any (·.val == id)
+  expect "first input" (arrival "s+30") [arrival "s+60",arrival "s+70"]
+  let phase : Compiled := ⟨#[#[
+    ⟨32,.test (.bin .ne (.read 69) (.lit 1)) ⟨0,5⟩⟩,
+    ⟨317108,.menu 7 2⟩, ⟨317120,.test (.bin .eq (.read 7) (.lit 0)) ⟨0,5⟩⟩,
+    ⟨321924,.set 69 (.lit 1)⟩, ⟨321930,.jump ⟨0,0⟩⟩, ⟨322000,.returnmenu⟩]],#["seen230"]⟩
+  let repeated := fun b => Condition.check phase
+    ⟨b,{},(∅ : Std.HashMap String (List Cursor × Bool)).insert "seen230+32" ([],false),false⟩ 0
+  expect "return occurrence" (repeated (.phase .returnVisit))
+    [repeated (.observed "seen230+32" false),repeated (.phase .secondSearch)]
+  let steps : List Condition.Stage := [⟨"a",.null,false,"x","b"⟩,⟨"b",.null,false,"x","y"⟩]
+  expect "short circuit" (Condition.complete steps ["x","y"])
+    [Condition.complete steps ["x"],Condition.complete steps.tail ["x"],Condition.complete steps.reverse ["x","y"]]
+
 def run : Except String Unit := do
   dispatch
   plans
   carry
+  conditions
 
 end Checks

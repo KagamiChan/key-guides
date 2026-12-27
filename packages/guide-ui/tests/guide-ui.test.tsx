@@ -187,7 +187,10 @@ test('chart and reading share conditional successors and cross-section navigatio
   const from = 'seen170+96962:2'
   const chart = (guide: ReturnType<typeof createGuide>) => render(<FlowchartView section={section} guide={guide} />)
   const all = chart(g)
-  expect(all.querySelectorAll('[data-from="' + from + '"][data-conditional=true]')).toHaveLength(2)
+  const check = 'seen170+109764'
+  expect([...all.querySelectorAll('[data-from="' + from + '"]')].map((p) => p.getAttribute('data-to'))).toEqual([check])
+  expect(all.querySelectorAll('[data-from="' + check + '"]')).toHaveLength(2)
+  expect(g.label(check + ':0')).toBe(m.ui_yes({}, opts))
   const cross = section.links.find((e) => e.from === 'seen230+317108:1')!
   expect(all.querySelector('a[href="' + g.href(g.link(cross.to)) + '"]')).toBeTruthy()
   for (const [row, to] of [
@@ -195,15 +198,15 @@ test('chart and reading share conditional successors and cross-section navigatio
     [558, 'seen170+112668'],
   ] as const) {
     const guide = createGuide(manifest, sections, 'en', true, planner, new Map(), { root: 0, rows: [row], picks: [] })
-    const paths = chart(guide).querySelectorAll('[data-from="' + from + '"]')
+    const paths = chart(guide).querySelectorAll('[data-from^="' + check + ':"]')
     expect([...paths].map((p) => p.getAttribute('data-to'))).toEqual([to])
-    const lines = semanticBlocks(guide, guide.nodes.get(from)!).at(-1)!.lines
+    const lines = semanticBlocks(guide, guide.nodes.get(check)!).at(-1)!.lines
     expect(
       lines
         .flat()
         .filter((t) => typeof t !== 'string')
         .map((t) => t.id),
-    ).toEqual(['seen170+96962', to])
+    ).toEqual(['seen170+49474:1', check + (row === 558 ? ':0' : ':1'), to])
   }
 })
 test('hidden names contribute no search tokens, ranks or snippets', async () => {

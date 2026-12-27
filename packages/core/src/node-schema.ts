@@ -1,7 +1,32 @@
 import { z } from 'zod'
 import { localized } from './language.ts'
-import { id, index, segments } from './references.ts'
+import { guideRef, id, index, segments } from './references.ts'
 import { skipCause } from './skip-causes.ts'
+
+export const conditionPartition = z.strictObject({
+  scope: z.discriminatedUnion('kind', [
+    z.strictObject({ kind: z.literal('episode'), entry: id }),
+    z.strictObject({ kind: z.literal('linked'), entry: id, from: id }),
+  ]),
+  steps: z
+    .array(
+      z.strictObject({
+        site: id,
+        basis: z.discriminatedUnion('kind', [
+          z.strictObject({ kind: z.enum(['picked', 'carried']), menu: id, index }),
+          z.strictObject({ kind: z.literal('priorClear'), axis: id }),
+          z.strictObject({ kind: z.literal('phase'), phase: z.enum(['returnVisit', 'secondSearch']) }),
+        ]),
+        yesPass: z.boolean(),
+        yes: id,
+        no: id,
+      }),
+    )
+    .min(1),
+  outcomes: z.array(id).min(1),
+})
+export type ConditionPartition = z.infer<typeof conditionPartition>
+export type ConditionStep = ConditionPartition['steps'][number]
 
 const priority = z.enum(['summary', 'path', 'rule', 'hint', 'caution'])
 const dimensions = {
@@ -25,6 +50,7 @@ const detail = z.discriminatedUnion('source', [
       z.strictObject({ kind: z.literal('choice_effect') }),
       z.strictObject({ kind: z.literal('marker'), number: index }),
       z.strictObject({ kind: z.literal('score'), delta: z.int() }),
+      z.strictObject({ kind: z.literal('phase'), partition: id }),
       z.strictObject({ kind: z.literal('prompt'), text: localized }),
       z.strictObject({ kind: z.literal('unreachable') }),
     ]),
@@ -48,7 +74,7 @@ const base = { id, label: localized, details: z.array(detail) }
 export const nodeSchema = z.discriminatedUnion('kind', [
   z.strictObject({ ...base, kind: z.literal('menu'), date, options: z.array(id).min(1) }),
   z.strictObject({ ...base, kind: z.literal('option'), menu: id, index }),
-  z.strictObject({ ...base, kind: z.literal('condition'), partition: id }),
+  z.strictObject({ ...base, kind: z.literal('condition'), partition: id, ref: guideRef }),
   z.strictObject({ ...base, kind: z.literal('condition_branch'), condition: id, pass: z.boolean() }),
   z.strictObject({ ...base, kind: z.literal('ending'), name: id, route: id.optional(), full: localized }),
   z.strictObject({ ...base, kind: z.literal('event'), occurrence: id }),

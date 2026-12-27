@@ -6,6 +6,12 @@ export function cardSlots(g: Guide, n: GuideNode) {
   const status = g.status.get(n.id)
   const locale = g.locale
   let title = g.label(n.id)
+  const phase = n.details.find((d) => d.source === 'derived' && d.fact.kind === 'phase')
+  if (phase?.source === 'derived' && phase.fact.kind === 'phase') {
+    const { basis } = g.stages.get(phase.fact.partition)!.step
+    if (basis.kind === 'phase')
+      title += g.sep + (basis.phase === 'secondSearch' ? m.ui_search_phase : m.ui_visit_phase)({}, { locale })
+  }
   if (n.kind === 'menu' && /^#\d+$/.test(title)) {
     const prompt = n.details.find((d) => d.source === 'derived' && d.fact.kind === 'prompt')
     const speaker =

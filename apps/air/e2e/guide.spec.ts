@@ -2,6 +2,17 @@ import { expect } from '@playwright/test'
 import { test, workerSuite } from '@key-guides/e2e'
 workerSuite('AIR', 'dream')
 
+test('an inverted question links its earlier choice and the first matching menu', async ({ page }) => {
+  await page.goto('/en/guide/dream#seen170%2B109764')
+  const dialog = page.getByRole('dialog')
+  await expect(dialog.locator('a[href$="#seen170%2B49474%3A1"]')).toContainText('Start running')
+  const yes = dialog.locator('p').filter({ has: page.getByRole('link', { name: 'Yes', exact: true }) })
+  await expect(yes.locator('a[href$="#seen170%2B112668"]')).toBeVisible()
+  await page.goto('/en/guide/kano#seen501%2B292662%3A0')
+  await expect(dialog).toContainText('First search')
+  await expect(dialog).toContainText('Second search')
+})
+
 test('long sheet histories reset new pages and restore an expanded example on Back', async ({ page }) => {
   await page.goto('/en/guide/misuzu#seen241%2B131190')
   const dialog = page.getByRole('dialog')

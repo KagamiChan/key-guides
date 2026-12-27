@@ -32,7 +32,7 @@ const ref = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.enum(['menu', 'exit']), id: site }),
   z.strictObject({ kind: z.enum(['section', 'route']), id: slug }),
 ])
-// No event, automatic checkpoint or external observation is publishable yet.
+// Automatic checkpoints come exclusively from the verifier.
 const empty = z.strictObject({})
 const guideSchema = z.strictObject({
   ...header,

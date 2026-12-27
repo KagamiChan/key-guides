@@ -57,6 +57,27 @@ export function FlowchartNodeCard({
   selected,
 }: Navigation & { node: GuideNode; selected?: boolean }) {
   const { size, title, kind, status, badge } = cardSlots(guide, node)
+  if (node.kind === 'condition')
+    return (
+      <div
+        className="kg-card relative text-sm leading-6 wrap-anywhere"
+        data-kind={node.kind}
+        style={size}
+        aria-current={selected ? 'step' : undefined}
+      >
+        <button
+          type="button"
+          aria-label={title}
+          className="block text-xs font-medium leading-4 after:absolute after:inset-0"
+          onClick={() => open?.(node.id)}
+        >
+          {nodeTitle(guide, node)}
+        </button>
+        <span className="[&_a]:relative [&_a]:inline">
+          <Inline guide={guide} open={open} line={guide.question(node)} />
+        </span>
+      </div>
+    )
   return (
     <button
       type="button"

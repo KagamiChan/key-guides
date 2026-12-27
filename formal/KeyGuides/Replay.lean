@@ -53,15 +53,25 @@ theorem projected (s : Store) (k : Nat) :
       simp only [← Nat.add_assoc, Nat.lt_succ_iff, show k ≤ 12001+n ↔ k < 12001+n from
         ⟨fun h => Nat.lt_of_le_of_ne h ne, Nat.le_of_lt⟩]
 
+/-- Intersections and unions only nominate literals for the independent
+universal checker. A missing sample never certifies an exclusion. -/
+structure Sample where
+  every : Nat
+  somePick : Nat
+  linked : Bool
+
 structure Seen where
   arms : Std.HashSet String := {}
   exits : Std.HashSet String := {}
   ports : Std.HashSet (Nat × Nat) := {}
-  saves : Array Store := #[]
+  saves : Array (Store × Nat) := #[]
+  picks : Array Required.Pick := #[]
+  offsets : Std.HashMap String Nat := {}
+  samples : Std.HashMap String Sample := {}
 
 /-- Replay deterministic instructions up to a checked decision. A port is
 expanded once per traversal. All sibling actions share this exact boundary. -/
-def walk (g : Graph) (i : Nat) (run : Run p start) (seed : Nat)
+def walk (g : Graph) (i : Nat) (run : Run p start) (seed path : Nat)
     (seen : Seen) : Nat → Except String Seen
   | 0 => .error "Non-decreasing replay"
   | fuel+1 => do
@@ -76,7 +86,7 @@ def walk (g : Graph) (i : Nat) (run : Run p start) (seed : Nat)
       let title ← run.take .advance
       unless title.now.cursor.isNone do throw "Missing title return"
       if key == "seen241+415282" then
-        out := {out with saves := out.saves.push (project run.now.regs)}
+        out := {out with saves := out.saves.push (project run.now.regs,path)}
       return {out with exits := out.exits.insert key}
     | .menu _ n =>
       unless row.site == site p c ins.line && row.children.size == n do throw "Menu mismatch"
@@ -84,27 +94,36 @@ def walk (g : Graph) (i : Nat) (run : Run p start) (seed : Nat)
         let pick := (j + (((hash (i,seed)).toNat >>> 32) % n)) % n
         if out.ports.contains (i,pick) then continue
         out := {out with ports := out.ports.insert (i,pick)}
-        out ← walk g row.children[pick]! (← run.take (.choose pick)) seed out fuel
+        let bit := out.offsets[row.site]! + pick
+        out ← walk g row.children[pick]! (← run.take (.choose pick)) seed (path ||| (1 <<< bit)) out fuel
       return out
     | _ =>
-      if let some id := run.label then out := {out with arms := out.arms.insert id}
-      walk g i (← run.take .advance) seed out fuel
+      if let some id := run.label then
+        let bird := p.scenes[start.cursor.get!.scene]? == some "seen163"
+        let prev := out.samples[id]?.getD ⟨path,path,bird⟩
+        let sample := Sample.mk (prev.every &&& path) (prev.somePick ||| path) bird
+        out := {out with arms := out.arms.insert id, samples := out.samples.insert id sample}
+      walk g i (← run.take .advance) seed path out fuel
 
 def cover (p : Compiled) (g : Graph) (rows : Array Row) (missing : Array String)
     (count : Nat) : Except String Seen := do
   let mut seen : Seen := {}
+  for r in rows do
+    if let .menu _ n := r.op then
+      let offsets := seen.offsets.insert r.loc.key seen.picks.size
+      seen := {seen with offsets, picks := seen.picks ++ (Array.range n).map (r.loc.key,·)}
   -- A quotient row may have multiple concrete prefixes. Rotate the first
   -- visitor deterministically to cover guards that do not affect decisions.
   -- This is only a witness search budget. Exhaustion never proves absence.
   for seed in [:count] do
     seen := {seen with ports := {}, saves := #[]}
     for r in g.roots do
-      let regs := if r.scene == "seen163" then seen.saves.filter (fun s => s.read 12019 == (r.history : Int))
-        else if r.scene == "seen050" then #[Kanon.initial r.history] else #[{}]
+      let regs := if r.scene == "seen163" then seen.saves.filter (fun s => s.1.read 12019 == (r.history : Int))
+        else if r.scene == "seen050" then #[(Kanon.initial r.history,0)] else #[({},0)]
       if regs.isEmpty then throw "Missing DREAM save"
-      for s in regs do
+      for (s,path) in regs do
         let origin := state ⟨r.entry,0⟩ [] s
-        seen ← walk g r.row (p := p) (start := origin) ⟨origin,.refl⟩ seed seen (rows.size * g.rows.size)
+        seen ← walk g r.row (p := p) (start := origin) ⟨origin,.refl⟩ seed path seen (rows.size * g.rows.size)
     if seen.arms.size == count then break
   unless Guard.inventory rows seen.arms.toList missing count do
     let gaps := (Guard.outcomes rows).filter fun id => !seen.arms.contains id && !missing.contains id

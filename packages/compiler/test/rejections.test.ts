@@ -135,6 +135,18 @@ test('a valid-looking menu cannot replace a certified skip destination', () => {
   cut.target = id
   expect(() => load(policy, { ...input, facts: corrupt })).toThrow(/Invalid skip target/)
 })
+test('a condition cannot swap its reader answers or skip a checkpoint', () => {
+  const corrupt = structuredClone(facts)
+  const partition = corrupt.conditions.find((p) => p.steps[0].site === 'seen170+109764')!
+  const step = partition.steps[0]
+  step.yesPass = true
+  expect(() => load(policy, { ...input, facts: corrupt })).toThrow(/polarity/)
+  step.yesPass = false
+  partition.outcomes.pop()
+  expect(() => load(policy, { ...input, facts: corrupt })).toThrow(/condition outcomes/)
+  corrupt.afterAnswers.find((a) => a.at === step.site)!.at = step.yes
+  expect(() => load(policy, { ...input, facts: corrupt })).toThrow(/first checkpoint/)
+})
 test('a necessary answer cannot also be declared a bypass', () => {
   const corrupt = structuredClone(facts)
   const cut = corrupt.skipCauses.find((c) => c.root !== undefined)!

@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { id, index } from './references.ts'
 import { localized } from './language.ts'
-import { nodeSchema } from './node-schema.ts'
+import { conditionPartition, nodeSchema } from './node-schema.ts'
 import { plannerGraph, pick, handoff } from './planner/replay.ts'
 
 export const sectionId = z.string().regex(/^[a-z0-9-]+$/)
@@ -39,6 +39,7 @@ const point = { x: index, y: index }
 export const sectionArtifact = z.strictObject({
   id: sectionId,
   nodes: z.array(nodeSchema),
+  partitions: z.array(conditionPartition),
   cards: z.array(z.strictObject({ id, ...point, width: z.int().positive(), height: z.int().positive(), rank: index })),
   edges: z.array(
     z.strictObject({

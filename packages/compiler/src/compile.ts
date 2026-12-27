@@ -22,6 +22,7 @@ import {
 import { digest } from './certificate.ts'
 import { load, readInputs, type GamePolicy, type Source } from './source.ts'
 import { layout, type Edge } from './layout.ts'
+import { insertConditions } from './conditions.ts'
 
 function unique(ids: string[], what: string) {
   if (new Set(ids).size !== ids.length) throw Error('Duplicate ' + what)
@@ -140,6 +141,7 @@ export function project({ config, facts, nodes: physical, menus, handoff }: Sour
     }
     return nodeReference(ref, nodes, (id) => owners.get(id)!)
   }
+  const partitions = insertConditions(facts, nodes, edges, add, resolve)
   const choices = Object.values(menus).flatMap((m) => m.options)
   unique(
     config.notes.map((n) => JSON.stringify([n.owner, n.template])),
@@ -183,7 +185,13 @@ export function project({ config, facts, nodes: physical, menus, handoff }: Sour
       if (node.kind === 'condition') return [node, ...(branches.get(id) ?? [])]
       return node.kind === 'menu' ? [node, ...node.options.map((option) => nodes.get(option)!)] : [node]
     })
-    return sectionArtifact.parse({ id, nodes: sorted, ...positions, links })
+    return sectionArtifact.parse({
+      id,
+      nodes: sorted,
+      ...positions,
+      links,
+      partitions: partitions.filter((p) => sceneSections.get(physical[p.steps[0].site].scene) === id),
+    })
   })
   function searchText(node: GuideNode, spoilers: boolean) {
     const details = projectNodeSemantics(node, spoilers)
@@ -209,17 +217,19 @@ export function project({ config, facts, nodes: physical, menus, handoff }: Sour
   }
   const search = searchArtifact.parse({
     documents: artifacts.flatMap((section) =>
-      section.nodes.map((node) => {
-        const text = searchText(node, false)
-        const revealed = searchText(node, true)
-        return {
-          id: node.id,
-          section: section.id,
-          kind: node.kind,
-          text,
-          ...(JSON.stringify(text) === JSON.stringify(revealed) ? {} : { revealed }),
-        }
-      }),
+      section.nodes
+        .filter((n) => n.kind !== 'condition_branch')
+        .map((node) => {
+          const text = searchText(node, false)
+          const revealed = searchText(node, true)
+          return {
+            id: node.id,
+            section: section.id,
+            kind: node.kind,
+            text,
+            ...(JSON.stringify(text) === JSON.stringify(revealed) ? {} : { revealed }),
+          }
+        }),
     ),
   })
   const days = Map.groupBy(config.calendar ? ordered : [], (site) => {

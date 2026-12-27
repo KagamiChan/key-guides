@@ -43,9 +43,33 @@ export function createGuide(
   const sep = localeSeparator(locale)
   const titles = new Map(manifest.sections.map((s) => [s.id, s.label[key]]))
   const resolve = (ref: GuideRef) => nodeReference(ref, nodes, (id) => manifest.owners[id])
+  const stages = new Map(
+    sections.flatMap((s) =>
+      s.partitions.flatMap((p) =>
+        p.steps.map((step, i) => [step.site, { step, index: i + 1, count: p.steps.length }] as const),
+      ),
+    ),
+  )
+  function question(n: Extract<GuideNode, { kind: 'condition' }>): Line {
+    const { basis } = stages.get(n.id)!.step
+    const subject = token({ ref: n.ref, label: n.label, section: manifest.owners[referenceId(n.ref)] })
+    const marker = '\uFFFC'
+    const template =
+      basis.kind === 'priorClear'
+        ? m.ui_prior_clear({ ending: marker }, { locale })
+        : (basis.kind === 'carried' ? m.ui_dream_pick : m.ui_picked)({ choice: marker }, { locale })
+    const [before, after] = template.split(marker)
+    return [before, subject, after]
+  }
   function label(id: string) {
     const node = nodes.get(id)!
     if (node.kind === 'option') return choiceLabel(node, key)
+    if (node.kind === 'condition')
+      return question(node)
+        .map((p) => (typeof p === 'string' ? p : p.label))
+        .join('')
+    if (node.kind === 'condition_branch')
+      return (node.pass === stages.get(node.condition)!.step.yesPass ? m.ui_yes : m.ui_no)({}, { locale })
     return visibleLabel(node, spoilers)[key]
   }
   function link(id: string): Link {
@@ -100,7 +124,31 @@ export function createGuide(
       return !e.rows?.length || n?.kind !== 'option' || applicable(n.menu, e.rows).length
     })
     const bySource = Map.groupBy(visible, (e) => e.from)
-    return visible.map((edge) => ({ edge, conditional: !!edge.rows?.length && bySource.get(edge.from)!.length > 1 }))
+    // A row can restrict the next boundary, never the truth of a test
+    // whose two paths both reach that boundary.
+    const restricted = new Set<string>()
+    const allowed = new Set<string>()
+    if (scope && planner) {
+      const rows = planner.graph.rows
+      function reaches(id: string, target: string): boolean {
+        const kind = nodes.get(id)?.kind
+        if (kind !== 'condition' && kind !== 'condition_branch') return id === target
+        restricted.add(id)
+        const branches = bySource.get(id) ?? []
+        const possible = branches.filter((e) => reaches(e.to, target))
+        for (const edge of possible) allowed.add(edge.from + '>' + edge.to)
+        return possible.length > 0
+      }
+      for (const i of scope.rows) {
+        const r = rows[i]
+        r.children.forEach((j, pick) => {
+          for (const e of bySource.get(r.site + ':' + pick) ?? []) reaches(e.to, rows[j].site)
+        })
+      }
+    }
+    return visible
+      .filter((e) => !restricted.has(e.from) || allowed.has(e.from + '>' + e.to))
+      .map((edge) => ({ edge, conditional: !!edge.rows?.length && bySource.get(edge.from)!.length > 1 }))
   }
   return {
     manifest,
@@ -125,6 +173,8 @@ export function createGuide(
       )
     },
     titles,
+    stages,
+    question,
     label,
     link,
     resolve,
@@ -237,6 +287,15 @@ function details(g: Guide, n: GuideNode, d: Detail, examples: Example[]): Line[]
       return [[m.ui_unreachable({}, opts)]]
     case 'score':
       return [[m.ui_score({}, opts) + sep + (f.delta > 0 ? '+' : '') + f.delta]]
+    case 'phase': {
+      const { basis, no } = g.stages.get(f.partition)!.step
+      if (basis.kind !== 'phase') throw Error('Invalid phase partition')
+      const search = basis.phase === 'secondSearch'
+      return [
+        [(search ? m.ui_first_search : m.ui_first_visit)({}, opts), ' → ', link(no)],
+        [(search ? m.ui_second_search : m.ui_return_visit)({}, opts), ' → ', m.ui_continue_check({}, opts)],
+      ]
+    }
     case 'skip': {
       if (g.scope) {
         const evidence = { picks: new Map(g.scope.picks) }
@@ -353,14 +412,27 @@ export function semanticBlocks(g: Guide, node: GuideNode) {
           lines.push([key + sep + m.ui_next({}, { locale }) + sep, link(edge.to)])
         }
       } else add(m.ui_next({}, { locale }), targets)
+      if (g.planner && targets.length === 1 && g.nodes.get(targets[0])?.kind === 'condition') {
+        const rows = g.planner.graph.rows
+        const results = g
+          .applicable(node.menu, destinations[0].rows!)
+          .map((i) => rows[rows[i].children[node.index]].site)
+        add(m.ui_boundary({}, { locale }), [...new Set(results)])
+      }
       break
-    case 'condition':
-      lines.push([m.ui_unknown_check({}, { locale })])
-      add(kindLabel('condition_branch', locale), targets)
+    case 'condition': {
+      const stage = g.stages.get(node.id)!
+      lines.push(g.question(node))
+      if (stage.count > 1 && stage.index === 1) lines.push([m.ui_short_circuit({}, { locale })])
+      for (const id of targets) {
+        const result = g.edges(section).find(({ edge }) => edge.from === id)!.edge.to
+        lines.push([link(id), ' → ', link(result)])
+      }
       break
+    }
     case 'condition_branch':
       add(kindLabel('condition', locale), [node.condition])
-      add(m.ui_required_by({}, { locale }), targets)
+      add(m.ui_next({}, { locale }), targets)
       break
     case 'ending':
     case 'event':
@@ -381,5 +453,9 @@ export function menuDate(g: Guide, n: Extract<GuideNode, { kind: 'menu' }>) {
 export function nodeTitle(g: Guide, n: GuideNode) {
   const date = n.kind === 'menu' ? menuDate(g, n) : undefined
   const kind = kindLabel(n.kind, g.locale)
+  if (n.kind === 'condition') {
+    const { index, count } = g.stages.get(n.id)!
+    return count > 1 ? m.ui_check_order({ index, count }, { locale: g.locale }) : kind
+  }
   return [g.label(n.id).startsWith(kind) ? undefined : kind, date, g.label(n.id)].filter(Boolean).join(g.sep)
 }

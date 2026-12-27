@@ -1,5 +1,6 @@
 import KeyGuides.Terminals
 import KeyGuides.SkipCauses
+import KeyGuides.Partitions
 
 open Lean KeyGuides
 
@@ -51,6 +52,9 @@ def verify (strict : Bool) (game : String) : IO Json := do
     IO.println s!"{gates.size} gate cuts, {picks.size} scoped menu cuts"
     pure (gates ++ picks)
   let seen ← timed "replay" fun _ => IO.ofExcept (Replay.cover p g rows missing count)
+  let (conditions,starts,deferred) ← timed "conditions" fun _ =>
+    IO.ofExcept (Condition.derive p g air rows seen nodes)
+  IO.println s!"{conditions.size} partitions, {deferred.size} deferred compound or counter tests"
   unless Terminals.exact exits seen.exits.toList.toArray do throw (IO.userError "Missing exit")
   IO.println s!"{count} witnessed arms, {missing.size} excluded, {exits.size} exits, unreachable menus {absent}"
   let axes := if air then #[] else #[Kanon.nayuki, Kanon.mai]
@@ -60,7 +64,8 @@ def verify (strict : Bool) (game : String) : IO Json := do
     Json.mkObj [("id",toJson a.id),("register",toJson a.register),("bit",toJson a.bit),
       ("exit",toJson a.exit),("roots",toJson present)]
   return Json.mkObj [("build",build),("plannerGraph",toJson g),("guidance",guide),
-    ("historyAxes",.arr historyAxes),
+    ("historyAxes",.arr historyAxes),("conditions",.arr conditions),
+    ("afterAnswers",.arr starts),("deferredTests",toJson deferred),
     ("missingGuardArms",toJson missing),("terminals",markers),
     ("skipCauses",.arr skips),("unreachable",toJson absent)]
 

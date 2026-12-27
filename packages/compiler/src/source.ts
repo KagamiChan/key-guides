@@ -5,6 +5,7 @@ import { isDeepStrictEqual } from 'node:util'
 import { z } from 'zod'
 import {
   date,
+  conditionPartition,
   guidance,
   hash,
   historyAxis,
@@ -38,6 +39,9 @@ const factsSchema = z.strictObject({
   historyAxes: z.array(historyAxis),
   terminals: z.array(z.strictObject({ site: id, marker: index.nullable(), exitId: index })),
   skipCauses: z.array(skipCause),
+  conditions: z.array(conditionPartition),
+  afterAnswers: z.array(z.strictObject({ menu: id, index, at: id })),
+  deferredTests: z.array(id),
 })
 export type Facts = z.infer<typeof factsSchema>
 const menusSchema = z.record(
@@ -69,9 +73,10 @@ const graphSchema = z.object({
       yes: id.optional(),
       no: id.optional(),
       target: id.optional(),
+      continuation: id.optional(),
       exitId: index.optional(),
       marker: index.optional(),
-      options: z.array(z.object({ score: z.int().optional() })).optional(),
+      options: z.array(z.object({ score: z.int().optional(), target: id })).optional(),
     }),
   ),
 })
@@ -124,6 +129,7 @@ export function load(policy: GamePolicy, inputs: ReturnType<typeof readInputs>) 
   )
     throw Error('Lean build mismatch')
   const { nodes, entries } = graph
+  verifyConditions(facts, nodes, entries)
   const { rows, roots, scores } = facts.plannerGraph
   const carry = entries.find((e) => e.carry)
   const handoff = carry?.carry ? { source: carry.carry.source, scene: carry.scene } : undefined
@@ -241,4 +247,72 @@ export function load(policy: GamePolicy, inputs: ReturnType<typeof readInputs>) 
   verifyPlanner(facts, handoff)
   return { config: { ...config, ...data }, facts, nodes, menus, handoff }
 }
+type GraphInput = z.infer<typeof graphSchema>
+
+function verifyConditions(facts: Facts, nodes: GraphInput['nodes'], entries: GraphInput['entries']) {
+  // Cross-check physical targets using the independently normalized graph.
+  function first(at?: string) {
+    const stack: string[] = []
+    const seen = new Set<string>()
+    while (at && nodes[at]) {
+      if (seen.has(at)) throw Error('Cyclic automatic interval')
+      seen.add(at)
+      const node = nodes[at]
+      if (node.kind === 'return') at = stack.pop()
+      else if (node.target) {
+        if (node.continuation) stack.push(node.continuation)
+        at = node.target
+      } else if (!stack.length) return at
+      else break
+    }
+    throw Error('Invalid automatic interval')
+  }
+  const picks = new Set(Object.entries(nodes).flatMap(([id, n]) => n.options?.map((_, i) => id + ':' + i) ?? []))
+  for (const { menu, index, at } of facts.afterAnswers) {
+    if (!picks.delete(menu + ':' + index) || first(nodes[menu].options![index].target) !== at)
+      throw Error('Invalid first checkpoint')
+  }
+  if (picks.size) throw Error('Incomplete checkpoint inventory')
+  const missing = new Set(facts.missingGuardArms)
+  const twoWay = new Set(
+    Object.keys(nodes).filter(
+      (k) => nodes[k].kind === 'gate' && !missing.has(k + ':True') && !missing.has(k + ':False'),
+    ),
+  )
+  for (const id of facts.deferredTests) if (!twoWay.delete(id)) throw Error('Invalid deferred condition')
+  for (const { scope, steps, outcomes } of facts.conditions) {
+    if (
+      !entries.some(
+        (e) => e.scene === scope.entry && e.carry?.source === (scope.kind === 'linked' ? scope.from : undefined),
+      )
+    )
+      throw Error('Invalid condition scope')
+    const pending = new Set([steps[0].site])
+    const prior = new Set<string>()
+    for (const { site, basis, yesPass, yes, no } of steps) {
+      if (!twoWay.delete(site) || !pending.delete(site)) throw Error('Unexpected condition ' + site)
+      const gate = nodes[site]
+      if (first(yesPass ? gate.yes : gate.no) !== yes || first(yesPass ? gate.no : gate.yes) !== no)
+        throw Error('Invalid condition polarity or target ' + site)
+      if (
+        'menu' in basis &&
+        (!nodes[basis.menu]?.options?.[basis.index] || (basis.kind === 'carried' && scope.kind !== 'linked'))
+      )
+        throw Error('Invalid condition choice')
+      if (
+        basis.kind === 'priorClear' &&
+        !facts.historyAxes.some((a) => a.id === basis.axis && a.register === gate.predicate?.left.register)
+      )
+        throw Error('Invalid condition history axis')
+      prior.add(site)
+      for (const target of [yes, no]) {
+        if (prior.has(target)) throw Error('Cyclic condition')
+        pending.add(target)
+      }
+    }
+    if (outcomes.some((x) => !pending.delete(x)) || pending.size) throw Error('Incomplete condition outcomes')
+  }
+  if (twoWay.size) throw Error('Incomplete condition inventory')
+}
+
 export type Source = ReturnType<typeof load>
