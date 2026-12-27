@@ -214,6 +214,53 @@ theorem system_input_noninterference {p c d fuel dest}
     intro origin h
     exact ih origin (.step (a := .advance) h (by simp [transition,state,f,execute]))
 
+/-- One complete attempt includes scheduler work through the next dispatch.
+    The index counts retries, excluding the successful attempt. -/
+inductive Finishes {S : Type} (retry : S → S → Prop) (done : S → Prop) : S → Nat → Prop
+  | stop {s} : done s → Finishes retry done s 0
+  | again {s t n} : retry s t → Finishes retry done t n → Finishes retry done s (n+1)
+
+theorem bounded {S : Type} (inv done : S → Prop) (retry : S → S → Prop) (budget : S → Nat)
+    (total : ∀ s, inv s → done s ∨ ∃ t, retry s t)
+    (step : ∀ s t, inv s → retry s t → inv t ∧ budget t < budget s)
+    (s : S) (h : inv s) :
+    ∃ n ≤ budget s, Finishes retry done s n := by
+  match total s h with
+  | .inl d => exact ⟨0, Nat.zero_le _, .stop d⟩
+  | .inr ⟨t,r⟩ =>
+    obtain ⟨ht,lt⟩ := step s t h r
+    obtain ⟨n,b,f⟩ := bounded inv done retry budget total step t ht
+    exact ⟨n+1, by omega, .again r f⟩
+termination_by budget s
+
+theorem no_fixed_retry {S : Type} {s : S} (budget : S → Nat) :
+    ¬ budget s < budget s := Nat.lt_irrefl _
+
+def common (p : Program) (a b : Cursor) : Option Cursor := do
+  let x ← joinPC p a 16
+  let y ← joinPC p b 16
+  if x.val = y.val then some x.val else none
+
+theorem arbitrary_callback {p a b dest} (ok : common p a b = some dest)
+    (ks : List Cursor) (s : Store) (pass : Bool) :
+    Reachable p (state (if pass then a else b) ks s) (state dest ks s) := by
+  unfold common at ok
+  cases ha : joinPC p a 16 <;> cases hb : joinPC p b 16 <;> simp [ha,hb] at ok
+  obtain ⟨eq,rfl⟩ := ok
+  apply system_input_noninterference (fuel := 16) _ _ ks s pass <;> simp_all
+
+theorem prefix_bound {S : Type} (inv : S → Prop) (retry : S → S → Prop) (budget : S → Nat)
+    (step : ∀ s t, inv s → retry s t → inv t ∧ budget t < budget s)
+    (trace : Nat → S) (h : inv (trace 0)) (n : Nat)
+    (run : ∀ i, i < n → retry (trace i) (trace (i+1))) :
+    inv (trace n) ∧ budget (trace n) + n ≤ budget (trace 0) := by
+  induction n with
+  | zero => exact ⟨h, Nat.le_refl _⟩
+  | succ n ih =>
+    obtain ⟨hn,b⟩ := ih (fun i hi => run i (by omega))
+    obtain ⟨ht,lt⟩ := step _ _ hn (run n (by omega))
+    exact ⟨ht, by omega⟩
+
 def systemTests (p : Compiled) (air : Bool) (events : Array Lean.Json) : Bool := Id.run do
   let mut count := 0
   for h : i in [:p.program.size] do
@@ -223,8 +270,7 @@ def systemTests (p : Compiled) (air : Bool) (events : Array Lean.Json) : Bool :=
       if k < 24000 then continue
       unless (if air then k == 24003 else k == 24006 || k == 24007) do return false
       if events.any (fun e => (e.getObjValD "trigger").getObjValD "site" == .str (site p c line)) then return false
-      let some dest := joinPC p.program (next c) 16 | return false
-      unless (joinPC p.program d 16).map Subtype.val == some dest.val do return false
+      unless (common p.program (next c) d).isSome do return false
       count := count+1
   return count == (if air then 9 else 4)
 

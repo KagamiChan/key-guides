@@ -37,6 +37,37 @@ theorem air_ignores_12083 (s : Store) (override : UInt32) (v : Int) :
     airChapterCount (s.write 12083 v) override = airChapterCount s override := by
   simp [airChapterCount,airStage,Store.read_write]
 
+inductive LaunchMode where
+  | ordinary
+  | debugTail
+
+/-- Serialized handler boundaries. Other events frame both the launch gate
+and the counter. This excludes transient values inside a handler. -/
+inductive KeyEvent where
+  | f11
+  | framed
+
+def handleKey (mode : LaunchMode) (counter : Fin 4) (event : KeyEvent) : Fin 4 :=
+  match mode, event with
+  | .debugTail, .f11 => counter + 1
+  | _, _ => counter
+
+theorem debug_cycle :
+    let f := fun c => handleKey .debugTail c .f11
+    f 0 = 1 ∧ f 1 = 2 ∧ f 2 = 3 ∧ f 3 = 0 := by decide
+
+theorem ordinary_zero (events : List KeyEvent) :
+    events.foldl (handleKey .ordinary) 0 = 0 := by
+  induction events with
+  | nil => rfl
+  | cons _ _ ih => exact ih
+
+theorem ordinary_prefix (s : Store) (override : UInt32) :
+    airChapterCount s 0 ≤ airChapterCount s override := by
+  simp [airChapterCount]
+  unfold airStage
+  (repeat' split) <;> omega
+
 def fresh_state : State := ⟨none,[],{}⟩
 
 /-- Each engine boundary is an explicit premise, including the first entry.
@@ -84,16 +115,6 @@ private def finish {p : Compiled} {start : State} (prior : Witness p) (r : Repla
       | _ => finish prior (← r.take .advance) goal path fuel
     | _ => throw "Premature title"
 
-private def episode {p : Compiled} (g : Graph) (prior : Witness p) (root : Nat)
-    (s : Store) (goal : String) (heard : Option Bool := none) : Except String (Witness p) := do
-  let some r := g.roots[root]? | throw "Missing root"
-  let d ← Guidance.distances g.rows (Required.parents g.rows) fun i =>
-    Commit.target g.rows goal i && heard.all (fun b => g.heard.contains i == b)
-  unless d[r.row]! > 0 do throw s!"Missing episode witness {goal}"
-  let path ← Guidance.witness g.rows d r.row
-  let start := state ⟨r.entry,0⟩ [] s
-  finish prior (start := start) ⟨start,.refl⟩ goal path.toList 10000
-
 /-- Hypothetical Kanon restart. Read both values from the actual terminal
 store. An early exit cannot synthesize a clear from the selected goal. -/
 def restart (s : Store) : Store :=
@@ -129,37 +150,85 @@ theorem handoff_write {source saved entry heard} (ok : linked source saved entry
 private def carry (s : Store) : Store :=
   Air.clears.foldl (fun t (k,_) => t.write k (s.read k)) (Replay.project s)
 
+/-- Decoded title flags and a conditional DREAM handoff. The original
+DREAM exit and its saved record are checked separately in checkJourneys. -/
+def airChoice (s : Store) (counter : UInt32) (index root : Nat) (scene : String)
+    (history : Nat) : Bool :=
+  index < airChapterCount s counter &&
+  Air.clears.all (fun (k,_) => s.read k == 0 || s.read k == 1) &&
+  match index with
+  | 0 => root == 0 && scene == "seen170" && history == 0
+  | 1 => root == 1 && scene == "seen700" && history == 0
+  | 2 => root == 3 + history && scene == "seen163" && history < 2 &&
+      (Air.handoff (history == 1) "seen241+415282").eval s
+  | 3 => root == 2 && scene == "seen800" && history == 0
+  | _ => false
+
+def kanonStart (s : Store) (root : Nat) :=
+  root < 4 && restart s == Kanon.initial root
+
+/-- The ordinary selector, reset and carry are model inputs. Check the
+actual compiled entry and both frame boundaries for each episode. -/
+def checkAdmission (p : Compiled) (g : Graph) (air : Bool) (root : Nat)
+    (prior start : State) : Bool :=
+  g.roots[root]?.any fun r =>
+    prior.cursor.isNone && prior.stack.isEmpty && p.scenes[r.entry]? == some r.scene &&
+    (p.program.fetch ⟨r.entry,0⟩).isSome &&
+    start == state ⟨r.entry,0⟩ [] (if air then carry prior.regs else restart prior.regs) &&
+    if air then
+      [0,1,2,3].any fun i => airChoice prior.regs 0 i root r.scene r.history
+    else r.scene == "seen050" && r.history == root && kanonStart prior.regs root
+
+def admission (p : Compiled) (g : Graph) (air : Bool) : Admission :=
+  fun prior start => ∃ root, checkAdmission p g air root prior start = true
+
+theorem Witness.admitted {p : Compiled} (w : Witness p) (g : Graph) (air : Bool)
+    (ok : ∀ e ∈ w.assumptions, ∃ root, checkAdmission p g air root e.1 e.2 = true) :
+    Journey p (admission p g air) w.title w.exits :=
+  w.valid _ ok
+
+private def episode {p : Compiled} (air : Bool) (g : Graph) (prior : Witness p) (root : Nat)
+    (s : Store) (goal : String) (heard : Option Bool := none) : Except String (Witness p) := do
+  let some r := g.roots[root]? | throw "Missing root"
+  let d ← Guidance.distances g.rows (Required.parents g.rows) fun i =>
+    Commit.target g.rows goal i && heard.all (fun b => g.heard.contains i == b)
+  unless d[r.row]! > 0 do throw s!"Missing episode witness {goal}"
+  let path ← Guidance.witness g.rows d r.row
+  let start := state ⟨r.entry,0⟩ [] s
+  unless checkAdmission p g air root prior.title start do throw "Invalid title admission"
+  finish prior (start := start) ⟨start,.refl⟩ goal path.toList 10000
+
 /-- Exercise the actual VM on both sides of each conditional restart.
 No assumed admission is exported as a title unlock. -/
 def checkJourneys (p : Compiled) (g : Graph) (air : Bool) : Except String Unit := do
   if air then
     for heard in [false,true] do
-      let old ← episode g (fresh p) 0 {} "seen241+415282" (some (!heard))
-      let dream ← episode g old 0 (carry old.title.regs) "seen241+415282" (some heard)
+      let old ← episode true g (fresh p) 0 (carry {}) "seen241+415282" (some (!heard))
+      let dream ← episode true g old 0 (carry old.title.regs) "seen241+415282" (some heard)
       unless old.title.regs.read 12019 != dream.title.regs.read 12019 do throw "Stale DREAM record"
-      let kano ← episode g dream 0 (carry dream.title.regs) "seen501+483426"
-      let minagi ← episode g kano 0 (carry kano.title.regs) "seen610+295948"
-      let summer ← episode g minagi 1 (carry minagi.title.regs) "seen703+119682"
+      let kano ← episode true g dream 0 (carry dream.title.regs) "seen501+483426"
+      let minagi ← episode true g kano 0 (carry kano.title.regs) "seen610+295948"
+      let summer ← episode true g minagi 1 (carry minagi.title.regs) "seen703+119682"
       let entry := carry summer.title.regs
       unless linked dream.exits.head! (some dream.title.regs) (Replay.project entry) heard do
         throw "Changed DREAM record"
-      let bird ← episode g summer (3 + heard.toNat) entry "seen420+355798"
+      let bird ← episode true g summer (3 + heard.toNat) entry "seen420+355798"
       unless Air.clears.all (fun (k,_) => bird.title.regs.read k == 1) do throw "Lost chapter clear"
-      let _ ← episode g bird 2 (carry bird.title.regs) "seen800+115280"
+      let _ ← episode true g bird 2 (carry bird.title.regs) "seen800+115280"
   else
     for first in [Kanon.mai,Kanon.nayuki] do
       let other := if first.bit == Kanon.mai.bit then Kanon.nayuki else Kanon.mai
-      let one ← episode g (fresh p) 0 (Kanon.initial 0) first.exit
+      let one ← episode false g (fresh p) 0 (Kanon.initial 0) first.exit
       let root := 2 ^ first.bit
       let saved := restart one.title.regs
       unless saved == Kanon.initial root do throw "Missing first clear"
-      let again ← episode g one root saved first.exit
+      let again ← episode false g one root saved first.exit
       unless restart again.title.regs == saved do throw "Repeated clear changed history"
-      let both ← episode g again root (restart again.title.regs) other.exit
+      let both ← episode false g again root (restart again.title.regs) other.exit
       unless restart both.title.regs == Kanon.initial 3 do throw "Lost prior clear"
-      let _ ← episode g both 3 (restart both.title.regs) "seen248+235764"
+      let _ ← episode false g both 3 (restart both.title.regs) "seen248+235764"
       if first.bit == Kanon.mai.bit then
-        let _ ← episode g one root saved "seen248+235764"
+        let _ ← episode false g one root saved "seen248+235764"
 
 open Persistence
 

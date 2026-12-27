@@ -105,6 +105,65 @@ theorem task_reachable_fetch {rows origin p} (ok : SourceSim.check rows p = true
 /-- Map expanded IDs to zero-based bitmap positions in the validated system order. -/
 def indices (system expanded : List Nat) := expanded.map system.indexOf
 
+def effectiveId (aliasWord : UInt16) : UInt16 :=
+  if aliasWord = 0 then 1142 else aliasWord
+
+/-- One sampled attempt at the indicated bit, with a one-based lookup. -/
+def setsBit (value limit bit : Nat) := value == bit + 1 && bit < limit
+
+/-- Result for bit 141 and the post-call word at 30022. A skipped call
+does not touch the word. Neither input is assumed to remain zero. -/
+def cg995 (called : Bool) (gate aliasWord : UInt16) (type2 : UInt16 → Nat)
+    (limit : Nat) : Bool × UInt16 :=
+  if called then (gate == 0 && setsBit (type2 (effectiveId aliasWord)) limit 141, 0)
+  else (false,gate)
+
+theorem cg995_spec (called gate aliasWord type2 limit) :
+    let result := cg995 called gate aliasWord type2 limit
+    (result.1 = true ↔ called = true ∧ gate = 0 ∧
+      type2 (effectiveId aliasWord) = 142 ∧ 141 < limit) ∧
+    result.2 = (if called then 0 else gate) := by
+  cases called <;> simp [cg995,setsBit,and_assoc]
+
+/-- Local attempts after the initial wait or at actual dispatch. Music
+uses the pinned base 100000. Repeated attempts sample limits separately. -/
+inductive Attempt where
+  | roll900 (state : Int)
+  | roll995Initial
+  | roll995Dispatch (state : Int)
+  | eventScroll (type2 : UInt16 → Nat)
+  | kanonEndRoll (state : Int)
+
+def writesTarget (limit : Nat) : Attempt → Bool
+  | .roll900 s => 0 ≤ s && setsBit (100025 - 100000) limit 24
+  | .roll995Initial => setsBit (100026 - 100000) limit 25
+  | .roll995Dispatch s => s == 102 && setsBit (100026 - 100000) limit 25
+  | .eventScroll type2 => setsBit (type2 1162) limit 161
+  | .kanonEndRoll s => (s == 100 || s == 102) && setsBit (100021 - 100000) limit 20
+
+theorem writesTarget_iff (limit : Nat) (a : Attempt) :
+    writesTarget limit a = true ↔
+      match a with
+      | .roll900 s => 0 ≤ s ∧ 24 < limit
+      | .roll995Initial => 25 < limit
+      | .roll995Dispatch s => s = 102 ∧ 25 < limit
+      | .eventScroll type2 => type2 1162 = 162 ∧ 161 < limit
+      | .kanonEndRoll s => (s = 100 ∨ s = 102) ∧ 20 < limit := by
+  cases a <;> simp [writesTarget,setsBit]
+
+/-- Necessary state guards for cancellation via +8 only. Other vetoes
+and scheduler progress are outside this local model. -/
+def callback995 (s : Int) := 1 ≤ s && s ≤ 50
+def callbackKanon (s : Int) := (0 ≤ s && s ≤ 50) || s == 101
+
+theorem callback995_excluded {s : Int} (lo : 100 ≤ s) (hi : s ≤ 102) :
+    callback995 s = false := by
+  simp [callback995,show ¬ s ≤ 50 by omega]
+
+theorem callbackKanon_excluded {s : Int} (dispatch : s = 100 ∨ s = 102) :
+    callbackKanon s = false := by
+  rcases dispatch with rfl | rfl <;> decide
+
 def missingCount (required : List Nat) (bitmap : Nat → Bool) :=
   (required.filter fun i => !bitmap i).length
 

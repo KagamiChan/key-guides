@@ -226,6 +226,20 @@ private def galleryAndFrame : Except String Unit := do
   let separate := Persistence.Opcode.disjoint Persistence.Opcode.Kanon.planner
   let setters := Persistence.Opcode.Kanon.setters
   expect "Kanon callback alias" (separate setters) [separate (24007 :: setters)]
+  expect "End roll +8 state guards" (Gallery.callback995 50 && Gallery.callbackKanon 101)
+    [Gallery.callback995 101,Gallery.callbackKanon 100]
+  let type2 := fun (id : UInt16) => if id == 1142 then 142 else if id == 1162 then 162 else 0
+  let cg995 := fun gate word => Gallery.cg995 true gate word type2
+  expect "995 bit 141 and gate reset"
+    (cg995 0 0 142 == (true,0) && cg995 1 0 142 == (false,0) &&
+      Gallery.cg995 false 1 0 type2 142 == (false,1))
+    [(cg995 0 1162 162).1,(cg995 1 0 142).1,(cg995 0 0 141).1]
+  let write := Gallery.writesTarget
+  expect "Sampled task writes"
+    (write 25 (.roll900 0) && write 26 .roll995Initial && write 26 (.roll995Dispatch 102) &&
+      write 162 (.eventScroll type2) && write 21 (.kanonEndRoll 100))
+    [write 25 (.roll900 (-1)),write 26 (.roll995Dispatch 101),
+     write 161 (.eventScroll type2),write 21 (.kanonEndRoll 101)]
 
 private def nativeSlices : Except String Unit := do
   let summer := ({} : Store).write 12076 1
@@ -237,6 +251,13 @@ private def nativeSlices : Except String Unit := do
   expect "AIR exact override and independent stage"
     (Unlock.airChapterCount summer 1 == 4 && Unlock.airStage summer == 2)
     [Unlock.airChapterCount summer 2 == 4]
+  let dream := ((({} : Store).write 12073 1).write 12074 1).write 12075 1
+  let choose := fun s scene => Unlock.airChoice s 0 1 1 scene 0
+  expect "SUMMER prefix and scene" (choose dream "seen700")
+    [choose (dream.write 12074 0) "seen700",choose dream "seen170",
+     Unlock.airChoice dream 0 0 0 "seen700" 0]
+  let start := Unlock.kanonStart (Kanon.initial 2)
+  expect "Kanon Start history root" (start 2) [start 1,start 6]
   let matchesProbe := fun (merge : BitVec 8 → BitVec 8 → BitVec 8) => merge 85 170 == 255
   expect "decoded bitmap OR" (matchesProbe Persistence.mergeByte)
     [matchesProbe (fun _ incoming => incoming)]
@@ -265,8 +286,10 @@ private def persistence : Except String Unit := do
   let kept := fun s => Unlock.restart s == Kanon.initial 2
   expect "missing Mai clear or unrelated history" (kept ((Kanon.initial 2).write 6005 19))
     [kept (Kanon.initial 0),kept (Kanon.initial 1)]
-  let silent := fun op => (Persistence.joinPC #[#[⟨0,op⟩,⟨1,.returnmenu⟩]] ⟨0,0⟩ 3).map Subtype.val == some ⟨0,1⟩
-  expect "System arms rejoin before writing" (silent (.jump ⟨0,1⟩)) [silent (.set 10 (.lit 1))]
+  let silent := fun op =>
+    Persistence.common #[#[⟨0,op⟩,⟨1,.returnmenu⟩]] ⟨0,0⟩ ⟨0,1⟩ == some ⟨0,1⟩
+  expect "System arms rejoin before writing" (silent (.jump ⟨0,1⟩))
+    [silent (.jump ⟨0,0⟩),silent (.set 10 (.lit 1))]
   let tail := Persistence.expectedWrites true "seen420+355798"
   expect "Last write after repeated clear" (Persistence.applyWrites 12077 0 tail == 1)
     [Persistence.applyWrites 12077 0 tail.dropLast == 1,Persistence.applyWrites 12077 1 [] == 0]
@@ -275,6 +298,10 @@ private def persistence : Except String Unit := do
     [safe (.set 12077 (.read 15)),safe (.menu 12077 2),Persistence.literalOnly false (.set 12001 (.read 1))]
   expect "catalog index is not a grant" (Persistence.noGrants (.arr #[]))
     [Persistence.noGrants (.arr #[Lean.toJson (1,"ACHIEVEMENT_001")])]
+
+theorem reject_stutter (budget : Nat → Nat) :
+    ¬ (∀ s t : Nat, s = t → budget t < budget s) :=
+  fun step => Persistence.no_fixed_retry budget (step 0 0 rfl)
 
 def run : Except String Unit := do
   let span : Sibling.Contrast := ⟨[],0,10,30,50,[10,20,30],[30]⟩

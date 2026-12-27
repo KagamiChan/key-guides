@@ -23,7 +23,14 @@ run_cmd do
     ``KeyGuides.Gallery.witnessedTasks_iff, ``KeyGuides.Gallery.task_reachable_fetch,
     ``KeyGuides.Gallery.zero_missing_iff, ``KeyGuides.Gallery.air_request_iff,
     ``KeyGuides.Persistence.Opcode.separate, ``KeyGuides.Persistence.Opcode.AIR.projected,
-    ``KeyGuides.Persistence.Opcode.Kanon.projected, ``KeyGuides.Persistence.Opcode.rejectAlias]
+    ``KeyGuides.Persistence.Opcode.Kanon.projected, ``KeyGuides.Persistence.Opcode.rejectAlias,
+    ``KeyGuides.Unlock.debug_cycle, ``KeyGuides.Unlock.ordinary_zero,
+    ``KeyGuides.Unlock.ordinary_prefix, ``KeyGuides.Unlock.Witness.admitted,
+    ``KeyGuides.Gallery.cg995_spec, ``KeyGuides.Gallery.writesTarget_iff,
+    ``KeyGuides.Gallery.callback995_excluded, ``KeyGuides.Gallery.callbackKanon_excluded,
+    ``KeyGuides.Persistence.bounded, ``KeyGuides.Persistence.prefix_bound,
+    ``KeyGuides.Persistence.arbitrary_callback, ``KeyGuides.Persistence.no_fixed_retry,
+    ``Checks.reject_stutter]
   let mut state : CollectAxioms.State := {}
   let mut count := 0
   for (name,info) in env.constants.toList do
