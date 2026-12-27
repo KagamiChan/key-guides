@@ -17,7 +17,7 @@
     "verified": {
       "kind": "archive",
       "locator": "formal/certified-facts.json#AIR",
-      "sha256": "966256b3a477d31ad81c44ef4feda97c86f58cab992486dfc5b5282b78383e3c"
+      "sha256": "599a6fafcca2e8480ee1ca2056b4b431ed994046739f15f0e9dbdaf32189fe0b"
     },
     "ending-review": {
       "kind": "editorial",

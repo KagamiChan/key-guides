@@ -53,7 +53,9 @@ lake exe key-guides-verify-tests
 lake exe key-guides-verify --strict-gaps
 ```
 
-The verifier reads only the four source files per game. The Python helper
+The four source files per game supply the gameplay facts. In addition,
+`VerifyMain.lean` reads candidate declarations from `data/semantics/<Game>/guide.json`
+and the inventory in `data/evidence/<Game>/events.json`. The Python helper
 rechecks label digests and the extracted graph, then proposes a choice DAG.
 Lean checks instruction relocation, all legal continuations, guard exclusions,
 scores and carry against the retained VM before replay. Every remaining guard
@@ -67,7 +69,14 @@ row after option `j`. `guidance.nodes[i]` gives the available exits, choice
 exclusions and binary fork effect at that occurrence. A carry fork changes
 the set of possible AIR handoff histories while keeping the same exits.
 `guidance.targets` links roots to shared shortest plans and their required
-and optional choices. `terminals` binds marker numbers to physical exits.
+choices across all successful paths. For each nonterminal row, `next` gives
+one certified continuation pick per reachable exit in the same order.
+Local necessity compares siblings at that row. Equal exit and carry sets
+do not imply equal event outcomes or identical future inputs. `requiredBits`
+is relative to a modelled entry scene. A linked event additionally needs
+the corresponding DREAM history. Recovery refers to the confirmed prefix
+and a hypothetical save before answering. It cannot detect a real game save.
+`terminals` binds marker numbers to physical exits.
 The extractor retains each raw 16-bit exit operand in the VM. Both graph
 regeneration and the Lean export compare it with the physical exit.
 The operand has no effect on the one-step title return.

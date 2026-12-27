@@ -79,7 +79,7 @@ export function backward(graph: PlannerGraph, goal: string, order = topologicalO
       i = row.children[pick]
     }
     const must = ([site, j]: PickStep) => Boolean(required[start] & bit(site, j))
-    return { exit: goal, witness, required: witness.filter(must), optional: witness.filter((p) => !must(p)) }
+    return { exit: goal, witness, required: witness.filter(must) }
   }
   return { distance, plan }
 }

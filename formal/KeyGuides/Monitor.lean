@@ -1,4 +1,5 @@
 import KeyGuides.Observation
+import KeyGuides.Goals
 
 namespace KeyGuides.Monitor
 open Reduction Observation
@@ -270,4 +271,87 @@ theorem prefix_safe {entry s m} (ok : check p q entry = true)
           · simp at move
           · contradiction
 
+/-- A finite history projection over the certified answer DAG. Joins retain
+every distinct derivative, even when the score and next menu coincide. -/
+abbrev Table (β : Type) := Array (List β)
+
+namespace Table
+variable {β : Type} [DecidableEq β]
+
+def build (g : Graph) (start : β) (advance : β → Required.Pick → β) : Table β := Id.run do
+  let mut seen : Table β := Array.mkArray g.rows.size []
+  let mut pending := g.roots.toList.map fun r => (r.row,start)
+  for _ in [:g.rows.size+1] do
+    if pending.isEmpty then break
+    let mut work := []
+    for (i,m) in pending do
+      if seen[i]!.contains m then continue
+      seen := seen.modify i (m :: ·)
+      let r := g.rows[i]!
+      for j in [:r.children.size] do
+        work := (r.children[j]!,advance m (r.site,j)) :: work
+    pending := work
+  return seen
+
+def closed (g : Graph) (start : β) (advance : β → Required.Pick → β)
+    (t : Table β) (accept : Nat → β → Nat → Bool) :=
+  (g.roots.toList.all fun r => start ∈ t[r.row]!) &&
+    Required.allLt g.rows.size fun i b =>
+      let r := g.rows[i]'b
+      t[i]!.all fun m => Required.allLt r.children.size fun j v =>
+        accept i m j && (t[r.children[j]'v]!).contains (advance m (r.site,j))
+
+inductive AtRow (g : Graph) (start : β) (advance : β → Required.Pick → β) : Nat → β → Prop where
+  | enter {r} (root : r ∈ g.roots.toList) : AtRow g start advance r.row start
+  | answer {i m j} (prior : AtRow g start advance i m)
+      (b : i < g.rows.size) (v : j < g.rows[i].children.size) :
+      AtRow g start advance g.rows[i].children[j] (advance m (g.rows[i].site,j))
+
+theorem all_prefixes {g : Graph} {start : β} {advance t accept i m}
+    (ok : closed g start advance t accept = true) (path : AtRow g start advance i m)
+    (b : i < g.rows.size) {j} (v : j < g.rows[i].children.size) : accept i m j = true := by
+  obtain ⟨roots,edges⟩ := Bool.and_eq_true_iff.mp ok
+  have step {k a l} (mem : a ∈ t[k]!) (bound : k < g.rows.size)
+      (valid : l < g.rows[k].children.size) :=
+    Bool.and_eq_true_iff.mp (Required.allLt_true
+      (List.all_eq_true.mp (Required.allLt_true edges k bound (Nat.zero_le _)) a mem)
+      l valid (Nat.zero_le _))
+  suffices m ∈ t[i]! from (step this b v).1
+  clear b v
+  induction path with
+  | enter root => exact of_decide_eq_true (List.all_eq_true.mp roots _ root)
+  | answer _ h u ih => exact List.contains_iff_mem.mp (step ih h u).2
+
+omit [DecidableEq β] in
+/-- Every answer in a VM play, after any number of automatic
+transitions, has the derivative of its actual earlier picks. -/
+theorem vm_prefix {g : Graph} {start : β} {advance : β → Required.Pick → β}
+    {p post c ks s r goal front site j tail}
+    (root : r ∈ g.roots.toList)
+    (m : Matches p g.rows post (c,ks,r.row) s)
+    (run : Plays p goal c ks s (front ++ (site,j)::tail)) :
+    ∃ i, AtRow g start advance i (front.foldl advance start) ∧
+      ∃ b : i < g.rows.size, g.rows[i].site = site ∧ j < g.rows[i].children.size := by
+  have loop {i a} (atRow : AtRow g start advance i a)
+      (legal : follows g.rows goal i (front ++ (site,j)::tail) = true) :
+      ∃ u, AtRow g start advance u (front.foldl advance a) ∧
+        ∃ b : u < g.rows.size, g.rows[u].site = site ∧ j < g.rows[u].children.size := by
+    clear run
+    induction front generalizing i a with
+    | nil =>
+      rw [List.nil_append,follows] at legal
+      split at legal <;> try contradiction
+      split at legal <;> try contradiction
+      exact ⟨i,atRow,by assumption,eq_of_beq (Bool.and_eq_true_iff.mp legal).1,by assumption⟩
+    | cons pick rest ih =>
+      obtain ⟨id,k⟩ := pick
+      rw [List.cons_append,follows] at legal
+      split at legal <;> try contradiction
+      split at legal <;> try contradiction
+      obtain ⟨name,more⟩ := Bool.and_eq_true_iff.mp legal
+      rw [List.foldl_cons,← eq_of_beq name]
+      exact ih (.answer atRow (by assumption) (by assumption)) more
+  exact loop (.enter root) (projects m run)
+
+end Table
 end KeyGuides.Monitor

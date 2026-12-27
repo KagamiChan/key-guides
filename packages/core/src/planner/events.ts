@@ -1,10 +1,11 @@
 import { z } from 'zod'
-import { id } from '../references.ts'
+import { id, index } from '../references.ts'
 import { forward } from './solve.ts'
 import { pick, type PickStep, type Handoff, type PlannerGraph } from './replay.ts'
 
 export const eventGoal = z.strictObject({
   id,
+  requiredBits: z.array(index),
   scope: z.discriminatedUnion('kind', [
     z.strictObject({ kind: z.literal('episode'), entry: id }),
     z.strictObject({ kind: z.literal('linked'), entry: id, from: id }),

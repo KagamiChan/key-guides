@@ -38,7 +38,15 @@ test('linked goals resume the projected prefix without granting direct bird root
   expect(planRun(planner, { ...resume, picks: path.slice(split) }, goal).eventHit).toBe(true)
   const wrong = structuredClone(linked)
   wrong.picks.find(([s]) => s === 'seen190+102110')![1] = 2
-  expect(planRun(planner, { ...resume, linked: wrong }, goal).unreachable).toBe(true)
+  const lost = planRun(planner, { ...resume, linked: wrong }, goal)
+  expect(lost.unreachable).toBe(true)
+  expect(lost.scope?.recovery?.loss).toMatchObject({
+    menu: 'seen190+102110',
+    pick: 2,
+    alternative: 1,
+    beforeLink: true,
+  })
+  expect(lost.scope?.recovery?.save).toEqual(lost.scope?.recovery?.loss)
 })
 
 test('a same-site diamond stays ambiguous until earlier picks are checked, confirmed and undone', async () => {
@@ -58,9 +66,11 @@ test('a same-site diamond stays ambiguous until earlier picks are checked, confi
     graph: { ...planner.graph, rows, roots: [{ scene: 'start', row: 0, entry: 0, history: 0 }] },
     guidance: {
       groups: [],
+      requiredBits: {},
       plans: [],
       targets: [],
       nodes: rows.map((r, i) => ({
+        next: [],
         changes: { exits: i === 1 || i === 2, carry: false },
         reachable: { exits: exits[i], carry: [] },
         choices: r.children.map((j) => ({

@@ -154,7 +154,7 @@ test('exact menu search, prompt lookup and current-row planning use published ID
   const plan = planner.guidance.plans[planner.guidance.targets.find((t) => t.root === 0)!.plan]
   const run = planRun(planner, { kind: 'confirmed', root: 0, picks: [] }, plan.exit)
   expect(run.plan?.witness).toEqual(plan.witness)
-  expect(run.status.get(menu.id + ':' + plan.witness[0][1])).toMatch(/required|optional/)
+  expect(run.status.get(menu.id + ':' + plan.witness[0][1])).toMatch(/required|forced|sample|equivalent/)
 })
 
 test('chapter loads resolve cross-section skip references without requesting planner or search', async () => {

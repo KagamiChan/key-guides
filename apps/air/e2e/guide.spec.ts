@@ -8,9 +8,20 @@ test('an inverted question links its earlier choice and the first matching menu'
   await expect(dialog.locator('a[href$="#seen170%2B49474%3A1"]')).toContainText('Start running')
   const yes = dialog.locator('p').filter({ has: page.getByRole('link', { name: 'Yes', exact: true }) })
   await expect(yes.locator('a[href$="#seen170%2B112668"]')).toBeVisible()
-  await page.goto('/en/guide/kano#seen501%2B292662%3A0')
+})
+
+test('only the live search phase appears after each answer', async ({ page }) => {
+  const dialog = page.getByRole('dialog')
+  const firstMenu = dialog.locator('a[href$="#seen501%2B305410"]')
+  await page.goto('/en/guide/kano#seen501%2B292662%3A2')
   await expect(dialog).toContainText('First search')
+  await expect(dialog).not.toContainText('Second search')
+  await expect(firstMenu).toContainText('#100')
+  await page.goto('/en/guide/kano#seen501%2B330448%3A1')
   await expect(dialog).toContainText('Second search')
+  await expect(dialog).not.toContainText('First search')
+  await expect(firstMenu).toHaveCount(0)
+  await expect(dialog.locator('a[href$="#seen501%2B483426"]').first()).toBeVisible()
 })
 
 test('long sheet histories reset new pages and restore an expanded example on Back', async ({ page }) => {

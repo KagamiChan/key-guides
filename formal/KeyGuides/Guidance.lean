@@ -1,4 +1,5 @@
-import KeyGuides.Commit
+import KeyGuides.StepPlan
+import KeyGuides.Preconditions
 
 namespace KeyGuides.Guidance
 open Lean Reduction
@@ -37,8 +38,8 @@ def witness (rows : Rows) (d : Array Nat) (root : Nat) :
   let mut path := #[]
   for _ in [:d[root]! - 1] do
     let r := rows[i]!
-    let some j := r.children.findIdx? (fun k => d[k]! + 1 == d[i]!)
-      | throw "No descending edge"
+    let j := StepPlan.policy rows (Required.bits d) i
+    unless StepPlan.descending rows (Required.bits d) i j do throw "No descending edge"
     path := path.push (r.site,j)
     i := r.children[j]!
   return path
@@ -49,16 +50,25 @@ def edge (groups : Array Commit.Group) (a b : Future) : Json :=
     ("routes",toJson ((groups.filter fun g => Commit.locks a.exits b.exits g.exits).map (·.id))),
     ("commitsTo",toJson (if a.exits.size > 1 && b.exits.size == 1 then b.exits[0]? else none))]
 
-def derive (groups : Array Commit.Group) (g : Graph) (exits : Array String) : Except String Json := do
+def derive (air : Bool) (groups : Array Commit.Group) (g : Graph) (exits : Array String) : Except String Json := do
   let back := Required.parents g.rows
   let mut futures := Array.mkArray g.rows.size ({} : Future)
   let mut plans := #[]
+  let mut nextPicks := Array.mkArray g.rows.size (#[] : Array Nat)
+  let mut requirements := #[]
   let mut cache : Std.HashMap (String × Array Required.Pick × Array Required.Pick) Nat := {}
   let mut targets := #[]
   for goal in exits do
     let d ← distances g.rows back (Commit.target g.rows goal)
+    let policy := StepPlan.policy g.rows (Required.bits d)
+    unless StepPlan.checked g.rows (Required.bits d) policy do throw s!"Invalid suffix policy for {goal}"
+    let bits ← Preconditions.derive air g.roots fun r => d[r.row]! > 0
+    requirements := requirements.push (goal,bits)
     for i in [:g.rows.size] do
-      if d[i]! > 0 then futures := futures.modify i fun f => {f with exits := f.exits.push goal}
+      if d[i]! > 0 then
+        futures := futures.modify i fun f => {f with exits := f.exits.push goal}
+        unless g.rows[i]!.children.isEmpty do
+          nextPicks := nextPicks.modify i (·.push (policy i))
     for h : ri in [:g.roots.size] do
       let root := g.roots[ri].row
       if d[root]! == 0 then continue
@@ -70,7 +80,7 @@ def derive (groups : Array Commit.Group) (g : Graph) (exits : Array String) : Ex
       if !cache.contains key then
         cache := cache.insert key plans.size
         plans := plans.push (Json.mkObj [("exit",toJson goal),("witness",toJson path),
-          ("required",toJson must),("optional",toJson (path.filter (!must.contains ·)))])
+          ("required",toJson must)])
       targets := targets.push (Json.mkObj [("root",toJson ri),("plan",toJson cache[key]!)])
   if !g.heard.isEmpty then
     for h in [:2] do
@@ -84,9 +94,9 @@ def derive (groups : Array Commit.Group) (g : Graph) (exits : Array String) : Ex
     let f := futures[i]!
     if f.exits.isEmpty then throw s!"Dead planner row {i}"
     let answers := kids.map (futures[·]!)
-    nodes := nodes.push (Json.mkObj [("reachable",toJson f),("changes",toJson (changes answers)),
+    nodes := nodes.push (Json.mkObj [("reachable",toJson f),("next",toJson nextPicks[i]!),("changes",toJson (changes answers)),
       ("choices",toJson (answers.map (edge groups f)))])
   return Json.mkObj [("plans",.arr plans),("targets",.arr targets),("nodes",.arr nodes),
-    ("groups",toJson groups)]
+    ("groups",toJson groups),("requiredBits",Json.mkObj (requirements.toList.map fun (k,v) => (k,toJson v)))]
 
 end KeyGuides.Guidance

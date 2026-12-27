@@ -6,6 +6,8 @@ import { z } from 'zod'
 import {
   date,
   eventGoal,
+  decision,
+  pick,
   conditionPartition,
   guidance,
   hash,
@@ -44,6 +46,8 @@ const factsSchema = z.strictObject({
   skipCauses: z.array(skipCause),
   conditions: z.array(conditionPartition),
   afterAnswers: z.array(z.strictObject({ menu: id, index, at: id })),
+  phaseArms: z.array(z.strictObject({ pick, stage: id, search: z.boolean(), later: z.boolean(), firstMenu: id })),
+  splits: z.array(decision.extend({ pick })),
   counterTests: z.array(id),
   handoff: handoffSchema.nullable(),
 })
@@ -261,7 +265,7 @@ export function load(policy: GamePolicy, inputs: ReturnType<typeof readInputs>) 
     digest(inputs.facts),
     handoff,
   )
-  verifyPlanner(facts, handoff)
+  verifyPlanner(facts)
   return { config: { ...config, ...data }, facts, nodes, menus, handoff }
 }
 type GraphInput = z.infer<typeof graphSchema>

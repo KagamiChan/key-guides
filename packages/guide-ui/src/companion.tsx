@@ -1,9 +1,9 @@
 import { useMemo, useRef, useState } from 'react'
 import { m } from '@key-guides/web-kit/i18n'
-import { forkLabel, scorePicks, nodeTitle, promptLine, rootTitle, type Guide } from './model.ts'
+import { hasScoreCheck, forkLabel, scorePicks, nodeTitle, promptLine, rootTitle, type Guide } from './model.ts'
 import { Prompt, ReferenceToken, type Navigation } from './nodes.tsx'
 import { Modal } from './sheet.tsx'
-import { forward, type PickStep } from '@key-guides/core'
+import { entryRequirements, forward, type PickStep } from '@key-guides/core'
 import { chapterGoals, planRun, type History, type ProgressStore } from './progress.ts'
 
 function historySummary(g: Guide, history: History) {
@@ -86,6 +86,8 @@ export function CompanionPanel({
   const start = history.kind === 'unknown' ? root : history.root
   const first = p.graph.roots[start] && p.graph.rows[p.graph.roots[start].row].site
   const goals = chapterGoals(p, start, history.kind === 'confirmed' ? history.linked?.root : undefined)
+  const missing = goals.has(goal) ? entryRequirements(p, goal, start) : []
+  const { loss, save } = run.scope?.recovery ?? {}
   const events = p.events.filter((e) => goals.has(e.id))
   const event = events.find((e) => e.id === goal)
   const groups = Map.groupBy(
@@ -94,6 +96,14 @@ export function CompanionPanel({
   )
   const earlier = run.earlier && g.nodes.get(run.earlier)
   const reference = (id: string) => <ReferenceToken guide={g} token={g.link(id)} open={open} />
+  const prerequisites = missing.length > 0 && (
+    <p role="status">
+      {m.ui_needs_clear({}, opts)}{' '}
+      {missing.map((a) => (
+        <span key={a.id}>{reference(a.exit)}</span>
+      ))}
+    </p>
+  )
   return (
     <aside className="kg-surface space-y-4 rounded-xl border p-4">
       <h2 className="text-xl font-semibold">{m.ui_my_guide({}, opts)}</h2>
@@ -257,9 +267,7 @@ export function CompanionPanel({
                 {choices?.kind === 'menu' &&
                   run.scope &&
                   p.graph.scores.length > 0 &&
-                  choices.options.some((id) =>
-                    g.nodes.get(id)!.details.some((d) => d.source === 'derived' && d.fact.kind === 'checkpoint'),
-                  ) && (
+                  choices.options.some((id) => hasScoreCheck(g.nodes.get(id)!)) && (
                     <details>
                       <summary>
                         {m.ui_score({}, opts)}
@@ -284,7 +292,11 @@ export function CompanionPanel({
                       {g.sep}
                       {reference(event.id)}
                     </p>
-                    {event.scope.kind === 'linked' && !run.scope?.linked && <p>{m.ui_event_link({}, opts)}</p>}
+                    {event.scope.kind === 'linked' && !run.scope?.linked && (
+                      <p>
+                        {m.ui_event_link({}, opts)} {reference(event.scope.from)}
+                      </p>
+                    )}
                     {run.eventPath?.length ? (
                       <details>
                         <summary>{m.ui_path({}, opts)}</summary>
@@ -305,6 +317,37 @@ export function CompanionPanel({
                   <p role="alert">
                     {m.ui_unreachable({}, opts)} {!event && reference(goal)}
                   </p>
+                )}
+                {run.unreachable && prerequisites}
+                {loss && history.kind === 'confirmed' && (
+                  <div className="space-y-2">
+                    <p>
+                      {m.ui_first_loss({}, opts)} {reference(loss.menu + ':' + loss.pick)}
+                    </p>
+                    <p>
+                      {m.ui_last_chance({}, opts)} {reference(loss.menu + ':' + loss.alternative)}
+                    </p>
+                    {save && (
+                      <p>
+                        {m.ui_reload({}, opts)} {reference(save.menu)} → {reference(save.menu + ':' + save.alternative)}
+                      </p>
+                    )}
+                    <p>{m.ui_guide_only({}, opts)}</p>
+                    <button
+                      className="kg-button"
+                      onClick={() => {
+                        const prior = loss.beforeLink ? history.linked! : history
+                        update({
+                          kind: 'confirmed',
+                          root: prior.root,
+                          picks: prior.picks.slice(0, loss.step),
+                          linked: loss.beforeLink ? undefined : history.linked,
+                        })
+                      }}
+                    >
+                      {m.ui_rewind({}, opts)}
+                    </button>
+                  </div>
                 )}
                 {choices &&
                   choices.kind === 'menu' &&
@@ -447,6 +490,13 @@ export function CompanionPanel({
             </optgroup>
           )}
         </select>
+        {!run.unreachable && prerequisites}
+        {p.handoff && p.graph.roots[start]?.scene === p.handoff.scene && !run.scope?.linked && (
+          <p>
+            {m.ui_linked_goals({}, opts)} {reference(p.handoff.source)}
+          </p>
+        )}
+        <p className="text-sm">{m.ui_entry_scope({}, opts)}</p>
       </fieldset>
       <details>
         <summary>

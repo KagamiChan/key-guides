@@ -1,8 +1,17 @@
 import { isDeepStrictEqual as same } from 'node:util'
-import { backward, forward, replay, topologicalOrder, type Handoff } from '@key-guides/core'
+import { eventMonitor, backward, forward, replay, topologicalOrder } from '@key-guides/core'
 import type { Facts } from './source.ts'
 
-export function verifyPlanner({ plannerGraph: graph, guidance, terminals, skipCauses }: Facts, handoff?: Handoff) {
+export function verifyPlanner({
+  plannerGraph: graph,
+  guidance,
+  terminals,
+  skipCauses,
+  historyAxes,
+  events,
+  handoff: link,
+}: Facts) {
+  const handoff = link ?? undefined
   const { rows, roots } = graph
   const { nodes, targets, plans } = guidance
   const order = topologicalOrder(graph)
@@ -10,10 +19,48 @@ export function verifyPlanner({ plannerGraph: graph, guidance, terminals, skipCa
   if (new Set(starts.flatMap((s) => s.queue)).size !== rows.length || nodes.length !== rows.length)
     throw Error('Planner inventory mismatch')
   const expected = rows.map(() => ({ exits: [] as string[], carry: [] as number[] }))
+  function verifyBits(id: string, bits: number[], origins: number[], live: number[]) {
+    const expected = historyAxes.filter((a) => live.every((i) => a.roots.includes(i)))
+    if (
+      !live.length ||
+      !same(
+        bits,
+        expected.map((a) => a.bit),
+      ) ||
+      !same(
+        live,
+        origins.filter((i) => expected.every((a) => a.roots.includes(i))),
+      )
+    )
+      throw Error('Incorrect entry requirements for ' + id)
+  }
+  for (const event of events) {
+    const monitor = eventMonitor(graph, event, handoff)
+    verifyBits(
+      event.id,
+      event.requiredBits,
+      monitor.origins,
+      monitor.origins.filter((i) => monitor.plan(monitor.start(i))),
+    )
+  }
+  if (Object.keys(guidance.requiredBits).length !== terminals.length) throw Error('Incorrect entry inventory')
   let count = 0
   for (const { site } of terminals) {
     const solver = backward(graph, site, order)
+    const live = roots.flatMap((r, i) => (Number.isFinite(solver.distance[r.row]) ? [i] : []))
+    verifyBits(
+      site,
+      guidance.requiredBits[site],
+      roots.flatMap((r, i) => (r.scene === roots[live[0]].scene ? [i] : [])),
+      live,
+    )
     solver.distance.forEach((d, i) => {
+      if (
+        d > 0 &&
+        Number.isFinite(d) &&
+        nodes[i].next[expected[i].exits.length] !== rows[i].children.findIndex((j) => solver.distance[j] + 1 === d)
+      )
+        throw Error('Invalid continuation at row ' + i)
       if (Number.isFinite(d)) expected[i].exits.push(site)
     })
     for (const [root, { row }] of roots.entries()) {
@@ -76,7 +123,12 @@ export function verifyPlanner({ plannerGraph: graph, guidance, terminals, skipCa
     const differs = (key: 'exits' | 'carry') =>
       children.some((j) => !same(expected[j][key], expected[children[0]][key]))
     const changes = { exits: differs('exits'), carry: differs('carry') }
-    if (!same(nodes[i].reachable, future) || !same(nodes[i].choices, choices) || !same(nodes[i].changes, changes))
+    if (
+      nodes[i].next.length !== (children.length ? future.exits.length : 0) ||
+      !same(nodes[i].reachable, future) ||
+      !same(nodes[i].choices, choices) ||
+      !same(nodes[i].changes, changes)
+    )
       throw Error('Planner outcome mismatch at row ' + i)
   }
 }

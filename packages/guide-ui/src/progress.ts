@@ -6,6 +6,9 @@ import {
   replay,
   forward,
   eventMonitor,
+  suffixPlan,
+  recovery,
+  endingStep,
   type EventGoal,
   type PublicationManifest,
   type PlannerArtifact,
@@ -222,6 +225,8 @@ export type RunScope = {
   confirmed?: boolean
   linked?: boolean
   goal?: string
+  past?: Map<string, number[]>
+  recovery?: ReturnType<typeof recovery>
   prefix?: (origin: number) => PickStep[]
 }
 type Run = {
@@ -313,8 +318,10 @@ export function planRun(p: PlannerArtifact, history: History, goal: string): Run
   const candidates =
     tree && history.kind === 'inferred' ? tree.queue.filter((i) => graph.rows[i].site === history.join) : [start]
   if (!candidates.length) return { ...empty, invalid: true }
+  const past = new Map<string, number[]>()
   let positions = candidates.map((row) => ({ origin: row, row }))
   for (const [j, [site, i]] of picks.entries()) {
+    if (history.kind === 'confirmed') past.set(site, [...(past.get(site) ?? []), positions[0].row])
     positions = positions
       .filter(({ row }) => graph.rows[row].site === site && graph.rows[row].children[i] !== undefined)
       .map(({ origin, row }) => ({ origin, row: graph.rows[row].children[i] }))
@@ -352,11 +359,13 @@ export function planRun(p: PlannerArtifact, history: History, goal: string): Run
     linked: !!linked,
     confirmed: history.kind === 'confirmed',
     goal: active ? goal : undefined,
+    past,
     prefix: (row) => [...prior, ...(tree?.pathTo(origins.get(row)!) ?? []), ...picks],
   }
   const event = active && p.events.find((e) => e.id === goal)
   if (event) {
     const result = planEvent(p, event, history, rows, status)
+    if (result.unreachable && history.kind === 'confirmed') scope.recovery = recovery(p, goal, history)
     return {
       ...empty,
       scope,
@@ -369,20 +378,15 @@ export function planRun(p: PlannerArtifact, history: History, goal: string): Run
   }
   const viable = active ? rows.filter((i) => guidance.nodes[i].reachable.exits.includes(goal)) : []
   const unreachable = active && !viable.length
-  const plan =
-    history.kind === 'confirmed' && !picks.length
-      ? guidance.targets
-          .filter((t) => t.root === root)
-          .map((t) => guidance.plans[t.plan])
-          .find((plan) => plan.exit === goal)
-      : undefined
+  if (unreachable && history.kind === 'confirmed') scope.recovery = recovery(p, goal, history)
+  const plan = history.kind === 'confirmed' && viable.length ? suffixPlan(p, root, rows[0], goal) : undefined
   if (sites.length === 1 && viable.length) {
     graph.rows[rows[0]].children.forEach((_, i) => {
       const losses = viable.filter((row) => guidance.nodes[row].choices[i].excludes.includes(goal)).length
       const id = current.site + ':' + i
       if (losses) status.set(id, losses === viable.length ? 'trap' : 'risk')
-      else if (plan?.witness[0]?.[1] === i)
-        status.set(id, plan.required.some(([s, j]) => s === current.site && j === i) ? 'required' : 'optional')
+      else if (plan?.witness[0]?.[1] === i) status.set(id, endingStep(p, rows[0], goal, i, plan.required))
+      else if (viable.length < rows.length) status.set(id, 'risk')
       else status.set(id, 'viable')
     })
   }

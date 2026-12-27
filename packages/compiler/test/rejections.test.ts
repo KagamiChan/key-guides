@@ -169,10 +169,9 @@ test('independent forward and backward checks reject a forged shortest plan or f
   const path = corrupt.guidance.plans.find((p) => p.witness.length)!
   path.witness.pop()
   expect(() => verifyPlanner(corrupt)).toThrow(/disagreement/)
-  const { handoff } = load(policy, input)
   const other = structuredClone(facts)
   other.guidance.nodes.find((n) => n.changes.carry)!.changes.carry = false
-  expect(() => verifyPlanner(other, handoff)).toThrow(/outcome/)
+  expect(() => verifyPlanner(other)).toThrow(/outcome/)
 })
 
 test('non-root suffix advice cannot be smuggled into certified futures', () => {
@@ -194,14 +193,13 @@ test('non-root suffix advice cannot be smuggled into certified futures', () => {
 })
 
 test('one AIR answer cannot inherit another occurrence’s route or ending', () => {
-  const { handoff } = load(policy, input)
   const other = structuredClone(facts)
   const choice = (i: number) => other.guidance.nodes[i].choices[0]
   expect(other.plannerGraph.rows[35].site).toBe('seen240+356356')
   expect(other.plannerGraph.rows[73].site).toBe('seen240+356356')
   expect([choice(35).routes, choice(73).routes]).toEqual([['kano'], ['minagi']])
   choice(73).routes = choice(35).routes
-  expect(() => verifyPlanner(other, handoff)).toThrow(/outcome/)
+  expect(() => verifyPlanner(other)).toThrow(/outcome/)
   expect([127, 129, 346].map((i) => choice(i).commitsTo)).toEqual([
     'seen241+415282',
     'seen241+354840',

@@ -171,8 +171,80 @@ export function workerSuite(game: string, section: string) {
       .count()
     expect(steps).toBeGreaterThan(0)
     for (let i = 0; i < steps; i++) await panel.locator('button[data-status]').filter({ hasText: '→' }).click()
-    await expect(panel).toContainText('Event reached on this path')
+    await expect(panel).toContainText('Event branch reached on this path')
   })
+  test('the ending drawer and a resumed prefix agree on the last surviving answer', async ({ page }) => {
+    const air = game === 'AIR'
+    const goal = air ? 'seen501+483426' : 'seen401+340446'
+    const menu = air ? 'seen501+330448' : 'seen166+37308'
+    const pick = air ? 1 : 0
+    const href = (id: string) => 'a[href$="#' + encodeURIComponent(id) + '"]'
+    const dialog = page.getByRole('dialog')
+    await ready(page, '/en/guide/' + (air ? 'kano' : 'nayuki') + '#' + encodeURIComponent(goal))
+    const forced = dialog.locator(href(menu + ':' + pick)).first()
+    await expect(forced).toHaveAttribute('data-status', 'forced')
+    await expect(forced).not.toContainText(/optional/i)
+    // Resume the actual displayed links, not a hand-maintained answer list.
+    const steps = await forced
+      .locator('..')
+      .locator('a')
+      .evaluateAll((links) =>
+        links.map((a) => {
+          const [site, j] = decodeURIComponent(new URL((a as HTMLAnchorElement).href).hash.slice(1)).split(':')
+          return [site, Number(j)]
+        }),
+      )
+    const picks = steps.slice(
+      0,
+      steps.findIndex(([id]) => id === menu),
+    )
+    expect(picks.length).toBe(air ? 66 : 41)
+    await page.evaluate(
+      ({ game, picks, goal }) => {
+        const key = 'key-guides:' + game + ':v1:'
+        localStorage.setItem(key + 'history', JSON.stringify({ kind: 'confirmed', root: 0, picks }))
+        localStorage.setItem(key + 'goal', goal)
+      },
+      { game, picks, goal },
+    )
+    await ready(page, path)
+    await page.getByRole('button', { name: 'My Guide' }).click()
+    const panel = page.getByRole('complementary')
+    const arrow = panel.locator('button[data-status=forced]')
+    await expect(arrow).toContainText('→')
+    await panel.locator('button[data-status=trap]').click()
+    await expect(panel).toContainText('First choice that lost the goal')
+    await expect(panel).toContainText('reload here')
+    await panel
+      .locator(href(menu + ':' + (1 - pick)))
+      .filter({ visible: true })
+      .first()
+      .click()
+    await expect(dialog).toContainText('Excluded endings')
+    await expect(dialog.locator(href(goal)).first()).toBeVisible()
+    await page.keyboard.press('Escape')
+    await panel.getByRole('button', { name: 'Undo guide choices back to this question' }).click()
+    await expect(arrow).toContainText('→')
+  })
+  if (game === 'AIR')
+    test('a return visit cannot send the player to the first visit', async ({ page }) => {
+      await ready(page, path + '#' + encodeURIComponent('seen230+317108:0'))
+      const detail = page.getByRole('dialog')
+      await expect(detail).toContainText('Return visit')
+      await expect(detail.getByRole('link', { name: /^#56\b/ })).toHaveCount(0)
+      await expect(detail.locator('a[href$="#seen444%2B22870"]').first()).toBeVisible()
+    })
+  else
+    test('a fresh Sayuri plan links the missing Mai clear', async ({ page }) => {
+      await ready(page, path)
+      await page.getByRole('button', { name: 'My Guide' }).click()
+      const panel = page.getByRole('complementary')
+      await panel.getByRole('button', { name: 'Start here' }).click()
+      await panel.getByLabel('Choose a goal').selectOption('seen248+235764')
+      const need = panel.getByRole('status').filter({ hasText: 'Clear record needed at start' })
+      await need.locator('a[href$="#seen288%2B385918"]').click()
+      await expect(page.getByRole('dialog').locator('article h2')).toContainText('Mai')
+    })
   interactions(path)
 }
 async function ready(page: Page, path: string) {
@@ -357,9 +429,12 @@ function interactions(path: string) {
     const [goal] = await panel.getByLabel('Choose a goal').selectOption({ index: 1 })
     await expect(peer.getByLabel('Choose a goal')).toHaveValue(goal)
     await expect(panel).toContainText('Next step')
-    await panel.locator('button[data-status]').first().click()
-    await peer.getByRole('button', { name: 'Undo last choice' }).click()
-    await expect(panel.getByRole('button', { name: 'Undo last choice' })).toHaveCount(0)
+    const arrow = panel.locator('button[data-status]').filter({ hasText: '→' })
+    await arrow.click()
+    await expect(panel).toContainText('#2')
+    await expect(arrow).toHaveCount(1)
+    await peer.getByRole('button', { name: 'Undo last guide choice' }).click()
+    await expect(panel.getByRole('button', { name: 'Undo last guide choice' })).toHaveCount(0)
     await ready(page, path)
     await page.getByRole('button', { name: 'My Guide' }).click()
     await expect(panel).toContainText('Confirmed progress')

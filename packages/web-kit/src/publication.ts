@@ -33,6 +33,17 @@ export function publicationSource(base: URL, read: (url: URL) => Promise<Respons
       const deps = new Set<string>()
       for (const node of section.nodes)
         for (const d of node.details) {
+          if (d.source === 'derived' && d.fact.kind === 'checkpoint') {
+            const depend = (site: string) => {
+              if (manifest.owners[site] !== id) deps.add(manifest.owners[site])
+            }
+            depend(d.fact.otherwise)
+            for (const c of d.fact.cases) {
+              depend(c.target)
+              for (const [site] of c.picks) depend(site)
+              if (c.exclude) depend(c.exclude[0])
+            }
+          }
           if (d.source === 'derived' && d.fact.kind === 'skip')
             explainSkip(
               d.fact.rule,

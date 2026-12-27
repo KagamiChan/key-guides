@@ -107,8 +107,25 @@ def partitions (air : Bool) (all : Array (Bool × Stage)) : Except String (Array
     out := out.push <| Json.mkObj [("scope",scope),("steps",toJson steps),("outcomes",toJson outcomes)]
   return out
 
+/-- Follow the common checkpoint through reconverging phase tests until
+the early arm actually stops at a menu. Later tests remain in the VM. -/
+def phaseArm (stages : Array (Bool × Stage)) (g : Graph) (a : Required.Pick)
+    (start : String) : Option PhaseArm := Id.run do
+  let mut cursor := start
+  for _ in [:stages.size] do
+    let some (_,s) := stages.find? (·.2.site == cursor) | break
+    let phase := (s.basis.getObjVal? "phase" >>= Lean.Json.getStr?).toOption
+    if let some kind := phase then
+      if g.rows.any (fun r => r.site == s.no && !r.children.isEmpty) then
+        let search := kind == "secondSearch"
+        let later := if search then Monitor.second a.1 else Monitor.again a.1 a.2
+        return some ⟨a,s.site,search,later,s.no⟩
+    else if s.yes != s.no then break
+    cursor := s.no
+  return none
+
 def derive (p : Compiled) (g : Graph) (air : Bool) (source : Array Row) (seen : Replay.Seen)
-    (nodes : Json) : Except String (Array Json × Array Json × Array String) := do
+    (nodes : Json) : Except String (Array Json × Array Json × Array String × List PhaseArm × List Split) := do
   histories p g air source
   let mut stages := #[]
   let mut residuals := 0
@@ -123,7 +140,7 @@ def derive (p : Compiled) (g : Graph) (air : Bool) (source : Array Row) (seen : 
       if let .menu k n := ins.op then
         for j in [:n] do
           if let some dest := dispatch p k j (next c) source.size then
-            starts := starts.push <| Json.mkObj [("menu",.str id),("index",toJson j),("at",.str dest.val)]
+            starts := starts.push ((id,j),dest.val)
       let .test (.bin _ (.read r) _) _ := ins.op | continue
       let .ok node := nodes.getObjVal? id | continue
       unless (← node.getObjVal? "kind") == .str "gate" do continue
@@ -160,6 +177,12 @@ def derive (p : Compiled) (g : Graph) (air : Bool) (source : Array Row) (seen : 
   unless residuals == (if air then 16 else 3) && stages.size == (if air then 210 else 239) &&
       counters.size == (if air then 0 else 19) do
     throw s!"Unexpected condition inventory: {stages.size} stages, counters {counters}"
-  return (← partitions air stages, starts, counters)
+  let arms := if air then starts.toList.filterMap fun (a,id) => phaseArm stages g a id else []
+  let ds := splits air
+  unless arms.length == (if air then 15 else 0) && valid g arms ds do
+    throw s!"Invalid decision table or phase arm ({arms.length} phase answers)"
+  let answers := starts.map fun ((id,j),dest) =>
+    Json.mkObj [("menu",.str id),("index",toJson j),("at",.str dest)]
+  return (← partitions air stages, answers, counters, arms, ds)
 
 end KeyGuides.Condition

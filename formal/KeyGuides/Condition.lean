@@ -345,4 +345,94 @@ theorem menu_caller {entry c ks r m line k n}
     (fetch : p.program.fetch c = some ⟨line,.menu k n⟩) : ks = [] := by
   exact ((prefix_safe ok path).at_menu fetch).1
 
+/-- A phase is scoped to the answer just consumed. The first arm is
+a physical menu. The later arm can contain additional automatic tests. -/
+structure PhaseArm where
+  pick : Required.Pick
+  stage : String
+  search : Bool
+  later : Bool
+  firstMenu : String
+  deriving Lean.ToJson
+
+structure MemoryAtMenu where
+  again : Bool := false
+  second : Bool := false
+  picks : List Required.Pick := []
+  deriving DecidableEq
+
+def remember (watch : List Required.Pick) (m : MemoryAtMenu) (a : Required.Pick) : MemoryAtMenu :=
+  ⟨m.again || Monitor.again a.1 a.2, m.second || Monitor.second a.1,
+    if watch.contains a then a :: m.picks else m.picks⟩
+
+def phaseValid (a : PhaseArm) (m : MemoryAtMenu) (dest : String) :=
+  ((if a.search then m.second else m.again) == a.later) &&
+    ((dest == a.firstMenu) == !a.later)
+
+structure Case where
+  picks : List Required.Pick
+  minimum : Option Nat
+  exclude : Option Required.Pick
+  target : String
+  deriving Lean.ToJson
+
+structure Split where
+  pick : Required.Pick
+  cases : List Case
+  otherwise : String
+  deriving Lean.ToJson
+
+def Split.result (d : Split) (m : MemoryAtMenu) (score : Int) :=
+  let selected := d.cases.find? fun c => c.picks.all m.picks.contains &&
+    c.minimum.all (fun n => n ≤ score) && !c.exclude.any m.picks.contains
+  (selected.map Case.target).getD d.otherwise
+
+/-- Candidates only. The score is the certified pre-answer total. A
+missing earlier menu does not satisfy a positive pick test. -/
+def splits (air : Bool) : List Split :=
+  if air then
+    [⟨("seen241+205452",0),
+      [⟨[("seen210+4398",0),("seen210+30504",0),("seen220+161060",0),("seen241+131190",0)],
+        none,none,"seen241+415282"⟩],"seen241+354840"⟩]
+  else
+    let gate := ("seen130+158864",1)
+    let early := fun j => Split.mk ("seen160+165324",j)
+      [⟨[("seen140+171428",0)],none,none,"seen160+192752"⟩,
+       ⟨[gate],some 15,none,"seen160+210736"⟩] "seen166+37308"
+    [early 0,early 1,⟨("seen180+183238",0),
+      [⟨[gate],some 19,some ("seen160+213314",1),"seen410+16002"⟩],"seen180+229770"⟩]
+
+def watch (ds : List Split) := ds.flatMap fun d =>
+  d.cases.flatMap fun c => c.picks ++ c.exclude.toList
+
+def accepts (g : Graph) (arms : List PhaseArm) (ds : List Split)
+    (i : Nat) (m : MemoryAtMenu) (j : Nat) : Bool :=
+  let r := g.rows[i]!
+  let a := (r.site,j)
+  let dest := g.rows[r.children[j]!]!.site
+  (arms.all fun arm => arm.pick != a || phaseValid arm (remember (watch ds) m a) dest) &&
+    ds.all fun d => d.pick != a || d.result m (g.scores[i]?.getD 0) == dest
+
+def valid (g : Graph) (arms : List PhaseArm) (ds : List Split) :=
+  let advance := remember (watch ds)
+  Monitor.Table.closed g {} advance (Monitor.Table.build g {} advance) (accepts g arms ds)
+
+variable {graph : Graph} {arms : List PhaseArm} {ds : List Split} {i j : Nat} {mem : MemoryAtMenu}
+
+theorem live_phase_arms (ok : valid graph arms ds = true)
+    (path : Monitor.Table.AtRow graph {} (remember (watch ds)) i mem)
+    (b : i < graph.rows.size) (v : j < graph.rows[i].children.size)
+    {a : PhaseArm} (bound : a ∈ arms) (same : a.pick = (graph.rows[i].site,j)) :
+    phaseValid a (remember (watch ds) mem a.pick) graph.rows[graph.rows[i].children[j]]!.site = true := by
+  have h := Monitor.Table.all_prefixes ok path b v
+  simpa [getElem!_pos,b,v,same] using List.all_eq_true.mp (Bool.and_eq_true_iff.mp h).1 a bound
+
+theorem decision_split (ok : valid graph arms ds = true)
+    (path : Monitor.Table.AtRow graph {} (remember (watch ds)) i mem)
+    (b : i < graph.rows.size) (v : j < graph.rows[i].children.size)
+    {d : Split} (bound : d ∈ ds) (same : d.pick = (graph.rows[i].site,j)) :
+    d.result mem (graph.scores[i]?.getD 0) = graph.rows[graph.rows[i].children[j]]!.site := by
+  have h := Monitor.Table.all_prefixes ok path b v
+  simpa [getElem!_pos,b,v,same] using List.all_eq_true.mp (Bool.and_eq_true_iff.mp h).2 d bound
+
 end KeyGuides.Condition

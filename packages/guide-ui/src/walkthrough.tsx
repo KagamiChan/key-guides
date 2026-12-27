@@ -135,6 +135,7 @@ function ChapterView({ manifest, sections, locale, source, reading, node }: Chap
   return (
     <>
       <h1 className="mb-4 text-3xl font-light">{guide.titles.get(section.id)}</h1>
+      <p className="mb-3 text-sm">{m.ui_entry_scope({}, opts)}</p>
       <Tabs.Root value={tab} onValueChange={changeMode}>
         <div className="mb-3 flex flex-wrap items-center gap-2">
           <Tabs.List className="mr-auto flex gap-1">

@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { localized } from './language.ts'
 import { guideRef, id, index, segments } from './references.ts'
+import { pick } from './planner/replay.ts'
 import { skipCause } from './skip-causes.ts'
 
 export const conditionPartition = z.strictObject({
@@ -30,6 +31,15 @@ export const conditionPartition = z.strictObject({
 export type ConditionPartition = z.infer<typeof conditionPartition>
 export type ConditionStep = ConditionPartition['steps'][number]
 
+export const decision = z.strictObject({
+  cases: z
+    .array(
+      z.strictObject({ picks: z.array(pick).min(1), minimum: index.nullable(), exclude: pick.nullable(), target: id }),
+    )
+    .min(1),
+  otherwise: id,
+})
+
 const priority = z.enum(['summary', 'path', 'rule', 'hint', 'caution'])
 const dimensions = {
   ownership: z.enum(['menu', 'option', 'path', 'condition']),
@@ -53,8 +63,8 @@ const detail = z.discriminatedUnion('source', [
       z.strictObject({ kind: z.literal('choice_effect') }),
       z.strictObject({ kind: z.literal('marker'), number: index }),
       z.strictObject({ kind: z.literal('score'), delta: z.int() }),
-      z.strictObject({ kind: z.literal('checkpoint'), when: id, minimum: index, then: id.optional() }),
-      z.strictObject({ kind: z.literal('phase'), partition: id }),
+      decision.extend({ kind: z.literal('checkpoint') }),
+      z.strictObject({ kind: z.literal('phase'), search: z.boolean(), later: z.boolean() }),
       z.strictObject({ kind: z.literal('prompt'), text: localized }),
       z.strictObject({ kind: z.literal('unreachable') }),
     ]),

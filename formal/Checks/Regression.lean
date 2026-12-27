@@ -1,4 +1,5 @@
 import KeyGuides.Event
+import KeyGuides.Recovery
 import KeyGuides.Terminals
 import KeyGuides.SkipCauses
 import KeyGuides.Partitions
@@ -159,7 +160,46 @@ private def events : Except String Unit := do
     ⟨{b with pick := ("seen190+102110",j),visit := some "seen163+315372"},.tested "seen163+280266" true,true,["seen163+315372"]⟩ root {}
   expect "merged storage choices and direct entry" (storage 0 0) [storage 1 0,storage 2 0,storage 0 2]
 
+private def stepRecovery : Except String Unit := do
+  for (menu,goal,good,bad) in [("seen501+330448","seen501+483426",1,0),
+      ("seen166+37308","seen401+340446",0,1)] do
+    let graph : Rows := #[⟨menu,#[1,2]⟩,⟨if good == 0 then goal else "other",#[]⟩,
+      ⟨if good == 1 then goal else "other",#[]⟩]
+    let d ← Guidance.distances graph (Required.parents graph) (Commit.target graph goal)
+    let rank := Required.bits d
+    let live := StepPlan.survivors graph[0]!.children rank
+    expect s!"Local necessity at {menu}" (StepPlan.forced live good && StepPlan.checked graph rank (fun _ => good))
+      [StepPlan.sample live bad,StepPlan.sample live good,decide (bad ∈ live ↔ good ∈ live),
+       StepPlan.checked graph rank (fun _ => bad)]
+  let visit := Condition.PhaseArm.mk ("seen230+317108",0) "seen230+32" false true "seen230+11592"
+  let search := Condition.PhaseArm.mk ("seen501+330448",1) "seen501+305370" true true "seen501+305410"
+  let early := {search with pick := ("seen501+292662",2), later := false}
+  let allowed := fun (a : Condition.PhaseArm) => Condition.phaseValid a (Condition.remember [] {} a.pick)
+  expect "Post-answer phase" (allowed visit "seen444+22870" && allowed search "seen501+483426" &&
+    allowed early early.firstMenu) [allowed visit visit.firstMenu,allowed search search.firstMenu,
+      allowed early "seen501+483426"]
+  let sayuri := Preconditions.exact [([],false),([0],false),([1],true),([0,1],true)]
+  expect "Sayuri requires Mai" (sayuri [1]) [sayuri [],sayuri [0],sayuri [0,1]]
+  let chain : Rows := #[⟨"start",#[1,3]⟩,⟨"fork",#[3,2]⟩,⟨"late",#[4,4]⟩,⟨"win",#[]⟩,⟨"lose",#[]⟩]
+  let d ← Guidance.distances chain (Required.parents chain) (Commit.target chain "win")
+  let live := Recovery.exits chain (Required.bits d)
+  let some turns := Recovery.trace chain 0 [("start",0),("fork",1),("late",0)] | throw "Bad trace"
+  let first := turns.find? (Recovery.lost live)
+  let latest := Recovery.resume live (fun _ => true) turns
+  let save := Recovery.resume live (fun t => t.row != 1) turns
+  expect "First loss, last chance and resumable save"
+    (first == some ⟨1,1⟩ && latest == first && save == some ⟨0,0⟩ && Recovery.alternate live ⟨0,0⟩ == some 1)
+    [first == some ⟨0,0⟩,first == some ⟨2,0⟩,save == latest,save == some ⟨2,0⟩,
+     (Recovery.resume live (fun t => t.row == 2) turns).isSome]
+  let some split := (Condition.splits false).getLast? | throw "Missing score split"
+  let s : Condition.MemoryAtMenu := {picks := [("seen130+158864",1)]}
+  let withLater := {s with picks := ("seen160+213314",1)::s.picks}
+  expect "Deferred score split" (split.result s 19 == "seen410+16002" &&
+    split.result withLater 19 == "seen180+229770")
+    [split.result s 18 == "seen410+16002",split.result withLater 19 == "seen410+16002"]
+
 def run : Except String Unit := do
+  stepRecovery
   events
   scopedGuidance
   dispatch

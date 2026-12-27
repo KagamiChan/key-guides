@@ -70,38 +70,48 @@ export function insertConditions(
     }
   }
   const starts = new Map(facts.afterAnswers.map((a) => [a.menu + ':' + a.index, fold(a.at)]))
-  // Preserve the preceding short circuit and the following test. Never
-  // replace a history-dependent edge by a threshold alone.
+  const phases = new Map(facts.phaseArms.map((a) => [a.pick.join(':'), a]))
+  if (phases.size !== facts.phaseArms.length) throw Error('Duplicate phase')
   const covered = new Set<string>()
-  for (const { menu, index, at } of facts.afterAnswers) {
-    const from = menu + ':' + index
-    let gate = stages.get(at)?.step
-    while (gate && gate.yes === gate.no) gate = stages.get(gate.yes)?.step
-    if (gate?.basis.kind !== 'picked') continue
-    const threshold = stages.get(gate.yes)?.step
-    if (threshold?.basis.kind !== 'threshold') continue
-    const later = stages.get(threshold.yes)?.step
-    const then =
-      threshold.yes !== threshold.no && later?.basis.kind === 'picked'
-        ? later.basis.menu + ':' + later.basis.index
-        : undefined
-    const node = nodes.get(from)!
-    if (node.kind !== 'option' || node.details.some((d) => d.source === 'derived' && d.fact.kind === 'score'))
-      throw Error('Score changed at checkpoint')
-    node.details.push({
+  for (const { pick, cases, otherwise } of facts.splits) {
+    const option = nodes.get(pick.join(':'))
+    if (
+      option?.kind !== 'option' ||
+      option.details.some((d) => d.source === 'derived' && (d.fact.kind === 'score' || d.fact.kind === 'checkpoint'))
+    )
+      throw Error('Invalid decision owner')
+    const destinations = new Set(edges.filter((e) => e.from === option.id).map((e) => e.to))
+    if (!destinations.delete(otherwise) || cases.some((c) => !destinations.delete(c.target)) || destinations.size)
+      throw Error('Incomplete decision destinations at ' + option.id)
+    for (const c of cases) {
+      for (const ref of [...c.picks, ...(c.exclude ? [c.exclude] : [])])
+        if (nodes.get(ref.join(':'))?.kind !== 'option') throw Error('Invalid decision reference')
+      if (c.minimum === null) continue
+      // The displayed score check must actually run on this guard, even when
+      // both arms reconverge before the next input.
+      const answer = facts.afterAnswers.find((a) => a.menu === pick[0] && a.index === pick[1])!
+      let gate = stages.get(answer.at)?.step
+      while (gate && gate.yes === gate.no) gate = stages.get(gate.yes)?.step
+      const threshold = gate && stages.get(gate.yes)?.step
+      if (
+        gate?.basis.kind !== 'picked' ||
+        c.picks.length !== 1 ||
+        gate.basis.menu !== c.picks[0][0] ||
+        gate.basis.index !== c.picks[0][1] ||
+        threshold?.basis.kind !== 'threshold' ||
+        threshold.basis.minimum !== c.minimum
+      )
+        throw Error('Invalid score guard at ' + option.id)
+      covered.add(threshold.site)
+    }
+    option.details.push({
       ownership: 'condition',
       source: 'derived',
       scope: { kind: 'all' },
       purpose: 'outcome',
       priority: 'rule',
-      fact: {
-        kind: 'checkpoint',
-        when: gate.basis.menu + ':' + gate.basis.index,
-        minimum: threshold.basis.minimum,
-        then,
-      },
+      fact: { kind: 'checkpoint', cases, otherwise },
     })
-    covered.add(threshold.site)
   }
   for (const { step } of stages.values())
     if (step.basis.kind === 'threshold' && !covered.has(step.site)) throw Error('Missing checkpoint ' + step.site)
@@ -116,19 +126,28 @@ export function insertConditions(
       // A repeated physical gate can lead back to an earlier menu. Explain
       // its phase on this occurrence without creating a chart cycle.
       if (id && step && step.basis.kind === 'phase') {
-        const partition = stages.get(id)!.partition
-        used.add(partition)
+        const arm = phases.get(from)
+        if (
+          !arm ||
+          arm.stage !== id ||
+          arm.firstMenu !== step.no ||
+          arm.search !== (step.basis.phase === 'secondSearch') ||
+          group.some((e) => (e.to === arm.firstMenu) === arm.later)
+        )
+          throw Error('Invalid post-answer phase at ' + from)
+        phases.delete(from)
         nodes.get(from)!.details.push({
           ownership: 'condition',
           source: 'derived',
           scope: { kind: 'all' },
           purpose: 'outcome',
           priority: 'rule',
-          fact: { kind: 'phase', partition },
+          fact: { kind: 'phase', search: arm.search, later: arm.later },
         })
       }
       edges.push(...group)
     }
   }
+  if (phases.size) throw Error('Unbound phase')
   return facts.conditions.filter((p) => used.has(p.steps[0].site))
 }

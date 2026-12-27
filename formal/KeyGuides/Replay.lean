@@ -62,6 +62,7 @@ structure Sample where
 
 structure Seen where
   arms : Std.HashSet String := {}
+  historyArms : Std.HashSet (Nat × String) := {}
   exits : Std.HashSet String := {}
   ports : Std.HashSet (Nat × Nat) := {}
   saves : Array (Store × Nat) := #[]
@@ -102,7 +103,10 @@ def walk (g : Graph) (i : Nat) (run : Run p start) (seed path : Nat)
         let bird := p.scenes[start.cursor.get!.scene]? == some "seen163"
         let prev := out.samples[id]?.getD ⟨path,path,bird⟩
         let sample := Sample.mk (prev.every &&& path) (prev.somePick ||| path) bird
-        out := {out with arms := out.arms.insert id, samples := out.samples.insert id sample}
+        let history := (start.regs.read 12001).toNat + 2 * (start.regs.read 12002).toNat
+        out := {out with
+          arms := out.arms.insert id, samples := out.samples.insert id sample,
+          historyArms := out.historyArms.insert (history,id)}
       walk g i (← run.take .advance) seed path out fuel
 
 def cover (p : Compiled) (g : Graph) (rows : Array Row) (missing : Array String)
@@ -118,6 +122,7 @@ def cover (p : Compiled) (g : Graph) (rows : Array Row) (missing : Array String)
   for seed in [:count] do
     seen := {seen with ports := {}, saves := #[]}
     for r in g.roots do
+      if r.scene == "seen050" then seen := {seen with ports := {}}
       let regs := if r.scene == "seen163" then seen.saves.filter (fun s => s.1.read 12019 == (r.history : Int))
         else if r.scene == "seen050" then #[(Kanon.initial r.history,0)] else #[({},0)]
       if regs.isEmpty then throw "Missing DREAM save"

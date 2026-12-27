@@ -106,10 +106,12 @@ body,
   .kg-card:hover,
   .kg-card[aria-current],
   .kg-card:focus-visible,
+  [data-status='forced'],
   [data-status='required'] {
     outline: 3px solid var(--accent);
   }
-  [data-status='optional'],
+  [data-status='sample'],
+  [data-status='equivalent'],
   [data-status='viable'] {
     border-color: var(--accent);
     color: var(--accent);

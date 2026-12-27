@@ -1,6 +1,6 @@
 import { measureCard, speakerName, type GuideNode } from '@key-guides/core'
 import { m } from '@key-guides/web-kit/i18n'
-import { menuDate, kindLabel, type Guide } from './model.ts'
+import { phaseLabel, hasScoreCheck, menuDate, kindLabel, type Guide } from './model.ts'
 
 export function cardSlots(g: Guide, n: GuideNode) {
   const status = g.status.get(n.id)
@@ -8,9 +8,7 @@ export function cardSlots(g: Guide, n: GuideNode) {
   let title = g.label(n.id)
   const phase = n.details.find((d) => d.source === 'derived' && d.fact.kind === 'phase')
   if (phase?.source === 'derived' && phase.fact.kind === 'phase') {
-    const { basis } = g.stages.get(phase.fact.partition)!.step
-    if (basis.kind === 'phase')
-      title += g.sep + (basis.phase === 'secondSearch' ? m.ui_search_phase : m.ui_visit_phase)({}, { locale })
+    title += g.sep + phaseLabel(phase.fact, locale)
   }
   if (n.kind === 'menu' && /^#\d+$/.test(title)) {
     const prompt = n.details.find((d) => d.source === 'derived' && d.fact.kind === 'prompt')
@@ -20,7 +18,7 @@ export function cardSlots(g: Guide, n: GuideNode) {
     const locator = speaker ?? (preview.length > 14 ? preview.slice(0, 14).join('').trimEnd() + '…' : preview.join(''))
     title += g.sep + locator
   }
-  const checkpoint = n.details.some((d) => d.source === 'derived' && d.fact.kind === 'checkpoint')
+  const checkpoint = hasScoreCheck(n)
   const save = n.kind === 'menu' && g.scope && g.planner?.saves.find((s) => s.menu === n.id)
   const applicable =
     save &&

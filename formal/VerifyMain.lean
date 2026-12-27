@@ -55,7 +55,7 @@ def verify (strict : Bool) (game : String) : IO Json := do
       unless evidence == toJson absent do throw (IO.userError "Independent AIR exclusion mismatch")
   let bindings ← IO.ofExcept (Json.parse (← IO.FS.readFile s!"../data/semantics/{game}/guide.json"))
   let groups ← IO.ofExcept (Commit.groups bindings exits)
-  let guide ← timed "guidance" fun _ => IO.ofExcept (Guidance.derive groups g exits)
+  let guide ← timed "guidance" fun _ => IO.ofExcept (Guidance.derive air groups g exits)
   let menus := rows.filterMap fun r => match r.op with
     | .menu .. => some r.loc.key
     | _ => none
@@ -68,7 +68,7 @@ def verify (strict : Bool) (game : String) : IO Json := do
   let inventory ← IO.ofExcept (Json.parse (← IO.FS.readFile s!"../data/evidence/{game}/events.json"))
   let events ← timed "event monitors" fun _ => IO.ofExcept (Event.derive p g air seen bindings inventory)
   IO.println s!"{events.size} certified events"
-  let (conditions,starts,counters) ← timed "conditions" fun _ =>
+  let (conditions,starts,counters,arms,splits) ← timed "conditions" fun _ =>
     IO.ofExcept (Condition.derive p g air rows seen nodes)
   IO.println s!"{conditions.size} partitions, {counters.size} internal two-way counter tests"
   unless Terminals.exact exits seen.exits.toList.toArray do throw (IO.userError "Missing exit")
@@ -81,6 +81,7 @@ def verify (strict : Bool) (game : String) : IO Json := do
       ("exit",toJson a.exit),("roots",toJson present)]
   return Json.mkObj [("build",build),("events",.arr events),("plannerGraph",toJson g),("guidance",guide),
     ("handoff",handoff),("historyAxes",.arr historyAxes),("conditions",.arr conditions),
+    ("phaseArms",toJson arms),("splits",toJson splits),
     ("afterAnswers",.arr starts),("counterTests",toJson counters),
     ("missingGuardArms",toJson missing),("terminals",markers),
     ("skipCauses",.arr skips),("unreachable",toJson absent)]

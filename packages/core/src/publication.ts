@@ -56,13 +56,13 @@ export const sectionArtifact = z.strictObject({
 })
 export type SectionArtifact = z.infer<typeof sectionArtifact>
 export const guidance = z.strictObject({
+  requiredBits: z.record(id, z.array(index)),
   groups: z.array(z.strictObject({ id: sectionId, exits: z.array(id).min(1) })),
-  plans: z.array(
-    z.strictObject({ exit: id, witness: z.array(pick), required: z.array(pick), optional: z.array(pick) }),
-  ),
+  plans: z.array(z.strictObject({ exit: id, witness: z.array(pick), required: z.array(pick) })),
   targets: z.array(z.strictObject({ root: index, plan: index })),
   nodes: z.array(
     z.strictObject({
+      next: z.array(index),
       reachable: z.strictObject({ exits: z.array(id).min(1), carry: z.array(index) }),
       changes: z.strictObject({ exits: z.boolean(), carry: z.boolean() }),
       choices: z.array(z.strictObject({ excludes: z.array(id), routes: z.array(sectionId), commitsTo: id.nullable() })),

@@ -1,5 +1,6 @@
 import KeyGuides.Monitor
 import KeyGuides.Goals
+import KeyGuides.Preconditions
 
 namespace KeyGuides.Event
 open Lean Reduction
@@ -405,6 +406,14 @@ def derive (p : Compiled) (graph : Graph) (air : Bool) (seen : Replay.Seen)
       unless reason == "no-distinct-message" do throw "Unknown evidence gap"
       gaps := gaps.push a.id
       continue
+    -- The global sample proves existence for the single DREAM origin.
+    -- For Kanon a missing per-entry sample requires independent VM exclusion.
+    let live := fun r : Root => air || seen.historyArms.contains (r.history,key)
+    for r in roots do
+      unless live r || Reduction.check p graph.rows r.entry r.row (Kanon.initial r.history)
+          (Guard.protect (Guard.index [key]) unrestricted) do
+        throw s!"Unresolved event root {a.id}/{r.history}"
+    let bits ← Preconditions.derive air roots live
     let event ← requested.getObjVal? a.id
     let scope := if g.linked then
         Json.mkObj [("kind",.str "linked"),("entry",.str "seen163"),("from",.str "seen241+415282")]
@@ -412,7 +421,7 @@ def derive (p : Compiled) (graph : Graph) (air : Bool) (seen : Replay.Seen)
     let trigger := Json.mkObj [("kind",.str "arm"),("site",.str a.site),("pass",toJson a.polarity)]
     unless (← event.getObjVal? "scope") == scope && (← event.getObjVal? "trigger") == trigger do
       throw s!"Unproved event binding {a.id}"
-    out := out.push <| Json.mkObj [("id",.str a.id),("scope",scope),("trigger",trigger),
+    out := out.push <| Json.mkObj [("id",.str a.id),("requiredBits",toJson bits),("scope",scope),("trigger",trigger),
       ("prior",toJson a.prior),("pick",toJson a.pick),("exclude",toJson a.exclude),
       ("visit",toJson (if a.before then a.visit else none)),("frontier",toJson g.frontier)]
   unless ids.size == (if air then 43 else 41) && (← requested.getObj?).size == out.size &&
