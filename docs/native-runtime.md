@@ -5,8 +5,8 @@ Run `python -B tools/audit_native.py D:/random` with the Steam library at
 the two local executables and the pinned story streams. It checks hashes,
 skipped record counts, signed trophy operands and the direct argument transfer.
 It lists candidate handler addresses and probes task calls in the existing
-symbolic model. The other findings below come from
-manual x64 control-flow and data-flow inspection. All addresses are hexadecimal
+symbolic model. The findings below also use x64 inspection and
+isolated native probes on reconstructed inputs. All addresses are hexadecimal
 RVAs, with AIR first in pairs. The preferred image base is 0x140000000.
 
 The analysis assumes the code in `AIR..exe` and `Kanon..exe` represents the
@@ -14,8 +14,8 @@ Steam runtime for builds 25389580 and 25386434. The audit pins their SHA-256
 values separately from the installed files in `persistence.json`. Both installed
 files enter through an additional `.bind` section. The seven other shared
 sections besides `.text`, including the unwind tables, match byte for byte.
-These observations are outside the Lean certificate and must stay out of
-player-facing projections until verified there.
+The binary correspondence remains external to Lean. The final section
+lists the verified slices and open assumptions.
 
 ## Achievement requests
 
@@ -68,6 +68,13 @@ scene and offset inventory is `data/source/<Game>/vm.json` under `markers`.
   an index in 1..limit and test bit index−1. Invalid or unset entries
   increment missing. The archive directory count alone is insufficient.
 
+With override zero and reconstructed rows, native probes stopped before
+the Steam setter. AIR bypassed the request at 95/95 on three pages and
+selected 13 at 123/123 on four. Kanon selected 12 at 141/141. Complete
+music lists selected 14 at 28/28 and 13 at 22/22. At full page count,
+clearing one required bit at a time gave exactly one missing and no
+request in all 314 trials (123 + 141 CG variants and 28 + 22 tracks).
+
 ## Title selection
 
 The override counter `u32[57D584]` is unchanged by script code. It cycles
@@ -96,23 +103,32 @@ at 323310 is separate from the selector. The override is mutable at
 2DAAA9–2DAAC0. Its availability to ordinary players is unverified.
 
 Kanon registers its title object at 2CFF13 (168A8E0, vtable 493E20).
-The update at 319FA0 calls 3174D0 and starts title music 100012 via
-31A104–31A109. Kanon also contains a `cScenarioSelect` class and the
-`scn01_01`..`scn05_01` strings at 30CD30, but the title registration at
-316D80 does not register `task::ScenarioSelect` and the binary lacks that
-task-name string. The leftover constructor at 1D2B0 sets its vtable, and
-30CD30 fills all five slots and derives each enabled byte from a
-string-hash lookup and scenario table rather than 12001/12002 progress.
-The whole Kanon title method range 315000–31C000 contains no direct call
-to the register getter 1023C0 or setter 1028A0; in AIR the title range
-only calls 1041F0 at 323267–32341F (12073–12077, 12079, 14001) and
-31F8FC (14001), plus one 104690 write at 31F918 (14001). AIR's title
-labels are assembled by the LabelSelect method at 31E3F0, where two
-optional entries depend on dwords +0x10028 and +0x1002C; no static
-writer to those two fields was found, so they are not proven to come
-from script registers. Full top-level button conditions, including load
-availability, are therefore not register-predicates in these methods,
-but the non-register sources (slot metadata, UI state) remain open.
+The builder at 3174D0 creates two pages. The spans at 3181CF and 3185C0
+contain five and two descriptors of stride 0x1C8. All seven are included
+and initially enabled (item +0x2A0/+0x2A1 = 00/01 at 235E25).
+
+| Page | Destinations in order |
+| --- | --- |
+| 0 | Start, Load, Options, Manual, Exit |
+| 1 | CG Gallery, Music |
+
+Normal input requires the active page. Navigation controls switch pages.
+Debug, idle and ScenarioSelect (constructor 1D2B0) have no destination
+rows. No progress gate was found. No test of 12001/12002, collection counts
+or slot presence was found to control inclusion, visibility or enablement.
+Load admission says nothing about whether a slot can be restored.
+
+Two paths outside admission touch persistent state. Title music 100012
+(31A104 → 31D3F0) reads the music limit at 4FEDCC and sets an in-range
+bit via 15AF50. It does not count unlocked tracks. At 31A756–31A7AA,
+1E0CF0 can request slot −1, snapshotting both flags and both collections
+via 1E2489 without inspecting slots at 1E2666. Computed operands and
+indirect calls remain open.
+
+AIR's title range calls 1041F0 at 323267–32341F (12073–12077, 12079,
+14001) and 31F8FC (14001), with one 104690 write at 31F918 (14001).
+LabelSelect at 31E3F0 uses dwords +0x10028 and +0x1002C for two optional
+entries. No static writer was found. Their source remains unresolved.
 
 ## Resources without direct story operands
 
@@ -122,28 +138,41 @@ the NUL-separated `_task` directory. The native lookups at 1B2203 /
 1ABAA3 read a pointer at `base + 8*index - 8`. Dispatch calls vtable
 +0x130 at 197BEC or 197C04 / 193E71 or 193E87. The following table
 joins that entry to the same class's +0x60 method containing the resource
-logic. Each listed record has a fetch witness under the existing entry
-and reduction assumptions. Parentheses give the first task argument.
+logic. All 13 sites have individual fetch witnesses under the entry and
+reduction assumptions. EventScroll uses 0x17C and the end rolls use
+0x37C. Parentheses give signed arguments.
 
 | Task and index | Registration / vtable | +0x130 / +0x60 | Story calls |
 | --- | --- | --- | --- |
 | AIR EndRoll900, 4 | 2F5243 / 498D88 | 35C830 / 35CE90 | seen241+399520 (2), seen501+483276 (0), seen610+295798 (1) |
 | AIR EndRoll995, 3 | 2F52E3 / 499030 | 35EF30 / 35F270 | seen420+355608 (1) |
 | AIR EventScroll, 7 | 2F5563 / 4996D0 | 361770 / 361A10 | seen444+21896 (1), +22476 (2), +22686 (0) |
-| Kanon Kanon_EndRoll, 12 | 2EF7C3 / 495A40 | 3514D0 / 351A20 | seen236+345996 (0), seen248+235700 (0), seen288+385852 (1), seen401+340380 (1), seen412+300560 (1), seen424+100796 (1) |
+| Kanon Kanon_EndRoll, 12 | 2EF7C3 / 495A40 | 3514D0 / 351A20 | seen236+345996 (0), seen248+235700 (0), seen288+385852 (1, 4000), seen401+340380 (1, 4000), seen412+300560 (1, 4000), seen424+100796 (1, 4000) |
 
-| Game and ID | Native evidence |
-| --- | --- |
-| AIR 1162 | cEventScroll resolves type 2 at 361A5C–361A6E and writes 1 to the in-range CG bit at 361A92. |
-| AIR 1142 | cEndRoll995 passes 1142 at 35F628 to 1F5ED0. Its registration path at 1F607A checks register 30022 for zero, resolves a type 0 alias with an original-ID fallback, then calls 79330 for the type 2 CG bit. It resets 30022 at 1F60CA. |
-| AIR 100025 | cEndRoll900 checks signed field +0xDDC ≥ 0 at 35CF6E, loads the ID at 35CF81 and sets the in-range music bit at 35CFE2. |
-| AIR 100026 | cEndRoll995 uses this ID at 35F338 and 35F593 with music writes at 35F363 and 35F5F8. |
-| Kanon 100021 | cKanon_EndRoll passes this ID to 3558B0 at 351E32 and 351EC7. The range-checked music bit write is at 35597A. |
+CG indices are type 2 results minus one. Music indices are ID minus
+100001. Both writes require an in-range index. The initial limits are
+1000. The table assumes the update reaches the indicated block.
+
+| Game and ID | Zero-based bit | Native evidence |
+| --- | --- | --- |
+| AIR 1162 | CG 161 | EventScroll resolves directly at 361A5C and sets at 361A92 without testing 30022. |
+| AIR 1142 | CG 141 | EndRoll995 state 102 passes 1142 to 1F5ED0. Only type 2 result 142 sets this bit. |
+| AIR 100025 | Music 24 | EndRoll900 requires signed +0xDDC ≥ 0 at 35CF6E for writes at 35CFE2 and 35D02C. |
+| AIR 100026 | Music 25 | EndRoll995 sets at 35F363 and again at 35F5F8 before 1142. Neither tests 30022. |
+| Kanon 100021 | Music 20 | EndRoll states 100 and 102 call 3558B0 at 351E32 and 351EC7. The set at 35597A precedes the helper's skip test. |
+
+At 1F607A, nonzero 30022 bypasses the 1142 lookup and write. Zero
+selects the type 0 alias or 1142 if the alias is zero. 79330 resolves
+type 2 for that ID. Controlled aliases redirected the write to 1162
+or suppressed it on invalid lookup. Both gate paths reset 30022 at
+1F60CA, including failed lookups. Skipping the routine also skips the
+reset. The scene's live alias remains unobserved.
 
 All five have native uses. A fetch does not imply completion of the task.
 The AIR entry methods return early when `i32[158FF80] > 0` or
 `u8[117C618] != 0`. The Kanon equivalents are 14D6ED0 and 1110638.
-EventScroll argument 1 reaches the start call at 361810. The two AIR
+Only EventScroll argument 1 starts at 361810.
+Argument 2 updates an existing object and 0 cleans up. The two AIR
 end rolls also write register 26003 on their start paths at 35C8B3 and
 35EFA5. A combined 100% proof still needs scheduling, skip behavior,
 alias resolution and persistence across runs.
@@ -170,8 +199,8 @@ relative to that base is `i >> 3` and the mask is `1 << (i & 7)`
 The system writer at 15B600 / 157D40 emits little-endian u32 byte lengths
 followed by the indicated payload. Relative to a fresh **decoded system
 stream** the first length is zero, followed by the varS1 length at +4
-and the packed bytes at +8. The reader consumes the first length even if
-nonzero, so the general varS1 start is `8 + firstLength`. Check the
+and the packed bytes at +8. For a valid prefix the general varS1 start
+is `8 + firstLength`. Check the
 declared length before reading a bit. The next three length-prefixed
 arrays hold 8-, 16- and 32-bit values. Then come length-prefixed CG
 (250 bytes) and music (125 bytes) bitmaps. These are stream offsets,
@@ -187,13 +216,18 @@ offsets point to the first data byte after each size field.
 | AIR | 89, 1, 0, 0 | 8 | 37 | 291 |
 | Kanon | 2, 0, 0, 0 | 8 | 25 | 279 |
 
-The save dispatcher writes the system blob only for negative slot
-requests: 1E9658–1E9743 serializes at 15B600, appends the System Data
-record through 28C360, and sets the slot field at context+0xC99B8 to 0
-(1E9658), so this is slot 0 / `data000.dat`. Slot 255 takes a separate
-branch at 1E8D58: 17C6A0, then 28C360 with `Voice Collection Data`, and
-never calls 15B600; it is `data255.dat`. Both 288D00 special checks
-(289175–2891B6) test `data000.dat` and `data255.dat` existence.
+Negative requests select slot 0 (`data000.dat`) and serialize System
+Data at 1E9658 / 1E2489. Slot 255 branches at 1E8D58 / 1E1C28 to the
+Voice Collection Data writers at 17C6A0 / 178E60 and bypasses the
+system writer.
+
+The decoded `data255.dat` body begins with three little-endian u32
+values `30, B, G`. Each of G groups holds `30*B` bytes, one u32 and 30
+u32 pairs. A final u32 value 15 precedes arrays of 450 and 15 u32s.
+The size is `1876 + G*(30*B + 244)` bytes. Both writers matched all
+2,544 bytes for B=3 and G=2. Filling varS1, CG and music with 0xFF
+left output unchanged. The writers leave the unlock banks untouched.
+No dedicated voice reader or transfer to those banks was identified.
 
 Remote-storage I/O goes through wrappers: 0xA84A0 tests FileExists
 (vtable +0x68), reads the size (+0x78) and calls FileRead (+8); 0xA8630
@@ -206,25 +240,29 @@ this leading-hash form. 0x288D00's info and dat checks do the same at
 profiles (18 bytes each) shows `u32 6 || "config2\0" || 6-byte payload`
 (AIR payload `00 00 01 0E 00 01`, Kanon `00 01 01 0E 00 01`).
 
-The slot writer 28A470 consumes the source stream (for the system path,
-the SaveDataMan+0xC7830 stream built by 15B600), hashes the payload with
-1E6E0 at 28A6D7, then emits a serialized `SAVEDATA` tag (0xA6A10 at
-28A71A), the u64 hash at 28A7D3 and the payload at 28A89A. The system
-and slot-255 closures at 1EB610 / 1EB7A0 pass r9b=0, taking the direct
-copy path 0xA6F20 at 28A6C7; only the ordinary slot closure at 1EB730
-passes r9b=1 and goes through 149EC0/24880 at 28A641–28A6CE. Thus the
-SystemData stream bytes are stored directly in the slot-0 payload, but
-the exact prefix size produced by 0xA6A10 (before the u64 hash and
-payload) is not fixed here. Relative to the decoded 15B600 stream, the
-12001..12088 bytes remain at `8 + (id - 12001)//8`, bit
-`(id - 12001) % 8`, LSB first; a real `.dat` fixture is still needed to
-turn the outer tag size into an absolute file offset.
+AIR's system and voice closures at 1EB610 and 1EB7A0 pass r9b=0 to
+28A470 for direct copy. The ordinary slot closure at 1EB730 passes
+r9b=1 for compression. The following in-memory round trip tested the
+codec and envelope independently of that choice.
 
-Use the resolved zero-based gallery flag index, never the raw image ID
-as a bit index. The pinned AIR reverse directory gives indices 141 and
-161 for 1142 and 1162. Those correspond to byte 54 mask 0x20 and byte
-57 mask 0x02 in this layout. These are predictions for a matching decoded
-stream, pending an independent save fixture.
+Full native system writers and readers ran with empty dynamic lists.
+Native LZW encode (149EC0 / 146770), tag and checksum checks and LZW
+decode (148AD0 / 145380) reproduced every writer byte. The synthetic
+envelope used `SAVEDATA` plus NUL, a little-endian u64 at +9 and packed
+bytes at +17. XXH64 (1E6E0 / 1E470, seed 0) covers the entire packed
+payload. The checks accepted lowercase too. A wrong tag, seven checksum
+bytes, a zero or bit-flipped checksum and one byte of payload truncation
+all failed before decode.
+
+| Fixture | Decoded bytes | Reader consumed | LZW bytes | Bank bytes checked |
+| --- | --- | --- | --- | --- |
+| AIR | 4691 | 4687 | 292 | 387 |
+| Kanon | 4679 | 4675 | 292 | 376 |
+
+Fresh readers left the final zero dword unread. At the decoded offsets
+above, incoming 0x01 and live 0x02 yielded 0x03 throughout. Rotating
+disjoint masks confirmed every bank byte including padding. AIR CG
+bits 141 and 161 fall at byte 54 mask 0x20 and byte 57 mask 0x02.
 
 The reader at 15CD80 / 1594C0 snapshots current VM flags, ORs incoming
 varS1 bytes into them (15D01C / 15975C), and copies back at 15D9B1 /
@@ -237,10 +275,10 @@ the result, and a script can still explicitly clear a flag.
   path selects 0 and initializes after a successful read (2D7085–2D70D7 /
   2D1815–2D1866). AIR's file reader checks SAVEDATA, consumes an eight-byte
   field and compares it with the result of 1E6E0 before decoding at 28BAD8.
-* The save dispatcher at 1E8D58 / 1E1C28 separates 255. Its writer at
-  17C6A0 / 178E60 starts with u32 30 and bypasses the normal system
-  serialization path. Negative requests jump to system serialization at
-  1E9658 / 1E2489. Applying the slot 0 offsets to 255 is unsupported.
+* The decoded reader returned AL=1 even for empty input, three bytes
+  or a cut after the varS1 length. With only seven CG or nine music
+  bytes it merged the available prefix and preserved the rest. Reader
+  success alone cannot validate a stream.
 * AIR reads the config.dat wrapper at 2CE1A9–2CE241 as a four-byte
   length, a NUL-terminated `config` tag and a bounded payload. At 90B34
   it compares the leading eight-byte field with the result of 1E6E0 on
@@ -248,10 +286,9 @@ the result, and a script can still explicitly clear a flag.
   to 61360. This is a separate parser from the slot 0 system reader.
 * The application method at 2D5F90 / 2D0750 measures a serialized stream,
   merges the retained input, serializes again and calls the config.dat
-  routine. The complete config wrapper, slot 255 fields, event-to-flush
-  order and durability on forced exit are unresolved. No matching full
-  saves were available for a round trip. Do not infer global unlocks from
-  the existing Kanon scenario metadata parser.
+  routine. The complete config wrapper, flush order and forced-exit
+  durability remain open. The probes used no filesystem, Steam upload
+  or live restart. Scenario metadata alone cannot establish unlocks.
 
 ## Scope of opcode reduction
 
@@ -261,13 +298,40 @@ Its fallthrough is 18F217 / 18B610. Game-specific dispatch runs next
 26..134. The audit prints both table candidates even if an earlier
 handler consumes the operation. The high byte changes the operand cursor.
 
-Unconditional native inertness is false. Examples from the skipped set include
+The audit matched 213,334 skipped story records (134,467 / 78,867)
+against `vm.json`, including unreachable records and excluding separately
+pruned assignments. The 184 / 72 planner IDs are disjoint from the
+10 / 11 known explicit setter IDs (104690 / 102860, including tail
+transfers and task effects). Getter callbacks still read mutable state.
+
+* Kanon 24007 reads BED6D8 at 2ED5FB. The 29 occurrences of 0x134
+  with −1 call 899E0 with zero, stored at 89A78. Moji269 also clears
+  it at 357515. At seen110+22496, 0x324 can call the helper and
+  immediately precedes TEST 24007 at +22712.
+* AIR 24003 calls 95240 via 2F3E15. It reads C03C18 at 9546E.
+  Paths from 0x324, 0x130 and 0x134 write that input via 8BF90 at
+  8C028. Neither dependency establishes a reachable guard change.
+  Kanon 24006 reads F3AFE8 and its writer inventory remains open.
+
+All identified direct retry stores copy current PC (+0x20) to next PC
+(+0x24) and clear +0x120. No alternate story target was found. The
+109,521 / 78,357 candidate records include busy task dispatch. A
+persistent blocking condition can repeat indefinitely.
+
+* 0x318 (6 / 1) requires the main VM, dword 50EA64 / 50BD88 ≠ 1
+  and either positive signed mode or a nonzero bypass byte as above.
+  It retries for a zero counter or a signed nonpositive result after
+  decrement at 158FF88 / 14D6ED8, setting mode to 2.
+* Outside modes 1–5, 0x37/0x137 retries on a busy display if the
+  signed first byte differs from 9 / 8 (all observed operands), or
+  on a failed lookup of the requested ID or a nonzero secondary ID.
+* All 0x134 operands (15 / 32) are −1 or −3. Both exclude every
+  direct retry, which requires a value ≥ 1. Reset effects remain.
+
+Other effects also rule out unconditional inertness.
 
 * 0x10B (96 / 89 records) writes indexed state via +0x25B8 / +0x2590
   at 18DBF3–18DC03 / 18A126–18A141.
-* 0x318 (6 / 1) can restore current PC (+0x20) into next PC (+0x24)
-  and clear +0x120 at 18ED8C / 18B198. A retry is distinct from taking
-  another story branch. AIR 0x37 also has a retry at 18F592.
 * AIR 0x89 (11,966) is not unhandled: after the primary/secondary tables
   miss, the game-specific dispatcher 2F7520 handles low bytes 0x79 and
   0x89 (only when register 26021 is zero). The 0x89 branch at 2F755A
@@ -303,8 +367,25 @@ Unconditional native inertness is false. Examples from the skipped set include
   reuse of the child buffer still need explicit coverage, so the
   nested paths remain outside a completed reduction theorem.
 
-These witnesses refute a no-effects interpretation. They do not prove
-that a different menu or ending follows. A reduction proof still needs
-to preserve guard inputs, saved values and observable successors across
-each handler, including nested task calls and the termination of retries
-under stated scheduling assumptions. Keep `assumed_inert` conditional.
+## Lean boundary
+
+* `Unlock.lean` proves AIR selector priority and the four-entry test
+  on decoded flags. Journey checks assume title admission and modeled
+  carry or reset, including the DREAM handoff and Kanon's two clears.
+* `Persistence.lean` checks copy and clear sites and proves bytewise OR
+  preserves live bits. After clearing a bit, its merged value equals
+  the incoming bit. Corresponding byte positions are assumed.
+* `Gallery.lean` checks the expanded inventory and replay span coverage
+  for all 13 calls. The fetch theorem requires a run and a covering
+  fetch. Zero missing means every required bit is set. AIR's request
+  equivalence assumes native correspondence. Eligibility requires four
+  pages, a nonempty list and zero missing.
+* `Effects.lean` checks exit writes and silent reconvergence for the
+  9 / 4 modeled system tests. Its frame theorem assumes changes confined
+  to the listed setters. Adding Kanon 24007 invalidates that frame.
+
+`Persistence.gaps` retains `titleAdmission`, `nativeReset`,
+`diskPersistence`, `reloadPrecedence`, `opaqueOpcodeEffects`, `steamGrant`
+and `galleryMusicCompletion`. Keep `assumed_inert` conditional. Neither
+indirect reads nor retry stalls are excluded. Individual fetches do not
+establish a single skip-free run, task completion or a Steam grant.
