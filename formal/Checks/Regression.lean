@@ -211,6 +211,10 @@ private def stepRecovery : Except String Unit := do
 
 private def galleryAndFrame : Except String Unit := do
   let calls := (Gallery.taskInventory true).2
+  let accepts := fun (entries : List Gallery.TaskCall) =>
+    (Gallery.checkTaskCalls calls (Lean.Json.mkObj [("taskCalls",Lean.toJson entries)])).toOption.isSome
+  expect "gallery task inventory" (accepts calls)
+    [accepts (calls.drop 1),accepts (calls.modify (fun c => {c with task := ""}) 0)]
   let some start := calls.find? (fun c => c.key == 7 && c.args == [1])
     | throw "Missing EventScroll start"
   let covered := fun stop => Gallery.witnessedTasks calls [(⟨start.scene,start.pc⟩,stop)] == [start]

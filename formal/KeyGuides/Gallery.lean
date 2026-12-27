@@ -45,40 +45,41 @@ structure TaskCall where
   after : Nat
   opcode : Nat
   key : Nat
+  task : String
   args : List Int
   sha256 : String
-  deriving DecidableEq
+  deriving DecidableEq, FromJson, ToJson
 
 /-- External archive extraction and task registration are assumed. The
 digest identifies the record, including controls that do not start tasks. -/
 def taskInventory (air : Bool) : String × List TaskCall :=
   if air then ("10823e7b10ebb07829f167ac331a19538ef2cd505d14701becdb61705251fc5f", [
-    ⟨"seen241",399520,399532,0x37c,4,[2],
+    ⟨"seen241",399520,399532,0x37c,4,"task::EndRoll900",[2],
       "a533173577bae81646f8c5fb4834d1a2ef7e345ef0901b71222dc2113bd9f207"⟩,
-    ⟨"seen420",355608,355620,0x37c,3,[1],
+    ⟨"seen420",355608,355620,0x37c,3,"task::EndRoll995",[1],
       "33aba6e1c702208bb1d7ab533d1c268afb47a0ae0df3721e2343b51ea695e891"⟩,
-    ⟨"seen444",21896,21906,0x17c,7,[1],
+    ⟨"seen444",21896,21906,0x17c,7,"task::EventScroll",[1],
       "b1ff35c727549bfa2ee7f6d59fddbbae699c158995c4ce34f0fbc8db94f08833"⟩,
-    ⟨"seen444",22476,22486,0x17c,7,[2],
+    ⟨"seen444",22476,22486,0x17c,7,"task::EventScroll",[2],
       "d22e264b8009c9f69e10230f53580b350137ab6da34e30ff3f5a26419226e7cb"⟩,
-    ⟨"seen444",22686,22696,0x17c,7,[0],
+    ⟨"seen444",22686,22696,0x17c,7,"task::EventScroll",[0],
       "139488ad4b8011a8ebc5946d080b573616b904323f1f71dce8434397abbb81ab"⟩,
-    ⟨"seen501",483276,483288,0x37c,4,[0],
+    ⟨"seen501",483276,483288,0x37c,4,"task::EndRoll900",[0],
       "be2df0f0a602aaa7bf58e2f12409daf5e4fa3aea7cbcfbae69592685be931d54"⟩,
-    ⟨"seen610",295798,295810,0x37c,4,[1],
+    ⟨"seen610",295798,295810,0x37c,4,"task::EndRoll900",[1],
       "e4591990dcc5f284e89c6419d65c5ee0a1597efc5a620942cb9893c7824a40ca"⟩])
   else ("aea74b16f0970c31fca1dbecacb1a5bf698689345342e31acf998d9c3b6f432d", [
-    ⟨"seen236",345996,346008,0x37c,12,[0],
+    ⟨"seen236",345996,346008,0x37c,12,"task::Kanon_EndRoll",[0],
       "6400aa9e9e0c0076a4093ea4f662397f7cb60299bd314fbbb62b187de601f193"⟩,
-    ⟨"seen248",235700,235712,0x37c,12,[0],
+    ⟨"seen248",235700,235712,0x37c,12,"task::Kanon_EndRoll",[0],
       "c15b04289a5c0cddd7b4ecc4a65a88fe962621de0ccbd585538571b1e033b53c"⟩,
-    ⟨"seen288",385852,385866,0x37c,12,[1,4000],
+    ⟨"seen288",385852,385866,0x37c,12,"task::Kanon_EndRoll",[1,4000],
       "7a2cc8b7761269ebd850b2a28075b2e446ea5cbb7754a701540bc5b5b95346a0"⟩,
-    ⟨"seen401",340380,340394,0x37c,12,[1,4000],
+    ⟨"seen401",340380,340394,0x37c,12,"task::Kanon_EndRoll",[1,4000],
       "7ed65f410d8d66eb60e1fc29a8790c606cffcafeecd2c7f4a47cbd4a48835796"⟩,
-    ⟨"seen412",300560,300574,0x37c,12,[1,4000],
+    ⟨"seen412",300560,300574,0x37c,12,"task::Kanon_EndRoll",[1,4000],
       "de25daf9672d6e03ea7cc8c551b8fd373008329a1620a78e262c4b3d292f8442"⟩,
-    ⟨"seen424",100796,100810,0x37c,12,[1,4000],
+    ⟨"seen424",100796,100810,0x37c,12,"task::Kanon_EndRoll",[1,4000],
       "d962de68f4b3bc7ce9cb30a0298811c5317f5569dd54c3606b8dbbca5743e461"⟩])
 
 def TaskCall.covers (c : TaskCall) := interval c.scene c.pc c.after
@@ -306,6 +307,10 @@ def missing (ids : List Nat) (cmds : List Command) (spans : List (Loc × Nat)) :
     throw s!"Unwitnessed script references {ids.filter fun k => direct.contains k && !reached.contains k}"
   return gaps.mergeSort
 
+def checkTaskCalls (expected : List TaskCall) (evidence : Json) : Except String Unit := do
+  let calls : List TaskCall ← fromJson? (← evidence.getObjVal? "taskCalls")
+  unless calls == expected do throw "Gallery task inventory mismatch"
+
 def check (air : Bool) (vm persistence evidence : Json) (seen : Replay.Seen) :
     Except String (Json × List Command) := do
   let raw ← evidence.getObjVal? "raw"
@@ -331,6 +336,7 @@ def check (air : Bool) (vm persistence evidence : Json) (seen : Replay.Seen) :
     throw "Invalid story command"
   let spans := seen.spans.toList
   let (archive,calls) := taskInventory air
+  checkTaskCalls calls evidence
   unless raw.getObjValD "sha256" == .str archive &&
       witnessedTasks calls spans == calls do throw "Unwitnessed gallery task or wrong archive"
   let absent ← missing grid (cmds.filter image) spans
