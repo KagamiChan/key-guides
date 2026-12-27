@@ -172,7 +172,7 @@
   "ui_clear_write": "脚本在返回标题画面前写入通关标记。游戏是否保留该记录尚未验证。",
   "ui_write_carry": "返回标题画面前，脚本写入通关标记并复制 DREAM 的选择记录。若章节已开放且记录仍在，可用它规划",
   "ui_all_paths_marker": "所有到达此结局的路线都会经过同一个脚本标记。是否授予 Steam 成就尚未验证。",
-  "ui_marker_scope": "在 {total} 个结局中，有 {marked} 个结局的所有路线都会经过各自的脚本标记。Steam 成就授予、图库和音乐解锁、全收集条件均未验证。",
+  "ui_marker_scope": "{total} 个结局中，有 {marked} 个在所有路径上都会经过各自的脚本标记。综合不同路线，{slots} 个画廊格中的 CG 可载入 {loaded}/{images} 张，音乐可引用 {referenced}/{tracks} 首。脚本指令可达 ≠ 原生画廊已解锁。音乐解锁、全收集条件和 Steam 成就授予均未验证。",
   "ui_no_choices": "进入本章后无需再选",
   "ui_and": "且",
   "ui_not_picked": "此前未选",

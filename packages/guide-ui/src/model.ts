@@ -291,7 +291,10 @@ export function entryNote(g: Guide, section?: string): Line {
 }
 
 export function achievementNote(g: Guide) {
-  return m.ui_marker_scope({ marked: g.manifest.markedExits, total: g.manifest.exits.length }, { locale: g.locale })
+  return m.ui_marker_scope(
+    { marked: g.manifest.markedExits, total: g.manifest.exits.length, ...g.manifest.gallery },
+    { locale: g.locale },
+  )
 }
 
 export function rootTitle(g: Guide, root: number) {

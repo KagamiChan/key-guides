@@ -60,7 +60,60 @@ structure Sample where
   somePick : Nat
   linked : Bool
 
+/-- Keep raw return addresses alongside the dense replay. Two jumps to
+the same compiled cursor can traverse different skipped records. -/
+inductive RawReach (rows : Array Row) (origin : Machine Loc) : Machine Loc → Prop where
+  | refl : RawReach rows origin origin
+  | step {c ks regs a r t}
+      (path : RawReach rows origin ⟨some c,ks,regs⟩)
+      (fetch : SourceSim.fetch rows c = some r)
+      (move : execute ⟨some c,ks,regs⟩ r.fall r.op a = some t) :
+      RawReach rows origin t
+
+theorem RawReach.lower {rows origin now} (ok : SourceSim.check rows p = true)
+    (path : RawReach rows origin now) :
+    let f := address rows p.scenes
+    Reachable p.program (SourceSim.lower f origin) (SourceSim.lower f now) := by
+  induction path with
+  | refl => exact .refl
+  | @step c ks regs a r t _ fetch move ih =>
+    exact .step ih (a := a) (by rw [SourceSim.step ok fetch,move]; rfl)
+
+structure Fetch (rows : Array Row) where
+  start : Loc
+  row : Row
+  correct : SourceSim.fetch rows start = some row
+
+abbrev Index (rows : Array Row) := Std.HashMap Loc (Fetch rows)
+
+def index (rows : Array Row) : Index rows := Id.run do
+  let mut out : Index rows := {}
+  for r in rows do
+    let targets := match r.op with
+      | .test _ d | .jump d | .call d => [d]
+      | _ => []
+    for loc in r.fall :: ⟨r.loc.scene,0⟩ :: targets do
+      if out.contains loc then continue
+      match h : SourceSim.fetch rows loc with
+      | some row => out := out.insert loc ⟨loc,row,h⟩
+      | none => continue
+  return out
+
+structure RawRun (rows : Array Row) (origin : Machine Loc) where
+  now : Machine Loc
+  reached : RawReach rows origin now
+
+def RawRun.take {rows origin} (raw : RawRun rows origin) (f : Fetch rows) (a : Action) :
+    Except String (RawRun rows origin) := do
+  let ⟨⟨pos,ks,regs⟩,path⟩ := raw
+  if h : pos = some f.start then
+    match move : execute ⟨some f.start,ks,regs⟩ f.row.fall f.row.op a with
+    | none => throw "Rejected raw action"
+    | some t => return ⟨t,.step (h ▸ path) f.correct move⟩
+  else throw "Invalid raw fetch"
+
 structure Seen where
+  spans : Std.HashSet (Loc × Nat) := {}
   arms : Std.HashSet String := {}
   historyArms : Std.HashSet (Nat × String) := {}
   exits : Std.HashSet String := {}
@@ -72,14 +125,17 @@ structure Seen where
 
 /-- Replay deterministic instructions up to a checked decision. A port is
 expanded once per traversal. All sibling actions share this exact boundary. -/
-def walk (g : Graph) (i : Nat) (run : Run p start) (seed path : Nat)
+def walk {rows origin} (idx : Index rows) (raw : RawRun rows origin) (g : Graph) (i : Nat) (run : Run p start) (seed path : Nat)
     (seen : Seen) : Nat → Except String Seen
   | 0 => .error "Non-decreasing replay"
   | fuel+1 => do
     let some c := run.now.cursor | throw "Early title"
     let some ins := p.program.fetch c | throw "Bad cursor"
     let some row := g.rows[i]? | throw "Invalid replay row"
-    let mut out := seen
+    let some pc := raw.now.cursor | throw "Early raw title"
+    let some f := idx[pc]? | throw "Missing raw fetch"
+    unless f.row.loc.pc == ins.line && p.scenes[c.scene]? == some pc.scene do throw "Replay divergence"
+    let mut out := {seen with spans := seen.spans.insert (pc,ins.line)}
     match ins.op with
     | .returnmenu =>
       let key := site p c ins.line
@@ -96,7 +152,7 @@ def walk (g : Graph) (i : Nat) (run : Run p start) (seed path : Nat)
         if out.ports.contains (i,pick) then continue
         out := {out with ports := out.ports.insert (i,pick)}
         let bit := out.offsets[row.site]! + pick
-        out ← walk g row.children[pick]! (← run.take (.choose pick)) seed (path ||| (1 <<< bit)) out fuel
+        out ← walk idx (← raw.take f (.choose pick)) g row.children[pick]! (← run.take (.choose pick)) seed (path ||| (1 <<< bit)) out fuel
       return out
     | _ =>
       if let some id := run.label then
@@ -107,10 +163,11 @@ def walk (g : Graph) (i : Nat) (run : Run p start) (seed path : Nat)
         out := {out with
           arms := out.arms.insert id, samples := out.samples.insert id sample,
           historyArms := out.historyArms.insert (history,id)}
-      walk g i (← run.take .advance) seed path out fuel
+      walk idx (← raw.take f .advance) g i (← run.take .advance) seed path out fuel
 
 def cover (p : Compiled) (g : Graph) (rows : Array Row) (missing : Array String)
     (count : Nat) : Except String Seen := do
+  let idx := index rows
   let mut seen : Seen := {}
   for r in rows do
     if let .menu _ n := r.op then
@@ -128,7 +185,9 @@ def cover (p : Compiled) (g : Graph) (rows : Array Row) (missing : Array String)
       if regs.isEmpty then throw "Missing DREAM save"
       for (s,path) in regs do
         let origin := state ⟨r.entry,0⟩ [] s
-        seen ← walk g r.row (p := p) (start := origin) ⟨origin,.refl⟩ seed path seen (rows.size * g.rows.size)
+        let raw : Machine Loc := ⟨some ⟨r.scene,0⟩,[],s⟩
+        seen ← walk idx (origin := raw) ⟨raw,.refl⟩ g r.row (p := p) (start := origin)
+          ⟨origin,.refl⟩ seed path seen (rows.size * g.rows.size)
     if seen.arms.size == count then break
   unless Guard.inventory rows seen.arms.toList missing count do
     let gaps := (Guard.outcomes rows).filter fun id => !seen.arms.contains id && !missing.contains id

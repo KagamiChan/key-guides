@@ -1,4 +1,4 @@
-import KeyGuides.Replay
+import KeyGuides.Gallery
 
 namespace KeyGuides.Sibling
 
@@ -122,5 +122,110 @@ def check (rows : Array Row) (air : Bool) (site : String) (prior : List Required
       s ← move s r (.choose j)
     | _ => s ← move s r .advance
   throw "Missing sibling menu"
+
+structure Trace where
+  state : Position
+  spans : List (Loc × Nat) := []
+  tests : List (String × Bool) := []
+  picks : List Required.Pick := []
+
+/-- Replay up to (but without executing) the named row. Keep the skipped
+interval before it, including when the destination is a SELECT. -/
+def trace (rows : Array Row) (s : Position) (answers : List Nat) (dest : String) :
+    Except String Trace := do
+  let mut t : Trace := ⟨s,[],[],[]⟩
+  let mut rest := answers
+  for _ in [:rows.size] do
+    let (c,r) ← fetch rows t.state
+    t := {t with spans := (c,r.loc.pc)::t.spans}
+    if r.loc.key == dest then
+      unless rest.isEmpty do throw "Unused prefix"
+      return t
+    match r.op with
+    | .menu .. =>
+      let j::js := rest | throw s!"Missing answer at {r.loc.key}"
+      rest := js
+      t := {t with state := ← move t.state r (.choose j), picks := (r.loc.key,j)::t.picks}
+    | .test e _ =>
+      t := {t with state := ← move t.state r .advance, tests := (r.loc.key,e.eval t.state.regs != 0)::t.tests}
+    | _ => t := {t with state := ← move t.state r .advance}
+  throw "Missing contrast destination"
+
+def fetched (t : Trace) (scene : String) (pc : Nat) :=
+  t.spans.any fun (l,stop) => l.scene == scene && l.pc ≤ pc && pc < stop
+
+def difference (a b : Trace) (w : Window) :=
+  w.offsets.filter fun pc => fetched a w.scene pc && !fetched b w.scene pc
+
+theorem difference_sound {a b w pc} (h : pc ∈ difference a b w) :
+    pc ∈ w.offsets ∧ fetched a w.scene pc = true ∧ fetched b w.scene pc = false := by
+  simpa [difference] using h
+
+def loads (cmds : List Gallery.Command) (t : Trace) (id : Nat) :=
+  cmds.any fun c => Gallery.image c && c.resource == id && t.spans.any (Gallery.covers c)
+
+def exclusive (cmds : List Gallery.Command) (a b : Trace) (l : Loc) :=
+  cmds.any fun c => Gallery.image c && c.scene == l.scene && c.pc == l.pc &&
+    a.spans.any (Gallery.covers c) && !loads cmds b c.resource
+
+def observed (ws : Array Window) (t : Trace) (scene : String) (start : Nat) :
+    Except String Window := do
+  let some w := ws.find? (fun w => w.scene == scene && w.start == start)
+    | throw "Missing raw message window"
+  unless t.spans.contains (⟨scene,start⟩,w.stop) && decide w.offsets.Nodup &&
+      w.offsets.all (fun pc => start ≤ pc && pc < w.stop) do throw "Window outside trace"
+  return w
+
+def origin : Position := ⟨some ⟨"seen050",0⟩,[],{}⟩
+
+def bathroom (rows : Array Row) (ws : Array Window) (cmds : List Gallery.Command)
+    (answers bypass : List Nat) : Except String Unit := do
+  let gate := "seen166+129488"
+  let menu := "seen166+129518"
+  let join := "seen166+137840"
+  let yes ← trace rows origin answers gate
+  let no ← trace rows origin bypass gate
+  let door ← trace rows yes.state [] menu
+  let (_,r) ← fetch rows door.state
+  let .menu _ 2 := r.op | throw "Expected bathroom SELECT"
+  let inside ← trace rows door.state [0] join
+  let back ← trace rows door.state [1] join
+  let skip ← trace rows no.state [] join
+  let a ← observed ws inside "seen166" 129686
+  let b ← observed ws back "seen166" 137374
+  let images := cmds.filter fun c => Gallery.image c && c.resource == 1074
+  unless yes.picks.contains ("seen120+201484",1) && no.picks.contains ("seen120+201484",0) &&
+      door.tests == [(gate,false)] && skip.tests == [(gate,true)] &&
+      inside.picks == [(menu,0)] && back.picks == [(menu,1)] &&
+      a.offsets.length == 48 && b.offsets.length == 3 &&
+      images.map (fun c => (c.scene,c.pc,c.opcode)) == [("seen166",130026,0x37)] &&
+      exclusive cmds inside back ⟨"seen166",130026⟩ &&
+      !loads cmds door 1074 && !loads cmds skip 1074 do throw "Incorrect bathroom outcomes"
+
+/-- Both arms start at the same saved machine. In particular the council
+sibling jumps over the positive test and its messages have lower PCs. -/
+def compareTraces (rows : Array Row) (ws : Array Window) (cmds : List Gallery.Command)
+    (ayu : Bool) (answers : List Nat) (count : Nat) (first : Option Nat) :
+    Except String Unit := do
+  let scene := if ayu then "seen090" else "seen198"
+  let menu := if ayu then "seen090+224514" else "seen198+220698"
+  let site := if ayu then "seen090+224632" else "seen198+220860"
+  let fork ← trace rows origin answers menu
+  let a ← trace rows fork.state [if ayu then 0 else 1] (if ayu then "seen090+238408" else "seen198+235666")
+  let b ← trace rows fork.state [if ayu then 1 else 0] (if ayu then "seen090+253938" else "seen198+235666")
+  let w ← observed ws a scene (if ayu then 224696 else 228818)
+  let other ← observed ws b scene (if ayu then 249330 else 220892)
+  let delta := difference a b w
+  unless a.tests.contains (site,true) && !b.tests.contains (site,true) &&
+      delta == w.offsets && delta.length == count && delta.head? == first &&
+      difference b a other == other.offsets do throw "Wrong message difference"
+  if ayu then
+    let (_,r) ← fetch rows a.state
+    let .menu .. := r.op | throw "Missing follow-up menu"
+    unless fork.picks.contains ("seen050+40286",0) && fork.state.regs.read 2 == 0 &&
+        b.tests.contains (site,false) do throw "Incorrect unpacking prefix"
+  else
+    unless !b.tests.contains (site,false) && loads cmds a 10407 && loads cmds b 10407 &&
+        !exclusive cmds a b ⟨scene,235122⟩ do throw "Shared council image"
 
 end KeyGuides.Sibling

@@ -17,7 +17,7 @@
     "verified": {
       "kind": "archive",
       "locator": "formal/certified-facts.json#Kanon",
-      "sha256": "ce6699053dfa8c772924fd32453ee449f349f5983933b2a68119cffde2934024"
+      "sha256": "a3f038bb87b124b0ad14e18c36e18581ddd457841edb33bc0a4e86815370855c"
     },
     "ending-review": {
       "kind": "editorial",
@@ -27,7 +27,7 @@
     "scene-review": {
       "kind": "editorial",
       "locator": "data/evidence/Kanon/events.json",
-      "sha256": "0f1b39021be3406b763fa017bc94680d0cfea7b004914bb3cb42973fdccf7544"
+      "sha256": "5b6eecb4fc186cc95fda5cfbc04f0eb6d93249729ebe6808b8caf5897c0c2c07"
     }
   },
   "catalog": "steam",

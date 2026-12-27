@@ -173,7 +173,7 @@
   "ui_clear_write": "The script sets a clear flag before returning to the title. Whether the game keeps it is unverified.",
   "ui_write_carry": "Before returning to the title, the script sets a clear flag and copies your DREAM choices. If the chapter is available and the record survives, you can plan with it in",
   "ui_all_paths_marker": "Every path to this ending passes the same in-game marker. A Steam achievement grant has not been verified.",
-  "ui_marker_scope": "For {marked} of {total} endings, every path to that ending passes its own marker. Steam grants, gallery and music unlocks, and full collection requirements are unverified.",
+  "ui_marker_scope": "For {marked} of {total} endings, every path to that ending passes its own marker. Across different playthroughs, scripts can load {loaded}/{images} CG variants in {slots} gallery slots and reference {referenced}/{tracks} music tracks. These commands do not confirm gallery or music unlocks, full collection, or Steam achievements.",
   "ui_no_choices": "No choices after entry",
   "ui_and": "and",
   "ui_not_picked": "did not choose",

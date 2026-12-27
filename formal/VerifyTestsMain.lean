@@ -17,11 +17,90 @@ private def petition : IO Unit := do
       !(Sibling.windows build vm (table.setObjVal! "sha256" (.str "wrong"))).isOk do
     throw (IO.userError "Unbound petition coordinates")
 
+private def galleryControls (game : String) : IO Unit := do
+  let evidence ← Published.readJson ("../data/evidence" / game : System.FilePath) "gallery"
+  let raw := evidence.getObjValD "raw"
+  let vm ← load game "vm"
+  let rows ← IO.ofExcept (vm.getObjVal? "program" >>= Json.getArr? >>= (·.mapM decodeRow))
+  let p ← IO.ofExcept (compile rows)
+  let air := game == "AIR"
+  let g ← candidateGraph game p
+  let closure := vm.getObjValD "with_carry"
+  let seen ← IO.ofExcept do
+    Replay.cover p g rows (← fromJson? (closure.getObjValD "missing_guard_arms"))
+      (← (closure.getObjValD "guard_arms").getNat?)
+  let persistence ← Published.readJson ("../data/evidence" / game : System.FilePath) "persistence"
+  let check := fun e => Gallery.check air vm persistence e seen
+  let (_,cmds) ← IO.ofExcept (check evidence)
+  let reject := fun name e => do
+    if (check e).isOk then throw (IO.userError s!"Accepted {name}")
+  let table := raw.getObjValD "table"
+  let size ← IO.ofExcept (table.getObjValD "size").getNat?
+  let change := fun k v => evidence.setObjVal! "raw" (raw.setObjVal! k v)
+  reject "leftover bytes" (change "table" (table.setObjVal! "size" (toJson (size+2))))
+  let records ← IO.ofExcept (raw.getObjValD "commands").getArr?
+  let some i := records.findIdx? (·.getObjValD "opcode" == toJson 0x17b)
+    | throw (IO.userError "Missing SETBGMFLAG")
+  let system := raw.getObjValD "system"
+  let flag := records[i]!.setObjVal! "scene" (system.getObjValD "scene")
+  reject "system flag in story" (change "commands" (.arr (records.push flag)))
+  if air then
+    for id in [1162,1142] do
+      reject "unsupported AIR image" (evidence.setObjVal! "missingCG" (toJson [id]))
+    return
+  let some ids := (fromJson? (α := List (List Nat)) (system.getObjValD "cg")).toOption.bind List.head?
+    | throw (IO.userError "No CG enumeration")
+  let backgrounds := ids.filter (· < 1001)
+  let grid ← IO.ofExcept (evidence.getObjValD "grid").getArr?
+  unless backgrounds.length == 7 && cmds.any (·.resource == 1039) do throw (IO.userError "Wrong controls")
+  reject "background slots" (evidence.setObjVal! "grid" (.arr (grid ++ backgrounds.toArray.map toJson)))
+  let pages ← IO.ofExcept (table.getObjValD "pages").getArr?
+  let first ← IO.ofExcept pages[0]!.getArr?
+  let some slot := first.findIdx? (fun k => k.getNat?.isOk) | throw (IO.userError "No direct slot")
+  let bad := pages.modify 0 fun _ => Json.arr (first.modify slot (fun _ => toJson 1039))
+  reject "reverse -1" (change "table" (table.setObjVal! "pages" (.arr bad)))
+  reject "omitted subscene loads" (change "commands" (.arr (records.filter (·.getObjValD "opcode" != toJson 0x137))))
+  let events ← Published.readJson "../data/evidence/Kanon" "events"
+  let items ← IO.ofExcept events.getArr?
+  let find := fun id key => (do
+    let some item := items.find? (·.getObjValD "id" == .str id) | throw "Missing event"
+    fromJson? (α := List Nat) (← item.getObjVal? key) : Except String _)
+  let ws : Array Sibling.Window ← IO.ofExcept (fromJson? (raw.getObjValD "windows"))
+  IO.ofExcept do
+    let start := Sibling.trace rows Sibling.origin
+    let gate := "seen166+129488"
+    let yes ← start (← find "bathroom-door" "answers") gate
+    let no ← start (← find "bathroom-door" "bypass") gate
+    let enter ← Sibling.trace rows yes.state [0] "seen166+137840"
+    let back ← Sibling.trace rows yes.state [1] "seen166+137840"
+    let skip ← Sibling.trace rows no.state [] "seen166+137840"
+    let cg := fun t => Sibling.loads cmds t 1074
+    unless cg enter && !cg back && !cg skip do throw "Incorrect CG 1074 attribution"
+    let unpack ← find "ayu-unpacking" "answers"
+    let fork ← start unpack "seen090+224514"
+    let decline ← Sibling.trace rows fork.state [1] "seen090+253938"
+    let bypass ← start (unpack.set 1 1 ++ List.replicate 7 0) "seen090+253938"
+    unless bypass.state.regs.read 2 == 1 && !bypass.picks.contains ("seen090+224514",0) &&
+        !Sibling.fetched bypass "seen090" 224696 && !Sibling.fetched decline "seen090" 224696 do
+      throw "Unpacking bypass counted"
+    let answers ← find "outside-council" "answers"
+    let check := fun xs n => (Sibling.compareTraces rows ws cmds false xs n (some 228818)).isOk
+    unless check answers 39 && !check answers.dropLast 39 && !check answers 40 do throw "Invalid council contrast"
+    let saved ← start answers "seen198+220698"
+    let a ← Sibling.trace rows saved.state [1] "seen198+235666"
+    let b ← Sibling.trace rows saved.state [0] "seen198+235666"
+    let inflated : Sibling.Window := ⟨"seen198",228818,235666,[228818,235218]⟩
+    unless Sibling.fetched a "seen198" 235218 && Sibling.difference a b inflated == [228818] &&
+        Sibling.loads cmds a 10407 && !Sibling.exclusive cmds a b ⟨"seen198",235122⟩ do
+      throw "Shared tail or sprite counted as exclusive"
+
 def main : IO Unit := do
   IO.ofExcept Checks.run
   petition
+  galleryControls "AIR"
+  galleryControls "Kanon"
   let label := Json.mkObj [("zh",.str "#1"),("en",.str "#1"),("ja",.str "#1")]
   for lang in ["zh","en","ja"] do
     if (Published.checkOrdinal (label.setObjVal! lang (.str "#10")) 1).isOk then
       throw (IO.userError s!"Accepted #10 as #1 in {lang}")
-  IO.println "Passed source, dispatch, guard, terminal, plan, skip, scoped commitment, sibling, handoff, threshold, reset, condition, first-hit event, step policy, live phase, entry delta, decision, recovery, clear write, marker bypass and Steam grant controls."
+  IO.println "Passed source, dispatch, guard, terminal, plan, skip, scoped commitment, sibling, handoff, threshold, reset, condition, first-hit event, step policy, live phase, entry delta, decision, recovery, clear write, marker bypass, gallery, event contrast and Steam grant controls."

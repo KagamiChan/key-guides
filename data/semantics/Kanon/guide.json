@@ -628,6 +628,45 @@
       },
       "source": "scene-review",
       "visibility": "spoiler"
+    },
+    "bathroom-door": {
+      "scope": {
+        "kind": "episode",
+        "entry": "seen050"
+      },
+      "trigger": {
+        "kind": "arm",
+        "site": "seen166+129488",
+        "pass": false
+      },
+      "source": "scene-review",
+      "visibility": "spoiler"
+    },
+    "ayu-unpacking": {
+      "scope": {
+        "kind": "episode",
+        "entry": "seen050"
+      },
+      "trigger": {
+        "kind": "arm",
+        "site": "seen090+224632",
+        "pass": true
+      },
+      "source": "scene-review",
+      "visibility": "spoiler"
+    },
+    "outside-council": {
+      "scope": {
+        "kind": "episode",
+        "entry": "seen050"
+      },
+      "trigger": {
+        "kind": "arm",
+        "site": "seen198+220860",
+        "pass": true
+      },
+      "source": "scene-review",
+      "visibility": "spoiler"
     }
   },
   "saves": {

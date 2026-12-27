@@ -1,4 +1,5 @@
 import KeyGuides.Event
+import KeyGuides.Gallery
 import KeyGuides.Unlock
 import KeyGuides.SkipCauses
 import KeyGuides.Display
@@ -14,6 +15,10 @@ def timed {α : Type} (label : String) (work : Unit → IO α) : IO α := do
 
 def load (game file : String) : IO Json := do
   IO.ofExcept (Json.parse (← IO.FS.readFile s!"../data/source/{game}/{file}.json"))
+
+def candidateGraph (game : String) (p : Compiled) : IO Graph := do
+  let out ← IO.Process.run {cmd := "python", args := #["-B","candidates.py",game]}
+  IO.ofExcept (Json.parse out >>= Graph.decode p (game == "AIR"))
 
 def verify (strict : Bool) (game : String) : IO (Compiled × Replay.Seen × Graph × Array Display.Path × Json) := do
   let air := game == "AIR"
@@ -40,9 +45,7 @@ def verify (strict : Bool) (game : String) : IO (Compiled × Replay.Seen × Grap
     unless SourceSim.check rows p && (!air || Dispatch.copyBlocks rows) do
       throw (IO.userError "Source mismatch")
     pure (rows,p)
-  let g ← timed "candidate graph" fun _ => do
-    let out ← IO.Process.run {cmd := "python", args := #["-B","candidates.py",game]}
-    IO.ofExcept (Json.parse out >>= Graph.decode p air)
+  let g ← timed "candidate graph" fun _ => candidateGraph game p
   let closure ← IO.ofExcept (vm.getObjVal? "with_carry")
   let missing : Array String ← IO.ofExcept (closure.getObjVal? "missing_guard_arms" >>= fromJson?)
   IO.println s!"{game} {number}: {rows.size} instructions, {g.rows.size} planner rows"
@@ -72,9 +75,13 @@ def verify (strict : Bool) (game : String) : IO (Compiled × Replay.Seen × Grap
     IO.println s!"{gates.size} gate cuts, {picks.size} scoped menu cuts"
     pure (gates ++ picks)
   let seen ← timed "replay" fun _ => IO.ofExcept (Replay.cover p g rows missing count)
+  let evidence ← IO.ofExcept (Json.parse (← IO.FS.readFile s!"../data/evidence/{game}/gallery.json"))
+  let (gallery,cmds) ← timed "gallery" fun _ => IO.ofExcept (Gallery.check air vm audit evidence seen)
+  IO.println gallery.compress
   let inventory ← IO.ofExcept (Json.parse (← IO.FS.readFile s!"../data/evidence/{game}/events.json"))
   let windows ← IO.ofExcept (Sibling.windows build vm (← load game "messages"))
-  let events ← timed "event monitors" fun _ => IO.ofExcept (Event.derive p g air seen windows rows bindings inventory)
+  let extra : Array Sibling.Window ← IO.ofExcept (fromJson? ((evidence.getObjValD "raw").getObjValD "windows"))
+  let events ← timed "event monitors" fun _ => IO.ofExcept (Event.derive p g air seen (windows ++ extra) rows cmds bindings inventory)
   unless Persistence.inventory p g air do throw (IO.userError "Wrong exit write sequence")
   unless Persistence.systemTests p air events do throw (IO.userError "Observable system input")
   IO.println s!"{events.size} certified events"
@@ -90,7 +97,7 @@ def verify (strict : Bool) (game : String) : IO (Compiled × Replay.Seen × Grap
       (Kanon.initial g.roots[i]!.history).read a.register == 1
     Json.mkObj [("id",toJson a.id),("register",toJson a.register),("bit",toJson a.bit),
       ("exit",toJson a.exit),("roots",toJson present)]
-  return (p,seen,g,paths,Json.mkObj [("build",build),("events",.arr events),("plannerGraph",toJson g),("guidance",guide),
+  return (p,seen,g,paths,Json.mkObj [("build",build),("gallery",gallery),("events",.arr events),("plannerGraph",toJson g),("guidance",guide),
     ("gaps",toJson Persistence.gaps),("handoff",handoff),("historyAxes",.arr historyAxes),("conditions",.arr conditions),
     ("paths",toJson paths),("phaseArms",toJson arms),("splits",toJson splits),
     ("afterAnswers",.arr starts),("counterTests",toJson counters),

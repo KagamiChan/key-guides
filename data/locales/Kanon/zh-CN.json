@@ -209,6 +209,18 @@
     "shiori-guides": {
       "safe": "散步的去处",
       "full": "栞带路"
+    },
+    "bathroom-door": {
+      "safe": "门前的选择",
+      "full": "浴室门前的选择"
+    },
+    "ayu-unpacking": {
+      "safe": "整理房间",
+      "full": "和亚由一起收拾房间"
+    },
+    "outside-council": {
+      "safe": "门外",
+      "full": "留在学生会室外"
     }
   },
   "menuTitles": {

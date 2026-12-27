@@ -208,6 +208,7 @@ def check (g : Graph) (paths : Array Display.Path) (facts guide menus manifest p
   let ids := fun (xs : Array Json) => xs.map (field · "id")
   unless field manifest "game" == .str game && field manifest "build" == field guide "build" &&
       field manifest "exits" == .arr (ends.map (field · "site")) &&
+      field manifest "gallery" == field facts "gallery" &&
       field manifest "markedExits" == toJson (ends.filter (field · "markerOnAllPaths" != .null)).size &&
       ids bindings == ids (← arr manifest "sections") && ids sections == ids bindings &&
       (← arr manifest "achievements").all (fun a => field a "status" == .str "unverified") do
@@ -424,6 +425,11 @@ def controls (planner : Json) (sections : Array Json)
     (accepts : Json → Array Json → Except String Unit) : Except String Unit := do
   let reject := fun (name : String) p ss => do
     if (accepts p ss).isOk then throw s!"Accepted mutated {name}"
+  let events ← arr planner "events"
+  for id in ["event:seen166+129488:0","event:seen090+224632:1","event:seen198+220860:1"] do
+    let some i := events.findIdx? (field · "id" == .str id) | throw "Missing event"
+    let bad := events.modify i (·.setObjVal! "frontier" (.arr #[]))
+    reject "event boundary" (planner.setObjVal! "events" (.arr bad)) sections
   let graph := field planner "graph"
   let roots ← arr graph "roots"
   let borrowed := roots.modify 0 (·.setObjVal! "row" (field roots[1]! "row"))
@@ -520,6 +526,9 @@ def run (game : String) (dir : System.FilePath) (repair : Json := .null) : IO Un
   let accept := fun p ss => check g paths facts guide menus manifest p inventory ss
   IO.ofExcept (accept planner sections)
   let acceptManifest := fun m => check g paths facts guide menus m planner inventory
+  let inflated := (field manifest "gallery").setObjVal! "referenced" (field (field facts "gallery") "tracks")
+  if (acceptManifest (manifest.setObjVal! "gallery" inflated) sections).isOk then
+    throw (IO.userError "Accepted system tracks as story references")
   if game == "Kanon" then
     IO.ofExcept (controls planner sections accept)
     let calendar ← IO.ofExcept (arr manifest "calendar")

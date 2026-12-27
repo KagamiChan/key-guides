@@ -425,11 +425,10 @@ def frontier (p : Compiled) (start : Cursor) : List String := Id.run do
   return out.eraseDups
 
 def derive (p : Compiled) (graph : Graph) (air : Bool) (seen : Replay.Seen) (windows : Array Sibling.Window)
-    (rows : Array Row) (bindings input : Json) : Except String (Array Json) := do
+    (rows : Array Row) (cmds : List Gallery.Command) (bindings input : Json) : Except String (Array Json) := do
   let candidates : Array Candidate ← fromJson? input
   let requested ← bindings.getObjVal? "events"
   let mut out := #[]
-  let mut gaps := #[]
   let mut triggers : Std.HashSet String := {}
   let mut ids : Std.HashSet String := {}
   let mut arms : Std.HashMap String Cursor := {}
@@ -447,11 +446,25 @@ def derive (p : Compiled) (graph : Graph) (air : Bool) (seen : Replay.Seen) (win
       unless a.polarity && a.gap.isNone && Sibling.distinct w proof a.messages a.first do
         throw s!"Invalid sibling evidence {a.id}"
       Sibling.check rows air a.site a.prior a.pick proof
+    let door := a.id == "bathroom-door"
+    let ayu := a.id == "ayu-unpacking"
+    if door || ayu || a.id == "outside-council" then
+      let answers ← fromJson? (α := List Nat) (← item.getObjVal? "answers")
+      let expected : String × Bool × Required.Pick × Option String :=
+        if door then ("seen166+129488",false,("seen120+201484",1),some "seen166+129518")
+        else if ayu then ("seen090+224632",true,("seen090+224514",0),some "seen090+238408")
+        else ("seen198+220860",true,("seen198+220698",1),none)
+      unless !air && (a.site,a.polarity,a.pick,a.visit) == expected &&
+          !a.before && a.exclude.isNone && a.prior == (if ayu then [("seen050+40286",0)] else []) do
+        throw "Wrong event anchor"
+      if door then
+        Sibling.bathroom rows windows cmds answers (← fromJson? (← item.getObjVal? "bypass"))
+      else Sibling.compareTraces rows windows cmds ayu answers a.messages a.first
     let some c := arms[a.site]? | throw s!"Missing event test {a.site}"
     let some ⟨_,.test _ dst⟩ := p.program.fetch c | throw "Bad test"
     let some sample := seen.samples[arm a.site a.polarity]? | throw s!"Unwitnessed {a.id}"
     let key := arm a.site a.polarity
-    if triggers.contains key || (a.messages == 0) != a.gap.isSome || a.first.isSome == a.gap.isSome then
+    if triggers.contains key || a.gap.isSome || (a.messages == 0) != door || a.first.isSome == door then
       throw s!"Invalid scene evidence {a.id}"
     triggers := triggers.insert key
     if ids.contains a.id || (a.before && a.visit.isNone) then throw s!"Invalid event {a.id}"
@@ -462,10 +475,6 @@ def derive (p : Compiled) (graph : Graph) (air : Bool) (seen : Replay.Seen) (win
     for root in roots do
       unless check p g root.entry (if air then {} else Kanon.initial root.history) do
         throw s!"Event mismatch {a.id}/{root.history} {g.frontier}"
-    if let some reason := a.gap then
-      unless reason == "no-distinct-message" do throw "Unknown evidence gap"
-      gaps := gaps.push a.id
-      continue
     -- The global sample proves existence for the single DREAM origin.
     -- For Kanon a missing per-entry sample requires independent VM exclusion.
     let live := fun r : Root => air || seen.historyArms.contains (r.history,key)
@@ -484,9 +493,7 @@ def derive (p : Compiled) (graph : Graph) (air : Bool) (seen : Replay.Seen) (win
     out := out.push <| Json.mkObj [("id",.str a.id),("requiredBits",toJson bits),("scope",scope),("trigger",trigger),
       ("prior",toJson a.prior),("pick",toJson a.pick),("exclude",toJson a.exclude),
       ("visit",toJson (if a.before then a.visit else none)),("frontier",toJson g.frontier)]
-  unless ids.size == (if air then 43 else 41) && (← requested.getObj?).size == out.size &&
-      gaps == (if air then #[] else
-        #["bathroom-door","ayu-unpacking","outside-council"]) do
+  unless ids.size == (if air then 43 else 41) && (← requested.getObj?).size == out.size do
     throw "Incomplete event inventory"
   return out
 

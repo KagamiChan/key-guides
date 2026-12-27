@@ -209,6 +209,18 @@
     "shiori-guides": {
       "safe": "散歩の行き先",
       "full": "栞の案内"
+    },
+    "bathroom-door": {
+      "safe": "扉の前の選択",
+      "full": "浴室の前での選択"
+    },
+    "ayu-unpacking": {
+      "safe": "片づけの助っ人",
+      "full": "あゆと一緒に荷ほどき"
+    },
+    "outside-council": {
+      "safe": "部屋の外で",
+      "full": "生徒会室の外に残る"
     }
   },
   "menuTitles": {

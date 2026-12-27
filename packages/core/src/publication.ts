@@ -19,6 +19,13 @@ export const achievement = z.strictObject({
   title: localized,
   description: localized,
 })
+export const gallerySummary = z.strictObject({
+  slots: index,
+  images: index,
+  loaded: index,
+  tracks: index,
+  referenced: index,
+})
 export const publicationManifest = z.strictObject({
   game: id,
   build: index,
@@ -32,6 +39,7 @@ export const publicationManifest = z.strictObject({
     }),
   ),
   achievements: z.array(achievement.extend({ status: z.literal('unverified') })),
+  gallery: gallerySummary,
   markedExits: index,
   entry: z.discriminatedUnion('kind', [
     z.strictObject({ kind: z.literal('history'), sources: z.array(referenceToken).min(1) }),

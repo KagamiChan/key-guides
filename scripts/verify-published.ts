@@ -24,6 +24,23 @@ const dirs = ['air', 'kanon'].map((app) => {
 // Pass the production planner's repair to the VM checker, including the
 // retained prefix. The last answer hits before the next input, not an exit.
 const air = plannerArtifact.parse(parseJson(readFileSync(resolve(dirs[0], 'planner.json'), 'utf8')))
+const kanon = plannerArtifact.parse(parseJson(readFileSync(resolve(dirs[1], 'planner.json'), 'utf8')))
+for (const [id, boundary] of [
+  ['event:seen166+129488:0', 'seen166+129518'],
+  ['event:seen090+224632:1', 'seen090+238408'],
+  ['event:seen198+220860:1', undefined],
+] as const) {
+  const event = kanon.events.find((e) => e.id === id)
+  if (!event) throw Error('Missing published event ' + id)
+  const monitor = eventMonitor(kanon.graph, event)
+  const start = monitor.start(0)
+  const path = monitor.plan(start)
+  if (!path?.length) throw Error('Missing event plan ' + id)
+  const end = monitor.follow(start, path)
+  const site = kanon.graph.rows[end.row].site
+  if (!end.hit || monitor.follow(start, path.slice(0, -1)).hit || (boundary && site !== boundary))
+    throw Error('Incorrect first event boundary ' + id)
+}
 const goal = air.events.find((e) => e.id === 'event:seen163+280266:1')!
 const monitor = eventMonitor(air.graph, goal, air.handoff)
 const linked = { root: 0, picks: monitor.plan(monitor.start(0))!.slice(0, 55) }
@@ -43,4 +60,8 @@ execFileSync('lake', ['exe', 'key-guides-published', ...dirs, JSON.stringify([ke
   cwd: 'formal',
   stdio: 'inherit',
 })
-console.log('Lean rejected the misplaced DREAM partition, swapped menu label and changed Kanon calendar day.')
+console.log(
+  'Verified',
+  air.events.length + kanon.events.length,
+  'events and both gallery summaries. Lean rejected event, gallery, partition, label and calendar mutations.',
+)

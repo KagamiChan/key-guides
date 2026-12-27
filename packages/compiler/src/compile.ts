@@ -300,6 +300,7 @@ export function project({ config, facts, nodes: physical, menus, handoff }: Sour
     routes,
     calendar,
     achievements,
+    gallery: facts.gallery,
     markedExits: terminals.filter((t) => t.markerOnAllPaths !== null).length,
     entry: handoff
       ? {

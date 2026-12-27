@@ -6,6 +6,7 @@ import { z } from 'zod'
 import {
   date,
   eventGoal,
+  gallerySummary,
   decision,
   displayPath,
   pick,
@@ -45,6 +46,7 @@ const factsSchema = z.strictObject({
   unreachable: z.array(id),
   historyAxes: z.array(historyAxis),
   gaps: z.array(id),
+  gallery: gallerySummary,
   terminals: z.array(
     z.strictObject({ site: id, markerOnAllPaths: index.nullable(), clear: index.nullable(), exitId: index }),
   ),

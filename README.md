@@ -107,7 +107,7 @@ lake exe key-guides-verify --strict-gaps
 
 The five source files per game supply the gameplay facts. The shared verifier
 in `KeyGuides/Verify.lean` reads candidate declarations from `data/semantics/<Game>/guide.json`
-and the event and persistence inventories in `data/evidence/<Game>/`. The Python helper
+and the event, gallery and persistence inventories in `data/evidence/<Game>/`. The Python helper
 rechecks label digests and the extracted graph, then proposes a choice DAG.
 Lean checks instruction relocation, all legal continuations, guard exclusions,
 scores and carry against the retained VM before replay. Every remaining guard
@@ -124,7 +124,7 @@ handoff and stops at the first input or exit after the event trigger.
 The checker regenerates both VM certificates and compares the
 planner, manifest bindings, physical choices, ordered splits, phase rules,
 save comparisons, derived details, question labels, event references,
-partitions and row-scoped flow edges.
+gallery counts, partitions and row-scoped flow edges.
 It runs mutation controls against decoded publication values. Layout and
 localized explanations are tested separately.
 
@@ -190,7 +190,7 @@ continuation, including selection tests omitted by the normalized graph.
 For ordinary local evidence, trace each side of the test through local jumps
 and skipped records to the next retained non-jump. Subtract the opposite
 side's offsets. `messages` counts remaining 0x324 records, and `first` is
-the first such offset in traversal order. Zero means a local evidence gap.
+the first such offset in traversal order. Menu arrival has separate evidence.
 This check supports editorial naming only. The certified claim concerns
 the arm, without any assertion of message uniqueness, playback or unlock.
 
@@ -203,8 +203,59 @@ difference against those windows, then replays the shared prefix and
 both selectable answers, using zero for intervening choices. The first
 two comparisons end at different menu boundaries. The third checks
 the unchanged nonnegative 6006 value between the zero tests and excludes
-three shared messages from the 31 in the positive window. The remaining
-evidence gaps are `bathroom-door`, `ayu-unpacking` and `outside-council`.
+three shared messages from the 31 in the positive window.
+
+All 84 candidates have certified monitors (43 AIR and 41 Kanon). Three
+Kanon contrasts also use the pinned windows and commands from the gallery
+audit. Counts refer to message positions. Identical text can occur at
+different positions.
+
+- `bathroom-door` stops at the `seen166+129518` menu on the false arm of
+  `+129488`. No message or image is attributed to arrival. Answer 0
+  fetches the script's only IMAGELOAD of 1074 at `+130026`. Answer 1 has
+  three messages before the join. Neither answer 1 nor the bypass loads 1074.
+- `ayu-unpacking` uses the true arm of `seen090+224632`. Answer 0 reaches
+  82 positions in `[224696,238408)` and the following menu. Declining or
+  bypassing the question with register 2 set to 1 misses the window.
+- `outside-council` uses answer 1 at `seen198+220698` and the true arm of
+  `+220860`. The two traces from this menu are compared by fetched offsets.
+  The 39 positions in `[228818,235072)` survive subtraction even though
+  the sibling begins earlier. Both branches load image 10407.
+
+### Gallery and music evidence
+
+Run `python -B tools/audit_gallery.py` to compare both installations with
+`data/evidence/<Game>/gallery.json`. Use `--common PATH` to change the
+Steam library and `--write` to refresh only the evidence files. The audit
+reads the pinned SCRIPT and PARAM archives and resource directory headers.
+It stores numeric tables, record coordinates and digests without dialogue,
+image or audio content. The candidate generator pins the SHA-256 of the
+sorted-key Python JSON encoding of each raw extraction. The proposed grid
+and missing-ID lists are checked separately in Lean.
+
+| Game | Slots | Indexed IDs | Grid IDs with loads | Music IDs with references |
+| --- | ---: | ---: | ---: | ---: |
+| AIR | 72 | 162 | 121/123 | 26/28 |
+| Kanon | 80 | 148 | 141/141 | 21/22 |
+
+`Gallery.lean` expands negative slot numbers as one-based group references
+and checks the byte budget, pack ranges, reverse indices and both system
+enumerations. Only page entries contribute to the grid. The seven indexed
+Kanon backgrounds and unindexed image 1039 stay outside it. System flag
+commands supply an independent ordering check and never serve as story
+witnesses.
+
+The Python closure observes skipped commands at their original PCs. Lean
+replays raw jumps, calls and returns alongside the compiled VM, requiring
+each reported ID to have a command inside a traversed interval. IMAGELOAD
+covers 0x37 and 0x137, including subscene-only IDs 1011, 1056, 1135 and
+1137 in Kanon. Music references include both BGM (0x16B) and SETBGMFLAG
+(0x17B). AIR lacks direct references for images 1142 and 1162 and tracks
+100025 and 100026. Kanon lacks a direct reference for track 100021.
+
+Each witness can come from a different play. The achievements page and
+companion show these counts from the verified manifest. Playback, native
+unlocks, persistence, completion criteria and Steam grants remain unverified.
 
 The lazy planner explores one event at a time. An example stops at the
 first input or exit boundary after the hit. AIR bird goals require the

@@ -209,6 +209,18 @@
     "shiori-guides": {
       "safe": "A place for a walk",
       "full": "Shiori leads the way"
+    },
+    "bathroom-door": {
+      "safe": "A choice at the door",
+      "full": "A choice at the bathroom door"
+    },
+    "ayu-unpacking": {
+      "safe": "A helping hand",
+      "full": "Unpacking with Ayu"
+    },
+    "outside-council": {
+      "safe": "Outside the room",
+      "full": "Staying outside the student council room"
     }
   },
   "menuTitles": {
