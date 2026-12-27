@@ -4,14 +4,19 @@ import KeyGuides.Goals
 namespace KeyGuides.Air
 open Reduction
 
+def clears : List (Slot × String) :=
+  [(12073,"seen241+415282"), (12074,"seen501+483426"), (12075,"seen610+295948"),
+   (12076,"seen703+119682"), (12077,"seen420+355798")]
+
 /-- Chapter-local results from zeroed completion slots. -/
 def completion (id : String) : Formula :=
-  [(12073,"seen241+415282"), (12074,"seen501+483426"), (12075,"seen610+295948"),
-   (12076,"seen703+119682"), (12077,"seen420+355798")].foldr
+  clears.foldr
     (fun (k,exit) rest => .fork (hash k) none (flag k (id == exit).toNat) rest) (.lit true)
 
 def validLink (source entry : String) :=
   source == "seen241+415282" && entry == "seen163"
+
+def heardPick : Required.Pick := ("seen190+183028",0)
 
 -- Each triple is restored before testing the alternatives in sequence.
 def savedPicks : List (String × Nat) :=

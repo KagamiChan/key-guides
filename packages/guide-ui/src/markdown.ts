@@ -2,7 +2,7 @@ import type { PublicationManifest } from '@key-guides/core'
 import type { PublicationSource } from '@key-guides/web-kit/publication'
 import type { Markdown } from '@key-guides/web-kit/discovery'
 import { m } from '@key-guides/web-kit/i18n'
-import { createGuide, semanticBlocks, nodeTitle, type Guide, type Link } from './model.ts'
+import { createGuide, entryNote, semanticBlocks, nodeTitle, type Guide, type Link } from './model.ts'
 export { createGuide }
 
 function escape(text: string) {
@@ -21,7 +21,11 @@ export function ChapterMarkdown(g: Guide, sectionId: string, origin: string) {
       ')'
     )
   }
-  const lines = ['# ' + escape(g.titles.get(sectionId)!)]
+  const lines = [
+    '# ' + escape(g.titles.get(sectionId)!),
+    '## ' + escape(m.ui_start_run({}, { locale: g.locale })),
+    entryNote(g, sectionId).map(inline).join(''),
+  ]
   for (const node of section.nodes) {
     lines.push('## ' + escape(nodeTitle(g, node)))
     for (const block of semanticBlocks(g, node)) {

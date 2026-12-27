@@ -161,7 +161,7 @@ export function bindings(
   const names = Object.values(endings).map((e) => e.name)
   unique(names, 'ending name')
   const review = facts.terminals
-    .map(({ site, marker, exitId }) => {
+    .map(({ site, markerOnAllPaths: marker, exitId }) => {
       const { route, name, source } = endings[site]
       if (route && !Object.hasOwn(routes, route)) throw Error('Unknown ending route ' + route)
       if (source !== 'ending-review') throw Error('Unknown editorial source ' + source)

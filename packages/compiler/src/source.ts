@@ -42,7 +42,10 @@ const factsSchema = z.strictObject({
   missingGuardArms: z.array(id),
   unreachable: z.array(id),
   historyAxes: z.array(historyAxis),
-  terminals: z.array(z.strictObject({ site: id, marker: index.nullable(), exitId: index })),
+  gaps: z.array(id),
+  terminals: z.array(
+    z.strictObject({ site: id, markerOnAllPaths: index.nullable(), clear: index.nullable(), exitId: index }),
+  ),
   skipCauses: z.array(skipCause),
   conditions: z.array(conditionPartition),
   afterAnswers: z.array(z.strictObject({ menu: id, index, at: id })),
@@ -140,8 +143,14 @@ export function load(policy: GamePolicy, inputs: ReturnType<typeof readInputs>) 
   const { nodes, entries } = graph
   const { rows, roots, scores } = facts.plannerGraph
   const carry = entries.find((e) => e.carry)
-  const handoff = carry?.carry ? { source: carry.carry.source, scene: carry.scene } : undefined
-  if (!isDeepStrictEqual(handoff ?? null, facts.handoff) || entries.filter((e) => e.carry).length !== Number(!!handoff))
+  const handoff = facts.handoff ?? undefined
+  if (
+    entries.filter((e) => e.carry).length !== Number(!!handoff) ||
+    (handoff &&
+      (handoff.source !== carry?.carry?.source ||
+        handoff.scene !== carry.scene ||
+        !menus[handoff.heardPick[0]]?.options[handoff.heardPick[1]]))
+  )
     throw Error('Unverified chapter link')
   verifyConditions(facts, nodes, entries)
   if (
@@ -184,9 +193,11 @@ export function load(policy: GamePolicy, inputs: ReturnType<typeof readInputs>) 
           throw Error('Label digest mismatch ' + site)
       }
   }
-  for (const { site, marker, exitId } of facts.terminals) {
+  for (const { site, markerOnAllPaths: marker, clear, exitId } of facts.terminals) {
     const n = nodes[site]
     if (n?.kind !== 'exit' || n.exitId !== exitId || (n.marker ?? null) !== marker) throw Error('Exit mismatch ' + site)
+    if (axes.length && (axes.find((a) => a.exit === site)?.register ?? null) !== clear)
+      throw Error('Clear write mismatch ' + site)
   }
   const sites = new Set(rows.map((r) => r.site))
   if (

@@ -1,6 +1,6 @@
 import KeyGuides.Event
 import KeyGuides.Recovery
-import KeyGuides.Terminals
+import KeyGuides.Unlock
 import KeyGuides.SkipCauses
 import KeyGuides.Partitions
 
@@ -198,7 +198,35 @@ private def stepRecovery : Except String Unit := do
     split.result withLater 19 == "seen180+229770")
     [split.result s 18 == "seen410+16002",split.result withLater 19 == "seen410+16002"]
 
+private def persistence : Except String Unit := do
+  let w : Row := ⟨⟨"s",20⟩,.set 12002 (.lit 1),30⟩
+  let endLoc := Loc.mk "s" 44
+  let exit : Row := ⟨endLoc,.returnmenu,52⟩
+  let code := fun dst => #[Row.mk ⟨"s",0⟩ (.test (.read 1) ⟨"s",dst⟩) 10,w,exit]
+  let claims := fun dst => Persistence.clearWrite (code dst) endLoc w 12002
+  expect "early title bypasses the clear" (claims 20) [claims 44,claims 30]
+  let marked := fun dst => Persistence.cut (code dst) ⟨"s",30⟩ 44
+  expect "jump into marker tail" (marked 30) [marked 38,marked 44]
+  let call : Row := ⟨⟨"s",0⟩,.call ⟨"other",0⟩,38⟩
+  expect "saved return bypasses marker" (Persistence.cut #[w,exit] ⟨"s",30⟩ 44)
+    [Persistence.cut #[call,exit] ⟨"s",30⟩ 44]
+  let saved := [12015,12021,12041,12019].foldl (fun (s : Store) k => s.write k 1) {}
+  let projected := Replay.project saved
+  let sameRecord := fun s t => Unlock.linked "seen241+415282" s t true
+  expect "exact DREAM record" (sameRecord (some saved) projected)
+    [sameRecord none projected,sameRecord (some saved) (projected.write 12019 0),
+     sameRecord (some saved) (projected.write 12061 1),sameRecord (some saved) (projected.write 12069 1),
+     Unlock.linked "seen241+354840" (some saved) projected true,
+     Unlock.linked "seen241+415282" (some saved) projected false,
+     sameRecord (some {}) (Replay.project {})]
+  let kept := fun s => Unlock.restart s == Kanon.initial 2
+  expect "missing Mai clear or unrelated history" (kept ((Kanon.initial 2).write 6005 19))
+    [kept (Kanon.initial 0),kept (Kanon.initial 1)]
+  expect "catalog index is not a grant" (Persistence.noGrants (.arr #[]))
+    [Persistence.noGrants (.arr #[Lean.toJson (1,"ACHIEVEMENT_001")])]
+
 def run : Except String Unit := do
+  persistence
   stepRecovery
   events
   scopedGuidance

@@ -1,7 +1,17 @@
 import { useMemo, useRef, useState } from 'react'
 import { m } from '@key-guides/web-kit/i18n'
-import { hasScoreCheck, forkLabel, scorePicks, nodeTitle, promptLine, rootTitle, type Guide } from './model.ts'
-import { Prompt, ReferenceToken, type Navigation } from './nodes.tsx'
+import {
+  achievementNote,
+  entryNote,
+  hasScoreCheck,
+  forkLabel,
+  scorePicks,
+  nodeTitle,
+  promptLine,
+  rootTitle,
+  type Guide,
+} from './model.ts'
+import { Inline, Prompt, ReferenceToken, type Navigation } from './nodes.tsx'
 import { Modal } from './sheet.tsx'
 import { entryRequirements, forward, type PickStep } from '@key-guides/core'
 import { chapterGoals, planRun, type History, type ProgressStore } from './progress.ts'
@@ -491,12 +501,13 @@ export function CompanionPanel({
           )}
         </select>
         {!run.unreachable && prerequisites}
-        {p.handoff && p.graph.roots[start]?.scene === p.handoff.scene && !run.scope?.linked && (
-          <p>
-            {m.ui_linked_goals({}, opts)} {reference(p.handoff.source)}
-          </p>
-        )}
-        <p className="text-sm">{m.ui_entry_scope({}, opts)}</p>
+        <p className="text-sm">
+          <Inline
+            guide={g}
+            open={open}
+            line={entryNote(g, first && !run.scope?.linked ? manifest.owners[first] : undefined)}
+          />
+        </p>
       </fieldset>
       <details>
         <summary>
@@ -541,20 +552,23 @@ export function CompanionPanel({
               }}
             />
           ) : (
-            manifest.achievements.map((a, i) => (
-              <label key={a.apiKey} className="flex min-h-10 cursor-pointer items-center gap-3">
-                <input
-                  type="checkbox"
-                  checked={checklist.has(a.apiKey)}
-                  onChange={(e) => store.check(a.apiKey, e.target.checked)}
-                />
-                <span>
-                  {g.achievement(i)}
-                  {g.sep}
-                  {m.ui_unverified({}, opts)}
-                </span>
-              </label>
-            ))
+            <>
+              <p className="mb-3 text-sm">{achievementNote(g)}</p>
+              {manifest.achievements.map((a, i) => (
+                <label key={a.apiKey} className="flex min-h-10 cursor-pointer items-center gap-3">
+                  <input
+                    type="checkbox"
+                    checked={checklist.has(a.apiKey)}
+                    onChange={(e) => store.check(a.apiKey, e.target.checked)}
+                  />
+                  <span>
+                    {g.achievement(i)}
+                    {g.sep}
+                    {m.ui_unverified({}, opts)}
+                  </span>
+                </label>
+              ))}
+            </>
           )}
         </Modal>
       )}

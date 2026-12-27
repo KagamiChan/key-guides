@@ -3,7 +3,8 @@ import * as Tabs from '@radix-ui/react-tabs'
 import type { Lang, PublicationManifest, SectionArtifact, PlannerArtifact } from '@key-guides/core'
 import type { PublicationSource } from '@key-guides/web-kit/publication'
 import { m } from '@key-guides/web-kit/i18n'
-import { createGuide } from './model.ts'
+import { createGuide, entryNote } from './model.ts'
+import { Inline } from './nodes.tsx'
 import { FlowchartView, ChapterReadingView } from './views.tsx'
 import { SearchSpotlight } from './search.tsx'
 import { SideSheet } from './sheet.tsx'
@@ -135,7 +136,9 @@ function ChapterView({ manifest, sections, locale, source, reading, node }: Chap
   return (
     <>
       <h1 className="mb-4 text-3xl font-light">{guide.titles.get(section.id)}</h1>
-      <p className="mb-3 text-sm">{m.ui_entry_scope({}, opts)}</p>
+      <p className="mb-3 text-sm">
+        <Inline guide={guide} line={entryNote(guide, section.id)} />
+      </p>
       <Tabs.Root value={tab} onValueChange={changeMode}>
         <div className="mb-3 flex flex-wrap items-center gap-2">
           <Tabs.List className="mr-auto flex gap-1">

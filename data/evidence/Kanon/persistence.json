@@ -1,0 +1,490 @@
+{
+  "auxiliaryOpcodes": {
+    "_arflag": {
+      "0x11f": 33
+    },
+    "_colorbg": {
+      "0x120": 1
+    },
+    "_varset": {
+      "0x113": 6,
+      "0x11f": 2,
+      "0x178": 2,
+      "0x17b": 2,
+      "0x17e": 3,
+      "0x319": 3,
+      "0x78": 294,
+      "0x7b": 42,
+      "0xf": 6
+    }
+  },
+  "build": 25386434,
+  "copies": [],
+  "executable": {
+    "asciiOffsets": {
+      "ACHIEVEMENT_%03d": 4763224
+    },
+    "sha256": "2fdee701a1d51080daa8edbaec402c30e0c01f57b9031e338e023d941bb1f22a"
+  },
+  "gaps": [
+    "titleAdmission",
+    "nativeReset",
+    "diskPersistence",
+    "reloadPrecedence",
+    "opaqueOpcodeEffects",
+    "steamGrant",
+    "galleryMusicCompletion"
+  ],
+  "grants": [],
+  "incomingCallsOrTransfers": [],
+  "literalKeys": [],
+  "literalTitleHits": {
+    "ACHIEVEMENT_001": [
+      "zh",
+      "ja"
+    ],
+    "ACHIEVEMENT_002": [
+      "ja"
+    ],
+    "ACHIEVEMENT_003": [
+      "zh",
+      "ja"
+    ],
+    "ACHIEVEMENT_004": [
+      "zh",
+      "ja"
+    ],
+    "ACHIEVEMENT_005": [
+      "zh",
+      "ja"
+    ],
+    "ACHIEVEMENT_006": [
+      "zh",
+      "ja"
+    ],
+    "ACHIEVEMENT_007": [
+      "zh",
+      "ja"
+    ],
+    "ACHIEVEMENT_008": [
+      "zh",
+      "ja"
+    ],
+    "ACHIEVEMENT_009": [
+      "zh",
+      "ja"
+    ],
+    "ACHIEVEMENT_010": [
+      "zh",
+      "ja"
+    ],
+    "ACHIEVEMENT_011": [
+      "zh",
+      "ja"
+    ],
+    "ACHIEVEMENT_013": [
+      "zh",
+      "en"
+    ]
+  },
+  "markers": [
+    [
+      "seen236",
+      228272,
+      5,
+      228286
+    ],
+    [
+      "seen236",
+      346046,
+      6,
+      346060
+    ],
+    [
+      "seen248",
+      235750,
+      11,
+      235764
+    ],
+    [
+      "seen259",
+      8334,
+      1,
+      8348
+    ],
+    [
+      "seen288",
+      225180,
+      9,
+      225194
+    ],
+    [
+      "seen288",
+      385904,
+      10,
+      385918
+    ],
+    [
+      "seen401",
+      340432,
+      4,
+      340446
+    ],
+    [
+      "seen412",
+      300612,
+      3,
+      300626
+    ],
+    [
+      "seen412",
+      307334,
+      2,
+      307348
+    ],
+    [
+      "seen424",
+      100848,
+      8,
+      100862
+    ],
+    [
+      "seen424",
+      110606,
+      7,
+      110620
+    ]
+  ],
+  "namedSlots": [
+    12001,
+    12002
+  ],
+  "otherSignals": {
+    "0x17b": [
+      "seen050+10400",
+      "_varset+2402",
+      "_varset+2656"
+    ],
+    "0x17c": [
+      "event000+42",
+      "event000+76",
+      "event000+160",
+      "event000+270",
+      "event000+408",
+      "event000+528",
+      "event000+624",
+      "event000+740",
+      "event000+870",
+      "event000+1004",
+      "event000+1136",
+      "event000+1436",
+      "event000+1576",
+      "event000+1894",
+      "event000+1998",
+      "event000+2176",
+      "event000+2322",
+      "event000+2584",
+      "event000+2750",
+      "event000+2868",
+      "event000+2968",
+      "event000+3106",
+      "event000+3252",
+      "event000+3392",
+      "event000+3536",
+      "event000+3666",
+      "event000+3820",
+      "event000+4036",
+      "event000+4236",
+      "event000+4270",
+      "event000+4354",
+      "event000+4464",
+      "event000+4582",
+      "event000+4710",
+      "event000+4878",
+      "event000+5078",
+      "event000+5238",
+      "event000+5580",
+      "event000+5614",
+      "event000+5698",
+      "event000+5946",
+      "event000+6074",
+      "event000+6214",
+      "event000+6412",
+      "event000+6632",
+      "event000+6878",
+      "event000+6912",
+      "event000+6996",
+      "event000+7142",
+      "event000+7304",
+      "event000+7456",
+      "event000+7614",
+      "event000+7806",
+      "event000+7932",
+      "event000+8082",
+      "event000+8202",
+      "event000+8510",
+      "event000+8544",
+      "event000+8628",
+      "event000+8788",
+      "event000+8962",
+      "event000+9114",
+      "event000+9246",
+      "event000+9394",
+      "event000+9510",
+      "event000+9594",
+      "event000+9752",
+      "event000+9786",
+      "event000+9870",
+      "event000+10014",
+      "event000+10206",
+      "event000+10374",
+      "event000+10552",
+      "event000+10642",
+      "event000+10800",
+      "event000+11060",
+      "event000+11094",
+      "event000+11178",
+      "event000+11346",
+      "event000+11478",
+      "event000+11616",
+      "event000+11754",
+      "event000+11940",
+      "event000+12080",
+      "event000+12168",
+      "event000+12378",
+      "event000+12412",
+      "event000+12496",
+      "event000+12606",
+      "event000+12728",
+      "event000+12882",
+      "event000+13098",
+      "event000+13282",
+      "event000+13558",
+      "event000+13592",
+      "event000+13710",
+      "event000+13956",
+      "event000+14202",
+      "event000+14370",
+      "event000+14544",
+      "event000+14578",
+      "event000+14696",
+      "event000+14942",
+      "event000+15188",
+      "event000+15356",
+      "event000+15530",
+      "event000+15564",
+      "event000+15682",
+      "event000+15928",
+      "event000+16174",
+      "event000+16342",
+      "event000+16516",
+      "event000+16550",
+      "event000+16634",
+      "event000+16770",
+      "event000+16992",
+      "event000+17228",
+      "event000+17466",
+      "event000+17552",
+      "event000+17754",
+      "event000+17868",
+      "event000+18036",
+      "event000+18176",
+      "event000+18308",
+      "event000+18342",
+      "event000+18426",
+      "event000+18562",
+      "event000+18784",
+      "event000+19020",
+      "event000+19258",
+      "event000+19344",
+      "event000+19546",
+      "event000+19660",
+      "event000+19828",
+      "event000+19968",
+      "event269+40",
+      "event269+308",
+      "event269+472",
+      "event269+556",
+      "event414+94",
+      "event414+168",
+      "event414+266",
+      "event414+390",
+      "event414+520",
+      "event414+702",
+      "event414+874",
+      "event414+898",
+      "event414+972",
+      "event414+1050",
+      "event414+1128",
+      "event414+1206",
+      "event414+1290",
+      "event414+1380",
+      "event414+1404",
+      "event414+1492",
+      "event414+1616",
+      "event414+1814",
+      "event414+2012",
+      "event414+2204",
+      "event414+2228",
+      "event414+2430",
+      "event415+68",
+      "event415+230",
+      "event415+332",
+      "event415+442",
+      "event415+548",
+      "event415+700",
+      "event415+848",
+      "event415+962",
+      "event415+1084",
+      "event424+32",
+      "event424+152",
+      "event424+176",
+      "event424+402",
+      "event511+66",
+      "event511+180",
+      "event511+380",
+      "event511+576",
+      "event511+772",
+      "event511+946",
+      "event511+1092",
+      "event511+1302",
+      "event511+1554",
+      "event511+1800",
+      "event512+68",
+      "event512+168",
+      "event512+360",
+      "event512+544",
+      "event512+648",
+      "event512+876",
+      "event512+1090",
+      "event512+1114",
+      "event512+1334",
+      "event512+1560",
+      "event512+1730",
+      "event512+1996",
+      "event512+2206",
+      "event512+2356",
+      "event512+2516",
+      "event512+2624",
+      "event512+2866",
+      "event513+40",
+      "event513+230",
+      "event513+410",
+      "event513+582",
+      "event513+786",
+      "event513+994",
+      "event513+1226",
+      "event513+1344",
+      "event514+32",
+      "event514+212",
+      "event514+462",
+      "event514+618",
+      "event514+756",
+      "event514+834",
+      "event514+948",
+      "event514+1016"
+    ],
+    "0x182": [
+      "seen050+32",
+      "seen080+32",
+      "seen090+32"
+    ],
+    "0x318": [
+      "seen050+86"
+    ],
+    "0x319": [
+      "_varset+130",
+      "_varset+2324",
+      "_varset+2842"
+    ],
+    "0x377": [
+      "seen050+10368"
+    ],
+    "0x37c": [
+      "seen236+345996",
+      "seen248+235700",
+      "seen288+385852",
+      "seen401+340380",
+      "seen412+300560",
+      "seen424+100796"
+    ]
+  },
+  "param": {
+    "entries": [
+      "_cggallery",
+      "_voice_param",
+      "_char_volume",
+      "_music_adjust",
+      "_se_used",
+      "_se_adjust",
+      "_movie_adjust"
+    ],
+    "sha256": "c3fedf9382ebea618800a72a09e94b3f35b4dfbb930e58e0a17fdaa867b1ce64"
+  },
+  "roots": [
+    "seen050"
+  ],
+  "sha256": "aea74b16f0970c31fca1dbecacb1a5bf698689345342e31acf998d9c3b6f432d",
+  "tests": [
+    [
+      "seen110+22712",
+      24007
+    ],
+    [
+      "seen110+36408",
+      24007
+    ],
+    [
+      "seen160+154572",
+      24006
+    ],
+    [
+      "seen166+86952",
+      12001
+    ],
+    [
+      "seen166+264716",
+      24006
+    ],
+    [
+      "seen248+105726",
+      12002
+    ],
+    [
+      "_varset+46",
+      22001
+    ],
+    [
+      "_varset+88",
+      22001
+    ],
+    [
+      "_varset+184",
+      22001
+    ],
+    [
+      "_varset+1402",
+      22001
+    ],
+    [
+      "_varset+2378",
+      22001
+    ],
+    [
+      "_varset+2632",
+      22001
+    ]
+  ],
+  "writes": [
+    [
+      "seen288+385812",
+      12002,
+      1
+    ],
+    [
+      "seen401+340340",
+      12001,
+      1
+    ]
+  ]
+}

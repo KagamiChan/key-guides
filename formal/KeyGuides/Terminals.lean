@@ -1,4 +1,4 @@
-import KeyGuides.Replay
+import KeyGuides.Persistence
 
 namespace KeyGuides.Terminals
 open Lean Reduction
@@ -31,7 +31,7 @@ def exact (expected actual : Array String) :=
 def markerInventory (ids : List Nat) (n : Nat) :=
   decide (ids.Perm ((List.range n).map (·+1)))
 
-def verify (vm nodes : Json) (source : Array Row) (g : Graph) :
+def verify (air : Bool) (vm nodes audit : Json) (source : Array Row) (g : Graph) :
     Except String (Array String × Json × Array String) := do
   let mut markers := #[]
   for item in ← (← vm.getObjVal? "markers").getArr? do
@@ -40,6 +40,9 @@ def verify (vm nodes : Json) (source : Array Row) (g : Graph) :
   let n ← (← (← vm.getObjVal? "opcodes").getObjVal? "0x17a").getNat?
   unless markerInventory (markers.toList.map Prod.snd) n do
     throw "Invalid marker inventory"
+  let tails := markers.map fun (m,k) =>
+    Json.arr #[toJson m.scene,toJson m.pc,toJson k,toJson (m.pc+14)]
+  unless (← audit.getObjVal? "markers") == .arr tails do throw "Raw marker tail mismatch"
   let mut exits := #[]
   let mut info := #[]
   let mut absent := #[]
@@ -62,10 +65,15 @@ def verify (vm nodes : Json) (source : Array Row) (g : Graph) :
       unless (← node.getObjVal? "exitId") == toJson exitId do throw s!"Exit operand mismatch {id}"
       let marker : Option Nat ← fromJson? (node.getObjValD "marker")
       unless marker == markerAt markers r.loc && live.contains id do throw s!"Exit mismatch {id}"
-      if marker.isSome then owned := owned + 1
+      if marker.isSome then
+        let w := Loc.mk r.loc.scene (r.loc.pc - 14)
+        unless Persistence.cut source w r.loc.pc && SourceSim.fetch source w == some r do
+          throw s!"Unproved marker path at {id}"
+        owned := owned + 1
+      let clear := ((Persistence.clears air).find? (·.2 == id)).map Prod.fst
       exits := exits.push id
-      info := info.push <| Json.mkObj [("site",toJson id),("marker",toJson marker),
-        ("exitId",toJson exitId)]
+      info := info.push <| Json.mkObj [("site",toJson id),("markerOnAllPaths",toJson marker),
+        ("clear",toJson clear),("exitId",toJson exitId)]
     | _ => pure ()
   let closure ← vm.getObjVal? "with_carry"
   let known := (← (← closure.getObjVal? "exits").getObj?).fold (fun a k _ => k :: a) []

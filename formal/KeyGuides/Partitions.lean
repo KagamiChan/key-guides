@@ -38,7 +38,7 @@ def histories (p : Compiled) (g : Graph) (air : Bool) (source : Array Row) : Exc
       for j in [:3] do
         unless check p ⟨.picked menu j,{},{},false,some (base+j),{}⟩ root.entry do
           throw s!"Invalid saved pick {menu}/{j}"
-    unless check p ⟨.picked "seen190+183028" 0,{},{},false,some 12019,{}⟩ root.entry do
+    unless check p ⟨.picked Air.heardPick.1 Air.heardPick.2,{},{},false,some 12019,{}⟩ root.entry do
       throw "Invalid heard class"
   else
     for k in [6002,6003,6006] do

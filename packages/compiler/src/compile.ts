@@ -82,6 +82,7 @@ export function project({ config, facts, nodes: physical, menus, handoff }: Sour
     historyAxes: facts.historyAxes,
     saves,
   })
+  if (!facts.gaps.includes('steamGrant')) throw Error('Missing Steam evidence status')
   const achievements = config.achievements.map((a) => ({ ...a, status: 'unverified' as const }))
   const ordered = [...occurrences.keys(), ...facts.unreachable].filter((site) => menus[site])
   // Use script order within a scene, independent of planner row allocation.
@@ -123,9 +124,10 @@ export function project({ config, facts, nodes: physical, menus, handoff }: Sour
       for (const [to, rows] of destinations) edges.push({ from: id, to, port: 0, kind: 'flow', rows })
     })
   }
-  for (const { site, marker } of terminals) {
+  for (const { site, markerOnAllPaths: marker, clear } of terminals) {
     const ending = add(site, { id: site, kind: 'ending', ...config.endings[site], details: [] })
     detail(ending, { kind: 'guidance' }, 'advice', 'hint')
+    if (clear !== null) detail(ending, { kind: 'clearWrite' }, 'outcome', 'summary')
     if (marker !== null) detail(ending, { kind: 'marker', number: marker }, 'background', 'path')
   }
   // Gate cuts are certified entrance constraints, not questions for the player.
@@ -266,6 +268,15 @@ export function project({ config, facts, nodes: physical, menus, handoff }: Sour
     routes,
     calendar,
     achievements,
+    markedExits: terminals.filter((t) => t.markerOnAllPaths !== null).length,
+    entry: handoff
+      ? {
+          kind: 'carry',
+          section: sceneSections.get(handoff.scene),
+          source: resolve({ kind: 'exit', id: handoff.source }),
+          menu: resolve({ kind: 'menu', id: handoff.heardPick[0] }),
+        }
+      : { kind: 'history', sources: facts.historyAxes.map((axis) => resolve({ kind: 'exit', id: axis.exit })) },
     exits: terminals.map((t) => t.site),
     owners: Object.fromEntries(owners),
   }

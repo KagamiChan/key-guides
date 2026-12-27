@@ -35,12 +35,19 @@ for (const policy of [air, kanon]) {
   const { sections, planner } = compile(policy)
   for (const s of sections) auditGeometry(s)
   const nodes = sections.flatMap((s) => s.nodes)
+  assert.deepEqual(
+    nodes
+      .filter((n) => n.kind === 'event')
+      .map((n) => n.id)
+      .sort(),
+    planner.events.map((e) => e.id).sort(),
+    'Published events must match the certified planner',
+  )
   const counts = Object.fromEntries(
     nodeSchema.options.map((o) => {
       const kind = o.shape.kind.value
       const count = nodes.filter((n) => n.kind === kind).length
-      if (kind === 'event') assert.equal(count, 0)
-      else assert(count > 0, kind)
+      assert(count > 0, kind)
       return [kind, count]
     }),
   )

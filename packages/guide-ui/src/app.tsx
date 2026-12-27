@@ -6,7 +6,7 @@ import type { GuideData } from '@key-guides/web-kit/start'
 import { SiteShell, EditorialShell } from './shell.tsx'
 import { Walkthrough } from './walkthrough.tsx'
 import { ReferenceToken } from './nodes.tsx'
-import { createGuide } from './model.ts'
+import { achievementNote, createGuide } from './model.ts'
 
 function Directory({ locale, page }: GuideData) {
   const [spoilers, reveal] = useState(false)
@@ -31,6 +31,7 @@ function Directory({ locale, page }: GuideData) {
       <button className="kg-button" aria-pressed={spoilers} onClick={() => reveal(!spoilers)}>
         {m.ui_show_spoilers({}, opts)}
       </button>
+      <p>{achievementNote(g)}</p>
       {manifest.achievements.map((a, i) => {
         const label = g.achievement(i)
         return <p key={a.apiKey}>{label + g.sep + m.ui_unverified({}, opts)}</p>

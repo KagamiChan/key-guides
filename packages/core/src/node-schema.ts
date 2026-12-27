@@ -62,6 +62,7 @@ const detail = z.discriminatedUnion('source', [
       z.strictObject({ kind: z.literal('guidance') }),
       z.strictObject({ kind: z.literal('choice_effect') }),
       z.strictObject({ kind: z.literal('marker'), number: index }),
+      z.strictObject({ kind: z.literal('clearWrite') }),
       z.strictObject({ kind: z.literal('score'), delta: z.int() }),
       decision.extend({ kind: z.literal('checkpoint') }),
       z.strictObject({ kind: z.literal('phase'), search: z.boolean(), later: z.boolean() }),

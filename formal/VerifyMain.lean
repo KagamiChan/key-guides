@@ -1,5 +1,5 @@
 import KeyGuides.Event
-import KeyGuides.Terminals
+import KeyGuides.Unlock
 import KeyGuides.SkipCauses
 import KeyGuides.Partitions
 
@@ -28,8 +28,10 @@ def verify (strict : Bool) (game : String) : IO Json := do
   let handoff ← if air then do
     let scene ← IO.ofExcept (links[0]!.getObjVal? "scene" >>= Json.getStr?)
     let fromSite ← IO.ofExcept (links[0]!.getObjVal? "carry" >>= (·.getObjVal? "source") >>= Json.getStr?)
-    unless Air.validLink fromSite scene do throw (IO.userError "Unproved chapter link")
-    pure (Json.mkObj [("source",.str fromSite),("scene",.str scene)])
+    let carry ← IO.ofExcept (links[0]!.getObjVal? "carry")
+    unless Air.validLink fromSite scene && carry.getObjValD "first" == toJson 12001 &&
+        carry.getObjValD "last" == toJson 12069 do throw (IO.userError "Unproved chapter link")
+    pure (Json.mkObj [("source",.str fromSite),("scene",.str scene),("heardPick",toJson Air.heardPick)])
   else pure Json.null
   let (rows,p) ← timed "source correspondence" fun _ => do
     let rows ← IO.ofExcept (vm.getObjVal? "program" >>= Json.getArr? >>= (·.mapM decodeRow))
@@ -46,7 +48,11 @@ def verify (strict : Bool) (game : String) : IO Json := do
   timed "static dispatch" fun _ => do
     IO.ofExcept (Dispatch.certify p g air missing nodes rows)
   let count ← IO.ofExcept (closure.getObjVal? "guard_arms" >>= Json.getNat?)
-  let (exits,markers,absent) ← IO.ofExcept (Terminals.verify vm nodes rows g)
+  let audit ← IO.ofExcept (Json.parse (← IO.FS.readFile s!"../data/evidence/{game}/persistence.json"))
+  IO.ofExcept (Persistence.verify air vm audit rows g)
+  let (exits,markers,absent) ← IO.ofExcept (Terminals.verify air vm nodes audit rows g)
+  timed "conditional title journeys" fun _ => IO.ofExcept (Unlock.checkJourneys p g air)
+  IO.println s!"{(← IO.ofExcept (vm.getObjVal? "markers" >>= Json.getArr?)).size} all-path markers, {(Persistence.clears air).length} clear exits"
   if strict then
     unless absent == (if air then #["seen233+31358"] else #[]) do
       throw (IO.userError "Unexpected unreachable menu inventory")
@@ -80,7 +86,7 @@ def verify (strict : Bool) (game : String) : IO Json := do
     Json.mkObj [("id",toJson a.id),("register",toJson a.register),("bit",toJson a.bit),
       ("exit",toJson a.exit),("roots",toJson present)]
   return Json.mkObj [("build",build),("events",.arr events),("plannerGraph",toJson g),("guidance",guide),
-    ("handoff",handoff),("historyAxes",.arr historyAxes),("conditions",.arr conditions),
+    ("gaps",toJson Persistence.gaps),("handoff",handoff),("historyAxes",.arr historyAxes),("conditions",.arr conditions),
     ("phaseArms",toJson arms),("splits",toJson splits),
     ("afterAnswers",.arr starts),("counterTests",toJson counters),
     ("missingGuardArms",toJson missing),("terminals",markers),

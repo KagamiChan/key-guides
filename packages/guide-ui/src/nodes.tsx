@@ -42,7 +42,7 @@ export function Prompt({ parts }: { parts: string[] }) {
     <>{first}</>
   )
 }
-function Inline({ line, ...nav }: Navigation & { line: Line }) {
+export function Inline({ line, ...nav }: Navigation & { line: Line }) {
   return (
     <>{line.map((part, i) => (typeof part === 'string' ? part : <ReferenceToken key={i} token={part} {...nav} />))}</>
   )

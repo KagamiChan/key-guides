@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { id, index } from './references.ts'
+import { id, index, referenceToken } from './references.ts'
 import { localized } from './language.ts'
 import { conditionPartition, nodeSchema } from './node-schema.ts'
 import { eventGoal } from './planner/events.ts'
@@ -32,6 +32,11 @@ export const publicationManifest = z.strictObject({
     }),
   ),
   achievements: z.array(achievement.extend({ status: z.literal('unverified') })),
+  markedExits: index,
+  entry: z.discriminatedUnion('kind', [
+    z.strictObject({ kind: z.literal('history'), sources: z.array(referenceToken).min(1) }),
+    z.strictObject({ kind: z.literal('carry'), section: sectionId, source: referenceToken, menu: referenceToken }),
+  ]),
   exits: z.array(id),
   owners: z.record(id, sectionId),
 })

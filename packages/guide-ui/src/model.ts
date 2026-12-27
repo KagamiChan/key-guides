@@ -210,6 +210,34 @@ export function createGuide(
 }
 export type Guide = ReturnType<typeof createGuide>
 
+export function entryNote(g: Guide, section?: string): Line {
+  const { entry } = g.manifest
+  const opts = { locale: g.locale }
+  if (entry.kind === 'history')
+    return [
+      m.ui_history_scope({}, opts),
+      ' ',
+      ...entry.sources.flatMap((ref, i) => (i ? [g.sep, g.token(ref)] : [g.token(ref)])),
+    ]
+  const note: Line = [m.ui_entry_scope({}, opts)]
+  if (section === entry.section)
+    note.push(
+      ' ',
+      m.ui_linked_goals({}, opts),
+      ' ',
+      g.token(entry.source),
+      g.sep,
+      m.ui_carry_question({}, opts),
+      ' ',
+      g.token(entry.menu),
+    )
+  return note
+}
+
+export function achievementNote(g: Guide) {
+  return m.ui_marker_scope({ marked: g.manifest.markedExits, total: g.manifest.exits.length }, { locale: g.locale })
+}
+
 export function rootTitle(g: Guide, root: number) {
   const { planner: p, locale } = g
   const title = m.ui_root_label({ root: root + 1 }, { locale })
@@ -426,7 +454,13 @@ function details(g: Guide, n: GuideNode, d: Detail, examples: Example[]): Line[]
       return skipExplanation(f.rule, g.resolve, locale).map(g.segments)
     }
     case 'marker':
-      return []
+      return [[m.ui_all_paths_marker({}, opts)]]
+    case 'clearWrite': {
+      const { entry } = g.manifest
+      if (entry.kind === 'carry' && entry.source.ref.id === n.id)
+        return [[m.ui_write_carry({}, opts), ' ', { section: entry.section, label: g.titles.get(entry.section)! }]]
+      return [[m.ui_clear_write({}, opts)]]
+    }
     case 'event': {
       const event = p?.events.find((e) => e.id === n.id)
       if (!event) return []

@@ -10,7 +10,7 @@ export const plannerGraph = z.strictObject({
   heard: z.array(index),
 })
 export type PlannerGraph = z.infer<typeof plannerGraph>
-export const handoff = z.strictObject({ source: id, scene: id })
+export const handoff = z.strictObject({ source: id, scene: id, heardPick: pick })
 export type Handoff = z.infer<typeof handoff>
 export function replay(graph: PlannerGraph, root: number, picks: readonly PickStep[], carry?: Handoff) {
   let row = graph.roots[root]?.row

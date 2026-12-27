@@ -43,10 +43,12 @@ def Graph.decode (p : Compiled) (air : Bool) (j : Json) : Except String Graph :=
 
 namespace Dispatch
 
+def copySites (i : Nat) : Loc × Loc :=
+  (⟨"seen241",414302 + i*14⟩,⟨"seen163",32 + i*18⟩)
+
 def copyBlocks (rows : Array Row) : Bool :=
   (List.range 69).all fun i =>
-    let save := Loc.mk "seen241" (414302 + i*14)
-    let load := Loc.mk "seen163" (32 + i*18)
+    let (save,load) := copySites i
     SourceSim.fetch rows save == some ⟨save,.set (12001+i) (.read (1+i)),save.pc+14⟩ &&
     SourceSim.fetch rows load == some ⟨load,.set (1+i) (.read (12001+i)),load.pc+18⟩
 

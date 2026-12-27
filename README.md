@@ -41,6 +41,55 @@ Option indices start at zero.
   AIR carries 12001–12069 from `seen241+415282` to `seen163`. These entry
   assumptions do not establish title-screen unlocks.
 
+## Phase 6 evidence and limits
+
+Run `python -B tools/audit_persistence.py` against the installed Steam builds
+(`--common PATH` selects the library). It checks all eight source JSON values
+by re-extraction, then compares a separate record scan with
+`data/evidence/<Game>/persistence.json`. Use `--write` to regenerate just
+these inventories. The tool reads SCRIPT.PAK, PARAM.PAK and the game
+executable as bytes. It never launches the game or accesses player saves.
+
+| Subject | Checked evidence | Open boundary |
+| --- | --- | --- |
+| AIR entries | DREAM `seen170`, SUMMER `seen700`, AIR `seen163`, First Sky `seen800` occur as executable strings. No decoded story call or transfer enters them. The variable table names 12070–12072 but the retained program neither tests nor writes them. | Initial availability, button dispatch and unlock order |
+| AIR completion | All paths to the corresponding exits execute writes of 1 to 12073–12077. The last slot is written 1, 0, 1 in script order. SUMMER writes 12079 near entry and First Sky writes 12083 near its exit. | Accumulation across native restarts, save timing and disk commits |
+| DREAM record | Before `seen241+415282`, 69 copies write 1–69 into 12001–12069. Entry at `seen163` copies them back before its first menu. The linked record has 12061 zero and 12019 reflects pick 0 at `seen190+183028`. | Which record a new game or a mid-route reload supplies |
+| Kanon | `seen401+340340` sets Nayuki 12001 and `seen288+385812` sets Mai 12002 before the respective exits. Their tests are at `seen166+86952` and `seen248+105726`. No other 12xxx slot is tested. | Native initialization at `seen050`, reset timing and old-save precedence |
+| Ending markers | All 12 marked AIR exits out of 15 and all 11 Kanon exits require their respective 0x17A record. No additional 0x17A occurs in the scanned record streams. | Effects of opaque commands, including any gallery, music or completion triggers |
+| Steam | Both binaries contain `ACHIEVEMENT_%03d`. No literal catalog key was found. Some localized titles occur as byte substrings in the PAKs. | No verified argument, API call or grant for any of the 15 AIR or 14 Kanon entries |
+
+The inventories list the raw write and test sites, both directions of each
+copy, marker tails and other candidate signals. The auxiliary system flag
+script has three exits per game and tests 22001. It is outside the story
+roots. The PARAM gallery directory and proximity of other opcodes do not
+identify award handlers. The retained model still zeroes system inputs
+24003 (AIR) and 24006/24007 (Kanon). Allowing either outcome at their
+tests in `pak_search.search(..., system_inputs=True)` changes guard coverage
+but leaves the physical menu and exit inventories unchanged on these pins.
+
+`Persistence.lean` tracks the raw offset before relocation. The all-path
+check excludes jumps, calls and return addresses that could enter after a
+marker or write. The archive scan also checks the intervening 0x16B and
+EXIT records. A repeated write can leave a flag unchanged. No first-time
+award follows from a write.
+
+`Unlock.lean` composes concrete VM plays from an empty model state. Every
+entry, including the first, requires an explicit engine transition between
+two exact states. AIR witnesses exercise both directions of DREAM record
+replacement, the other two clears, SUMMER, AIR and First Sky under an
+assumed projection of the 69 slots and five completion flags. Kanon
+witnesses retain only the two flags, repeat the first clear, exercise
+both orders and reach Sayuri with Mai alone or both flags. These are
+conditional examples. No title strategy is published from them.
+
+Set `REAL_LIVE_ME_ROOT=out/me-work` for the optional Memorial Edition tests.
+The headless player observes AIR title levels 0, 0, 1, 2, 3 after successive
+clears and checks the restored history. Kanon reaches the Mai-dependent
+branch on re-entry. The player retains G on `start` and stops AIR scenario
+9032 before interactive title input. These observations concern a separate
+edition and assume the player's bank semantics.
+
 ## Lean verification
 
 Use the pinned Lean 4.16.0 toolchain and the same Python installation as
@@ -55,7 +104,7 @@ lake exe key-guides-verify --strict-gaps
 
 The four source files per game supply the gameplay facts. In addition,
 `VerifyMain.lean` reads candidate declarations from `data/semantics/<Game>/guide.json`
-and the inventory in `data/evidence/<Game>/events.json`. The Python helper
+and the event and persistence inventories in `data/evidence/<Game>/`. The Python helper
 rechecks label digests and the extracted graph, then proposes a choice DAG.
 Lean checks instruction relocation, all legal continuations, guard exclusions,
 scores and carry against the retained VM before replay. Every remaining guard
@@ -76,7 +125,8 @@ do not imply equal event outcomes or identical future inputs. `requiredBits`
 is relative to a modelled entry scene. A linked event additionally needs
 the corresponding DREAM history. Recovery refers to the confirmed prefix
 and a hypothetical save before answering. It cannot detect a real game save.
-`terminals` binds marker numbers to physical exits.
+`terminals` binds `markerOnAllPaths` and `clear` to physical exits. Null
+indicates no such certified binding. `gaps` records unresolved evidence.
 The extractor retains each raw 16-bit exit operand in the VM. Both graph
 regeneration and the Lean export compare it with the physical exit.
 The operand has no effect on the one-step title return.
@@ -177,8 +227,8 @@ differs across answers. A resume point needs a reachable target. The AIR
 handoff supplies a history for a subsequent entry without asserting a
 title-screen unlock.
 
-Markers are metadata on ending details. Their positions do not establish
-execution or a Steam API grant. All catalog entries remain unverified,
+Ending details distinguish required script markers from clear writes.
+All Steam catalog entries remain unverified,
 including gallery and music. Ending names and route groups are editorial.
 Search selects the same safe or full projection as the reader before
 indexing. The publication contains both variants.

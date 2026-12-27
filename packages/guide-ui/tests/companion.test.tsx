@@ -11,6 +11,7 @@ import {
   CompanionPanel,
   chapterGoals,
   createGuide,
+  entryNote,
   planRun,
   semanticBlocks,
   useProgress,
@@ -171,6 +172,24 @@ test('the AIR and Kanon counterexamples reject unsafe picks and false impossibil
   ).toBe(true)
   expect(new Set(lines.map((line) => JSON.stringify(line))).size).toBe(lines.length)
   expect(JSON.stringify(lines)).not.toMatch(/R1200[12]|Histories \d/)
+})
+
+test('entry sources resolve before planner loading and keep the same spoiler policy', () => {
+  for (const publication of [{ manifest, sections, planner }, compile(kanon)]) {
+    const { manifest: data, sections: all, planner: p } = publication
+    const section = data.entry.kind === 'carry' ? data.entry.section : data.sections[0].id
+    const expected = p.handoff ? [p.handoff.source, p.handoff.heardPick[0]] : p.historyAxes.map((a) => a.exit)
+    for (const reveal of [false, true]) {
+      const initial = createGuide(
+        data,
+        all.filter((s) => s.id === section),
+        'en',
+        reveal,
+      )
+      const full = createGuide(data, all, 'en', reveal, p)
+      expect(entryNote(initial, section).filter((part) => typeof part !== 'string')).toEqual(expected.map(full.link))
+    }
+  }
 })
 
 test('rendered detail lines stay distinct across every chapter', () => {
