@@ -34,8 +34,95 @@ structure Command where
 
 def image (c : Command) := c.opcode == 0x37 || c.opcode == 0x137
 
-def covers (c : Command) (span : Loc × Nat) :=
-  span.1.scene == c.scene && span.1.pc ≤ c.pc && c.after ≤ span.2 && c.pc < c.after
+def interval (scene : String) (pc after : Nat) (span : Loc × Nat) :=
+  span.1.scene == scene && span.1.pc ≤ pc && after ≤ span.2 && pc < after
+
+def covers (c : Command) := interval c.scene c.pc c.after
+
+structure TaskCall where
+  scene : String
+  pc : Nat
+  after : Nat
+  opcode : Nat
+  key : Nat
+  args : List Int
+  sha256 : String
+  deriving DecidableEq
+
+/-- External archive extraction and task registration are assumed. The
+digest identifies the record, including controls that do not start tasks. -/
+def taskInventory (air : Bool) : String × List TaskCall :=
+  if air then ("10823e7b10ebb07829f167ac331a19538ef2cd505d14701becdb61705251fc5f", [
+    ⟨"seen241",399520,399532,0x37c,4,[2],
+      "a533173577bae81646f8c5fb4834d1a2ef7e345ef0901b71222dc2113bd9f207"⟩,
+    ⟨"seen420",355608,355620,0x37c,3,[1],
+      "33aba6e1c702208bb1d7ab533d1c268afb47a0ae0df3721e2343b51ea695e891"⟩,
+    ⟨"seen444",21896,21906,0x17c,7,[1],
+      "b1ff35c727549bfa2ee7f6d59fddbbae699c158995c4ce34f0fbc8db94f08833"⟩,
+    ⟨"seen444",22476,22486,0x17c,7,[2],
+      "d22e264b8009c9f69e10230f53580b350137ab6da34e30ff3f5a26419226e7cb"⟩,
+    ⟨"seen444",22686,22696,0x17c,7,[0],
+      "139488ad4b8011a8ebc5946d080b573616b904323f1f71dce8434397abbb81ab"⟩,
+    ⟨"seen501",483276,483288,0x37c,4,[0],
+      "be2df0f0a602aaa7bf58e2f12409daf5e4fa3aea7cbcfbae69592685be931d54"⟩,
+    ⟨"seen610",295798,295810,0x37c,4,[1],
+      "e4591990dcc5f284e89c6419d65c5ee0a1597efc5a620942cb9893c7824a40ca"⟩])
+  else ("aea74b16f0970c31fca1dbecacb1a5bf698689345342e31acf998d9c3b6f432d", [
+    ⟨"seen236",345996,346008,0x37c,12,[0],
+      "6400aa9e9e0c0076a4093ea4f662397f7cb60299bd314fbbb62b187de601f193"⟩,
+    ⟨"seen248",235700,235712,0x37c,12,[0],
+      "c15b04289a5c0cddd7b4ecc4a65a88fe962621de0ccbd585538571b1e033b53c"⟩,
+    ⟨"seen288",385852,385866,0x37c,12,[1,4000],
+      "7a2cc8b7761269ebd850b2a28075b2e446ea5cbb7754a701540bc5b5b95346a0"⟩,
+    ⟨"seen401",340380,340394,0x37c,12,[1,4000],
+      "7ed65f410d8d66eb60e1fc29a8790c606cffcafeecd2c7f4a47cbd4a48835796"⟩,
+    ⟨"seen412",300560,300574,0x37c,12,[1,4000],
+      "de25daf9672d6e03ea7cc8c551b8fd373008329a1620a78e262c4b3d292f8442"⟩,
+    ⟨"seen424",100796,100810,0x37c,12,[1,4000],
+      "d962de68f4b3bc7ce9cb30a0298811c5317f5569dd54c3606b8dbbca5743e461"⟩])
+
+def TaskCall.covers (c : TaskCall) := interval c.scene c.pc c.after
+
+def witnessedTasks (calls : List TaskCall) (spans : List (Loc × Nat)) :=
+  calls.filter fun c => spans.any c.covers
+
+theorem witnessedTasks_iff {calls spans c} :
+    c ∈ witnessedTasks calls spans ↔ c ∈ calls ∧ ∃ span ∈ spans, c.covers span = true := by
+  simp [witnessedTasks]
+
+/-- A covered record need not dispatch, finish or set a collection bit. -/
+theorem task_reachable_fetch {rows origin p} (ok : SourceSim.check rows p = true)
+    (run : Replay.RawRun rows origin) (f : Replay.Fetch rows)
+    (atPC : run.now.cursor = some f.start) (c : TaskCall)
+    (hit : c.covers (f.start,f.row.loc.pc) = true) :
+    let lower := SourceSim.lower (address rows p.scenes)
+    Reachable p.program (lower origin) (lower run.now) ∧
+    ∃ l r, run.now.cursor = some l ∧ SourceSim.fetch rows l = some r ∧
+      l.scene = c.scene ∧ l.pc ≤ c.pc ∧ c.pc < c.after ∧ c.after ≤ r.loc.pc := by
+  simp [TaskCall.covers,interval] at hit
+  exact ⟨run.reached.lower ok,_,_,atPC,f.correct,hit.1.1.1,hit.1.1.2,hit.2,hit.1.2⟩
+
+/-- Map expanded IDs to zero-based bitmap positions in the validated system order. -/
+def indices (system expanded : List Nat) := expanded.map system.indexOf
+
+def missingCount (required : List Nat) (bitmap : Nat → Bool) :=
+  (required.filter fun i => !bitmap i).length
+
+theorem zero_missing_iff {required bitmap} :
+    missingCount required bitmap = 0 ↔ ∀ i ∈ required, bitmap i = true := by
+  simp [missingCount,List.filter_eq_nil_iff]
+
+/-- Normal override only, with fixed expanded rows. -/
+def airEligible (pages : Nat) (required : List Nat) (bitmap : Nat → Bool) :=
+  pages == 4 && !required.isEmpty && missingCount required bitmap == 0
+
+/-- Correspondence with the native request predicate is an external premise.
+This says nothing about skip-free execution or a Steam grant. -/
+theorem air_request_iff {request : Prop} {pages required bitmap}
+    (native : request ↔ airEligible pages required bitmap = true) :
+    request ↔ pages = 4 ∧ required ≠ [] ∧ ∀ i ∈ required, bitmap i = true := by
+  rw [native]
+  simp [airEligible,zero_missing_iff,and_assoc]
 
 /-- A witnessed command lies entirely in a skipped interval of a reachable
 source state, before the next retained row. No rendering effect is assumed. -/
@@ -47,9 +134,12 @@ theorem reachable_fetch {rows origin p} (ok : SourceSim.check rows p = true)
     Reachable p.program (lower origin) (lower run.now) ∧
     ∃ l r, run.now.cursor = some l ∧ SourceSim.fetch rows l = some r ∧
       l.scene = c.scene ∧ l.pc ≤ c.pc ∧ c.pc < r.loc.pc := by
-  simp [covers] at hit
+  simp [covers,interval] at hit
   exact ⟨run.reached.lower ok,_,_,atPC,f.correct,hit.1.1.1,hit.1.1.2,
     Nat.lt_of_lt_of_le hit.2 hit.1.2⟩
+
+def expandSlots (groups : List (List Nat)) (slots : List Int) :=
+  slots.flatMap fun k => if k < 0 then groups[k.natAbs-1]?.getD [] else [k.toNat]
 
 def expand (t : Table) (packs : List Pack) (system : List (List Nat)) :
     Except String (List Nat) := do
@@ -72,7 +162,7 @@ def expand (t : Table) (packs : List Pack) (system : List (List Nat)) :
   let ids := (ordered.map Prod.snd).toList
   unless bytes == t.size && ordered.map Prod.fst == Array.range indexed.size &&
       decide ids.Nodup && system == [ids,ids] do throw "Invalid reverse inventory or size"
-  let grid := slots.flatMap fun k => if k < 0 then t.groups[k.natAbs-1]?.getD [] else [k.toNat]
+  let grid := expandSlots t.groups slots
   unless decide grid.Nodup && grid.all ids.contains do throw "Unindexed or duplicate gallery ID"
   return grid
 
@@ -119,6 +209,9 @@ def check (air : Bool) (vm persistence evidence : Json) (seen : Replay.Seen) :
   unless cmds.all (story tracks) do
     throw "Invalid story command"
   let spans := seen.spans.toList
+  let (archive,calls) := taskInventory air
+  unless raw.getObjValD "sha256" == .str archive &&
+      witnessedTasks calls spans == calls do throw "Unwitnessed gallery task or wrong archive"
   let absent ← missing grid (cmds.filter image) spans
   let silent ← missing tracks (cmds.filter (!image ·)) spans
   unless evidence.getObjValD "missingCG" == toJson absent &&

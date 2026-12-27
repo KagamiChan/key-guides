@@ -209,6 +209,24 @@ private def stepRecovery : Except String Unit := do
     split.result withLater 19 == "seen180+229770")
     [split.result s 18 == "seen410+16002",split.result withLater 19 == "seen410+16002"]
 
+private def galleryAndFrame : Except String Unit := do
+  let calls := (Gallery.taskInventory true).2
+  let some start := calls.find? (fun c => c.key == 7 && c.args == [1])
+    | throw "Missing EventScroll start"
+  let covered := fun stop => Gallery.witnessedTasks calls [(⟨start.scene,start.pc⟩,stop)] == [start]
+  expect "whole task record" (covered start.after) [covered (start.after-1)]
+  let grid := Gallery.expandSlots [[1127,1128,1130]] [-1]
+  let cg := Gallery.indices [1127,1128,1129,1130] grid
+  let eligible := fun pages => Gallery.airEligible pages cg
+  expect "all grouped variants and four AIR pages"
+    (eligible 4 (fun _ => true)) [eligible 4 (· == 0),eligible 3 (fun _ => true),eligible 4 (· != 3)]
+  let tracks := List.range' 100001 28
+  let music := Gallery.missingCount (Gallery.indices tracks tracks)
+  expect "single missing track" (music (fun _ => true) == 0) [music (· != 24) == 0]
+  let separate := Persistence.Opcode.disjoint Persistence.Opcode.Kanon.planner
+  let setters := Persistence.Opcode.Kanon.setters
+  expect "Kanon callback alias" (separate setters) [separate (24007 :: setters)]
+
 private def nativeSlices : Except String Unit := do
   let summer := ({} : Store).write 12076 1
   let bird := ({} : Store).write 12077 1
@@ -270,6 +288,7 @@ def run : Except String Unit := do
   let check := fun prior j => (Sibling.check code false "seen050+10" prior ("seen050+0",1)
     {span with start := 20,sibling := j,stop := 40}).isOk
   expect "Selectable sibling" (check [] 0) [check [] 2,check [] 1,check [("absent",0)] 0]
+  galleryAndFrame
   nativeSlices
   persistence
   stepRecovery

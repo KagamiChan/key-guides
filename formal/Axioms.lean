@@ -19,7 +19,11 @@ run_cmd do
   -- Require these slice proofs to remain theorem roots in the module audit.
   let mut required := [``KeyGuides.Unlock.air_later_priority, ``KeyGuides.Unlock.first_sky_iff,
     ``KeyGuides.Unlock.air_ignores_12083, ``KeyGuides.Persistence.merge_preserves,
-    ``KeyGuides.Persistence.merge_after_clear_iff]
+    ``KeyGuides.Persistence.merge_after_clear_iff,
+    ``KeyGuides.Gallery.witnessedTasks_iff, ``KeyGuides.Gallery.task_reachable_fetch,
+    ``KeyGuides.Gallery.zero_missing_iff, ``KeyGuides.Gallery.air_request_iff,
+    ``KeyGuides.Persistence.Opcode.separate, ``KeyGuides.Persistence.Opcode.AIR.projected,
+    ``KeyGuides.Persistence.Opcode.Kanon.projected, ``KeyGuides.Persistence.Opcode.rejectAlias]
   let mut state : CollectAxioms.State := {}
   let mut count := 0
   for (name,info) in env.constants.toList do

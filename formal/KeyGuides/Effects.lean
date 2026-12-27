@@ -228,4 +228,65 @@ def systemTests (p : Compiled) (air : Bool) (events : Array Lean.Json) : Bool :=
       count := count+1
   return count == (if air then 9 else 4)
 
+namespace Opcode
+
+/-- Only the audited numeric setters are in scope. Native callbacks and
+transitive effects must independently satisfy the support hypothesis. -/
+def Frame (planner setters : List Slot) : Prop :=
+  ∀ before after : Slot → Int, (∀ i, i ∉ setters → before i = after i) →
+    ∀ i, i ∈ planner → before i = after i
+
+def disjoint (planner setters : List Slot) :=
+  setters.all fun i => !planner.contains i
+
+theorem separate {planner setters} (h : disjoint planner setters = true) :
+    Frame planner setters := by
+  intro before after support i hi
+  apply support
+  intro hw
+  have hn := List.all_eq_true.mp h i hw
+  simp [hi] at hn
+
+namespace AIR
+
+def planner : List Slot :=
+  List.range' 1 69 ++
+  List.range' 71 14 ++
+  List.range' 86 8 ++ [95,98,6001] ++
+  List.range' 12001 89 ++ [24003]
+
+def setters : List Slot := [8002,26003,26017,26033,26038,30010,30013,30020,30022,30024]
+
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 2000000 in
+theorem projected : Frame planner setters := separate (by decide)
+
+end AIR
+
+namespace Kanon
+
+def planner : List Slot :=
+  [2,3] ++
+  List.range' 5 21 ++ [27] ++
+  List.range' 29 8 ++ [38] ++
+  List.range' 40 20 ++
+  List.range' 62 9 ++ [72] ++
+  List.range' 6002 5 ++ [12001,12002,24006,24007]
+
+def setters : List Slot := [26003,26007,26008,26017,26019,26033,26038,30010,30013,30020,30024]
+
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 2000000 in
+theorem projected : Frame planner setters := separate (by decide)
+
+end Kanon
+
+theorem rejectAlias : ¬ Frame Kanon.planner (24007 :: Kanon.setters) := by
+  intro h
+  have bad := h (fun _ => 0) (fun i => if i = 24007 then 1 else 0)
+    (by intro i hi; simp at hi; simp [hi.1]) 24007 (by decide)
+  simp at bad
+
+end Opcode
+
 end KeyGuides.Persistence
