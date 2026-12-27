@@ -41,11 +41,17 @@ test('a same-site diamond stays ambiguous until earlier picks are checked, confi
     ...planner,
     graph: { ...planner.graph, rows, roots: [{ scene: 'start', row: 0, entry: 0, history: 0 }] },
     guidance: {
+      groups: [],
       plans: [],
       targets: [],
       nodes: rows.map((r, i) => ({
+        changes: { exits: i === 1 || i === 2, carry: false },
         reachable: { exits: exits[i], carry: [] },
-        choices: r.children.map((j) => ({ excludes: exits[i].filter((e) => !exits[j].includes(e)), commitsTo: null })),
+        choices: r.children.map((j) => ({
+          excludes: exits[i].filter((e) => !exits[j].includes(e)),
+          routes: [],
+          commitsTo: null,
+        })),
       })),
     },
   }
@@ -116,6 +122,21 @@ test('the AIR and Kanon counterexamples reject unsafe picks and false impossibil
   expect(new Set(rules).size).toBe(rules.length)
   expect(skips('seen166+86984', 0)).toHaveLength(0)
   expect(skips('seen166+86984', 1)).toHaveLength(1)
+  const root = 0
+  const tree = forward(k.planner.graph, k.planner.graph.roots[root].row)
+  for (const row of [12051, 12471]) {
+    const picks = tree.pathTo(row)!
+    const run = planRun(k.planner, { kind: 'confirmed', root, picks }, '')
+    const current = createGuide(k.manifest, k.sections, 'en', false, k.planner, run.status, run.scope)
+    const menu = current.nodes.get('seen180+183238')!
+    const lines = semanticBlocks(current, current.nodes.get(menu.id + ':0')!).flatMap((b) => b.lines)
+    const references = lines.flat().flatMap((item) => (typeof item === 'string' ? [] : [item.id]))
+    expect(references).toContain('seen130+158864:1')
+    expect(references).toContain('seen160+213314:1')
+    expect(lines.flat()).toContain(m.ui_threshold({ minimum: 19 }, opts))
+    expect(semanticBlocks(current, menu).some((b) => b.detail?.purpose === 'advice')).toBe(row === 12051)
+    expect(current.eligible(k.planner.saves.find((s) => s.menu === 'seen110+173686')!)).toEqual([])
+  }
   const save = guide().nodes.get('seen110+173686')!
   const blocks = semanticBlocks(guide(), save)
   const lines = blocks.flatMap((b) => b.lines)

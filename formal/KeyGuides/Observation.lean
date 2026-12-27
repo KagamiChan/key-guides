@@ -7,6 +7,7 @@ inductive Event where
   | enter (scene : Nat)
   | beforeMenu (id : String)
   | answered (id : String) (index : Nat)
+  | wrote (id : String)
   | tested (id : String) (pass : Bool)
   | exit (id : String)
   | chapterLink (source : String) (entry : Nat)
@@ -21,6 +22,7 @@ def events (p : Compiled) (s : State) (a : Action) : List Event :=
     match p.program.fetch c, a with
     | some ⟨line,.menu ..⟩, .choose j =>
       [.beforeMenu (site p c line), .answered (site p c line) j]
+    | some ⟨line,.set ..⟩, .advance => [.wrote (site p c line)]
     | some ⟨line,.test e _⟩, .advance => [.tested (site p c line) (e.eval s.regs != 0)]
     | some ⟨line,.returnmenu⟩, .advance => [.exit (site p c line)]
     | _, _ => []

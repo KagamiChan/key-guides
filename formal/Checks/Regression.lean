@@ -58,9 +58,9 @@ private def plans : Except String Unit := do
   let a : Guidance.Future := ⟨#["a"],#[0]⟩
   let b : Guidance.Future := ⟨#["b"],#[0]⟩
   let c : Guidance.Future := ⟨#["a"],#[1]⟩
-  let valid := Guidance.validEffect
-  expect "save fork" (valid a b .ending_fork && valid a c .carry_fork && valid a a .no_exit_change)
-    [valid a c .ending_fork,valid a b .carry_fork,valid a c .no_exit_change]
+  let valid := fun answers result => Guidance.changes answers == result
+  expect "independent save dimensions" (valid #[a,b,c] ⟨true,true⟩ && valid #[a,a] ⟨false,false⟩)
+    [valid #[a,b,c] ⟨true,false⟩,valid #[a,c] ⟨true,true⟩,valid #[a,b] ⟨false,false⟩]
 
 private def carry : Except String Unit := do
   let saved := ([12015,12021,12041,12019,6001] : List Nat).foldl
@@ -68,7 +68,8 @@ private def carry : Except String Unit := do
   let passed := fun s => (Air.handoff true "seen241+415282").eval s
   let proj := Replay.project saved
   expect "DREAM handoff" (passed proj && proj.read 6001 == 0)
-    [passed (proj.write 12019 0),passed (proj.write 12061 1),passed (proj.write 12021 0)]
+    [passed (proj.write 12019 0),passed (proj.write 12061 1),passed (proj.write 12021 0),
+     passed (proj.write 12016 1)]
   let result := Kanon.completion 2 "seen401+340446"
   expect "clear persistence" (result.eval (Kanon.initial 3))
     [result.eval (Kanon.initial 1),result.eval (Kanon.initial 2)]
@@ -84,7 +85,7 @@ private def conditions : Except String Unit := do
     ⟨40,.jump ⟨0,4⟩⟩, ⟨50,.set 1 (.bin .eq (.read 8) (.lit 0))⟩,
     ⟨60,.test (.bin .ne (.read 1) (.lit 1)) ⟨0,6⟩⟩, ⟨70,.returnmenu⟩]],#["s"]⟩
   let verify := fun basis yes caller =>
-    Condition.check p ⟨basis,{},(∅ : Std.HashMap String (List Cursor × Bool)).insert "s+60" (caller,yes),false⟩ 0
+    Condition.check p ⟨basis,{},(∅ : Std.HashMap String (List Cursor × Bool)).insert "s+60" (caller,yes),false,none,{}⟩ 0
   let picked := Condition.Basis.picked "s+30" 0
   expect "scoped polarity, caller and skipped menu" (verify picked false [] && verify (.not picked) true [])
     [verify picked true [],verify picked false [⟨0,1⟩],verify (.picked "s+30" 1) true []]
@@ -95,14 +96,39 @@ private def conditions : Except String Unit := do
     ⟨317108,.menu 7 2⟩, ⟨317120,.test (.bin .eq (.read 7) (.lit 0)) ⟨0,5⟩⟩,
     ⟨321924,.set 69 (.lit 1)⟩, ⟨321930,.jump ⟨0,0⟩⟩, ⟨322000,.returnmenu⟩]],#["seen230"]⟩
   let repeated := fun b => Condition.check phase
-    ⟨b,{},(∅ : Std.HashMap String (List Cursor × Bool)).insert "seen230+32" ([],false),false⟩ 0
+    ⟨b,{},(∅ : Std.HashMap String (List Cursor × Bool)).insert "seen230+32" ([],false),false,none,{}⟩ 0
   expect "return occurrence" (repeated (.phase .returnVisit))
     [repeated (.observed "seen230+32" false),repeated (.phase .secondSearch)]
   let steps : List Condition.Stage := [⟨"a",.null,false,"x","b"⟩,⟨"b",.null,false,"x","y"⟩]
   expect "short circuit" (Condition.complete steps ["x","y"])
     [Condition.complete steps ["x"],Condition.complete steps.tail ["x"],Condition.complete steps.reverse ["x","y"]]
 
+private def scopedGuidance : Except String Unit := do
+  let one := ({} : Store).write 29 1
+  expect "four-input scratch epoch" ((Kanon.scratch false).eval one)
+    [(Kanon.scratch false [7,12,19,29,31]).eval one]
+  let later := ((one.write 7 1).write 6004 0)
+  expect "scratch reset" ((Kanon.scratch true).eval later)
+    [(Kanon.scratch true).eval (later.write 6006 1)]
+  for (_,minimum) in Kanon.checkpoints do
+    let s := ({} : Store).write 6005 minimum
+    let test := fun n => (Kanon.scoreTest minimum n false).eval s
+    expect "score at first passing value" (test minimum) [test (minimum+1)]
+  let link := Air.validLink "seen241+415282"
+  expect "conditional bird link" (link "seen163") [link "seen700"]
+  let oneHot := (Air.oneHot [12015,12016,12017]).eval
+  let saved := ({} : Store).write 12015 1
+  expect "exclusive save" (oneHot saved) [oneHot (saved.write 12016 1)]
+  let before := #["common","kano","minagi"]
+  let locks := fun goal => Commit.locks before #[goal] #["kano"]
+  expect "scoped commitment" (locks "kano") [locks "minagi",Commit.locks #["kano"] #["kano"] #["kano"]]
+  let ayu : Guidance.Future := ⟨#["ayu"],#[]⟩
+  let other : Guidance.Future := ⟨#["other"],#[]⟩
+  expect "same score, different siblings" (Guidance.changes #[ayu,other]).exits
+    [(Guidance.changes #[other,other]).exits]
+
 def run : Except String Unit := do
+  scopedGuidance
   dispatch
   plans
   carry

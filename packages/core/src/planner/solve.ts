@@ -14,12 +14,13 @@ export function topologicalOrder({ rows }: PlannerGraph) {
   return order
 }
 
-export function forward(graph: PlannerGraph, start: number) {
+export function forward(graph: PlannerGraph, start: number | readonly number[]) {
+  const starts = new Set(typeof start === 'number' ? [start] : start)
   const parents = new Map<number, [number, number]>()
-  const queue = [start]
+  const queue = [...starts]
   for (const i of queue) {
     graph.rows[i].children.forEach((child, pick) => {
-      if (!parents.has(child)) {
+      if (!starts.has(child) && !parents.has(child)) {
         parents.set(child, [i, pick])
         queue.push(child)
       }
@@ -27,16 +28,16 @@ export function forward(graph: PlannerGraph, start: number) {
   }
   return {
     queue,
-    has: (row: number) => row === start || parents.has(row),
-    pathTo(end: number) {
-      if (end !== start && !parents.has(end)) return undefined
+    has: (row: number) => starts.has(row) || parents.has(row),
+    pathTo(end: number, prefix?: (origin: number) => PickStep[]) {
+      if (!starts.has(end) && !parents.has(end)) return undefined
       const path: PickStep[] = []
-      while (end !== start) {
+      while (!starts.has(end)) {
         const [from, pick] = parents.get(end)!
         end = from
         path.push([graph.rows[end].site, pick])
       }
-      return path.reverse()
+      return prefix ? prefix(end).concat(path.reverse()) : path.reverse()
     },
   }
 }

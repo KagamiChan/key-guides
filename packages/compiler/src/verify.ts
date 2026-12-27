@@ -64,19 +64,19 @@ export function verifyPlanner({ plannerGraph: graph, guidance, terminals, skipCa
       const exits = expected[j].exits
       return {
         excludes: future.exits.filter((s) => !exits.includes(s)),
+        routes: guidance.groups
+          .filter(
+            (g) =>
+              future.exits.some((s) => !g.exits.includes(s)) && exits.length && exits.every((s) => g.exits.includes(s)),
+          )
+          .map((g) => g.id),
         commitsTo: future.exits.length > 1 && exits.length === 1 ? exits[0] : null,
       }
     })
-    const [a, b] = children.map((j) => expected[j])
-    const effect =
-      children.length !== 2
-        ? undefined
-        : !same(a.exits, b.exits)
-          ? 'ending_fork'
-          : !same(a.carry, b.carry)
-            ? 'carry_fork'
-            : 'no_exit_change'
-    if (!same(nodes[i].reachable, future) || !same(nodes[i].choices, choices) || nodes[i].effect !== effect)
+    const differs = (key: 'exits' | 'carry') =>
+      children.some((j) => !same(expected[j][key], expected[children[0]][key]))
+    const changes = { exits: differs('exits'), carry: differs('carry') }
+    if (!same(nodes[i].reachable, future) || !same(nodes[i].choices, choices) || !same(nodes[i].changes, changes))
       throw Error('Planner outcome mismatch at row ' + i)
   }
 }

@@ -1,4 +1,5 @@
 import KeyGuides.Guard
+import KeyGuides.Goals
 
 namespace KeyGuides.Air
 open Reduction
@@ -9,34 +10,69 @@ def completion (id : String) : Formula :=
    (12076,"seen703+119682"), (12077,"seen420+355798")].foldr
     (fun (k,exit) rest => .fork (hash k) none (flag k (id == exit).toNat) rest) (.lit true)
 
--- DREAM records a choice in each group in seen190, seen200 and seen230.
--- Bird restores these slots before testing the alternatives in sequence.
-def groups := [[12015,12016,12017],[12021,12022,12023],[12041,12042,12043]]
+def validLink (source entry : String) :=
+  source == "seen241+415282" && entry == "seen163"
 
-private def recorded (ks : List Nat) := ks.foldr (fun k rest =>
-  Formula.fork (hash k) (some (.bin .eq (.read k) (.lit 1))) (.lit true) rest) (.lit false)
+-- Each triple is restored before testing the alternatives in sequence.
+def savedPicks : List (String × Nat) :=
+  [("seen190+102110",12015),("seen200+21408",12021),("seen230+11592",12041)]
 
-private theorem recorded_spec (ks : List Nat) (s : Store) :
-    (recorded ks).eval s = true ↔ ∃ k ∈ ks, s.read k = 1 := by
+def groups := savedPicks.map fun (_,k) => [k,k+1,k+2]
+
+def saved (slot : Slot) (picked : Bool) := flag slot picked.toNat
+
+theorem saved_pick_iff {s : Store} {slot picked} (ok : (saved slot picked).eval s = true) :
+    s.read slot = 1 ↔ picked = true := by
+  cases picked <;> simp [saved,flag,Formula.eval,Formula.combine,Expr.eval,truth] at ok ⊢ <;> simp [ok]
+
+def oneHot (ks : List Nat) : Formula :=
+  ks.foldr (fun k rest =>
+    let exactGroup := ks.foldr (fun j acc =>
+      Formula.fork (hash (k,j)) none (flag j (if j = k then 1 else 0)) acc) (.lit true)
+    .fork (hash k) (some (.bin .eq (.read k) (.lit 1))) exactGroup rest) (.lit false)
+
+private theorem group_spec (ks : List Nat) (k : Nat) (s : Store) :
+    ((ks.foldr (fun j acc =>
+      Formula.fork (hash (k,j)) none (flag j (if j = k then 1 else 0)) acc) (.lit true)).eval s = true) ↔
+      ∀ j ∈ ks, s.read j = (if j = k then 1 else 0) := by
   induction ks with
-  | nil => simp [recorded,Formula.eval]
-  | cons k ks ih =>
-    simp [recorded,Formula.eval,Formula.combine,Expr.eval,truth] at ih ⊢
-    rw [ih]
+  | nil => simp [Formula.eval]
+  | cons j js ih =>
+    simp only [List.foldr_cons,Formula.eval,Formula.combine,Bool.and_eq_true,ih]
+    by_cases h : j = k <;> simp [h,flag,Formula.eval,Formula.combine,Expr.eval,truth]
+
+theorem group_one_hot {ks : List Nat} {s : Store} (ok : (oneHot ks).eval s = true) :
+    ∃ k ∈ ks, ∀ j ∈ ks, s.read j = (if j = k then 1 else 0) := by
+  unfold oneHot at ok
+  suffices ∀ candidates : List Nat, (candidates.foldr (fun k rest =>
+      Formula.fork (hash k) (some (.bin .eq (.read k) (.lit 1)))
+        (ks.foldr (fun j acc => Formula.fork (hash (k,j)) none (flag j (if j = k then 1 else 0)) acc)
+          (.lit true)) rest) (.lit false)).eval s = true →
+      ∃ k ∈ candidates, ∀ j ∈ ks, s.read j = (if j = k then 1 else 0) from this ks ok
+  intro candidates
+  induction candidates with
+  | nil => simp [Formula.eval]
+  | cons k tail ih =>
+    simp only [List.foldr_cons,Formula.eval,Formula.combine]
+    split
+    · exact fun pass => ⟨k,by simp,(group_spec ks k s).mp pass⟩
+    · intro pass
+      obtain ⟨x,hx,all⟩ := ih pass
+      exact ⟨x,by simp [hx],all⟩
 
 /-- Every DREAM completion supplying the bird chapter must satisfy this
 interface. Nothing here assumes that the title admits the player. -/
 def handoff (heard : Bool) : String → Formula := fun id =>
   if id == "seen241+415282" then
-    groups.foldr (fun ks rest => .fork (hash ks) none (recorded ks) rest)
+    groups.foldr (fun ks rest => .fork (hash ks) none (oneHot ks) rest)
       (.fork 0 none (flag 12061 0) (flag 12019 (if heard then 1 else 0)))
   else .lit true
 
 theorem handoff_spec (heard : Bool) (s : Store) :
     (handoff heard "seen241+415282").eval s = true ↔
-    (∀ ks ∈ groups, ∃ k ∈ ks, s.read k = 1) ∧
+    (∀ ks ∈ groups, (oneHot ks).eval s = true) ∧
     s.read 12061 = 0 ∧ s.read 12019 = (if heard then 1 else 0) := by
-  cases heard <;> simp [handoff,groups,flag,Formula.eval,Formula.combine,Expr.eval,truth,recorded_spec,and_assoc]
+  cases heard <;> simp [handoff,groups,savedPicks,flag,Formula.eval,Formula.combine,Expr.eval,truth,and_assoc]
 
 /-- Discharge both inputs symbolically, leaving every other slot arbitrary. -/
 private def specialize (f : Formula) (history : Nat) :
@@ -62,7 +98,7 @@ private theorem history_sound {f history} (ok : acceptsHistory f history = true)
     · subst r; exact listened
     · rfl
 
-private def retained (r : Slot) : Bool :=
+def retained (r : Slot) : Bool :=
   12001 ≤ r && r ≤ 12069
 
 private def protectedHistory (history : Nat) : List (List Nat) → Formula → Bool
@@ -137,4 +173,20 @@ theorem chain_sound {p rows allowed entry off on heard i} (s t : Store)
   split <;> rename_i h
   · exact (precondition p rows allowed entry on).property t (by simpa only [if_pos h] using ok.2)
   · exact (precondition p rows allowed entry off).property t (by simpa only [if_neg h] using ok.2)
+
+/-- Only a continuation from a concrete DREAM exit can use this projection. -/
+theorem linked_plays_iff {p rows allowed entry off on heard i s t goal path}
+    (bird : p.scenes.findIdx? (· == "seen163") = some entry)
+    (agree : ∀ r, t.read r = if retained r then s.read r else 0)
+    (ok : (chain p rows allowed entry off on heard i "seen241+415282").eval s = true) :
+    follows rows goal (if s.read 12019 != 0 then on else off) path = true ↔
+      ∃ j, p.scenes.findIdx? (· == "seen163") = some j ∧ Plays p goal ⟨j,0⟩ [] t path := by
+  have m := chain_sound s t agree ok
+  constructor
+  · exact fun h => ⟨entry,bird,realizes m h⟩
+  · rintro ⟨j,found,run⟩
+    rw [bird] at found
+    cases found
+    exact projects m run
+
 end KeyGuides.Air

@@ -31,7 +31,9 @@ export function insertConditions(
   function expandable(id: string): boolean {
     if (complete.has(id)) return complete.get(id)!
     const step = material.get(id)
-    const result = step ? step.basis.kind !== 'phase' && expandable(step.yes) && expandable(step.no) : nodes.has(id)
+    const result = step
+      ? !['phase', 'threshold', 'outcomes'].includes(step.basis.kind) && expandable(step.yes) && expandable(step.no)
+      : nodes.has(id)
     complete.set(id, result)
     return result
   }
@@ -41,7 +43,8 @@ export function insertConditions(
     const { basis, yesPass, yes, no } = material.get(id)!
     const partition = stages.get(id)!.partition
     used.add(partition)
-    if (basis.kind === 'phase') throw Error('Phase checks require occurrence scope')
+    if (basis.kind === 'phase' || basis.kind === 'threshold' || basis.kind === 'outcomes')
+      throw Error('Unrenderable checkpoint')
     const ref: GuideRef =
       basis.kind === 'priorClear'
         ? { kind: 'exit', id: facts.historyAxes.find((a) => a.id === basis.axis)!.exit }
@@ -67,6 +70,41 @@ export function insertConditions(
     }
   }
   const starts = new Map(facts.afterAnswers.map((a) => [a.menu + ':' + a.index, fold(a.at)]))
+  // Preserve the preceding short circuit and the following test. Never
+  // replace a history-dependent edge by a threshold alone.
+  const covered = new Set<string>()
+  for (const { menu, index, at } of facts.afterAnswers) {
+    const from = menu + ':' + index
+    let gate = stages.get(at)?.step
+    while (gate && gate.yes === gate.no) gate = stages.get(gate.yes)?.step
+    if (gate?.basis.kind !== 'picked') continue
+    const threshold = stages.get(gate.yes)?.step
+    if (threshold?.basis.kind !== 'threshold') continue
+    const later = stages.get(threshold.yes)?.step
+    const then =
+      threshold.yes !== threshold.no && later?.basis.kind === 'picked'
+        ? later.basis.menu + ':' + later.basis.index
+        : undefined
+    const node = nodes.get(from)!
+    if (node.kind !== 'option' || node.details.some((d) => d.source === 'derived' && d.fact.kind === 'score'))
+      throw Error('Score changed at checkpoint')
+    node.details.push({
+      ownership: 'condition',
+      source: 'derived',
+      scope: { kind: 'all' },
+      purpose: 'outcome',
+      priority: 'rule',
+      fact: {
+        kind: 'checkpoint',
+        when: gate.basis.menu + ':' + gate.basis.index,
+        minimum: threshold.basis.minimum,
+        then,
+      },
+    })
+    covered.add(threshold.site)
+  }
+  for (const { step } of stages.values())
+    if (step.basis.kind === 'threshold' && !covered.has(step.site)) throw Error('Missing checkpoint ' + step.site)
   const original = edges.splice(0)
   for (const [from, group] of Map.groupBy(original, (e) => e.from)) {
     const id = starts.get(from)

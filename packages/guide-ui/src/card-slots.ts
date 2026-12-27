@@ -20,11 +20,33 @@ export function cardSlots(g: Guide, n: GuideNode) {
     const locator = speaker ?? (preview.length > 14 ? preview.slice(0, 14).join('').trimEnd() + '…' : preview.join(''))
     title += g.sep + locator
   }
+  const checkpoint = n.details.some((d) => d.source === 'derived' && d.fact.kind === 'checkpoint')
+  const save = n.kind === 'menu' && g.scope && g.planner?.saves.find((s) => s.menu === n.id)
+  const applicable =
+    save &&
+    g.scope?.rows.length &&
+    g.scope.rows.length === g.eligible(save).length &&
+    g.scope.rows.every((i) => save.rows.includes(i))
+  const options =
+    n.kind === 'option' &&
+    g.scope?.rows.map((i) =>
+      g.planner?.graph.rows[i].site === n.menu ? g.planner.guidance.nodes[i].choices[n.index] : undefined,
+    )
+  const locked = options && options[0]?.routes.find((id) => options.every((o) => o?.routes.includes(id)))
+  const route = locked && g.manifest.routes.find((r) => r.id === locked)
   return {
     size: measureCard(n),
     title,
     kind: n.kind === 'menu' ? menuDate(g, n) : kindLabel(n.kind, locale),
     status,
-    badge: status ? m[`ui_${status}`]({}, { locale }) : undefined,
+    badge: status
+      ? m[`ui_${status}`]({}, { locale })
+      : route
+        ? route.label[g.key]
+        : checkpoint
+          ? m.ui_points_check({}, { locale })
+          : applicable
+            ? m.ui_save_badge({}, { locale })
+            : undefined,
   }
 }

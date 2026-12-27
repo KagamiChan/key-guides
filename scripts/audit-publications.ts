@@ -39,13 +39,21 @@ for (const policy of [air, kanon]) {
     nodeSchema.options.map((o) => {
       const kind = o.shape.kind.value
       const count = nodes.filter((n) => n.kind === kind).length
-      if (kind === 'event' || kind === 'condition' || kind === 'condition_branch') assert.equal(count, 0)
+      if (kind === 'event') assert.equal(count, 0)
       else assert(count > 0, kind)
       return [kind, count]
     }),
   )
-  const forks = new Set(planner.saves.flatMap((save) => save.rows.map((i) => planner.guidance.nodes[i].effect)))
-  assert(forks.has('ending_fork'))
+  const forks = new Set<string>()
+  for (const save of planner.saves)
+    if (save.kind === 'compare') {
+      for (const row of save.rows) {
+        const changes = planner.guidance.nodes[row].changes
+        assert(changes[save.dimension])
+        forks.add([changes.exits && 'exits', changes.carry && 'carry'].filter(Boolean).join('+'))
+      }
+    }
+  assert(forks.has('exits'))
   const labels = nodes.filter((n) => n.kind === 'option')
   for (const n of nodes)
     for (const d of n.details)

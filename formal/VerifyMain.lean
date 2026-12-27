@@ -19,7 +19,17 @@ def verify (strict : Bool) (game : String) : IO Json := do
   let vm ← load game "vm"
   let number ← IO.ofExcept (build.getObjVal? "build" >>= Json.getNat?)
   unless number == (if air then 25389580 else 25386434) do throw (IO.userError "Unpinned build")
-  let nodes ← IO.ofExcept ((← load game "graph").getObjVal? "nodes")
+  let graph ← load game "graph"
+  let nodes ← IO.ofExcept (graph.getObjVal? "nodes")
+  let entries ← IO.ofExcept (graph.getObjVal? "entries" >>= Json.getArr?)
+  let links := entries.filter fun e => (e.getObjVal? "carry").isOk
+  unless links.size == (if air then 1 else 0) do throw (IO.userError "Unexpected links")
+  let handoff ← if air then do
+    let scene ← IO.ofExcept (links[0]!.getObjVal? "scene" >>= Json.getStr?)
+    let fromSite ← IO.ofExcept (links[0]!.getObjVal? "carry" >>= (·.getObjVal? "source") >>= Json.getStr?)
+    unless Air.validLink fromSite scene do throw (IO.userError "Unproved chapter link")
+    pure (Json.mkObj [("source",.str fromSite),("scene",.str scene)])
+  else pure Json.null
   let (rows,p) ← timed "source correspondence" fun _ => do
     let rows ← IO.ofExcept (vm.getObjVal? "program" >>= Json.getArr? >>= (·.mapM decodeRow))
     let p ← IO.ofExcept (compile rows)
@@ -33,7 +43,7 @@ def verify (strict : Bool) (game : String) : IO Json := do
   let missing : Array String ← IO.ofExcept (closure.getObjVal? "missing_guard_arms" >>= fromJson?)
   IO.println s!"{game} {number}: {rows.size} instructions, {g.rows.size} planner rows"
   timed "static dispatch" fun _ => do
-    IO.ofExcept (Dispatch.certify p g air missing nodes)
+    IO.ofExcept (Dispatch.certify p g air missing nodes rows)
   let count ← IO.ofExcept (closure.getObjVal? "guard_arms" >>= Json.getNat?)
   let (exits,markers,absent) ← IO.ofExcept (Terminals.verify vm nodes rows g)
   if strict then
@@ -42,7 +52,9 @@ def verify (strict : Bool) (game : String) : IO Json := do
     if air then
       let evidence ← IO.ofExcept (vm.getObjVal? "exclusion" >>= (·.getObjVal? "missing_menus"))
       unless evidence == toJson absent do throw (IO.userError "Independent AIR exclusion mismatch")
-  let guide ← timed "guidance" fun _ => IO.ofExcept (Guidance.derive g exits)
+  let bindings ← IO.ofExcept (Json.parse (← IO.FS.readFile s!"../data/semantics/{game}/guide.json"))
+  let groups ← IO.ofExcept (Commit.groups bindings exits)
+  let guide ← timed "guidance" fun _ => IO.ofExcept (Guidance.derive groups g exits)
   let menus := rows.filterMap fun r => match r.op with
     | .menu .. => some r.loc.key
     | _ => none
@@ -52,9 +64,9 @@ def verify (strict : Bool) (game : String) : IO Json := do
     IO.println s!"{gates.size} gate cuts, {picks.size} scoped menu cuts"
     pure (gates ++ picks)
   let seen ← timed "replay" fun _ => IO.ofExcept (Replay.cover p g rows missing count)
-  let (conditions,starts,deferred) ← timed "conditions" fun _ =>
+  let (conditions,starts,counters) ← timed "conditions" fun _ =>
     IO.ofExcept (Condition.derive p g air rows seen nodes)
-  IO.println s!"{conditions.size} partitions, {deferred.size} deferred compound or counter tests"
+  IO.println s!"{conditions.size} partitions, {counters.size} internal two-way counter tests"
   unless Terminals.exact exits seen.exits.toList.toArray do throw (IO.userError "Missing exit")
   IO.println s!"{count} witnessed arms, {missing.size} excluded, {exits.size} exits, unreachable menus {absent}"
   let axes := if air then #[] else #[Kanon.nayuki, Kanon.mai]
@@ -64,8 +76,8 @@ def verify (strict : Bool) (game : String) : IO Json := do
     Json.mkObj [("id",toJson a.id),("register",toJson a.register),("bit",toJson a.bit),
       ("exit",toJson a.exit),("roots",toJson present)]
   return Json.mkObj [("build",build),("plannerGraph",toJson g),("guidance",guide),
-    ("historyAxes",.arr historyAxes),("conditions",.arr conditions),
-    ("afterAnswers",.arr starts),("deferredTests",toJson deferred),
+    ("handoff",handoff),("historyAxes",.arr historyAxes),("conditions",.arr conditions),
+    ("afterAnswers",.arr starts),("counterTests",toJson counters),
     ("missingGuardArms",toJson missing),("terminals",markers),
     ("skipCauses",.arr skips),("unreachable",toJson absent)]
 

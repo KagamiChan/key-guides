@@ -27,6 +27,7 @@ export function verifierInputs(root: string) {
   const paths = globSync(
     [
       'data/source/*/{build,graph,menus,vm}.json',
+      'data/semantics/*/guide.json',
       'formal/**/*.lean',
       'formal/candidates.py',
       'formal/lean-toolchain',

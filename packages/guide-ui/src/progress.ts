@@ -13,7 +13,12 @@ import { z } from 'zod'
 import type { Status } from './model.ts'
 const historySchema = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('unknown') }),
-  z.strictObject({ kind: z.literal('confirmed'), root: index, picks: z.array(pick) }),
+  z.strictObject({
+    kind: z.literal('confirmed'),
+    root: index,
+    picks: z.array(pick),
+    linked: z.strictObject({ root: index, picks: z.array(pick) }).optional(),
+  }),
   z.strictObject({
     kind: z.literal('inferred'),
     root: index,
@@ -194,12 +199,20 @@ export function chapterGoals(p: PlannerArtifact, root: number) {
   return new Set(p.graph.roots.filter((r) => r.scene === scene).flatMap((r) => p.guidance.nodes[r.row].reachable.exits))
 }
 
+export type RunScope = {
+  root: number
+  rows: number[]
+  picks: PickStep[]
+  confirmed?: boolean
+  goal?: string
+  prefix?: (origin: number) => PickStep[]
+}
 type Run = {
   status: Map<string, Status>
   traversed: Set<string>
   invalid?: boolean
   repair?: History
-  scope?: { root: number; rows: number[]; picks: PickStep[] }
+  scope?: RunScope
   sites?: string[]
   partial?: boolean
   unreachable?: boolean
@@ -216,6 +229,14 @@ export function planRun(p: PlannerArtifact, history: History, goal: string): Run
   const { root, picks } = history
   const { graph, guidance } = p
   if (!graph.roots[root]) return { ...empty, invalid: true }
+  if (history.kind === 'confirmed' && history.linked) {
+    const { linked } = history
+    try {
+      if (replay(graph, linked.root, linked.picks, p.handoff).nextRoot !== root) return { ...empty, invalid: true }
+    } catch {
+      return { ...empty, invalid: true }
+    }
+  }
   const prior = history.kind === 'inferred' ? history.prior : []
   let start = graph.roots[root].row
   for (const [site, i] of prior) {
@@ -263,8 +284,18 @@ export function planRun(p: PlannerArtifact, history: History, goal: string): Run
   const sample = [...prior, ...(tree?.pathTo(positions[0].origin) ?? []), ...picks]
   const current = replay(graph, root, sample, p.handoff)
   const nextRoot = history.kind === 'confirmed' ? current.nextRoot : undefined
-  const scope = { root, rows, picks: [...prior, ...picks] }
+  // Keep a witness from a compatible origin for every future row. A
+  // root-wide shortest path could contradict an already confirmed answer.
+  const origins = new Map(positions.map(({ row, origin }) => [row, origin]))
   const active = chapterGoals(p, root).has(goal)
+  const scope: RunScope = {
+    root,
+    rows,
+    picks: [...prior, ...picks],
+    confirmed: history.kind === 'confirmed',
+    goal: active ? goal : undefined,
+    prefix: (row) => [...prior, ...(tree?.pathTo(origins.get(row)!) ?? []), ...picks],
+  }
   const viable = active ? rows.filter((i) => guidance.nodes[i].reachable.exits.includes(goal)) : []
   const unreachable = active && !viable.length
   const plan =

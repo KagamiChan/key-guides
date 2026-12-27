@@ -9,6 +9,7 @@ inductive Phase where
 
 inductive Basis where
   | picked (menu : String) (index : Nat)
+  | written (id : String)
   | visited (menu : String)
   | observed (atSite : String) (pass : Bool)
   | priorClear (axis : Kanon.HistoryAxis)
@@ -30,6 +31,7 @@ structure Memory where
 
 def watches (e : Event) : Basis → Bool
   | .picked id j | .carried id j => e == .answered id j
+  | .written id => e == .wrote id
   | .visited id => e == .beforeMenu id
   | .observed id b => e == .tested id b
   | .not x => watches e x
@@ -49,6 +51,7 @@ def update (b : Basis) (m : Memory) (e : Event) : Memory :=
 /-- A threshold is evaluated at the actual test, never at the next menu. -/
 def decideBasis (initial : Store) (m : Memory) (yes no : Formula) : Basis → Formula
   | .picked id j => if m.hits.contains (.answered id j) then yes else no
+  | .written id => if m.hits.contains (.wrote id) then yes else no
   | .visited id => if m.hits.contains (.beforeMenu id) then yes else no
   | .observed id pass => if m.hits.contains (.tested id pass) then yes else no
   | .priorClear a => if initial.read a.register == 1 then yes else no
@@ -84,10 +87,18 @@ structure Query where
   -- All physical occurrences of each requested site must have this caller.
   tests : Std.HashMap String (List Cursor × Bool)
   linkedScope : Bool := false
+  saveSlot : Option Nat := none
+  invariants : Std.HashMap String Formula := {}
+
+def provenance (q : Query) (m : Memory) : Formula :=
+  match q.saveSlot, q.basis with
+  | none, _ => .lit true
+  | some slot, .picked menu j => Air.saved slot (m.hits.contains (.answered menu j))
+  | _, _ => .lit false
 
 def requirement (q : Query) (m : Memory) (ks : List Cursor) (id : String) (pass : Bool) : Formula :=
   match q.tests[id]? with
-  | none => .lit true
+  | none => q.invariants[id]?.getD (.lit true)
   | some (caller,yes) =>
     if caller != ks || m.saved.isSome != q.linkedScope then .lit false
     else meaning q.initial m (if pass == yes then q.basis else .not q.basis)
@@ -105,6 +116,7 @@ def linked (b : Basis) (m : Memory) (entry : Nat) :=
 for the history. A link is optional and has its own projected precondition. -/
 inductive Safe (p : Compiled) (q : Query) : Point → Store → Prop where
   | exit {c m s line} (f : p.program.fetch c = some ⟨line,.returnmenu⟩)
+      (saved : site p c line = "seen241+415282" → (provenance q m).eval s = true)
       (bird : ∀ entry, site p c line = "seen241+415282" →
         p.scenes.findIdx? (· == "seen163") = some entry →
         Safe p q (⟨entry,0⟩,[],linked q.basis m entry) (Replay.project s)) :
@@ -143,17 +155,18 @@ private def calculate (recall : ∀ k, StateM (Memo p q) (Result p q k))
           | some entry =>
             let r ← recall (⟨entry,0⟩,[],linked q.basis m entry)
             let keep := fun k => 12001 ≤ k && k ≤ 12069
-            return ⟨Formula.project keep r.val, by
+            let out ← Formula.liftF (Formula.guardedJoin (provenance q m) (Formula.project keep r.val))
+            return ⟨out.val, by
               intro s pass
-              rw [Formula.project_eval keep s (Replay.project s) (Replay.projected s)] at pass
+              simp only [out.property,Bool.and_eq_true,Formula.project_eval keep s (Replay.project s) (Replay.projected s)] at pass
               subst ks
-              refine .exit h fun j _ found => ?_
+              refine .exit h (fun _ => pass.1) fun j _ found => ?_
               cases Option.some.inj (found.symm.trans dest)
-              exact r.property _ pass⟩
+              exact r.property _ pass.2⟩
           | none => return Formula.reject
         else return ⟨.lit true,by
           subst ks
-          exact fun _ _ => .exit h fun _ eq _ => False.elim (atSave eq)⟩
+          exact fun _ _ => .exit h (fun eq => False.elim (atSave eq)) fun _ eq _ => False.elim (atSave eq)⟩
       return Formula.reject
     | .menu k n =>
       let [] := ks | return Formula.reject
@@ -185,12 +198,12 @@ private def calculate (recall : ∀ k, StateM (Memo p q) (Result p q k))
         · exact .auto (es := [.tested id true])
             (by simp [step,transition,events,state,h,execute,id,test] <;> simp_all [bne_iff_ne]) pass.1 (a.property s pass.2)⟩
     | .set k e =>
-      let r ← recall (next c,ks,m)
+      let r ← recall (next c,ks,update q.basis m (.wrote id))
       let out ← Formula.liftF (Formula.rewrite k e r.val)
       return ⟨out.val,by
         intro s pass
         rw [out.property] at pass
-        exact .auto (es := []) (by simp [step,transition,events,state,h,execute]) trivial (r.property _ pass)⟩
+        exact .auto (es := [.wrote id]) (by simp [step,transition,events,state,h,execute,id]) trivial (r.property _ pass)⟩
     | .jump d => follow ks d ks (by simp [step,transition,events,state,h,execute])
     | .call d => follow ks d (next c :: ks) (by simp [step,transition,events,state,h,execute])
     | .ret =>
@@ -273,7 +286,7 @@ theorem prefix_safe {entry s m} (ok : check p q entry = true)
     have safe := ih c rfl
     change Safe p q (c,ks,m) r at safe
     cases safe with
-    | exit f link =>
+    | exit f _ link =>
       simp [step,transition,events,f,execute,guard] at taken
       intro d pos
       cases pos
@@ -289,6 +302,42 @@ theorem prefix_safe {entry s m} (ok : check p q entry = true)
           split at move
           · simp at move
           · contradiction
+
+theorem invariant_at_test {entry c ks r m line e dst inv}
+    (ok : check p q entry = true)
+    (path : Prefix p (update q.basis) {} (state ⟨entry,0⟩ [] q.initial) (state c ks r) m)
+    (fetch : p.program.fetch c = some ⟨line,.test e dst⟩)
+    (free : q.tests[site p c line]? = none)
+    (bound : q.invariants[site p c line]? = some inv) : inv.eval r = true := by
+  have safe := prefix_safe ok path c rfl
+  change Safe p q (c,ks,m) r at safe
+  cases safe with
+  | exit f | menu f => simp [fetch] at f
+  | @auto _ _ _ _ _ _ _ es move test _ =>
+    simp [step,transition,state,events,fetch,execute] at move
+    rw [← move.2] at test
+    simpa [respects,requirement,free,bound] using test
+
+theorem saved_at_exit {entry c ks r m line slot menu j}
+    (ok : check p q entry = true)
+    (path : Prefix p (update q.basis) {} (state ⟨entry,0⟩ [] q.initial) (state c ks r) m)
+    (fetch : p.program.fetch c = some ⟨line,.returnmenu⟩)
+    (hit : site p c line = "seen241+415282")
+    (track : q.basis = .picked menu j) (dest : q.saveSlot = some slot)
+    (lo : 12001 ≤ slot) (hi : slot ≤ 12069) :
+    (Replay.project r).read slot = 1 ↔ Event.answered menu j ∈ m.hits := by
+  have safe := prefix_safe ok path c rfl
+  change Safe p q (c,ks,m) r at safe
+  cases safe with
+  | menu f => simp [fetch] at f
+  | auto move => cases ks <;> simp [step,transition,state,fetch,execute,guard] at move <;> contradiction
+  | exit f saved =>
+    simp [fetch] at f
+    subst_vars
+    have h := saved hit
+    simp only [provenance,track,dest] at h
+    rw [Replay.projected,if_pos (by simp [lo,hi])]
+    simpa using Air.saved_pick_iff h
 
 /-- Agreement holds at each reached parent, before observing its arm.
 Missing (short-circuited) parents do not acquire a Boolean value. -/
@@ -413,6 +462,27 @@ theorem short_circuit_first {c} (f : Fork p c) (s : Store) :
     exact ⟨_,_,r,by simp [step,transition,events,state,f.fetch,h,execute] <;> simp_all [bne_iff_ne],path⟩
   · obtain ⟨r,path⟩ := f.pass.sound s
     exact ⟨_,_,r,by simp [step,transition,events,state,f.fetch,h,execute] <;> simp_all [bne_iff_ne],path⟩
+
+/-- The basis is deliberately small. Writer observations stay in proof
+diagnostics when there is no compact question in terms of player choices. -/
+def residual (air : Bool) (k : Slot) : Option Basis :=
+  if air then match k with
+    | 75 => some (.written "seen220+25996")
+    | 31 => some (.written "seen241+138938")
+    | 66 => some (.any (.written "seen241+276570")
+                    (.any (.written "seen241+276610") (.written "seen241+276816")))
+    | 84 => some (.written "seen240+271762")
+    | 82 => some (.any (.written "seen240+155662") (.written "seen260+71284"))
+    | 81 => some (.any (.picked "seen230+31900" 2) (.picked "seen230+220762" 2))
+    | 92 => some (.any (.picked "seen501+292662" 2)
+                    (.any (.picked "seen501+318248" 1) (.picked "seen501+330448" 1)))
+    | _ => none
+  else match k with
+    | 23 => some (.any (.picked "seen130+42828" 0)
+                   (.any (.picked "seen130+47746" 0) (.picked "seen130+51480" 0)))
+    | 32 => some (.observed "seen140+226414" false)
+    | 38 => some (.not (.any (.observed "seen160+177364" false) (.observed "seen160+177434" false)))
+    | _ => none
 
 def UniqueResult {α : Type} (P : α → Prop) := ∃ x, P x ∧ ∀ y, P y → y = x
 

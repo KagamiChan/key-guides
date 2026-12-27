@@ -313,6 +313,17 @@
       },
       "dimension": "exits",
       "goals": []
+    },
+    "compare-501-292662": {
+      "kind": "compare",
+      "at": "seen501+292662",
+      "timing": "beforeAnswer",
+      "scope": {
+        "kind": "episode",
+        "entry": "seen170"
+      },
+      "dimension": "exits",
+      "goals": []
     }
   },
   "menuTitles": [

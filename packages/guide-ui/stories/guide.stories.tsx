@@ -54,7 +54,10 @@ function examples({ manifest, sections, planner }: Data, locale: Lang) {
   const seen = new Set<string>()
   for (const save of planner.saves)
     for (const row of save.rows) {
-      const effect = save.kind === 'resume' ? 'resume' : guidance.nodes[row].effect!
+      const effect =
+        save.kind === 'resume'
+          ? 'resume'
+          : JSON.stringify(guidance.nodes[row].changes) + ' × ' + graph.rows[row].children.length
       if (seen.has(effect)) continue
       seen.add(effect)
       const root = graph.roots.findIndex((_, i) => g.tree(i).has(row))

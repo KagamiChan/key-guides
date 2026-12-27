@@ -161,6 +161,18 @@ export function bindings(
     digest(review) !== editorial.sha256
   )
     throw Error('Reviewed exit binding mismatch')
+  exact(
+    facts.guidance.groups.map((g) => g.id),
+    Object.keys(routes),
+    'Route group',
+  )
+  for (const group of facts.guidance.groups) {
+    const expected = Object.keys(endings).filter((site) => {
+      for (let id = endings[site].route; id; id = routes[id].parent) if (id === group.id) return true
+      return false
+    })
+    exact(group.exits, expected, 'Route endings')
+  }
   const reachable = Object.keys(menus).filter((s) => !facts.unreachable.includes(s))
   const groups = Map.groupBy(reachable, (s) => JSON.stringify([menus[s].date, menus[s].prompt]))
   exact(
@@ -212,11 +224,12 @@ function saveRows(guide: Guide, facts: Facts, handoff?: Handoff) {
   const starts = graph.roots.map((r) => forward(graph, r.row))
   const byMenu = Map.groupBy(graph.rows.keys(), (i) => graph.rows[i].site)
   function exits(goal: z.infer<typeof target>) {
-    const result = Object.entries(guide.endings).flatMap(([site, e]) => {
-      if (goal.kind === 'exit') return goal.id === site ? [site] : []
-      for (let route = e.route; route; route = guide.routes[route].parent) if (route === goal.id) return [site]
-      return []
-    })
+    const result =
+      goal.kind === 'exit'
+        ? Object.hasOwn(guide.endings, goal.id)
+          ? [goal.id]
+          : []
+        : (guidance.groups.find((g) => g.id === goal.id)?.exits ?? [])
     if (!result.length) throw Error('Unknown save target ' + goal.id)
     return result
   }
@@ -246,9 +259,8 @@ function saveRows(guide: Guide, facts: Facts, handoff?: Handoff) {
       return { kind: s.kind, menu, rows: live.filter((i) => possible(i, targets[0])), exits: targets[0] }
     if (s.dimension === 'carry' && targets.length) throw Error('Carry classes are derived')
     const rows = live.filter((i) => {
-      const sets = graph.rows[i].children.map((j) =>
-        targets.length ? targets.map((ids) => possible(j, ids)) : guidance.nodes[j].reachable[s.dimension],
-      )
+      if (!targets.length) return guidance.nodes[i].changes[s.dimension]
+      const sets = graph.rows[i].children.map((j) => targets.map((ids) => possible(j, ids)))
       return new Set(sets.map((v) => JSON.stringify(v))).size > 1
     })
     if (!rows.length) throw Error('No comparison at ' + menu)

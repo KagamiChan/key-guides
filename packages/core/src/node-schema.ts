@@ -14,6 +14,8 @@ export const conditionPartition = z.strictObject({
         site: id,
         basis: z.discriminatedUnion('kind', [
           z.strictObject({ kind: z.enum(['picked', 'carried']), menu: id, index }),
+          z.strictObject({ kind: z.literal('outcomes') }),
+          z.strictObject({ kind: z.literal('threshold'), minimum: index }),
           z.strictObject({ kind: z.literal('priorClear'), axis: id }),
           z.strictObject({ kind: z.literal('phase'), phase: z.enum(['returnVisit', 'secondSearch']) }),
         ]),
@@ -50,6 +52,7 @@ const detail = z.discriminatedUnion('source', [
       z.strictObject({ kind: z.literal('choice_effect') }),
       z.strictObject({ kind: z.literal('marker'), number: index }),
       z.strictObject({ kind: z.literal('score'), delta: z.int() }),
+      z.strictObject({ kind: z.literal('checkpoint'), when: id, minimum: index, then: id.optional() }),
       z.strictObject({ kind: z.literal('phase'), partition: id }),
       z.strictObject({ kind: z.literal('prompt'), text: localized }),
       z.strictObject({ kind: z.literal('unreachable') }),

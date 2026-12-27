@@ -245,6 +245,17 @@
       },
       "dimension": "exits",
       "goals": []
+    },
+    "compare-248-262496": {
+      "kind": "compare",
+      "at": "seen248+262496",
+      "timing": "beforeAnswer",
+      "scope": {
+        "kind": "episode",
+        "entry": "seen050"
+      },
+      "dimension": "exits",
+      "goals": []
     }
   },
   "menuTitles": [

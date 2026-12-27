@@ -20,9 +20,9 @@ import {
   type ReferenceToken,
   type GuideRef,
   forward,
-  type PickStep,
   evaluate,
 } from '@key-guides/core'
+import type { RunScope } from './progress.ts'
 import { m, skipExplanation } from '@key-guides/web-kit/i18n'
 
 export type Status = 'required' | 'optional' | 'trap' | 'risk' | 'viable'
@@ -36,7 +36,7 @@ export function createGuide(
   spoilers = false,
   planner?: PlannerArtifact,
   status: ReadonlyMap<string, Status> = new Map(),
-  scope?: { root: number; rows: number[]; picks: PickStep[] },
+  scope?: RunScope,
 ) {
   const key = LANG_KEY[locale]
   const nodes = new Map(sections.flatMap((s) => s.nodes.map((n) => [n.id, n] as const)))
@@ -107,11 +107,21 @@ export function createGuide(
     if (!trees.has(root)) trees.set(root, forward(planner!.graph, planner!.graph.roots[root].row))
     return trees.get(root)!
   }
+  const future = planner && scope ? forward(planner.graph, scope.rows) : undefined
   function applicable(menu: string, rows: number[]) {
     if (!scope || !planner) return rows
     const here = scope.rows.filter((i) => planner.graph.rows[i].site === menu)
     if (here.length) return rows.filter((i) => here.includes(i))
-    return rows.filter((i) => tree(scope.root).has(i))
+    return rows.filter(future!.has)
+  }
+  function eligible(save: PlannerArtifact['saves'][number], goal = scope?.goal) {
+    const rows = applicable(save.menu, save.rows)
+    if (!goal) return rows
+    return rows.filter((i) =>
+      save.kind === 'resume'
+        ? save.exits.includes(goal) && planner!.guidance.nodes[i].reachable.exits.includes(goal)
+        : planner!.guidance.nodes[i].choices.some((c) => c.excludes.includes(goal)),
+    )
   }
   const projected = new Map<SectionArtifact, ReturnType<typeof projectEdges>>()
   function edges(section: SectionArtifact) {
@@ -161,6 +171,8 @@ export function createGuide(
     scope,
     tree,
     applicable,
+    eligible,
+    future,
     edges,
     nodes,
     sep,
@@ -215,7 +227,11 @@ function example(g: Guide, rows: number[], examples: Example[]) {
       g.scope && g.scope.root !== i ? [] : rows.some((row) => g.tree(i).has(row)) ? [i] : [],
     ) ?? []
   const tree = roots.length ? g.tree(roots[0]) : undefined
-  const path = tree?.pathTo(rows.find((row) => tree.has(row))!) ?? []
+  const target = rows.find((row) => tree?.has(row))
+  const path =
+    target === undefined
+      ? []
+      : ((g.scope?.prefix ? g.future!.pathTo(target, g.scope.prefix) : tree!.pathTo(target)) ?? [])
   // Only share a witness across starts where every pick leads into this group.
   const starts = roots
     .filter((i) => {
@@ -269,6 +285,23 @@ function byHistory(
   return [...facts.values()].map(({ line, keys }) => [keys.join(' / ') + g.sep, ...line])
 }
 
+export function scorePicks(p: PlannerArtifact, { root, picks }: Pick<RunScope, 'root' | 'picks'>) {
+  let row = p.graph.roots[root].row
+  return picks.flatMap(([menu, j]) => {
+    const next = p.graph.rows[row].children[j]
+    const delta = p.graph.scores[next] - p.graph.scores[row]
+    row = next
+    return delta ? [{ id: menu + ':' + j, delta }] : []
+  })
+}
+
+export function forkLabel(changes: { exits: boolean; carry: boolean }, g: Guide) {
+  const opts = { locale: g.locale }
+  return [changes.exits && m.ui_ending_fork({}, opts), changes.carry && m.ui_carry_fork({}, opts)]
+    .filter(Boolean)
+    .join(g.sep)
+}
+
 export function promptLine(text: string, sep: string) {
   const speaker = speakerName(text)
   return speaker ? [speaker, sep, text.slice(speaker.length + 2)] : [text]
@@ -287,6 +320,48 @@ function details(g: Guide, n: GuideNode, d: Detail, examples: Example[]): Line[]
       return [[m.ui_unreachable({}, opts)]]
     case 'score':
       return [[m.ui_score({}, opts) + sep + (f.delta > 0 ? '+' : '') + f.delta]]
+    case 'checkpoint': {
+      if (n.kind !== 'option') return []
+      const lines: Line[] = [
+        [m.ui_check_if({}, opts) + ' ', link(f.when), ' → ', m.ui_threshold({ minimum: f.minimum }, opts)],
+      ]
+      if (f.then) lines.push([m.ui_after_threshold({}, opts) + ' ', link(f.then)])
+      if (!p) return lines
+      const scope = g.scope
+      const here = scope?.rows.filter((i) => p.graph.rows[i].site === n.menu) ?? []
+      function counted(history: Pick<RunScope, 'root' | 'picks'>): Line {
+        return [
+          m.ui_contributors({}, opts) + sep,
+          ...scorePicks(p!, history).flatMap(({ id, delta }) => [link(id), ' +' + delta + ' ']),
+        ]
+      }
+      if (!scope) {
+        // Show a single realizable contribution breakdown in browse mode.
+        // A boundary score alone does not establish that the test ran.
+        for (const [root] of p.graph.roots.entries()) {
+          const tree = g.tree(root)
+          for (const row of tree.queue) {
+            if (p.graph.rows[row].site !== n.menu || p.graph.scores[row] < f.minimum) continue
+            const picks = tree.pathTo(row)!
+            if (!picks.some(([site, j]) => site + ':' + j === f.when)) continue
+            lines.push([
+              m.ui_path({}, opts) + sep + rootTitle(g, root) + sep + m.ui_score({}, opts) + ' ' + p.graph.scores[row],
+            ])
+            lines.push(counted({ root, picks }))
+            return lines
+          }
+        }
+      }
+      if (!here.length) return lines
+      if (scope?.confirmed && !scope.picks.some(([site, j]) => site + ':' + j === f.when)) {
+        lines.push([m.ui_not_evaluated({}, opts)])
+        return lines
+      }
+      const values = [...new Set(here.map((i) => p.graph.scores[i]))].sort((a, b) => a - b)
+      lines.push([m.ui_score({}, opts) + sep + values.join(' / ')])
+      if (scope?.confirmed) lines.push(counted(scope))
+      return lines
+    }
     case 'phase': {
       const { basis, no } = g.stages.get(f.partition)!.step
       if (basis.kind !== 'phase') throw Error('Invalid phase partition')
@@ -309,7 +384,7 @@ function details(g: Guide, n: GuideNode, d: Detail, examples: Example[]): Line[]
     case 'fork': {
       if (!p || n.kind !== 'menu') return []
       const save = p.saves.find((s) => s.menu === n.id)!
-      const { rows } = save
+      const rows = g.eligible(save)
       if (save.kind === 'resume')
         return byHistory(g, n.id, rows, examples, (i) => [
           [
@@ -318,9 +393,9 @@ function details(g: Guide, n: GuideNode, d: Detail, examples: Example[]): Line[]
           ],
         ])
       return byHistory(g, n.id, rows, examples, (i) => {
-        const { choices, effect } = saveGuidance(p, n, i)
+        const { choices, changes } = saveGuidance(p, n, i)
         return [
-          [m.ui_save_before({}, opts) + sep + m[`ui_${effect}`]({}, opts)],
+          [m.ui_save_before({}, opts) + sep + forkLabel(changes, g)],
           ...choices.map(({ option, outcomes }) => [
             link(option),
             ' → ',
@@ -333,9 +408,13 @@ function details(g: Guide, n: GuideNode, d: Detail, examples: Example[]): Line[]
     case 'choice_effect': {
       if (!p || n.kind !== 'option' || d.scope.kind !== 'rows') return []
       return byHistory(g, n.menu, d.scope.rows, examples, (i) => {
-        const { excludes, commitsTo } = p.guidance.nodes[i].choices[n.index]
+        const { excludes, commitsTo, routes } = p.guidance.nodes[i].choices[n.index]
         return [
           [m.ui_excludes({}, opts) + sep, ...links(excludes)],
+          ...routes.map((id) => {
+            const route = g.manifest.routes.find((r) => r.id === id)!
+            return [m.ui_route_lock({}, opts) + sep, { section: route.section, label: route.label[g.key] }]
+          }),
           ...(commitsTo ? [[m.ui_commits({}, opts) + sep, link(commitsTo)]] : []),
         ]
       })

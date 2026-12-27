@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react'
 import { m } from '@key-guides/web-kit/i18n'
-import { nodeTitle, promptLine, rootTitle, type Guide } from './model.ts'
+import { forkLabel, scorePicks, nodeTitle, promptLine, rootTitle, type Guide } from './model.ts'
 import { Prompt, ReferenceToken, type Navigation } from './nodes.tsx'
 import { Modal } from './sheet.tsx'
 import { forward, type PickStep } from '@key-guides/core'
@@ -24,26 +24,35 @@ function SavePoints({ guide: g, goal, open }: Navigation & { goal: string }) {
   const opts = { locale: g.locale }
   const saves = p.saves.flatMap((save) => {
     const { menu } = save
-    const rows = g.applicable(menu, save.rows)
-    if (!rows.length) return []
+    const live = g.eligible(save, goal)
+    if (!live.length) return []
+    const changes = live.map((i) => p.guidance.nodes[i].changes)
     const effect =
-      save.kind === 'resume' ? m.ui_resume_point : save.dimension === 'carry' ? m.ui_carry_fork : m.ui_ending_fork
-    const relevant =
-      !!goal &&
-      (save.kind === 'resume'
-        ? save.exits.includes(goal)
-        : rows.some((i) => p.guidance.nodes[i].choices.some((c) => c.excludes.includes(goal))))
+      save.kind === 'resume'
+        ? m.ui_resume_point({}, opts)
+        : forkLabel({ exits: changes.some((c) => c.exits), carry: changes.some((c) => c.carry) }, g)
+    const occurrences = g.applicable(
+      menu,
+      p.graph.rows.flatMap((r, i) => (r.site === menu ? [i] : [])),
+    )
+    const conditional =
+      live.length !== occurrences.length ||
+      changes.some((c) => c.exits !== changes[0].exits || c.carry !== changes[0].carry)
     const link = g.link(menu)
-    const label = [g.titles.get(link.section), nodeTitle(g, g.nodes.get(menu)!), effect({}, opts)].join(g.sep)
-    return { menu, relevant, token: { ...link, label } }
+    const label = [
+      g.titles.get(link.section),
+      nodeTitle(g, g.nodes.get(menu)!),
+      effect,
+      ...(conditional ? [m.ui_conditional({}, opts)] : []),
+    ].join(g.sep)
+    return { menu, token: { ...link, label } }
   })
-  return saves
-    .sort((a, b) => Number(b.relevant) - Number(a.relevant))
-    .map(({ menu, token }) => (
-      <p key={menu}>
-        <ReferenceToken guide={g} token={token} open={open} />
-      </p>
-    ))
+  if (!saves.length) return <p>{m.ui_no_saves({}, opts)}</p>
+  return saves.map(({ menu, token }) => (
+    <p key={menu}>
+      <ReferenceToken guide={g} token={token} open={open} />
+    </p>
+  ))
 }
 
 export function CompanionPanel({
@@ -232,6 +241,37 @@ export function CompanionPanel({
                   {g.sep}
                   {reference(current.site)}
                 </p>
+                {history.kind === 'confirmed' && history.linked && (
+                  <details>
+                    <summary>{m.ui_carry({}, opts)}</summary>
+                    {history.linked.picks.map(([menu, j]) => (
+                      <p key={menu}>{reference(menu + ':' + j)}</p>
+                    ))}
+                  </details>
+                )}
+                {choices?.kind === 'menu' &&
+                  run.scope &&
+                  p.graph.scores.length > 0 &&
+                  choices.options.some((id) =>
+                    g.nodes.get(id)!.details.some((d) => d.source === 'derived' && d.fact.kind === 'checkpoint'),
+                  ) && (
+                    <details>
+                      <summary>
+                        {m.ui_score({}, opts)}
+                        {g.sep}
+                        {[...new Set(run.scope.rows.map((i) => p.graph.scores[i]))].sort((a, b) => a - b).join(' / ')}
+                      </summary>
+                      {run.scope.confirmed &&
+                        scorePicks(p, run.scope).map(({ id, delta }) => (
+                          <p key={id}>
+                            {reference(id)} +{delta}
+                          </p>
+                        ))}
+                      {choices.options.map((id) => (
+                        <p key={id}>{reference(id)}</p>
+                      ))}
+                    </details>
+                  )}
                 {run.partial && <p role="status">{m.ui_possible_some({}, opts)}</p>}
                 {run.unreachable && (
                   <p role="alert">
@@ -266,7 +306,14 @@ export function CompanionPanel({
                 {current.nextRoot !== undefined && (
                   <button
                     className="kg-button"
-                    onClick={() => update({ kind: 'confirmed', root: current.nextRoot!, picks: [] })}
+                    onClick={() =>
+                      update({
+                        kind: 'confirmed',
+                        root: current.nextRoot!,
+                        picks: [],
+                        linked: { root: history.root, picks: history.picks },
+                      })
+                    }
                   >
                     {m.ui_continue_run({}, opts)} {rootTitle(g, current.nextRoot)}
                   </button>

@@ -11,13 +11,23 @@ test('DREAM handoffs preserve both histories without adding a title unlock', () 
   const source = handoff!.source
   const target = guidance.targets.find((t) => guidance.plans[t.plan].exit === source)!
   const witness = guidance.plans[target.plan].witness
-  const fork = planner.saves.find((s) => s.rows.some((i) => guidance.nodes[i].effect === 'carry_fork'))!
+  const fork = planner.saves.find((s) =>
+    s.rows.some((i) => guidance.nodes[i].changes.carry && !guidance.nodes[i].changes.exits),
+  )!
   const menu = sections.flatMap((s) => s.nodes).find((n) => n.kind === 'menu' && n.id === fork.menu)!
   if (menu.kind !== 'menu') throw Error('Missing menu')
-  const row = fork.rows.find((i) => guidance.nodes[i].effect === 'carry_fork')!
+  const row = fork.rows.find((i) => guidance.nodes[i].changes.carry && !guidance.nodes[i].changes.exits)!
   const { choices } = saveGuidance(planner, menu, row)
   expect(choices[0].outcomes.exits).toEqual(choices[1].outcomes.exits)
   expect(choices[0].outcomes.carry).not.toEqual(choices[1].outcomes.carry)
+  const triple = sections.flatMap((s) => s.nodes).find((n) => n.id === 'seen501+292662')!
+  if (triple.kind !== 'menu') throw Error('Missing three-way save')
+  const three = planner.saves.find((s) => s.menu === triple.id)!
+  const comparison = saveGuidance(planner, triple, three.rows[0])
+  expect(comparison.choices.map((c) => c.option)).toEqual(triple.options)
+  expect(comparison.choices[2].outcomes.exits).not.toEqual(comparison.choices[0].outcomes.exits)
+  const both = planner.saves.find((s) => s.menu === 'seen241+205452')!
+  expect(both.rows.some((i) => guidance.nodes[i].changes.carry && guidance.nodes[i].changes.exits)).toBe(true)
   const result = replay(graph, target.root, witness, handoff)
   expect(result.terminal).toBe(true)
   expect(graph.roots[result.nextRoot!].scene).toEqual(handoff!.scene)

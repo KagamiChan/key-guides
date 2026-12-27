@@ -9,6 +9,7 @@ import {
   guidance,
   hash,
   historyAxis,
+  handoff as handoffSchema,
   id,
   index,
   localized,
@@ -41,7 +42,8 @@ const factsSchema = z.strictObject({
   skipCauses: z.array(skipCause),
   conditions: z.array(conditionPartition),
   afterAnswers: z.array(z.strictObject({ menu: id, index, at: id })),
-  deferredTests: z.array(id),
+  counterTests: z.array(id),
+  handoff: handoffSchema.nullable(),
 })
 export type Facts = z.infer<typeof factsSchema>
 const menusSchema = z.record(
@@ -129,10 +131,12 @@ export function load(policy: GamePolicy, inputs: ReturnType<typeof readInputs>) 
   )
     throw Error('Lean build mismatch')
   const { nodes, entries } = graph
-  verifyConditions(facts, nodes, entries)
   const { rows, roots, scores } = facts.plannerGraph
   const carry = entries.find((e) => e.carry)
   const handoff = carry?.carry ? { source: carry.carry.source, scene: carry.scene } : undefined
+  if (!isDeepStrictEqual(handoff ?? null, facts.handoff) || entries.filter((e) => e.carry).length !== Number(!!handoff))
+    throw Error('Unverified chapter link')
+  verifyConditions(facts, nodes, entries)
   if (
     !isDeepStrictEqual(facts.missingGuardArms, vm.with_carry.missing_guard_arms) ||
     vm.program.length !== meta.counts.retainedInstructions
@@ -279,7 +283,9 @@ function verifyConditions(facts: Facts, nodes: GraphInput['nodes'], entries: Gra
       (k) => nodes[k].kind === 'gate' && !missing.has(k + ':True') && !missing.has(k + ':False'),
     ),
   )
-  for (const id of facts.deferredTests) if (!twoWay.delete(id)) throw Error('Invalid deferred condition')
+  for (const id of facts.counterTests)
+    if (!twoWay.delete(id) || ![6002, 6003, 6006].includes(nodes[id].predicate!.left.register))
+      throw Error('Invalid counter test')
   for (const { scope, steps, outcomes } of facts.conditions) {
     if (
       !entries.some(
@@ -290,7 +296,8 @@ function verifyConditions(facts: Facts, nodes: GraphInput['nodes'], entries: Gra
     const pending = new Set([steps[0].site])
     const prior = new Set<string>()
     for (const { site, basis, yesPass, yes, no } of steps) {
-      if (!twoWay.delete(site) || !pending.delete(site)) throw Error('Unexpected condition ' + site)
+      const forced = missing.delete(site + (yesPass ? ':False' : ':True')) && basis.kind === 'picked'
+      if ((!twoWay.delete(site) && !forced) || !pending.delete(site)) throw Error('Unexpected condition ' + site)
       const gate = nodes[site]
       if (first(yesPass ? gate.yes : gate.no) !== yes || first(yesPass ? gate.no : gate.yes) !== no)
         throw Error('Invalid condition polarity or target ' + site)
@@ -304,6 +311,14 @@ function verifyConditions(facts: Facts, nodes: GraphInput['nodes'], entries: Gra
         !facts.historyAxes.some((a) => a.id === basis.axis && a.register === gate.predicate?.left.register)
       )
         throw Error('Invalid condition history axis')
+      if (
+        basis.kind === 'threshold' &&
+        (gate.predicate?.left.register !== 6005 ||
+          gate.predicate.op !== '<=' ||
+          yesPass ||
+          gate.predicate.right + 1 !== basis.minimum)
+      )
+        throw Error('Score threshold mismatch')
       prior.add(site)
       for (const target of [yes, no]) {
         if (prior.has(target)) throw Error('Cyclic condition')

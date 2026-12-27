@@ -53,7 +53,8 @@ def copyBlocks (rows : Array Row) : Bool :=
 /-- Both continuations of every test are checked under complementary conditions.
 Each menu descends into every child at the same caller stack. -/
 def certify (p : Compiled) (g : Graph) (air : Bool) (missing : Array String)
-    (nodes : Json) : Except String Unit := do
+    (nodes : Json) (source : Array Row) : Except String Unit := do
+  let metrics ← if air then pure unrestricted else Kanon.measurements p source g.scores
   let deny := Guard.index missing.toList
   if !air then
     for h : i in [:g.rows.size] do
@@ -64,7 +65,7 @@ def certify (p : Compiled) (g : Graph) (air : Bool) (missing : Array String)
       unless Kanon.scoreEdges g.rows g.scores i gains do throw s!"Score edge at {r.site}"
   for r in g.roots do
     let valid := if !air then
-        Kanon.validate p unrestricted g.scores g.rows r.entry r.row r.history deny
+        Kanon.validate p metrics g.scores g.rows r.entry r.row r.history deny
       else if r.scene == "seen163" then Air.bird p deny g.rows r.entry r.row r.history
       else
         let safe := Guard.protect deny (atExit g.rows unrestricted Air.completion)

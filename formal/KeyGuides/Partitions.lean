@@ -27,14 +27,33 @@ def candidates (air : Bool) (seen : Replay.Seen) (id : String) (r : Slot) (a b :
 def certify (p : Compiled) (g : Graph) (air : Bool) (id : String) (linkedScope : Bool)
     (claim : Claim) : Bool :=
   let tests := ({} : Std.HashMap String (List Cursor × Bool)).insert id ([],claim.yes)
-  if air then check p ⟨claim.basis,{},tests,linkedScope⟩ g.roots[0]!.entry
+  if air then check p ⟨claim.basis,{},tests,linkedScope,none,{}⟩ g.roots[0]!.entry
   else g.roots.all fun root =>
-    check p ⟨claim.basis,Kanon.initial root.history,tests,linkedScope⟩ root.entry
+    check p ⟨claim.basis,Kanon.initial root.history,tests,linkedScope,none,{}⟩ root.entry
+
+def histories (p : Compiled) (g : Graph) (air : Bool) (source : Array Row) : Except String Unit := do
+  if air then
+    let root := g.roots[0]!
+    for (menu,base) in Air.savedPicks do
+      for j in [:3] do
+        unless check p ⟨.picked menu j,{},{},false,some (base+j),{}⟩ root.entry do
+          throw s!"Invalid saved pick {menu}/{j}"
+    unless check p ⟨.picked "seen190+183028" 0,{},{},false,some 12019,{}⟩ root.entry do
+      throw "Invalid heard class"
+  else
+    for k in [6002,6003,6006] do
+      let inv := Kanon.counterTests source k
+      unless inv.size == (if k == 6002 then 12 else if k == 6003 then 6 else 15) do
+        throw s!"Missing counter tests {k}"
+      for r in g.roots do
+        unless check p ⟨.threshold k 0,Kanon.initial r.history,{},false,none,inv⟩ r.entry do
+          throw s!"Invalid counter {k}/{r.history}"
 
 def question : Basis → Except String Json
   | .picked id i => pure <| Json.mkObj [("kind",.str "picked"),("menu",.str id),("index",toJson i)]
   | .carried id i => pure <| Json.mkObj [("kind",.str "carried"),("menu",.str id),("index",toJson i)]
   | .priorClear a => pure <| Json.mkObj [("kind",.str "priorClear"),("axis",.str a.id)]
+  | .threshold 6005 n => pure <| Json.mkObj [("kind",.str "threshold"),("minimum",toJson n)]
   | .phase f => pure <| Json.mkObj [("kind",.str "phase"),
       ("phase",.str (if f == .secondSearch then "secondSearch" else "returnVisit"))]
   | _ => throw "No reader template for this basis"
@@ -90,9 +109,11 @@ def partitions (air : Bool) (all : Array (Bool × Stage)) : Except String (Array
 
 def derive (p : Compiled) (g : Graph) (air : Bool) (source : Array Row) (seen : Replay.Seen)
     (nodes : Json) : Except String (Array Json × Array Json × Array String) := do
+  histories p g air source
   let mut stages := #[]
+  let mut residuals := 0
   let mut starts := #[]
-  let mut deferred := #[]
+  let mut counters := #[]
   for h : scene in [:p.program.size] do
     let code := p.program[scene]
     for i in [:code.size] do
@@ -106,18 +127,39 @@ def derive (p : Compiled) (g : Graph) (air : Bool) (source : Array Row) (seen : 
       let .test (.bin _ (.read r) _) _ := ins.op | continue
       let .ok node := nodes.getObjVal? id | continue
       unless (← node.getObjVal? "kind") == .str "gate" do continue
+      -- This gate is forced on its parent domain. Keep the gate in the
+      -- checkpoint sequence without exposing its impossible sibling.
+      if !air && id == "seen180+184000" then
+        let prior := Basis.picked "seen130+158864" 1
+        unless seen.arms.contains (arm id false) && !seen.arms.contains (arm id true) &&
+            certify p g false id false ⟨prior,false⟩ do throw "Missing score prerequisite"
+        let some f := fork p c source.size | throw "Missing prerequisite target"
+        stages := stages.push (false,⟨id,← question prior,false,f.target false,f.target true⟩)
+        continue
       let some a := seen.samples[arm id true]? | continue
       let some b := seen.samples[arm id false]? | continue
-      let options := candidates air seen id r a b
+      let options := if let some (_,n) := Kanon.checkpoints.find? (·.1 == id) then
+          #[Claim.mk (.threshold 6005 n) false]
+        else candidates air seen id r a b
       let some claim := options.find? (certify p g air id a.linked) | do
-        deferred := deferred.push id
+        if let some term := residual air r then
+          let polarity := id == "seen241+276540"
+          unless certify p g air id a.linked ⟨term,polarity⟩ do throw s!"Invalid residual {id}"
+          let some f := fork p c source.size | throw s!"Missing outcomes {id}"
+          stages := stages.push (a.linked,⟨id,Json.mkObj [("kind",.str "outcomes")],
+            polarity,f.target polarity,f.target (!polarity)⟩)
+          residuals := residuals + 1
+          continue
+        unless !air && [6002,6003,6006].contains r do throw s!"Unproved basis {id}"
+        counters := counters.push id
         continue
       let basis ← question claim.basis
       let some f := fork p c source.size | throw s!"No first outcome for {id}"
       let stage : Stage := ⟨id,basis,claim.yes,f.target claim.yes,f.target (!claim.yes)⟩
       stages := stages.push (a.linked,stage)
-  unless stages.size == (if air then 194 else 233) && deferred.size == (if air then 16 else 24) do
-    throw s!"Unexpected condition inventory: {stages.size} stages, deferred {deferred}"
-  return (← partitions air stages, starts, deferred)
+  unless residuals == (if air then 16 else 3) && stages.size == (if air then 210 else 239) &&
+      counters.size == (if air then 0 else 19) do
+    throw s!"Unexpected condition inventory: {stages.size} stages, counters {counters}"
+  return (← partitions air stages, starts, counters)
 
 end KeyGuides.Condition

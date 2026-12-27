@@ -171,7 +171,7 @@ test('independent forward and backward checks reject a forged shortest plan or f
   expect(() => verifyPlanner(corrupt)).toThrow(/disagreement/)
   const { handoff } = load(policy, input)
   const other = structuredClone(facts)
-  other.guidance.nodes.find((n) => n.effect === 'carry_fork')!.effect = 'no_exit_change'
+  other.guidance.nodes.find((n) => n.changes.carry)!.changes.carry = false
   expect(() => verifyPlanner(other, handoff)).toThrow(/outcome/)
 })
 
@@ -191,4 +191,50 @@ test('non-root suffix advice cannot be smuggled into certified futures', () => {
     Object.assign(corrupt.guidance.nodes[i], extra)
     expect(() => load(policy, { ...input, facts: corrupt })).toThrow(/mandatory|nextPick/)
   }
+})
+
+test('one AIR answer cannot inherit another occurrence’s route or ending', () => {
+  const { handoff } = load(policy, input)
+  const other = structuredClone(facts)
+  const choice = (i: number) => other.guidance.nodes[i].choices[0]
+  expect(other.plannerGraph.rows[35].site).toBe('seen240+356356')
+  expect(other.plannerGraph.rows[73].site).toBe('seen240+356356')
+  expect([choice(35).routes, choice(73).routes]).toEqual([['kano'], ['minagi']])
+  choice(73).routes = choice(35).routes
+  expect(() => verifyPlanner(other, handoff)).toThrow(/outcome/)
+  expect([127, 129, 346].map((i) => choice(i).commitsTo)).toEqual([
+    'seen241+415282',
+    'seen241+354840',
+    'seen241+415282',
+  ])
+})
+
+test('matching a menu and 19 points cannot justify a fork, and equality fails each threshold', () => {
+  const data = readInputs('.', 'Kanon')
+  const other = structuredClone(data.facts) as Facts
+  const { rows, scores } = other.plannerGraph
+  const { nodes } = other.guidance
+  expect([12051, 12471].map((i) => [rows[i].site, scores[i], nodes[i].changes.exits])).toEqual([
+    ['seen180+183238', 19, true],
+    ['seen180+183238', 19, false],
+  ])
+  nodes[12471].choices = nodes[12051].choices
+  expect(() => verifyPlanner(other)).toThrow(/outcome/)
+  const checks = other.conditions.flatMap((p) => p.steps).filter((s) => s.basis.kind === 'threshold')
+  expect(checks.map((s) => s.basis)).toEqual([
+    { kind: 'threshold', minimum: 15 },
+    { kind: 'threshold', minimum: 19 },
+  ])
+  for (const { basis } of checks)
+    if (basis.kind === 'threshold') {
+      basis.minimum++
+      expect(() => load({ game: 'Kanon', calendar: true }, { ...data, facts: other })).toThrow(/threshold/)
+      basis.minimum--
+    }
+})
+
+test('a graph edit cannot redirect a verified DREAM handoff into SUMMER', () => {
+  const graph = structuredClone(input.graph) as { entries: { carry?: unknown; scene: string }[] }
+  graph.entries.find((e) => e.carry)!.scene = 'seen700'
+  expect(() => load(policy, { ...input, graph })).toThrow(/chapter link/)
 })

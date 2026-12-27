@@ -55,6 +55,7 @@ export const sectionArtifact = z.strictObject({
 })
 export type SectionArtifact = z.infer<typeof sectionArtifact>
 export const guidance = z.strictObject({
+  groups: z.array(z.strictObject({ id: sectionId, exits: z.array(id).min(1) })),
   plans: z.array(
     z.strictObject({ exit: id, witness: z.array(pick), required: z.array(pick), optional: z.array(pick) }),
   ),
@@ -62,8 +63,8 @@ export const guidance = z.strictObject({
   nodes: z.array(
     z.strictObject({
       reachable: z.strictObject({ exits: z.array(id).min(1), carry: z.array(index) }),
-      effect: z.enum(['ending_fork', 'carry_fork', 'no_exit_change']).optional(),
-      choices: z.array(z.strictObject({ excludes: z.array(id), commitsTo: id.nullable() })),
+      changes: z.strictObject({ exits: z.boolean(), carry: z.boolean() }),
+      choices: z.array(z.strictObject({ excludes: z.array(id), routes: z.array(sectionId), commitsTo: id.nullable() })),
     }),
   ),
 })
