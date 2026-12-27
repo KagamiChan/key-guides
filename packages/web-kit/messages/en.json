@@ -87,7 +87,6 @@
       }
     }
   ],
-  "ui_hidden_event": "Hidden event {number}",
   "ui_more": "Show more",
   "ui_required_by": "Required by",
   "ui_unknown_month": "Day {day} (month unknown)",
@@ -102,9 +101,8 @@
   "ui_invalid_history": "This history no longer matches the guide. Choose a new start.",
   "ui_cleared": "Cleared",
   "ui_uncleared": "Uncleared",
-  "ui_carried": "Heard",
-  "ui_not_carried": "Not heard",
-  "ui_marker_gap": "The script marker is verified. Its Steam achievement and route are unknown.",
+  "ui_carried": "Heard the story",
+  "ui_not_carried": "Didn’t hear the story",
   "ui_possible_some": "This goal is possible only for some matching histories.",
   "ui_saved_runs": "Choose a previous run",
   "ui_site": "Site navigation",
@@ -123,5 +121,8 @@
   "ui_unknown_check": "Automatic check. Its meaning in the story is unknown.",
   "ui_jump": "Jump to a date",
   "ui_query": "Menu number, prompt or choice",
-  "ui_viewing": "You’re viewing {chapter}."
+  "ui_viewing": "You’re viewing {chapter}.",
+  "ui_save_before": "Save before answering",
+  "ui_save_resume": "Save before answering to continue toward",
+  "ui_resume_point": "Resume point"
 }

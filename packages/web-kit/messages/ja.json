@@ -86,7 +86,6 @@
       }
     }
   ],
-  "ui_hidden_event": "非公開イベント {number}",
   "ui_more": "さらに表示",
   "ui_required_by": "この条件が必要な場面",
   "ui_unknown_month": "{day}日（月不明）",
@@ -101,9 +100,8 @@
   "ui_invalid_history": "履歴が現在の攻略と一致しません。開始地点を選び直してください。",
   "ui_cleared": "クリア済み",
   "ui_uncleared": "未クリア",
-  "ui_carried": "聞いた",
-  "ui_not_carried": "聞いていない",
-  "ui_marker_gap": "スクリプトマーカーは検証済みです。対応する Steam 実績とルートは未確認です。",
+  "ui_carried": "話を聞いた",
+  "ui_not_carried": "話を聞いていない",
   "ui_possible_some": "一致する履歴のうち、一部でのみ目標に到達できます。",
   "ui_saved_runs": "復元する履歴を選ぶ",
   "ui_site": "サイト内メニュー",
@@ -122,5 +120,8 @@
   "ui_unknown_check": "自動判定です。物語上の意味は未確認です。",
   "ui_jump": "日付に移動",
   "ui_query": "メニュー番号・直前の台詞・選択肢",
-  "ui_viewing": "現在の表示は「{chapter}」です。"
+  "ui_viewing": "現在の表示は「{chapter}」です。",
+  "ui_save_before": "選択前にセーブ",
+  "ui_save_resume": "選択前にセーブして後で目指す結末",
+  "ui_resume_point": "再開用のセーブ地点"
 }

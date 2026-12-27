@@ -39,7 +39,8 @@ for (const policy of [air, kanon]) {
     nodeSchema.options.map((o) => {
       const kind = o.shape.kind.value
       const count = nodes.filter((n) => n.kind === kind).length
-      assert(count > 0, kind)
+      if (kind === 'event' || kind === 'condition' || kind === 'condition_branch') assert.equal(count, 0)
+      else assert(count > 0, kind)
       return [kind, count]
     }),
   )

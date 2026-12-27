@@ -4,38 +4,22 @@ import { join } from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
 import { z } from 'zod'
 import {
-  achievement,
   date,
-  guideRef,
   guidance,
   hash,
+  historyAxis,
   id,
   index,
   localized,
   plannerGraph,
   predicate,
-  referencedTemplate,
-  route,
-  sectionId,
   skipCause,
 } from '@key-guides/core'
 import { verifyPlanner } from './verify.ts'
+import { bindings, gameId } from './bindings.ts'
+import { digest, currentCertificate, parseJson, verifierInputs } from './certificate.ts'
 
-const gameId = z.string().regex(/^[a-zA-Z0-9-]+$/)
-const policySchema = z.strictObject({
-  game: gameId,
-  evidenceHash: hash,
-  sections: z
-    .array(z.strictObject({ id: sectionId, chapter: id, label: localized.optional(), scenes: z.array(id).min(1) }))
-    .min(1),
-  routes: z.array(route),
-  clearBits: z.record(id, index),
-  catalogHash: hash,
-  calendar: z.boolean(),
-  achievements: z.array(achievement),
-  saves: z.array(id),
-  notes: z.array(z.strictObject({ section: sectionId, owner: guideRef, template: referencedTemplate })).optional(),
-})
+const policySchema = z.strictObject({ game: gameId, calendar: z.boolean() })
 export type GamePolicy = z.infer<typeof policySchema>
 const build = z.strictObject({
   game: id,
@@ -51,12 +35,20 @@ const factsSchema = z.strictObject({
   guidance,
   missingGuardArms: z.array(id),
   unreachable: z.array(id),
-  clearExits: z.array(id),
+  historyAxes: z.array(historyAxis),
   terminals: z.array(z.strictObject({ site: id, marker: index.nullable(), exitId: index })),
   skipCauses: z.array(skipCause),
 })
 export type Facts = z.infer<typeof factsSchema>
-const menusSchema = z.record(id, z.object({ date, options: z.array(localized).min(1), prompt: localized.optional() }))
+const menusSchema = z.record(
+  id,
+  z.strictObject({
+    date,
+    messages: z.array(z.strictObject({ offset: index, serial: index, sha256: hash })).optional(),
+    options: z.array(localized).min(1),
+    prompt: localized.optional(),
+  }),
+)
 // Select only consumed fields. The evidence digest binds the complete source and export.
 const graphSchema = z.object({
   entries: z.array(
@@ -89,27 +81,34 @@ const vmSchema = z.object({
   build: index,
   sha256: hash,
   compiler: z.literal(1),
-  program: z.array(z.unknown()),
+  program: z.array(z.tuple([id, index, index, z.unknown(), index])),
+  markers: z.array(z.tuple([id, index, index])),
   anchors: z.record(id, z.record(id, z.array(hash))),
-  with_carry: z.object({ missing_guard_arms: z.array(id) }),
+  with_carry: z.object({ guard_arms: index, missing_guard_arms: z.array(id) }),
 })
-export function digest(data: unknown) {
-  return createHash('sha256').update(JSON.stringify(data)).digest('hex')
-}
-
 export function readInputs(root: string, game: string) {
   gameId.parse(game)
-  function json(file: string): unknown {
-    return JSON.parse(readFileSync(join(root, file), 'utf8'))
+  const { files, hash } = verifierInputs(root)
+  const json = (file: string) => parseJson(readFileSync(join(root, file), 'utf8'))
+  const source = (name: string) => parseJson(files.get('data/source/' + game + '/' + name + '.json')!)
+  const all = json('formal/certified-facts.json')
+  if (!currentCertificate(all, hash)) throw Error('Stale Lean export. Run pnpm certify.')
+  const locale = (key: string) => json('data/locales/' + game + '/' + key + '.json')
+  return {
+    build: source('build'),
+    graph: source('graph'),
+    menus: source('menus'),
+    vm: source('vm'),
+    facts: (all as Record<string, unknown>)[game],
+    guide: json('data/semantics/' + game + '/guide.json'),
+    locales: { zh: locale('zh-CN'), en: locale('en'), ja: locale('ja') },
+    provenance: json('data/evidence/' + game + '/provenance.json'),
+    catalog: json('data/evidence/' + game + '/catalog.json'),
   }
-  const source = (name: string) => json('data/source/' + game + '/' + name + '.json')
-  const all = z.record(id, z.unknown()).parse(json('formal/certified-facts.json'))
-  return { build: source('build'), graph: source('graph'), menus: source('menus'), vm: source('vm'), facts: all[game] }
 }
 
 export function load(policy: GamePolicy, inputs: ReturnType<typeof readInputs>) {
   const config = policySchema.parse(policy)
-  if (digest(config.achievements) !== config.catalogHash) throw Error('Steam catalog mismatch')
   const facts = factsSchema.parse(inputs.facts)
   const meta = build.parse(inputs.build)
   const vm = vmSchema.parse(inputs.vm)
@@ -133,14 +132,29 @@ export function load(policy: GamePolicy, inputs: ReturnType<typeof readInputs>) 
     vm.program.length !== meta.counts.retainedInstructions
   )
     throw Error('VM inventory mismatch')
-  for (const root of roots) {
+  const axes = facts.historyAxes
+  const tests = vm.program.filter((r) => r[2] === 0x113)
+  if (tests.length * 2 !== vm.with_carry.guard_arms + facts.missingGuardArms.length)
+    throw Error('Incomplete guard arms')
+  if (new Set(vm.markers.map((m) => m[2])).size !== vm.markers.length) throw Error('Duplicate marker')
+  if (new Set(axes.map((a) => a.id)).size !== axes.length) throw Error('Duplicate history axis')
+  for (const { id, bit, register, exit, roots: present } of axes) {
+    if (
+      nodes[exit]?.kind !== 'exit' ||
+      !isDeepStrictEqual(
+        present,
+        roots.flatMap((r, i) => (Math.floor(r.history / 2 ** bit) % 2 ? [i] : [])),
+      ) ||
+      axes.some((a) => a.id !== id && (a.register === register || a.bit === bit || a.exit === exit))
+    )
+      throw Error('Clear history mismatch')
+  }
+  for (const [i, root] of roots.entries()) {
     const entry = entries.find((e) => e.scene === root.scene && (e.carry || root.history === (e.history ?? 0)))
     if (
       !entry ||
-      Object.keys(entry.registers ?? {}).length !== Object.keys(config.clearBits).length ||
-      Object.entries(config.clearBits).some(
-        ([reg, mask]) => entry.registers?.[reg] !== Number(Boolean(root.history & mask)),
-      )
+      Object.keys(entry.registers ?? {}).length !== axes.length ||
+      axes.some((axis) => entry.registers?.[axis.register] !== Number(axis.roots.includes(i)))
     )
       throw Error('Entry history mismatch')
   }
@@ -172,13 +186,6 @@ export function load(policy: GamePolicy, inputs: ReturnType<typeof readInputs>) 
     (Object.values(nodes).some((n) => n.options?.some((o) => o.score !== undefined)) ? rows.length : 0)
   )
     throw Error('Score inventory mismatch')
-  if (
-    facts.clearExits.length !== Object.keys(config.clearBits).length ||
-    facts.clearExits.some(
-      (site, i) => nodes[site]?.kind !== 'exit' || !Object.values(config.clearBits).includes(1 << i),
-    )
-  )
-    throw Error('Clear history mismatch')
   for (const [i, { site, children }] of rows.entries()) {
     if (children.length ? menus[site]?.options.length !== children.length : nodes[site]?.kind !== 'exit')
       throw Error('Row mismatch ' + site)
@@ -223,10 +230,15 @@ export function load(policy: GamePolicy, inputs: ReturnType<typeof readInputs>) 
     )
       throw Error('Invalid scoped skip ' + target)
   }
-  // The archive hash alone does not authenticate dates, VM rows or certificates.
-  if (digest([inputs.build, inputs.graph, inputs.menus, inputs.vm, inputs.facts]) !== config.evidenceHash)
-    throw Error('Unverified evidence bundle')
+  const data = bindings(
+    inputs,
+    facts,
+    menus,
+    digest([inputs.build, inputs.graph, inputs.menus, inputs.vm]),
+    digest(inputs.facts),
+    handoff,
+  )
   verifyPlanner(facts, handoff)
-  return { config, facts, nodes, menus, handoff }
+  return { config: { ...config, ...data }, facts, nodes, menus, handoff }
 }
 export type Source = ReturnType<typeof load>

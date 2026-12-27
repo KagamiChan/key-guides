@@ -35,11 +35,11 @@ function render(element: React.ReactNode) {
   container.innerHTML = renderToString(element)
   return container
 }
-test('real chart labels and navigable detail blocks cover all six node kinds', () => {
-  for (const kind of ['menu', 'option', 'condition', 'condition_branch', 'event', 'ending'] as const) {
+test('real chart labels and detail blocks follow the active visibility policy', () => {
+  for (const kind of ['menu', 'option', 'ending'] as const) {
     const node = nodes.find((n) => n.kind === kind)!
     const card = render(<FlowchartNodeCard node={node} guide={g} />).querySelector('button')!
-    expect(card.textContent).toContain(node.label.en)
+    expect(card.textContent).toContain(g.label(node.id))
     const detail = render(<NodeDetailPanel node={node} guide={g} />)
     expect(detail.querySelector('a')?.getAttribute('href')).toMatch(/^\/en\/guide\//)
     for (const d of node.details)
@@ -63,8 +63,10 @@ test('skip chips, save outcomes and scoped guidance survive Markdown serializati
   const advice = render(<NodeDetailPanel node={fork} guide={g} />).querySelector('[data-purpose=advice]')
   expect(advice?.querySelectorAll('a').length).toBeGreaterThan(1)
   const hidden = createGuide(manifest, sections, 'en', false, planner)
-  const award = nodes.find((n) => n.kind === 'event')!
-  expect(ChapterMarkdown(hidden, manifest.owners[award.id], 'https://guide.test')).not.toContain(award.label.en)
+  const ending = nodes.find((n) => n.kind === 'ending' && n.name === 'misuzu-dawn')!
+  const text = ChapterMarkdown(hidden, manifest.owners[ending.id], 'https://guide.test')
+  expect(text).not.toContain(g.label(ending.id))
+  expect(text).toContain(hidden.label(ending.id))
 })
 test('ambiguous inline chips preserve section identity and zero-based picks', () => {
   const refs: ReferenceToken[] = sections.slice(0, 2).map((s) => ({
@@ -137,7 +139,7 @@ test('client hydration, independent checklist merges and conflicting histories',
 })
 test('exact menu search, prompt lookup and current-row planning use published IDs', async () => {
   const query = await searchIndex(g, search)
-  const menu = nodes.find((n) => n.kind === 'menu' && n.label.en === '#1')!
+  const menu = nodes.find((n) => n.kind === 'menu' && n.label.en.split(g.sep)[0] === '#1')!
   expect(query('1').map((d) => d.id)).toEqual([menu.id])
   const prompt = menu.details.find((d) => d.source === 'derived' && d.fact.kind === 'prompt')
   if (prompt?.source !== 'derived' || prompt.fact.kind !== 'prompt') throw Error('Expected a real prompt')
@@ -204,11 +206,19 @@ test('chart and reading share conditional successors and cross-section navigatio
     ).toEqual(['seen170+96962', to])
   }
 })
-test('binary gate failures are shown once, with no implied observation', () => {
-  const node = g.nodes.get('seen170+175592')!
-  const gate = semanticBlocks(g, node).find(
-    (b) => b.detail?.purpose === 'prerequisite' && b.detail.scope.kind === 'all',
-  )!
-  expect(gate.lines).toHaveLength(1)
-  expect(gate.lines[0].filter((t) => typeof t !== 'string')).toHaveLength(1)
+test('hidden names contribute no search tokens, ranks or snippets', async () => {
+  const safe = createGuide(manifest, sections, 'en', false)
+  const id = 'seen241+415282'
+  const query = await searchIndex(safe, search)
+  expect(query('dawn', 'ending')).toEqual([])
+  const hit = query('Misuzu', 'ending').find((d) => d.id === id)!
+  expect(hit.text).toBe(safe.label(id))
+  expect(JSON.stringify(hit)).not.toContain(g.label(id))
+  expect((await searchIndex(g, search))('dawn', 'ending').map((d) => d.id)).toEqual([id])
+})
+test('identical choices keep their distinct indices and targets', () => {
+  const ids = [0, 1, 2].map((i) => 'seen230+145892:' + i)
+  expect(new Set(ids.map((id) => g.nodes.get(id)!.label.en)).size).toBe(1)
+  expect(new Set(ids.map((id) => g.link(id).label)).size).toBe(3)
+  expect(new Set(ids.map((id) => g.href(g.link(id)))).size).toBe(3)
 })

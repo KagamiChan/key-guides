@@ -1,0 +1,268 @@
+{
+  "schema": 1,
+  "game": "Kanon",
+  "build": 25386434,
+  "sections": [
+    {
+      "id": "common",
+      "scenes": [
+        "seen050",
+        "seen080",
+        "seen090",
+        "seen110",
+        "seen120",
+        "seen130",
+        "seen140",
+        "seen160",
+        "seen166",
+        "seen180",
+        "seen259"
+      ]
+    },
+    {
+      "id": "makoto",
+      "scenes": [
+        "seen236"
+      ]
+    },
+    {
+      "id": "mai",
+      "scenes": [
+        "seen198",
+        "seen248",
+        "seen288"
+      ]
+    },
+    {
+      "id": "nayuki",
+      "scenes": [
+        "seen401"
+      ]
+    },
+    {
+      "id": "ayu",
+      "scenes": [
+        "seen410",
+        "seen411",
+        "seen412"
+      ]
+    },
+    {
+      "id": "shiori",
+      "scenes": [
+        "seen420",
+        "seen422",
+        "seen424"
+      ]
+    }
+  ],
+  "routes": {
+    "ayu": {
+      "section": "ayu"
+    },
+    "nayuki": {
+      "section": "nayuki"
+    },
+    "makoto": {
+      "section": "makoto"
+    },
+    "shiori": {
+      "section": "shiori"
+    },
+    "mai": {
+      "section": "mai"
+    },
+    "sayuri": {
+      "section": "mai",
+      "parent": "mai"
+    }
+  },
+  "endings": {
+    "seen236+228286": {
+      "name": "makoto-bad",
+      "route": "makoto",
+      "source": "ending-review"
+    },
+    "seen236+346060": {
+      "name": "makoto-good",
+      "route": "makoto",
+      "source": "ending-review"
+    },
+    "seen248+235764": {
+      "name": "sayuri-end",
+      "route": "sayuri",
+      "source": "ending-review"
+    },
+    "seen259+8348": {
+      "name": "common-bad",
+      "source": "ending-review"
+    },
+    "seen288+225194": {
+      "name": "mai-bad",
+      "route": "mai",
+      "source": "ending-review"
+    },
+    "seen288+385918": {
+      "name": "mai-good",
+      "route": "mai",
+      "source": "ending-review"
+    },
+    "seen401+340446": {
+      "name": "nayuki-end",
+      "route": "nayuki",
+      "source": "ending-review"
+    },
+    "seen412+300626": {
+      "name": "ayu-good",
+      "route": "ayu",
+      "source": "ending-review"
+    },
+    "seen412+307348": {
+      "name": "ayu-bad",
+      "route": "ayu",
+      "source": "ending-review"
+    },
+    "seen424+100862": {
+      "name": "shiori-good",
+      "route": "shiori",
+      "source": "ending-review"
+    },
+    "seen424+110620": {
+      "name": "shiori-bad",
+      "route": "shiori",
+      "source": "ending-review"
+    }
+  },
+  "conditions": {},
+  "events": {},
+  "saves": {
+    "compare-110-173686": {
+      "kind": "compare",
+      "at": "seen110+173686",
+      "timing": "beforeAnswer",
+      "scope": {
+        "kind": "episode",
+        "entry": "seen050"
+      },
+      "dimension": "exits",
+      "goals": []
+    },
+    "compare-140-171428": {
+      "kind": "compare",
+      "at": "seen140+171428",
+      "timing": "beforeAnswer",
+      "scope": {
+        "kind": "episode",
+        "entry": "seen050"
+      },
+      "dimension": "exits",
+      "goals": []
+    },
+    "compare-160-116530": {
+      "kind": "compare",
+      "at": "seen160+116530",
+      "timing": "beforeAnswer",
+      "scope": {
+        "kind": "episode",
+        "entry": "seen050"
+      },
+      "dimension": "exits",
+      "goals": []
+    },
+    "compare-180-183238": {
+      "kind": "compare",
+      "at": "seen180+183238",
+      "timing": "beforeAnswer",
+      "scope": {
+        "kind": "episode",
+        "entry": "seen050"
+      },
+      "dimension": "exits",
+      "goals": []
+    },
+    "compare-236-165626": {
+      "kind": "compare",
+      "at": "seen236+165626",
+      "timing": "beforeAnswer",
+      "scope": {
+        "kind": "episode",
+        "entry": "seen050"
+      },
+      "dimension": "exits",
+      "goals": []
+    },
+    "compare-248-107036": {
+      "kind": "compare",
+      "at": "seen248+107036",
+      "timing": "beforeAnswer",
+      "scope": {
+        "kind": "episode",
+        "entry": "seen050"
+      },
+      "dimension": "exits",
+      "goals": []
+    },
+    "compare-288-128970": {
+      "kind": "compare",
+      "at": "seen288+128970",
+      "timing": "beforeAnswer",
+      "scope": {
+        "kind": "episode",
+        "entry": "seen050"
+      },
+      "dimension": "exits",
+      "goals": []
+    },
+    "compare-288-225202": {
+      "kind": "compare",
+      "at": "seen288+225202",
+      "timing": "beforeAnswer",
+      "scope": {
+        "kind": "episode",
+        "entry": "seen050"
+      },
+      "dimension": "exits",
+      "goals": []
+    },
+    "compare-412-107102": {
+      "kind": "compare",
+      "at": "seen412+107102",
+      "timing": "beforeAnswer",
+      "scope": {
+        "kind": "episode",
+        "entry": "seen050"
+      },
+      "dimension": "exits",
+      "goals": []
+    },
+    "compare-422-170446": {
+      "kind": "compare",
+      "at": "seen422+170446",
+      "timing": "beforeAnswer",
+      "scope": {
+        "kind": "episode",
+        "entry": "seen050"
+      },
+      "dimension": "exits",
+      "goals": []
+    }
+  },
+  "menuTitles": [
+    "seen050+121510",
+    "seen080+12510",
+    "seen080+88500",
+    "seen120+29808",
+    "seen120+81382",
+    "seen120+223352",
+    "seen130+34642",
+    "seen130+53158",
+    "seen160+116530",
+    "seen160+134504",
+    "seen236+115026",
+    "seen248+19188",
+    "seen288+58430",
+    "seen288+225202",
+    "seen420+107992"
+  ],
+  "notes": {}
+}

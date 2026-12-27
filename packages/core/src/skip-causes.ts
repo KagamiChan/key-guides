@@ -4,9 +4,6 @@ import { id, index } from './references.ts'
 const atom = z.union([
   z.strictObject({ picked: z.strictObject({ site: id, index }) }),
   z.strictObject({ observed: z.strictObject({ site: id, pass: z.boolean() }) }),
-  z.strictObject({ carried: index }),
-  z.strictObject({ score: z.strictObject({ minimum: z.int() }) }),
-  z.strictObject({ clear: index }),
 ])
 export type Atom = z.infer<typeof atom>
 export type Cause = Atom | { not: { child: Cause } } | { any: { children: Cause[] } } | { all: { children: Cause[] } }
@@ -24,9 +21,6 @@ export type SkipCause = z.infer<typeof skipCause>
 export type Evidence = {
   picks?: ReadonlyMap<string, number>
   observations?: ReadonlyMap<string, boolean>
-  carry?: number
-  score?: number
-  clears?: ReadonlyMap<number, boolean>
 }
 type Truth = boolean | undefined
 export function evaluate(expr: Cause, state: Evidence): Truth {
@@ -43,11 +37,6 @@ export function evaluate(expr: Cause, state: Evidence): Truth {
     const pick = state.picks?.get(expr.picked.site)
     return pick === undefined ? undefined : pick === expr.picked.index
   }
-  if ('observed' in expr) {
-    const result = state.observations?.get(expr.observed.site)
-    return result === undefined ? undefined : result === expr.observed.pass
-  }
-  if ('carried' in expr) return state.carry === undefined ? undefined : state.carry === expr.carried
-  if ('score' in expr) return state.score === undefined ? undefined : state.score >= expr.score.minimum
-  return state.clears?.get(expr.clear)
+  const result = state.observations?.get(expr.observed.site)
+  return result === undefined ? undefined : result === expr.observed.pass
 }

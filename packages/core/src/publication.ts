@@ -6,7 +6,12 @@ import { plannerGraph, pick, handoff } from './planner/replay.ts'
 
 export const sectionId = z.string().regex(/^[a-z0-9-]+$/)
 export const hash = z.string().regex(/^[a-f0-9]{64}$/)
-export const route = z.strictObject({ id: sectionId, label: localized })
+export const route = z.strictObject({
+  id: sectionId,
+  section: sectionId,
+  parent: sectionId.optional(),
+  label: localized,
+})
 export const achievement = z.strictObject({
   apiKey: z.string().regex(/^ACHIEVEMENT_\d{3}$/),
   hidden: z.boolean(),
@@ -17,7 +22,7 @@ export const publicationManifest = z.strictObject({
   game: id,
   build: index,
   hash,
-  sections: z.array(z.strictObject({ id: sectionId, chapter: id, label: localized })).min(1),
+  sections: z.array(z.strictObject({ id: sectionId, label: localized })).min(1),
   routes: z.array(route),
   calendar: z.array(
     z.strictObject({
@@ -40,7 +45,7 @@ export const sectionArtifact = z.strictObject({
       from: id,
       to: id,
       port: index,
-      kind: z.enum(['flow', 'requires', 'marker']),
+      kind: z.enum(['flow', 'requires']),
       points: z.array(z.tuple([z.number().nonnegative(), z.number().nonnegative()])).min(2),
       rows: z.array(index).optional(),
     }),
@@ -61,12 +66,25 @@ export const guidance = z.strictObject({
     }),
   ),
 })
+export const historyAxis = z.strictObject({
+  id: sectionId,
+  bit: index,
+  register: index,
+  exit: id,
+  roots: z.array(index).min(1),
+})
+const save = { menu: id, rows: z.array(index).min(1) }
 export const plannerArtifact = z.strictObject({
   graph: plannerGraph,
   guidance,
   handoff: handoff.optional(),
-  clearExits: z.array(id),
-  saves: z.array(z.strictObject({ menu: id, rows: z.array(index).min(1) })),
+  historyAxes: z.array(historyAxis),
+  saves: z.array(
+    z.discriminatedUnion('kind', [
+      z.strictObject({ ...save, kind: z.literal('compare'), dimension: z.enum(['carry', 'exits']) }),
+      z.strictObject({ ...save, kind: z.literal('resume'), exits: z.array(id).min(1) }),
+    ]),
+  ),
 })
 export type PlannerArtifact = z.infer<typeof plannerArtifact>
 export const searchArtifact = z.strictObject({
@@ -76,6 +94,7 @@ export const searchArtifact = z.strictObject({
       section: sectionId,
       kind: z.enum(nodeSchema.options.map((o) => o.shape.kind.value)),
       text: localized,
+      revealed: localized.optional(),
     }),
   ),
 })

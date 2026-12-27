@@ -22,16 +22,19 @@ function historySummary(g: Guide, history: History) {
 function SavePoints({ guide: g, goal, open }: Navigation & { goal: string }) {
   const p = g.planner!
   const opts = { locale: g.locale }
-  const saves = p.saves.map(({ menu, rows }) => {
-    const effects = new Set(rows.map((i) => p.guidance.nodes[i].effect!))
+  const saves = p.saves.flatMap((save) => {
+    const { menu } = save
+    const rows = g.applicable(menu, save.rows)
+    if (!rows.length) return []
+    const effect =
+      save.kind === 'resume' ? m.ui_resume_point : save.dimension === 'carry' ? m.ui_carry_fork : m.ui_ending_fork
     const relevant =
-      !!goal && g.applicable(menu, rows).some((i) => p.guidance.nodes[i].choices.some((c) => c.excludes.includes(goal)))
+      !!goal &&
+      (save.kind === 'resume'
+        ? save.exits.includes(goal)
+        : rows.some((i) => p.guidance.nodes[i].choices.some((c) => c.excludes.includes(goal))))
     const link = g.link(menu)
-    const label = [
-      g.titles.get(link.section),
-      nodeTitle(g, g.nodes.get(menu)!),
-      [...effects].map((effect) => m[`ui_${effect}`]({}, opts)).join(' / '),
-    ].join(g.sep)
+    const label = [g.titles.get(link.section), nodeTitle(g, g.nodes.get(menu)!), effect({}, opts)].join(g.sep)
     return { menu, relevant, token: { ...link, label } }
   })
   return saves

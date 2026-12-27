@@ -8,7 +8,12 @@ import { Modal } from './sheet.tsx'
 export async function searchIndex(g: Guide, source: SearchArtifact) {
   const { default: MiniSearch } = await import('minisearch')
   const index = new MiniSearch({ fields: ['text'] })
-  const docs = source.documents.filter((d) => !g.hidden.has(d.id)).map((d) => ({ ...d, text: d.text[g.key] }))
+  const docs = source.documents.map(({ id, section, kind, text, revealed }) => ({
+    id,
+    section,
+    kind,
+    text: (g.spoilers && revealed ? revealed : text)[g.key],
+  }))
   index.addAll(docs)
   return (input: string, kind?: GuideNode['kind']) => {
     const query = input.trim().toLowerCase()
@@ -83,7 +88,7 @@ export function SearchSpotlight({
         />
       </label>
       <div className="flex flex-wrap gap-1">
-        {([undefined, 'menu', 'option', 'condition', 'condition_branch', 'ending', 'event'] as const).map((k) => (
+        {([undefined, 'menu', 'option', 'ending'] as const).map((k) => (
           <button className="kg-button" key={k ?? 'all'} aria-pressed={k === kind} onClick={() => filter(k)}>
             {k ? kindLabel(k, guide.locale) : m.ui_all_kinds({}, opts)}
           </button>

@@ -7,7 +7,7 @@ const base = { label: localize(() => 'x'), details: [] }
 const nodes: GuideNode[] = [
   { ...base, id: 'm', kind: 'menu', options: ['a', 'b'], date: { day: 1 } },
   ...['a', 'b'].map((id, index) => ({ ...base, id, kind: 'option' as const, menu: 'm', index })),
-  { ...base, id: 'end', kind: 'ending', marker: null },
+  { ...base, id: 'end', kind: 'ending', name: 'end', full: base.label },
 ]
 test('ports and cycles are checked before routing', () => {
   expect(() => layout(nodes, [edge('m', 'b', 2)])).toThrow(/port/)

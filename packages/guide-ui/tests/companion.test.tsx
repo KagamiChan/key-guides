@@ -126,6 +126,19 @@ test('the AIR and Kanon counterexamples reject unsafe picks and false impossibil
   expect(JSON.stringify(lines)).not.toMatch(/R1200[12]|Histories \d/)
 })
 
+test('rendered detail lines stay distinct across every chapter', () => {
+  for (const publication of [{ manifest, sections, planner }, compile(kanon)]) {
+    const g = createGuide(publication.manifest, publication.sections, 'en', false, publication.planner)
+    for (const node of g.nodes.values()) {
+      const lines = semanticBlocks(g, node).flatMap((b) =>
+        b.lines.map((line) => line.map((t) => (typeof t === 'string' ? t : t.label)).join('')),
+      )
+      expect(new Set(lines).size, node.id).toBe(lines.length)
+      expect(lines.join('\n'), node.id).not.toMatch(/\bR\d+\b|\bEnding \d+\b|Script marker/)
+    }
+  }
+})
+
 test('each carry class is a conditional start with its own chapter goals', () => {
   const { graph, handoff } = planner
   const tree = forward(graph, graph.roots[0].row)

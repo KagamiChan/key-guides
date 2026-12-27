@@ -86,7 +86,6 @@
       }
     }
   ],
-  "ui_hidden_event": "隐藏事件 {number}",
   "ui_more": "显示更多",
   "ui_required_by": "以下节点需要此条件",
   "ui_unknown_month": "{day} 日（月份不明）",
@@ -101,9 +100,8 @@
   "ui_invalid_history": "记录与当前攻略不符，请重新选择起点。",
   "ui_cleared": "已通关",
   "ui_uncleared": "未通关",
-  "ui_carried": "听过",
-  "ui_not_carried": "没听过",
-  "ui_marker_gap": "已验证脚本标记。对应的 Steam 成就和路线尚未确定。",
+  "ui_carried": "听过这段故事",
+  "ui_not_carried": "没听过这段故事",
   "ui_possible_some": "只有部分相符的历史能到达这个目标。",
   "ui_saved_runs": "选择要恢复的历史记录",
   "ui_site": "站点导航",
@@ -122,5 +120,8 @@
   "ui_unknown_check": "游戏自动判定，具体剧情含义尚未确认。",
   "ui_jump": "跳转到日期",
   "ui_query": "菜单编号、提示语或选项",
-  "ui_viewing": "当前查看的是「{chapter}」。"
+  "ui_viewing": "当前查看的是「{chapter}」。",
+  "ui_save_before": "选择前存档",
+  "ui_save_resume": "选择前存档，方便继续前往",
+  "ui_resume_point": "续玩存档点"
 }

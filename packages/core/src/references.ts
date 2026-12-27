@@ -1,6 +1,6 @@
 import type { GuideNode } from './node-schema.ts'
 import { z } from 'zod'
-import { localize, localized, localeSeparator, type LangKey } from './language.ts'
+import { visibleLabel, localize, localized, localeSeparator, type LangKey } from './language.ts'
 
 export const id = z.string().min(1)
 export const index = z.int().nonnegative()
@@ -11,13 +11,18 @@ export const guideRef = z.discriminatedUnion('kind', [
 export type GuideRef = z.infer<typeof guideRef>
 export const referencedTemplate = z.strictObject({ text: localized, refs: z.array(guideRef) })
 export type ReferencedTemplate = z.infer<typeof referencedTemplate>
-export const referenceToken = z.strictObject({ ref: guideRef, section: id, label: localized })
+export const referenceToken = z.strictObject({
+  ref: guideRef,
+  section: id,
+  label: localized,
+  full: localized.optional(),
+})
 export type ReferenceToken = z.infer<typeof referenceToken>
 export const segments = z.array(z.union([id, referenceToken])).min(1)
 export type Segment = string | ReferenceToken
 
-export function selectSegmentText(segment: Segment, lang: LangKey) {
-  return typeof segment === 'string' ? segment : segment.label[lang]
+export function selectSegmentText(segment: Segment, lang: LangKey, spoilers = false) {
+  return typeof segment === 'string' ? segment : visibleLabel(segment, spoilers)[lang]
 }
 
 export function qualifyCommentLinks(
@@ -82,6 +87,10 @@ export function parseSelectTemplate(
 export function referenceId(ref: GuideRef) {
   return ref.kind === 'choice' ? ref.id + ':' + ref.index : ref.id
 }
+export function choiceLabel(option: Extract<GuideNode, { kind: 'option' }>, lang: LangKey) {
+  return '[' + option.index + '] ' + option.label[lang]
+}
+
 export function nodeReference(
   ref: GuideRef,
   nodes: ReadonlyMap<string, GuideNode>,
@@ -93,7 +102,7 @@ export function nodeReference(
   if (!node || kind !== node.kind) throw Error('Dangling reference ' + id)
   const label =
     node.kind === 'option'
-      ? localize((lang) => nodes.get(node.menu)!.label[lang] + localeSeparator(lang) + node.label[lang])
+      ? localize((lang) => nodes.get(node.menu)!.label[lang] + localeSeparator(lang) + choiceLabel(node, lang))
       : node.label
-  return { ref, section: owner(id), label }
+  return { ref, section: owner(id), label, ...(node.kind === 'ending' ? { full: node.full } : {}) }
 }

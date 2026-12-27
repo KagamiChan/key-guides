@@ -23,7 +23,7 @@ const detail = z.discriminatedUnion('source', [
       z.strictObject({ kind: z.literal('fork') }),
       z.strictObject({ kind: z.literal('guidance') }),
       z.strictObject({ kind: z.literal('choice_effect') }),
-      z.strictObject({ kind: z.literal('marker') }),
+      z.strictObject({ kind: z.literal('marker'), number: index }),
       z.strictObject({ kind: z.literal('score'), delta: z.int() }),
       z.strictObject({ kind: z.literal('prompt'), text: localized }),
       z.strictObject({ kind: z.literal('unreachable') }),
@@ -32,6 +32,7 @@ const detail = z.discriminatedUnion('source', [
   z.strictObject({
     ...dimensions,
     source: z.literal('editorial'),
+    visibility: z.enum(['open', 'spoiler']),
     purpose: z.literal('background'),
     content: z.strictObject({ zh: segments, en: segments, ja: segments }),
   }),
@@ -47,14 +48,14 @@ const base = { id, label: localized, details: z.array(detail) }
 export const nodeSchema = z.discriminatedUnion('kind', [
   z.strictObject({ ...base, kind: z.literal('menu'), date, options: z.array(id).min(1) }),
   z.strictObject({ ...base, kind: z.literal('option'), menu: id, index }),
-  z.strictObject({ ...base, kind: z.literal('condition'), predicate }),
+  z.strictObject({ ...base, kind: z.literal('condition'), partition: id }),
   z.strictObject({ ...base, kind: z.literal('condition_branch'), condition: id, pass: z.boolean() }),
-  z.strictObject({ ...base, kind: z.literal('ending'), marker: index.nullable() }),
-  z.strictObject({ ...base, kind: z.literal('event'), exit: id }),
+  z.strictObject({ ...base, kind: z.literal('ending'), name: id, route: id.optional(), full: localized }),
+  z.strictObject({ ...base, kind: z.literal('event'), occurrence: id }),
 ])
 export type GuideNode = z.infer<typeof nodeSchema>
 
-export function projectNodeSemantics(node: GuideNode) {
+export function projectNodeSemantics(node: GuideNode, spoilers = false) {
   const automatic = node.kind === 'condition' || node.kind === 'condition_branch'
   function rank(d: Detail) {
     if (automatic && d.purpose === 'prerequisite') return -1
@@ -63,6 +64,7 @@ export function projectNodeSemantics(node: GuideNode) {
   const seen = new Set<string>()
   return node.details
     .filter((d) => {
+      if (d.source === 'editorial' && d.visibility === 'spoiler' && !spoilers) return false
       const key = JSON.stringify([d.scope, d.source === 'derived' ? d.fact : d.content])
       if (seen.has(key)) return false
       seen.add(key)

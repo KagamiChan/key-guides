@@ -28,6 +28,9 @@ theorem title_bound {p : Program} {c line} (f : p.fetch c = some ⟨line,.return
 def exact (expected actual : Array String) :=
   decide (expected.toList.Perm actual.toList)
 
+def markerInventory (ids : List Nat) (n : Nat) :=
+  decide (ids.Perm ((List.range n).map (·+1)))
+
 def verify (vm nodes : Json) (source : Array Row) (g : Graph) :
     Except String (Array String × Json × Array String) := do
   let mut markers := #[]
@@ -35,7 +38,7 @@ def verify (vm nodes : Json) (source : Array Row) (g : Graph) :
     let #[s,i,n] ← item.getArr? | throw "Invalid marker"
     markers := markers.push (Loc.mk (← s.getStr?) (← i.getNat?),← n.getNat?)
   let n ← (← (← vm.getObjVal? "opcodes").getObjVal? "0x17a").getNat?
-  unless decide ((markers.toList.map Prod.snd).Perm ((List.range n).map (·+1))) do
+  unless markerInventory (markers.toList.map Prod.snd) n do
     throw "Invalid marker inventory"
   let mut exits := #[]
   let mut info := #[]

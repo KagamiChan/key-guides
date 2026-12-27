@@ -1,5 +1,6 @@
 import {
   localize,
+  visibleLabel,
   explainSkip,
   localeSeparator,
   parseSelectTemplate,
@@ -18,7 +19,8 @@ import {
   type ReferenceToken,
   type SectionArtifact,
 } from '@key-guides/core'
-import { digest, load, readInputs, type GamePolicy, type Source } from './source.ts'
+import { digest } from './certificate.ts'
+import { load, readInputs, type GamePolicy, type Source } from './source.ts'
 import { layout, type Edge } from './layout.ts'
 
 function unique(ids: string[], what: string) {
@@ -53,30 +55,11 @@ export function compile(policy: GamePolicy, root = process.cwd()): Publication {
   return project(load(policy, readInputs(root, policy.game)))
 }
 
-function project({ config, facts, nodes: physical, menus, handoff }: Source): Publication {
+export function project({ config, facts, nodes: physical, menus, handoff }: Source): Publication {
   const { sections, routes, game } = config
   const { plannerGraph: graph, guidance, terminals } = facts
-  unique(
-    sections.map((s) => s.id),
-    'section',
-  )
-  unique(
-    sections.flatMap((s) => s.scenes),
-    'node owner',
-  )
-  unique(config.saves, 'save')
-  unique(
-    routes.map((r) => r.id),
-    'route',
-  )
-  unique(
-    config.achievements.map((a) => a.apiKey),
-    'achievement',
-  )
   const sceneSections = new Map(sections.flatMap((s) => s.scenes.map((scene) => [scene, s.id] as const)))
-  const chapters = new Map(
-    sections.map((s) => [s.id, s.label ?? routes.find((r) => r.id === s.id)?.label ?? localize(() => s.chapter)]),
-  )
+  const chapters = new Map(sections.map((s) => [s.id, s.label]))
   const owners = new Map<string, string>()
   const nodes = new Map<string, GuideNode>()
   const edges: Edge[] = []
@@ -89,14 +72,8 @@ function project({ config, facts, nodes: physical, menus, handoff }: Source): Pu
     return node
   }
   const occurrences = Map.groupBy(graph.rows.keys(), (i) => graph.rows[i].site)
-  const saves = config.saves.map((menu) => {
-    const rows = occurrences.get(menu)
-    if (!rows?.length || rows.some((i) => !guidance.nodes[i].effect)) throw Error('Invalid save fork ' + menu)
-    return { menu, rows }
-  })
-  const planner = plannerArtifact.parse({ graph, guidance, handoff, clearExits: facts.clearExits, saves })
-  // Neither a numeric suffix nor a shared scene witnesses an API call or route.
-  for (const route of routes) if (!chapters.has(route.id)) throw Error('Missing route section')
+  const { saves } = config
+  const planner = plannerArtifact.parse({ graph, guidance, handoff, historyAxes: facts.historyAxes, saves })
   const achievements = config.achievements.map((a) => ({ ...a, status: 'unverified' as const }))
   const ordered = [...occurrences.keys(), ...facts.unreachable].filter((site) => menus[site])
   // Use script order within a scene, independent of planner row allocation.
@@ -112,14 +89,18 @@ function project({ config, facts, nodes: physical, menus, handoff }: Source): Pu
     const menu = add(site, {
       kind: 'menu',
       id: site,
-      label: localize(() => '#' + (ordinal + 1)),
+      label: localize((lang) => {
+        const caption = config.menuTitles[site]?.[lang]
+        return '#' + (ordinal + 1) + (caption ? localeSeparator(lang) + caption : '')
+      }),
       date,
       options: optionIds,
       details: [],
     })
     if (prompt) detail(menu, { kind: 'prompt', text: prompt }, 'background', 'summary')
     if (facts.unreachable.includes(site)) detail(menu, { kind: 'unreachable' }, 'warning', 'caution')
-    if (config.saves.includes(site)) detail(menu, { kind: 'fork' }, 'advice', 'hint')
+    const save = saves.find((s) => s.menu === site)
+    if (save) detail(menu, { kind: 'fork' }, 'advice', 'hint', { kind: 'rows', rows: save.rows })
     options.forEach((label, index) => {
       const id = optionIds[index]
       const option = add(site, { kind: 'option', id, menu: site, index, label, details: [] })
@@ -134,88 +115,44 @@ function project({ config, facts, nodes: physical, menus, handoff }: Source): Pu
       for (const [to, rows] of destinations) edges.push({ from: id, to, port: 0, kind: 'flow', rows })
     })
   }
-  for (const [i, { site, marker }] of terminals.entries()) {
-    const ending = add(site, {
-      id: site,
-      kind: 'ending',
-      marker,
-      label: { zh: '结局 ' + (i + 1), en: 'Ending ' + (i + 1), ja: 'エンディング ' + (i + 1) },
-      details: [],
-    })
+  for (const { site, marker } of terminals) {
+    const ending = add(site, { id: site, kind: 'ending', ...config.endings[site], details: [] })
     detail(ending, { kind: 'guidance' }, 'advice', 'hint')
-    if (marker !== null) {
-      const event = add(site, {
-        id: 'marker:' + marker,
-        kind: 'event',
-        label: { zh: '脚本标记 ' + marker, en: 'Script marker ' + marker, ja: 'スクリプトマーカー ' + marker },
-        exit: site,
-        details: [],
-      })
-      detail(event, { kind: 'marker' }, 'outcome', 'path')
-      edges.push({ from: site, to: event.id, kind: 'marker', port: 0 })
-    }
+    if (marker !== null) detail(ending, { kind: 'marker', number: marker }, 'background', 'path')
   }
-  function condition(site: string) {
-    if (nodes.has(site)) return
-    const predicate = physical[site].predicate!
-    const label = localize(() => 'R' + predicate.left.register + ' ' + predicate.op + ' ' + predicate.right)
-    add(site, { kind: 'condition', id: site, predicate, label, details: [] })
-    for (const pass of [false, true]) {
-      if (facts.missingGuardArms.includes(site + ':' + (pass ? 'True' : 'False'))) continue
-      const id = site + ':' + Number(pass)
-      add(site, {
-        kind: 'condition_branch',
-        condition: site,
-        pass,
-        id,
-        label: pass ? { zh: '成立', en: 'Yes', ja: '成立' } : { zh: '不成立', en: 'No', ja: '不成立' },
-        details: [],
-      })
-      edges.push({ from: site, to: id, kind: 'flow', port: Number(pass) })
-    }
-  }
-  const bodies = Map.groupBy(facts.skipCauses, ({ target, when, bypasses }) => JSON.stringify([target, when, bypasses]))
+  // Gate cuts are certified entrance constraints, not questions for the player.
+  // Keep the complete row-scoped answer edges and the proved pick prerequisites.
+  const scoped = facts.skipCauses.filter((c) => c.root !== undefined)
+  const bodies = Map.groupBy(scoped, ({ target, when, bypasses }) => JSON.stringify([target, when, bypasses]))
   for (const group of bodies.values()) {
-    const { root, ...rule } = group[0]
-    const { target } = rule
-    if (physical[target].kind === 'gate') condition(target)
-    if (root === undefined) {
-      const bypass = rule.bypasses[0]
-      if (!('observed' in bypass)) throw Error('Missing observation')
-      const { site, pass } = bypass.observed
-      condition(site)
-      edges.push({ from: site + ':' + Number(!pass), to: target, kind: 'requires', port: 0 })
-    }
-    detail(
-      nodes.get(target)!,
-      { kind: 'skip', rule },
-      'prerequisite',
-      'rule',
-      root === undefined ? { kind: 'all' } : { kind: 'roots', roots: group.map((r) => r.root!) },
-    )
+    const { target, when, bypasses } = group[0]
+    detail(nodes.get(target)!, { kind: 'skip', rule: { target, when, bypasses } }, 'prerequisite', 'rule', {
+      kind: 'roots',
+      roots: group.map((r) => r.root!),
+    })
   }
 
   function resolve(ref: GuideRef): ReferenceToken {
     if (ref.kind === 'section' && chapters.has(ref.id)) return { ref, section: ref.id, label: chapters.get(ref.id)! }
     if (ref.kind === 'route') {
       const route = routes.find((r) => r.id === ref.id)
-      if (route) return { ref, section: route.id, label: route.label }
+      if (route) return { ref, section: route.section, label: route.label }
     }
     return nodeReference(ref, nodes, (id) => owners.get(id)!)
   }
   const choices = Object.values(menus).flatMap((m) => m.options)
   unique(
-    (config.notes ?? []).map((n) => JSON.stringify(n)),
+    config.notes.map((n) => JSON.stringify([n.owner, n.template])),
     'note',
   )
-  for (const { owner, section, template } of config.notes ?? []) {
-    if (!chapters.has(section)) throw Error('Unknown section ' + section)
-    const binding = resolve(owner)
+  for (const { owner, template, visibility } of config.notes) {
+    resolve(owner)
     const node = nodes.get(referenceId(owner))
-    if (!node || binding.section !== section) throw Error('Invalid note owner')
+    if (!node) throw Error('Invalid note owner')
     const content = parseSelectTemplate(template, resolve, (id, lang) => chapters.get(id)![lang], choices)
     node.details.push({
       source: 'editorial',
+      visibility,
       purpose: 'background',
       ownership: ownership(node),
       priority: 'summary',
@@ -248,12 +185,17 @@ function project({ config, facts, nodes: physical, menus, handoff }: Source): Pu
     })
     return sectionArtifact.parse({ id, nodes: sorted, ...positions, links })
   })
-  function searchText(node: GuideNode) {
-    const details = projectNodeSemantics(node)
+  function searchText(node: GuideNode, spoilers: boolean) {
+    const details = projectNodeSemantics(node, spoilers)
     return localize((lang) => {
-      const parts = new Set([node.label[lang]])
+      const parts = new Set([
+        node.kind === 'option'
+          ? resolve({ kind: 'choice', id: node.menu, index: node.index }).label[lang]
+          : visibleLabel(node, spoilers)[lang],
+      ])
       for (const d of details) {
-        if (d.source === 'editorial') parts.add(d.content[lang].map((s) => selectSegmentText(s, lang)).join(''))
+        if (d.source === 'editorial')
+          parts.add(d.content[lang].map((s) => selectSegmentText(s, lang, spoilers)).join(''))
         else if (d.fact.kind === 'prompt') parts.add(d.fact.text[lang])
         else if (d.fact.kind === 'skip') {
           const explanation = explainSkip(d.fact.rule, resolve, lang)
@@ -267,12 +209,17 @@ function project({ config, facts, nodes: physical, menus, handoff }: Source): Pu
   }
   const search = searchArtifact.parse({
     documents: artifacts.flatMap((section) =>
-      section.nodes.map((node) => ({
-        id: node.id,
-        section: section.id,
-        kind: node.kind,
-        text: searchText(node),
-      })),
+      section.nodes.map((node) => {
+        const text = searchText(node, false)
+        const revealed = searchText(node, true)
+        return {
+          id: node.id,
+          section: section.id,
+          kind: node.kind,
+          text,
+          ...(JSON.stringify(text) === JSON.stringify(revealed) ? {} : { revealed }),
+        }
+      }),
     ),
   })
   const days = Map.groupBy(config.calendar ? ordered : [], (site) => {
@@ -286,7 +233,7 @@ function project({ config, facts, nodes: physical, menus, handoff }: Source): Pu
   const summary = {
     game,
     build: facts.build.build,
-    sections: sections.map(({ id, chapter }) => ({ id, chapter, label: chapters.get(id)! })),
+    sections: sections.map(({ id, label }) => ({ id, label })),
     routes,
     calendar,
     achievements,

@@ -5,9 +5,9 @@ import type { Cause, SkipCause } from './skip-causes.ts'
 import type { LangKey } from './language.ts'
 
 const operators = {
-  zh: { not: '不满足', all: '且', any: '或', carry: '继承记录', score: '分数' },
-  en: { not: 'Not ', all: ' and ', any: ' or ', carry: 'Carry history', score: 'Score' },
-  ja: { not: '次の条件を満たさない', all: 'かつ', any: 'または', carry: '引き継ぎ履歴', score: '得点' },
+  zh: { not: '不满足', all: '且', any: '或' },
+  en: { not: 'Not ', all: ' and ', any: ' or ' },
+  ja: { not: '次の条件を満たさない', all: 'かつ', any: 'または' },
 }
 
 // Keep the full proposition, including negation and root scope. Resolve labels
@@ -26,11 +26,7 @@ export function explainSkip<T>(rule: SkipCause, resolve: (ref: GuideRef) => T, l
       ])
     }
     if ('picked' in c) return [resolve({ kind: 'choice', id: c.picked.site, index: c.picked.index })]
-    if ('observed' in c)
-      return [...(c.observed.pass ? [] : [words.not]), resolve({ kind: 'condition', id: c.observed.site })]
-    if ('carried' in c) return [words.carry + ' = ' + c.carried]
-    if ('clear' in c) return ['R' + c.clear + ' = 1']
-    return [words.score + ' ≥ ' + c.score.minimum]
+    return [...(c.observed.pass ? [] : [words.not]), resolve({ kind: 'condition', id: c.observed.site })]
   }
   const child = 'not' in rule.when && rule.when.not.child
   const arm = child && 'any' in child && child.any.children.length === 1 && child.any.children[0]
@@ -66,7 +62,8 @@ export function saveGuidance(
 ) {
   const save = saves.find((s) => s.menu === menu.id)
   if (!save?.rows.includes(row)) throw Error('Ineligible save occurrence')
-  const effect = guidance.nodes[row].effect!
+  if (save.kind === 'resume') throw Error('Resume points do not compare alternatives')
+  const effect = save.dimension === 'carry' ? ('carry_fork' as const) : ('ending_fork' as const)
   const choices = graph.rows[row].children.map((child, index) => ({
     ref: { kind: 'choice' as const, id: menu.id, index },
     option: menu.options[index],

@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "sections": {
+    "common": "Common"
+  },
+  "routes": {
+    "ayu": "Ayu",
+    "nayuki": "Nayuki",
+    "makoto": "Makoto",
+    "shiori": "Shiori",
+    "mai": "Mai",
+    "sayuri": "Sayuri"
+  },
+  "endings": {
+    "makoto-bad": {
+      "safe": "Makoto · Crossroads",
+      "full": "Makoto’s bad ending"
+    },
+    "makoto-good": {
+      "safe": "Makoto · A promise",
+      "full": "Makoto’s good ending"
+    },
+    "sayuri-end": {
+      "safe": "Sayuri’s story",
+      "full": "Sayuri’s ending"
+    },
+    "common-bad": {
+      "safe": "Common ending",
+      "full": "Common bad ending"
+    },
+    "mai-bad": {
+      "safe": "Mai · Crossroads",
+      "full": "Mai’s bad ending"
+    },
+    "mai-good": {
+      "safe": "Mai · Daybreak",
+      "full": "Mai’s good ending"
+    },
+    "nayuki-end": {
+      "safe": "Nayuki’s story",
+      "full": "Nayuki’s ending"
+    },
+    "ayu-good": {
+      "safe": "Ayu · A wish",
+      "full": "Ayu’s good ending"
+    },
+    "ayu-bad": {
+      "safe": "Ayu · Crossroads",
+      "full": "Ayu’s bad ending"
+    },
+    "shiori-good": {
+      "safe": "Shiori · Tomorrow",
+      "full": "Shiori’s good ending"
+    },
+    "shiori-bad": {
+      "safe": "Shiori · Crossroads",
+      "full": "Shiori’s bad ending"
+    }
+  },
+  "events": {},
+  "menuTitles": {
+    "seen050+121510": "Making an excuse",
+    "seen080+12510": "One more try",
+    "seen080+88500": "Agree or disagree",
+    "seen120+29808": "Sending her home",
+    "seen120+81382": "Monsters or last night",
+    "seen120+223352": "A night at school",
+    "seen130+34642": "Helping out · first request",
+    "seen130+53158": "Helping out · second request",
+    "seen160+116530": "Making a promise",
+    "seen160+134504": "The usual spot or home",
+    "seen236+115026": "Waiting by the gate",
+    "seen248+19188": "Mai and the fallen sword",
+    "seen288+58430": "A passing thought",
+    "seen288+225202": "How to use the sword",
+    "seen420+107992": "Love or concern"
+  },
+  "notes": {}
+}

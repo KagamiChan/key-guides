@@ -1,0 +1,101 @@
+{
+  "schema": 1,
+  "sections": {
+    "dream": "DREAM",
+    "summer": "SUMMER",
+    "air": "AIR",
+    "extra": "初空"
+  },
+  "routes": {
+    "misuzu": "観鈴",
+    "kano": "佳乃",
+    "minagi": "美凪"
+  },
+  "endings": {
+    "bird-still": {
+      "safe": "AIR編・出発点",
+      "full": "AIR編・立ち止まる"
+    },
+    "bird-stop": {
+      "safe": "AIR編・道の途中",
+      "full": "AIR編・旅の中断"
+    },
+    "misuzu-question": {
+      "safe": "観鈴・問い",
+      "full": "観鈴・届かない答え"
+    },
+    "misuzu-outset": {
+      "safe": "観鈴・起点",
+      "full": "観鈴・振り出しへ"
+    },
+    "misuzu-dawn": {
+      "safe": "観鈴・朝の光",
+      "full": "観鈴・夜明け"
+    },
+    "kano-clinic": {
+      "safe": "佳乃・診療所",
+      "full": "佳乃・早い別れ"
+    },
+    "bird-departure": {
+      "safe": "AIR編・終章",
+      "full": "AIR編・旅立ち"
+    },
+    "common-start": {
+      "safe": "共通エンド",
+      "full": "共通編・再出発"
+    },
+    "kano-parting": {
+      "safe": "佳乃・分かれ道",
+      "full": "佳乃・決別"
+    },
+    "kano-resolve": {
+      "safe": "佳乃・選択",
+      "full": "佳乃・決意"
+    },
+    "kano-magic": {
+      "safe": "佳乃・願い",
+      "full": "佳乃・魔法"
+    },
+    "minagi-dream": {
+      "safe": "美凪・夢",
+      "full": "美凪・夢と現実"
+    },
+    "minagi-promise": {
+      "safe": "美凪・明日",
+      "full": "美凪・約束"
+    },
+    "summer-end": {
+      "safe": "SUMMER編の結末",
+      "full": "SUMMER編・終章"
+    },
+    "first-sky-end": {
+      "safe": "初空の章の結末",
+      "full": "初空の章・終幕"
+    }
+  },
+  "events": {},
+  "menuTitles": {
+    "seen170+49474": "歩くか走るか",
+    "seen170+151270": "ラーメン屋への電話",
+    "seen170+159814": "友達への電話",
+    "seen190+5614": "再挑戦",
+    "seen190+52190": "頼んでみるか",
+    "seen190+147776": "手伝うかどうか",
+    "seen190+180382": "披露するかどうか",
+    "seen200+65778": "恩を売る好機",
+    "seen200+181794": "提案への返事",
+    "seen200+229806": "紹介の話",
+    "seen203+236596": "眠る前の思い出",
+    "seen220+30610": "どう受けて立つか",
+    "seen220+181998": "夜の散歩・一度目",
+    "seen220+236156": "夜の散歩・二度目",
+    "seen220+243102": "逃げるか見守るか",
+    "seen220+281950": "説明するかどうか",
+    "seen233+84552": "分かれ道の方向",
+    "seen240+169316": "手を貸すかどうか",
+    "seen240+328104": "暑さの中で",
+    "seen260+92388": "寝る前の練習",
+    "seen285+224846": "診療所の品物"
+  },
+  "notes": {}
+}

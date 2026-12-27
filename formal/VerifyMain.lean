@@ -53,8 +53,14 @@ def verify (strict : Bool) (game : String) : IO Json := do
   let seen ← timed "replay" fun _ => IO.ofExcept (Replay.cover p g rows missing count)
   unless Terminals.exact exits seen.exits.toList.toArray do throw (IO.userError "Missing exit")
   IO.println s!"{count} witnessed arms, {missing.size} excluded, {exits.size} exits, unreachable menus {absent}"
+  let axes := if air then #[] else #[Kanon.nayuki, Kanon.mai]
+  let historyAxes := axes.map fun a =>
+    let present := (Array.range g.roots.size).filter fun i =>
+      (Kanon.initial g.roots[i]!.history).read a.register == 1
+    Json.mkObj [("id",toJson a.id),("register",toJson a.register),("bit",toJson a.bit),
+      ("exit",toJson a.exit),("roots",toJson present)]
   return Json.mkObj [("build",build),("plannerGraph",toJson g),("guidance",guide),
-    ("clearExits",toJson (if air then #[] else Kanon.clearExits)),
+    ("historyAxes",.arr historyAxes),
     ("missingGuardArms",toJson missing),("terminals",markers),
     ("skipCauses",.arr skips),("unreachable",toJson absent)]
 

@@ -2,14 +2,23 @@ import KeyGuides.Guard
 
 namespace KeyGuides.Kanon
 
-def initial (history : Nat) : Store :=
-  (({} : Store).write 12001 (history % 2)).write 12002 (history / 2)
+structure HistoryAxis where
+  id : String
+  register : Slot
+  bit : Nat
+  exit : String
 
-def clearExits := #["seen401+340446","seen288+385918"]
+def nayuki : HistoryAxis := ⟨"nayuki",12001,0,"seen401+340446"⟩
+def mai : HistoryAxis := ⟨"mai",12002,1,"seen288+385918"⟩
+
+def HistoryAxis.value (axis : HistoryAxis) (h : Nat) := h / (2 ^ axis.bit) % 2
+
+def initial (h : Nat) : Store :=
+  (({} : Store).write nayuki.register (nayuki.value h)).write mai.register (mai.value h)
 
 def completion (h : Nat) (id : String) : Reduction.Formula :=
-  .fork 0 none (Reduction.flag 12001 (if id == clearExits[0]! then 1 else h % 2))
-    (Reduction.flag 12002 (if id == clearExits[1]! then 1 else h / 2))
+  let post := fun (a : HistoryAxis) => Reduction.flag a.register (if id == a.exit then 1 else a.value h)
+  .fork 0 none (post nayuki) (post mai)
 
 def scoreEdges (rows : Reduction.Rows) (scores : Array Int) (i : Nat) (gains : Array Int) : Bool :=
   match rows[i]?, scores[i]? with

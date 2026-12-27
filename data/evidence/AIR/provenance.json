@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "game": "AIR",
+  "app": 2983250,
+  "build": 25389580,
+  "sources": {
+    "steam": {
+      "kind": "catalog",
+      "locator": "catalog.json",
+      "sha256": "11e75c172f45f7db5b7b8087e3906472563f8b268b9781a2d858ab7d4995b403"
+    },
+    "source": {
+      "kind": "archive",
+      "locator": "data/source/AIR",
+      "sha256": "e0254b44e195f6c931306d234d3b66e360b9597a22ac4e9b68a23734c808a139"
+    },
+    "verified": {
+      "kind": "archive",
+      "locator": "formal/certified-facts.json#AIR",
+      "sha256": "30dcbd4c988825da181e1d3982c6539e58e919ab516ba120a7b3da3e66cbc215"
+    },
+    "ending-review": {
+      "kind": "editorial",
+      "locator": "6e0764c4296d4f83b88f16fd5b510c0d63262b44696180c6234bb5225cb2d150:data/steam/AIR/events.json#terminals",
+      "sha256": "e179353086bf8881fa13fe340594fa25d633c7ba8de89ff955e62016e0cda73f"
+    }
+  },
+  "catalog": "steam",
+  "observations": {}
+}

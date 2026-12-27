@@ -32,6 +32,7 @@ private def dispatch : Except String Unit := do
   let exits := #["s+30","s+40"]
   expect "exit coverage" (Terminals.exact exits exits)
     [Terminals.exact exits #["s+30"], Terminals.exact exits #["s+40","s+40"]]
+  expect "marker inventory" (Terminals.markerInventory [2,1] 2) [Terminals.markerInventory [1,1] 2]
   let owner := fun pc => Terminals.markerAt #[(⟨"s",pc⟩,1)] ⟨"s",30⟩ == some 1
   expect "marker ownership" (owner 16) [owner 15,owner 17]
   let gate := Cursor.mk 0 1

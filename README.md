@@ -51,7 +51,6 @@ lake build
 lake env lean Axioms.lean
 lake exe key-guides-verify-tests
 lake exe key-guides-verify --strict-gaps
-lake exe key-guides-verify --strict-gaps --emit certified-facts.json
 ```
 
 The verifier reads only the four source files per game. The Python helper
@@ -62,7 +61,7 @@ outcome needs a concrete execution. Strict mode also checks the pinned missing
 menu inventory and the independent AIR exclusion evidence. A title return
 ends a run. The entry and inert-opcode assumptions above still apply.
 
-The optional export contains one object per game. Row, root, plan and option
+The optional raw export contains one object per game. Row, root, plan and option
 indices start at zero. `plannerGraph.rows[i].children[j]` selects the next
 row after option `j`. `guidance.nodes[i]` gives the available exits, choice
 exclusions and binary fork effect at that occurrence. A carry fork changes
@@ -71,8 +70,10 @@ the set of possible AIR handoff histories while keeping the same exits.
 and optional choices. `terminals` binds marker numbers to physical exits.
 The extractor retains each raw 16-bit exit operand in the VM. Both graph
 regeneration and the Lean export compare it with the physical exit.
-The operand has no effect on the one-step title return. The ordered
-`clearExits` list identifies the endings used by Kanon's clear-bit checks.
+The operand has no effect on the one-step title return.
+Kanon exports `historyAxes` from the same definitions used for initialization
+and completion. Each axis identifies a register, bit, source exit and the
+root indices where the bit starts set. AIR has no clear axes.
 
 `skipCauses` contains sufficient reasons for a skip. Evaluate `when` over
 the completed prefix before the target, within its root if specified.
@@ -92,12 +93,32 @@ pnpm check
 pnpm compile
 ```
 
-Tests and compilation generate `formal/certified-facts.json` on first use.
-After changing the extractor or verifier, run `pnpm certify` to regenerate it.
-Each game pins the SHA-256 of the UTF-8 `JSON.stringify` serialization of
-`[build, graph, menus, vm, factsForGame]` in producer key order. Review any
-change to the evidence before updating that pin. Generated publications and
-certificates stay out of Git.
+Run `pnpm certify` for a fresh strict check. Tests, compilation and builds
+also refresh `formal/certified-facts.json` if either the verifier inputs or
+the cached output have changed. CI uses the same wrapper. The versioned
+envelope binds both games to the sorted list of repository-relative file
+paths and LF-normalized contents of the source JSON, Lean modules, toolchain,
+Lake configuration, candidate generator and Python tools. The raw Lean export
+alone is insufficient for publication. Keep both exports out of Git.
+
+Each game's `data/evidence/<Game>/provenance.json` pins the following
+SHA-256 digests of UTF-8 JSON.stringify output in producer key order.
+
+- The source bundle is the array `[build, graph, menus, vm]`.
+- The verifier pin covers the complete per-game result.
+- The catalog pin covers the unchanged Steam metadata array.
+- The editorial pin covers the sorted reviewed tuples
+  `[site, exitId, marker, name, route]` with null for absent values.
+  The historical terminal catalog is the interpretation reference.
+  Check each physical binding against that reference when reviewing changes.
+  The digest detects drift and provides no evidence of an API call.
+
+`data/semantics/<Game>/guide.json` owns scene assignments, route groups,
+physical exit identities, save intentions, sparse menu captions and note
+references. The three files in `data/locales/<Game>/` supply matching
+labels. A route and its destination section share a label when their IDs
+match. The compiler checks every locale and save intent on each publication.
+Translation changes leave the verifier cache intact.
 
 `pnpm compile [output-directory]` prints the immutable directory for each
 game under `out/publications` by default. Each directory is named for the
@@ -110,21 +131,21 @@ search index are independent, lazy resources.
 The manifest maps physical node IDs to their owning section. Option IDs
 append a zero-based pick to the menu site. Follow edge row scopes and
 cross-section links using the current planner row. Combining every edge at
-a physical menu can mix incompatible histories. A `requires` edge identifies
-a necessary guard outcome. It does not guarantee entrance. Save advice
-compares child futures at one occurrence. The AIR handoff supplies a history
-for a subsequent entry, without asserting a title-screen unlock.
+a physical menu can mix incompatible histories. The verifier retains gate
+cuts for entrance analysis. The guide displays scoped answer destinations
+and proved pick prerequisites until a readable automatic check is certified.
+A comparison save needs a reachable occurrence where the declared dimension
+differs across answers. A resume point needs a reachable target. The AIR
+handoff supplies a history for a subsequent entry without asserting a
+title-screen unlock.
 
-Achievement titles, descriptions and visibility come from the Steam metadata
-snapshot, pinned independently by each game's `catalogHash`. The only
-verified trigger relation is the script marker and its physical exit.
-There is no independent witness linking these triggers to Steam API calls
-or named routes. Event nodes retain the markers and report the gap.
-All catalog entries remain unverified, including gallery and music.
-Route labels identify editorial sections only. A missing marker provides
-no evidence of an external trigger. The local Kanon slot reader validates
-the observed metadata and compressed block length without inferring
-gameplay progress.
+Markers are metadata on ending details. Their positions do not establish
+execution or a Steam API grant. All catalog entries remain unverified,
+including gallery and music. Ending names and route groups are editorial.
+Search selects the same safe or full projection as the reader before
+indexing. The publication contains both variants.
+The local Kanon slot reader validates metadata and compressed block length
+without inferring gameplay progress.
 
 The companion groups goals by chapter entry scene. Intermediate advice uses
 certified exit sets and exclusions across all compatible occurrences.

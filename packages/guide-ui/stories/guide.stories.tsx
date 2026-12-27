@@ -37,12 +37,13 @@ function examples({ manifest, sections, planner }: Data, locale: Lang) {
   }
   for (const schema of nodeSchema.options) {
     const kind = schema.shape.kind.value
-    add(kind, nodes.find((n) => n.kind === kind)!.id)
+    const node = nodes.find((n) => n.kind === kind)
+    if (node) add(kind, node.id)
   }
   add('Long title', nodes.toSorted((a, b) => g.label(b.id).length - g.label(a.id).length)[0].id)
   add(
-    'Hidden event',
-    nodes.find((n) => n.kind === 'event')!.id,
+    'Spoiler-safe ending',
+    nodes.find((n) => n.kind === 'ending')!.id,
     createGuide(manifest, sections, locale, false, planner),
   )
   for (const kind of ['score', 'prompt', 'skip', 'unreachable', 'choice_effect']) {
@@ -53,7 +54,7 @@ function examples({ manifest, sections, planner }: Data, locale: Lang) {
   const seen = new Set<string>()
   for (const save of planner.saves)
     for (const row of save.rows) {
-      const effect = guidance.nodes[row].effect!
+      const effect = save.kind === 'resume' ? 'resume' : guidance.nodes[row].effect!
       if (seen.has(effect)) continue
       seen.add(effect)
       const root = graph.roots.findIndex((_, i) => g.tree(i).has(row))

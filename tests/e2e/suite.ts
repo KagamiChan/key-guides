@@ -209,6 +209,22 @@ function interactions(path: string) {
     }
   })
 
+  test('ending visibility follows the reader across the chart and reading view', async ({ page }) => {
+    await ready(page, path)
+    const ending = page.locator('[data-kind=ending]').first()
+    const title = ending.locator('span').last()
+    const safe = (await title.textContent())!
+    const toggle = page.getByRole('button', { name: 'Show spoilers' })
+    await toggle.click()
+    await expect(title).not.toHaveText(safe)
+    const full = (await title.textContent())!
+    await page.getByRole('tab', { name: 'Read' }).click()
+    await expect(page.locator('article h2').filter({ hasText: full })).toHaveCount(1)
+    await toggle.click()
+    await expect(page.locator('article h2').filter({ hasText: safe })).toHaveCount(1)
+    await expect(page.locator('main')).not.toContainText(full)
+    await expect(page.locator('main')).not.toContainText(/\bR\d+\s*(?:!=|==|<=)|\bEnding \d+\b|Script marker/)
+  })
   test('Locate follows a choice to the next menu', async ({ page }) => {
     await ready(page, path)
     const chart = page.getByRole('region', { name: 'Flowchart' })
@@ -216,7 +232,7 @@ function interactions(path: string) {
     const menus = chart.locator('[data-kind=menu]')
     await menus.first().press('Enter')
     await dialog.getByRole('link').first().press('Enter')
-    await dialog.getByRole('link', { name: '#2', exact: true }).press('Enter')
+    await dialog.getByRole('link', { name: /^#2(?: ·|$)/ }).press('Enter')
     await dialog.getByRole('button', { name: 'Locate' }).press('Enter')
     const target = menus.nth(1)
     await expect(target).toBeFocused()

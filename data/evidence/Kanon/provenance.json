@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "game": "Kanon",
+  "app": 2850310,
+  "build": 25386434,
+  "sources": {
+    "steam": {
+      "kind": "catalog",
+      "locator": "catalog.json",
+      "sha256": "a8be893a24d30c0f90528719aed7b2ba78a62a0e33b35164fbd3138c42f637ef"
+    },
+    "source": {
+      "kind": "archive",
+      "locator": "data/source/Kanon",
+      "sha256": "4df83813bdf3b69df3eb2c1a84edc548c16a965cd8ca5884fe499afcbb379bb1"
+    },
+    "verified": {
+      "kind": "archive",
+      "locator": "formal/certified-facts.json#Kanon",
+      "sha256": "5fb519926c35347a8be4637a233db6273644122581bc1bbd5f301cacae4f419b"
+    },
+    "ending-review": {
+      "kind": "editorial",
+      "locator": "6e0764c4296d4f83b88f16fd5b510c0d63262b44696180c6234bb5225cb2d150:data/steam/Kanon/events.json#terminals",
+      "sha256": "c95d1226da72e6d58966cfe9d873c18236f6061829be908494321c56e9016cbf"
+    }
+  },
+  "catalog": "steam",
+  "observations": {}
+}

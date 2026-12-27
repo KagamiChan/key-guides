@@ -1,0 +1,342 @@
+{
+  "schema": 1,
+  "game": "AIR",
+  "build": 25389580,
+  "sections": [
+    {
+      "id": "dream",
+      "scenes": [
+        "seen170",
+        "seen190",
+        "seen200",
+        "seen210",
+        "seen220",
+        "seen230",
+        "seen240",
+        "seen260",
+        "seen444"
+      ]
+    },
+    {
+      "id": "misuzu",
+      "scenes": [
+        "seen241"
+      ]
+    },
+    {
+      "id": "kano",
+      "scenes": [
+        "seen285",
+        "seen501"
+      ]
+    },
+    {
+      "id": "minagi",
+      "scenes": [
+        "seen287",
+        "seen607",
+        "seen610"
+      ]
+    },
+    {
+      "id": "summer",
+      "scenes": [
+        "seen703"
+      ]
+    },
+    {
+      "id": "air",
+      "scenes": [
+        "seen163",
+        "seen203",
+        "seen233",
+        "seen420"
+      ]
+    },
+    {
+      "id": "extra",
+      "scenes": [
+        "seen800"
+      ]
+    }
+  ],
+  "routes": {
+    "misuzu": {
+      "section": "misuzu"
+    },
+    "kano": {
+      "section": "kano"
+    },
+    "minagi": {
+      "section": "minagi"
+    }
+  },
+  "endings": {
+    "seen163+10550": {
+      "name": "bird-still",
+      "source": "ending-review"
+    },
+    "seen203+255008": {
+      "name": "bird-stop",
+      "source": "ending-review"
+    },
+    "seen241+289008": {
+      "name": "misuzu-question",
+      "route": "misuzu",
+      "source": "ending-review"
+    },
+    "seen241+354840": {
+      "name": "misuzu-outset",
+      "route": "misuzu",
+      "source": "ending-review"
+    },
+    "seen241+415282": {
+      "name": "misuzu-dawn",
+      "route": "misuzu",
+      "source": "ending-review"
+    },
+    "seen285+77772": {
+      "name": "kano-clinic",
+      "route": "kano",
+      "source": "ending-review"
+    },
+    "seen420+355798": {
+      "name": "bird-departure",
+      "source": "ending-review"
+    },
+    "seen444+22870": {
+      "name": "common-start",
+      "source": "ending-review"
+    },
+    "seen501+289474": {
+      "name": "kano-parting",
+      "route": "kano",
+      "source": "ending-review"
+    },
+    "seen501+354776": {
+      "name": "kano-resolve",
+      "route": "kano",
+      "source": "ending-review"
+    },
+    "seen501+483426": {
+      "name": "kano-magic",
+      "route": "kano",
+      "source": "ending-review"
+    },
+    "seen607+261632": {
+      "name": "minagi-dream",
+      "route": "minagi",
+      "source": "ending-review"
+    },
+    "seen610+295948": {
+      "name": "minagi-promise",
+      "route": "minagi",
+      "source": "ending-review"
+    },
+    "seen703+119682": {
+      "name": "summer-end",
+      "source": "ending-review"
+    },
+    "seen800+115280": {
+      "name": "first-sky-end",
+      "source": "ending-review"
+    }
+  },
+  "conditions": {},
+  "events": {},
+  "saves": {
+    "compare-190-183028": {
+      "kind": "compare",
+      "at": "seen190+183028",
+      "timing": "beforeAnswer",
+      "scope": {
+        "kind": "episode",
+        "entry": "seen170"
+      },
+      "dimension": "carry",
+      "goals": []
+    },
+    "compare-220-239686": {
+      "kind": "compare",
+      "at": "seen220+239686",
+      "timing": "beforeAnswer",
+      "scope": {
+        "kind": "episode",
+        "entry": "seen170"
+      },
+      "dimension": "exits",
+      "goals": []
+    },
+    "resume-230-93886": {
+      "kind": "resume",
+      "at": "seen230+93886",
+      "timing": "beforeAnswer",
+      "scope": {
+        "kind": "episode",
+        "entry": "seen170"
+      },
+      "goal": {
+        "kind": "exit",
+        "id": "seen241+415282"
+      }
+    },
+    "compare-230-317108": {
+      "kind": "compare",
+      "at": "seen230+317108",
+      "timing": "beforeAnswer",
+      "scope": {
+        "kind": "episode",
+        "entry": "seen170"
+      },
+      "dimension": "exits",
+      "goals": []
+    },
+    "compare-240-252110": {
+      "kind": "compare",
+      "at": "seen240+252110",
+      "timing": "beforeAnswer",
+      "scope": {
+        "kind": "episode",
+        "entry": "seen170"
+      },
+      "dimension": "exits",
+      "goals": []
+    },
+    "compare-241-131190": {
+      "kind": "compare",
+      "at": "seen241+131190",
+      "timing": "beforeAnswer",
+      "scope": {
+        "kind": "episode",
+        "entry": "seen170"
+      },
+      "dimension": "exits",
+      "goals": []
+    },
+    "compare-241-205452": {
+      "kind": "compare",
+      "at": "seen241+205452",
+      "timing": "beforeAnswer",
+      "scope": {
+        "kind": "episode",
+        "entry": "seen170"
+      },
+      "dimension": "exits",
+      "goals": []
+    },
+    "compare-285-39938": {
+      "kind": "compare",
+      "at": "seen285+39938",
+      "timing": "beforeAnswer",
+      "scope": {
+        "kind": "episode",
+        "entry": "seen170"
+      },
+      "dimension": "exits",
+      "goals": []
+    },
+    "compare-501-280262": {
+      "kind": "compare",
+      "at": "seen501+280262",
+      "timing": "beforeAnswer",
+      "scope": {
+        "kind": "episode",
+        "entry": "seen170"
+      },
+      "dimension": "exits",
+      "goals": []
+    },
+    "compare-501-318248": {
+      "kind": "compare",
+      "at": "seen501+318248",
+      "timing": "beforeAnswer",
+      "scope": {
+        "kind": "episode",
+        "entry": "seen170"
+      },
+      "dimension": "exits",
+      "goals": []
+    },
+    "compare-607-1908": {
+      "kind": "compare",
+      "at": "seen607+1908",
+      "timing": "beforeAnswer",
+      "scope": {
+        "kind": "episode",
+        "entry": "seen170"
+      },
+      "dimension": "exits",
+      "goals": []
+    },
+    "compare-163-9072": {
+      "kind": "compare",
+      "at": "seen163+9072",
+      "timing": "beforeAnswer",
+      "scope": {
+        "kind": "episode",
+        "entry": "seen163"
+      },
+      "dimension": "exits",
+      "goals": []
+    },
+    "resume-203-72298": {
+      "kind": "resume",
+      "at": "seen203+72298",
+      "timing": "beforeAnswer",
+      "scope": {
+        "kind": "episode",
+        "entry": "seen163"
+      },
+      "goal": {
+        "kind": "exit",
+        "id": "seen420+355798"
+      }
+    },
+    "compare-203-130550": {
+      "kind": "compare",
+      "at": "seen203+130550",
+      "timing": "beforeAnswer",
+      "scope": {
+        "kind": "episode",
+        "entry": "seen163"
+      },
+      "dimension": "exits",
+      "goals": []
+    },
+    "compare-203-236596": {
+      "kind": "compare",
+      "at": "seen203+236596",
+      "timing": "beforeAnswer",
+      "scope": {
+        "kind": "episode",
+        "entry": "seen163"
+      },
+      "dimension": "exits",
+      "goals": []
+    }
+  },
+  "menuTitles": [
+    "seen170+49474",
+    "seen170+151270",
+    "seen170+159814",
+    "seen190+5614",
+    "seen190+52190",
+    "seen190+147776",
+    "seen190+180382",
+    "seen200+65778",
+    "seen200+181794",
+    "seen200+229806",
+    "seen203+236596",
+    "seen220+30610",
+    "seen220+181998",
+    "seen220+236156",
+    "seen220+243102",
+    "seen220+281950",
+    "seen233+84552",
+    "seen240+169316",
+    "seen240+328104",
+    "seen260+92388",
+    "seen285+224846"
+  ],
+  "notes": {}
+}

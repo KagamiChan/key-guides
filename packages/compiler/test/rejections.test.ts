@@ -1,25 +1,20 @@
 import { expect, test } from 'vitest'
 import { backward, localize, parseSelectTemplate, type ReferencedTemplate } from '@key-guides/core'
-import { compile } from '../src/compile.ts'
-import { digest, load, readInputs, type GamePolicy, type Facts } from '../src/source.ts'
+import { project } from '../src/compile.ts'
+import { parseJson, currentCertificate, digest } from '../src/certificate.ts'
+import { load, readInputs, type GamePolicy, type Facts } from '../src/source.ts'
 import { verifyPlanner } from '../src/verify.ts'
 
 const input = readInputs('.', 'AIR')
 const facts = input.facts as Facts
-const graph = input.graph as { nodes: Record<string, { scene: string }> }
 const menus = input.menus as Record<string, { options: { en: string }[] }>
-const scenes = [...new Set(Object.values(graph.nodes).map((n) => n.scene))]
-const policy: GamePolicy = {
-  game: facts.build.game,
-  evidenceHash: digest(Object.values(input)),
-  sections: [{ id: 'all', chapter: 'All', scenes }],
-  routes: [],
-  clearBits: {},
-  calendar: false,
-  catalogHash: digest([]),
-  achievements: [],
-  saves: [],
+const policy: GamePolicy = { game: 'AIR', calendar: false }
+const guide = input.guide as {
+  sections: { id: string; scenes: string[] }[]
+  endings: Record<string, unknown>
+  saves: Record<string, unknown>
 }
+const en = input.locales.en as { routes: Record<string, string> }
 const id = Object.keys(menus)[0]
 const ref = { kind: 'choice' as const, id, index: 0 }
 function note(template: ReferencedTemplate) {
@@ -45,25 +40,94 @@ test('rejects references that cannot produce the same linked facts in every lang
   expect(note({ text: { ...text, zh: '过去的回忆 {0}', en: 'Going home {0}' }, refs: [ref] })).not.toThrow()
   expect(note({ text: { ...text, en: 'January 7 {0}' }, refs: [ref] })).toThrow(/date/)
 })
-test('notes bind to a real owner once per distinct aside', () => {
-  const aside = {
-    owner: { kind: 'menu' as const, id },
-    section: 'all',
-    template: { text: localize(() => '{0}'), refs: [ref] },
+test('note references and placeholder coverage are checked after resolving the owner', () => {
+  const note = { owner: { kind: 'menu', id }, visibility: 'open', selectRefs: [ref] }
+  function build(aside = note, ja = '{0}') {
+    const source = {
+      ...input,
+      guide: { ...guide, notes: { aside } },
+      locales: {
+        zh: { ...(input.locales.zh as object), notes: { aside: '{0}' } },
+        en: { ...en, notes: { aside: '{0}' } },
+        ja: { ...(input.locales.ja as object), notes: { aside: ja } },
+      },
+    }
+    return project(load(policy, source))
   }
-  expect(() => compile({ ...policy, notes: [{ ...aside, section: 'missing' }] })).toThrow(/Unknown section/)
-  expect(() =>
-    compile({ ...policy, notes: [{ ...aside, template: { ...aside.template, refs: [{ ...ref, id: 'missing' }] } }] }),
-  ).toThrow(/Dangling/)
-  expect(() => compile({ ...policy, notes: [aside, structuredClone(aside)] })).toThrow(/Duplicate note/)
-  const second = { ...aside, template: { ...aside.template, text: localize(() => '{0}!') } }
-  const node = compile({ ...policy, notes: [aside, second] }).sections[0].nodes.find((n) => n.id === id)!
-  expect(node.details.filter((d) => d.source === 'editorial')).toHaveLength(2)
+  expect(() => build({ ...note, selectRefs: [{ ...ref, id: 'seen050+14070' }] })).toThrow(/Dangling/)
+  expect(() => build(note, 'missing')).toThrow(/placeholder mismatch/)
+  const pub = build()
+  const owner = pub.sections.flatMap((s) => s.nodes).find((n) => n.id === id)!
+  expect(owner.details.filter((d) => d.source === 'editorial')).toHaveLength(1)
 })
 test('one physical node cannot be assigned to multiple sections', () => {
-  expect(() =>
-    compile({ ...policy, sections: [...policy.sections, { id: 'second', chapter: 'Other', scenes: [scenes[0]] }] }),
-  ).toThrow(/Duplicate node owner/)
+  const sections = [...guide.sections, { id: 'second', scenes: [guide.sections[0].scenes[0]] }]
+  expect(() => load(policy, { ...input, guide: { ...guide, sections } })).toThrow(/Duplicate node owner/)
+})
+test('duplicate JSON members, including escapes, cannot disappear during parsing', () => {
+  expect(() => parseJson('{"a":[{"name":"x","n\\u0061me":"y"}]}')).toThrow(/Duplicate JSON key/)
+})
+test('the certificate cache rejects input drift and modified output', () => {
+  const AIR = { build: 1 },
+    Kanon = { build: 2 }
+  const value = { schema: 1, inputs: 'a', output: digest([AIR, Kanon]), AIR, Kanon }
+  expect(currentCertificate(value, 'a')).toBe(true)
+  expect(currentCertificate(value, 'b')).toBe(false)
+  expect(currentCertificate({ ...value, Kanon: AIR }, 'a')).toBe(false)
+})
+test('two exits on the same route cannot exchange reviewed identities', () => {
+  const endings = { ...guide.endings }
+  const a = 'seen241+289008',
+    b = 'seen241+354840'
+  ;[endings[a], endings[b]] = [endings[b], endings[a]]
+  expect(() => load(policy, { ...input, guide: { ...guide, endings } })).toThrow(/Reviewed exit/)
+  delete endings[a]
+  expect(() => load(policy, { ...input, guide: { ...guide, endings } })).toThrow(/Exit inventory/)
+})
+test('a translation edit cannot reroute a choice or change the plan', () => {
+  const edit = (routes: Record<string, string>) =>
+    load(policy, { ...input, locales: { ...input.locales, en: { ...en, routes } } })
+  expect(() => edit({ ...en.routes, orphan: 'Unused' })).toThrow(/Locale route/)
+  expect(() => edit({ ...en.routes, misuzu: ' ' })).toThrow()
+  const original = project(load(policy, input))
+  const renamed = project(edit({ ...en.routes, misuzu: 'Another title' }))
+  expect(renamed.manifest.hash).not.toBe(original.manifest.hash)
+  expect(renamed.manifest.owners).toEqual(original.manifest.owners)
+  expect(renamed.planner).toEqual(original.planner)
+})
+test('catalog keys are pinned independently of evidence and cannot assert ownership', () => {
+  const catalog = structuredClone(input.catalog) as { apiKey: string }[]
+  ;[catalog[0].apiKey, catalog[1].apiKey] = [catalog[1].apiKey, catalog[0].apiKey]
+  expect(() => load(policy, { ...input, catalog })).toThrow(/catalog/)
+  Object.assign(catalog[0], { status: 'external' })
+  expect(() => load(policy, { ...input, catalog })).toThrow(/status/)
+  const vm = structuredClone(input.vm) as { markers: number[][]; with_carry: { guard_arms: number } }
+  vm.with_carry.guard_arms--
+  expect(() => load(policy, { ...input, vm })).toThrow(/guard arms/)
+  vm.with_carry.guard_arms++
+  vm.markers[0][2] = vm.markers[1][2]
+  expect(() => load(policy, { ...input, vm })).toThrow(/Duplicate marker/)
+})
+test('save comparisons need a witnessed difference in the requested scope', () => {
+  const change = (at: string, entry: string) =>
+    load(policy, {
+      ...input,
+      guide: {
+        ...guide,
+        saves: {
+          fork: {
+            at,
+            scope: { kind: 'episode', entry },
+            kind: 'compare',
+            dimension: 'exits',
+            goals: [],
+            timing: 'beforeAnswer',
+          },
+        },
+      },
+    })
+  expect(() => change('seen230+93886', 'seen170')).toThrow(/No comparison/)
+  expect(() => change('seen230+317108', 'seen163')).toThrow(/Unreachable save/)
 })
 test('a valid-looking menu cannot replace a certified skip destination', () => {
   const corrupt = structuredClone(facts)

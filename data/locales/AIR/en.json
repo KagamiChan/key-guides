@@ -1,0 +1,101 @@
+{
+  "schema": 1,
+  "sections": {
+    "dream": "DREAM",
+    "summer": "SUMMER",
+    "air": "AIR",
+    "extra": "First Sky"
+  },
+  "routes": {
+    "misuzu": "Misuzu",
+    "kano": "Kano",
+    "minagi": "Minagi"
+  },
+  "endings": {
+    "bird-still": {
+      "safe": "AIR · At the outset",
+      "full": "AIR · Standing still"
+    },
+    "bird-stop": {
+      "safe": "AIR · On the way",
+      "full": "AIR · An early stop"
+    },
+    "misuzu-question": {
+      "safe": "Misuzu · A question",
+      "full": "Misuzu · An unanswered question"
+    },
+    "misuzu-outset": {
+      "safe": "Misuzu · The outset",
+      "full": "Misuzu · Back to the beginning"
+    },
+    "misuzu-dawn": {
+      "safe": "Misuzu · Morning light",
+      "full": "Misuzu · Dawn"
+    },
+    "kano-clinic": {
+      "safe": "Kano · The clinic",
+      "full": "Kano · Leaving early"
+    },
+    "bird-departure": {
+      "safe": "AIR · Final chapter",
+      "full": "AIR · Departure"
+    },
+    "common-start": {
+      "safe": "Common ending",
+      "full": "Common · A fresh start"
+    },
+    "kano-parting": {
+      "safe": "Kano · Crossroads",
+      "full": "Kano · Parting"
+    },
+    "kano-resolve": {
+      "safe": "Kano · A choice",
+      "full": "Kano · Resolve"
+    },
+    "kano-magic": {
+      "safe": "Kano · A wish",
+      "full": "Kano · Magic"
+    },
+    "minagi-dream": {
+      "safe": "Minagi · A dream",
+      "full": "Minagi · Dream and reality"
+    },
+    "minagi-promise": {
+      "safe": "Minagi · Tomorrow",
+      "full": "Minagi · A promise"
+    },
+    "summer-end": {
+      "safe": "SUMMER ending",
+      "full": "End of SUMMER"
+    },
+    "first-sky-end": {
+      "safe": "First Sky ending",
+      "full": "End of First Sky"
+    }
+  },
+  "events": {},
+  "menuTitles": {
+    "seen170+49474": "Walk or run",
+    "seen170+151270": "Calling the ramen shop",
+    "seen170+159814": "Calling a friend",
+    "seen190+5614": "Another attempt",
+    "seen190+52190": "Asking for a favor",
+    "seen190+147776": "Lending a hand",
+    "seen190+180382": "Putting on a show",
+    "seen200+65778": "A chance to do a favor",
+    "seen200+181794": "Considering the offer",
+    "seen200+229806": "An introduction",
+    "seen203+236596": "Memories at bedtime",
+    "seen220+30610": "How to respond",
+    "seen220+181998": "Evening walk · first chance",
+    "seen220+236156": "Evening walk · second chance",
+    "seen220+243102": "Stay or run",
+    "seen220+281950": "Offering an explanation",
+    "seen233+84552": "Which way to go",
+    "seen240+169316": "Offering help",
+    "seen240+328104": "Keeping going in the heat",
+    "seen260+92388": "Practice before bed",
+    "seen285+224846": "Items at the clinic"
+  },
+  "notes": {}
+}

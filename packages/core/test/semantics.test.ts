@@ -52,9 +52,9 @@ test('rules keep their reading position, while automatic checks precede results'
     ownership: 'condition',
     purpose: 'prerequisite',
     priority: 'rule',
-    fact: { kind: 'skip', rule: { target: 'a', when: { clear: 1 }, bypasses: [] } },
+    fact: { kind: 'skip', rule: { target: 'a', when: { picked: { site: 'prior', index: 1 } }, bypasses: [] } },
   }
-  const path: Detail = { ...rule, priority: 'path', purpose: 'outcome', fact: { kind: 'marker' } }
+  const path: Detail = { ...rule, priority: 'path', purpose: 'outcome', fact: { kind: 'marker', number: 1 } }
   const score: Detail = { ...path, priority: 'rule', fact: { kind: 'score', delta: 1 } }
   const base = { id: 'a', label: localize(() => 'a'), details: [path, rule, score, path] }
   const gate: GuideNode = { ...base, kind: 'condition_branch', condition: 'b', pass: true }
