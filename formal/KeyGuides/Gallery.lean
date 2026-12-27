@@ -183,6 +183,66 @@ theorem air_request_iff {request : Prop} {pages required bitmap}
   rw [native]
   simp [airEligible,zero_missing_iff,and_assoc]
 
+inductive Collection where
+  | airGallery | kanonGallery | airMusic | kanonMusic
+
+-- Request ID, expanded entries and page count (zero for music).
+def Collection.spec : Collection → Nat × Nat × Nat
+  | .airGallery => (13,123,4)
+  | .kanonGallery => (12,141,5)
+  | .airMusic => (14,28,0)
+  | .kanonMusic => (13,22,0)
+
+def request (kind : Collection) (id pages : Nat) (required : List Nat) (bitmap : Nat → Bool) :=
+  (id,required.length,pages) == kind.spec && decide required.Nodup &&
+    missingCount required bitmap == 0
+
+theorem request_iff {kind id pages required bitmap} :
+    request kind id pages required bitmap = true ↔
+      (id,required.length,pages) = kind.spec ∧ required.Nodup ∧
+      ∀ i ∈ required, bitmap i = true := by
+  simp [request,zero_missing_iff,and_assoc]
+
+structure Banks where
+  flags : Array UInt8
+  cg : Array UInt8
+  music : Array UInt8
+
+/-- Fresh decoded system stream only. Check each little-endian length and
+payload independently of the reader's reported success. -/
+def decodeBanks (air readerOK : Bool) (bytes : Array UInt8) : Option Banks := do
+  guard readerOK
+  let take : Nat → Nat → Option (Array UInt8) := fun (offset len : Nat) => do
+    guard (offset + 4 + len ≤ bytes.size)
+    guard (bytes.extract offset (offset+4) == #[UInt8.ofNat len,0,0,0])
+    pure (bytes.extract (offset+4) (offset+4+len))
+  let n := if air then 12 else 1
+  let extra := if air then 1 else 0
+  let _ ← take 0 0
+  let flags ← take 4 n
+  let _ ← take (8+n) extra
+  let _ ← take (12+n+extra) 0
+  let _ ← take (16+n+extra) 0
+  let cg ← take (20+n+extra) 250
+  let music ← take (274+n+extra) 125
+  return ⟨flags,cg,music⟩
+
+def bit (bank : Array UInt8) (i : Nat) :=
+  bank[i/8]?.any fun byte => byte.toNat.testBit (i%8)
+
+/-- Exercise the actual expanded rows against a complete sample and every
+single omission. This is a counting check, not an accumulated playthrough. -/
+private def checkRequests (air : Bool) (pages : Nat) (cg music : List Nat) : Bool :=
+  let sample := ([0,if air then 12 else 1,if air then 1 else 0,0,0,250,125] : List Nat).foldl
+    (fun bytes n => bytes ++ #[UInt8.ofNat n,0,0,0] ++ Array.mkArray n 255) #[]
+  (decodeBanks air true sample).any fun banks =>
+    let checkRows := fun kind id n (rows : List Nat) bank =>
+      let accepts := request kind id n rows
+      accepts (bit bank) && rows.all fun i => !accepts (fun j => j != i && bit bank j)
+    if air then bit banks.flags 78 && checkRows .airGallery 13 pages cg banks.cg &&
+      checkRows .airMusic 14 0 music banks.music
+    else checkRows .kanonGallery 12 pages cg banks.cg && checkRows .kanonMusic 13 0 music banks.music
+
 /-- A witnessed command lies entirely in a skipped interval of a reachable
 source state, before the next retained row. No rendering effect is assumed. -/
 theorem reachable_fetch {rows origin p} (ok : SourceSim.check rows p = true)
@@ -264,6 +324,8 @@ def check (air : Bool) (vm persistence evidence : Json) (seen : Replay.Seen) :
       (if air then (72,123,162,28) else (80,141,148,22)) &&
       evidence.getObjValD "grid" == toJson grid && music.base == 100001 &&
       system.getObjValD "music" == toJson [tracks,tracks] do throw "Gallery inventory mismatch"
+  unless checkRequests air table.pages.length (indices (cg.head?.getD []) grid)
+      (indices tracks tracks) do throw "Invalid gallery or music request"
   let cmds : List Command ← fromJson? (← raw.getObjVal? "commands")
   unless cmds.all (story tracks) do
     throw "Invalid story command"

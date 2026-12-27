@@ -22,6 +22,7 @@ run_cmd do
     ``KeyGuides.Persistence.merge_after_clear_iff,
     ``KeyGuides.Gallery.witnessedTasks_iff, ``KeyGuides.Gallery.task_reachable_fetch,
     ``KeyGuides.Gallery.zero_missing_iff, ``KeyGuides.Gallery.air_request_iff,
+    ``KeyGuides.Gallery.request_iff, ``KeyGuides.Persistence.Opcode.projected,
     ``KeyGuides.Persistence.Opcode.separate, ``KeyGuides.Persistence.Opcode.AIR.projected,
     ``KeyGuides.Persistence.Opcode.Kanon.projected, ``KeyGuides.Persistence.Opcode.rejectAlias,
     ``KeyGuides.Unlock.debug_cycle, ``KeyGuides.Unlock.ordinary_zero,

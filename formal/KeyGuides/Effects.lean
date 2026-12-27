@@ -327,6 +327,45 @@ theorem projected : Frame planner setters := separate (by decide)
 
 end Kanon
 
+def reads : Expr → List Slot
+  | .lit _ => []
+  | .read k => [k]
+  | .bin _ a b => reads a ++ reads b
+
+def registers (p : Program) : List Slot :=
+  (p.toList.flatMap fun scene => scene.toList.flatMap fun i =>
+    match i.op with
+    | .set k e => k :: reads e
+    | .test e _ => reads e
+    | .menu k _ => [k]
+    | .jump _ | .call _ | .ret | .returnmenu | .stop => []).eraseDups
+
+-- The audited AIR bank includes six varS1 bits absent from retained operands.
+-- Keep them in the frame and reject drift in either direction.
+def reserved (air : Bool) : List Slot :=
+  if air then [12070,12071,12072,12078,12080,12084] else []
+
+def check (p : Program) (planner setters : List Slot) (unused : List Slot := []) :=
+  let actual := registers p
+  (actual ++ unused).mergeSort == planner && disjoint (actual ++ unused) setters
+
+theorem projected {p planner setters unused} (ok : check p planner setters unused = true) :
+    Frame (registers p ++ unused) setters :=
+  separate (Bool.and_eq_true_iff.mp ok).2
+
+def verify (p : Program) (air : Bool) :
+    Except String (PLift (Frame (registers p ++ reserved air)
+      (if air then AIR.setters else Kanon.setters))) := do
+  let planner := if air then AIR.planner else Kanon.planner
+  let setters := if air then AIR.setters else Kanon.setters
+  unless (planner.length,setters.eraseDups.length) == (if air then (184,10) else (72,11)) do
+    throw "Unexpected planner or setter count"
+  if h : check p planner setters (reserved air) then
+    return ⟨projected h⟩
+  else
+    let actual := registers p ++ reserved air
+    throw s!"Planner registers {actual.mergeSort}, setter aliases {setters.filter actual.contains}"
+
 theorem rejectAlias : ¬ Frame Kanon.planner (24007 :: Kanon.setters) := by
   intro h
   have bad := h (fun _ => 0) (fun i => if i = 24007 then 1 else 0)

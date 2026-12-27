@@ -220,12 +220,28 @@ private def galleryAndFrame : Except String Unit := do
   let eligible := fun pages => Gallery.airEligible pages cg
   expect "all grouped variants and four AIR pages"
     (eligible 4 (fun _ => true)) [eligible 4 (· == 0),eligible 3 (fun _ => true),eligible 4 (· != 3)]
-  let tracks := List.range' 100001 28
-  let music := Gallery.missingCount (Gallery.indices tracks tracks)
-  expect "single missing track" (music (fun _ => true) == 0) [music (· != 24) == 0]
-  let separate := Persistence.Opcode.disjoint Persistence.Opcode.Kanon.planner
-  let setters := Persistence.Opcode.Kanon.setters
-  expect "Kanon callback alias" (separate setters) [separate (24007 :: setters)]
+  for (kind,id,n,pages) in [(Gallery.Collection.kanonGallery,12,141,5),
+      (.kanonMusic,13,22,0),(.airGallery,13,123,4),(.airMusic,14,28,0)] do
+    let accepts := fun count => Gallery.request kind id count (List.range n)
+    expect "complete collection" (accepts pages (fun _ => true))
+      [accepts pages (· != n-1),accepts (pages+1) (fun _ => true),
+       Gallery.request kind (id+1) pages (List.range n) (fun _ => true),
+       Gallery.request kind id pages (List.range (n-1)) (fun _ => true)]
+  for (air,n,cgStart,musicStart) in [(true,12,37,291),(false,1,25,279)] do
+    let bytes := Array.mkArray (musicStart+125) (0 : UInt8)
+    let bytes := (bytes.set! 4 (UInt8.ofNat n)).set! (8+n) (if air then 1 else 0)
+    let bytes := (bytes.set! (cgStart-4) 250).set! (musicStart-4) 125
+    let bytes := ((bytes.set! 8 1).set! cgStart 128).set! musicStart 2
+    let read := Gallery.decodeBanks air true
+    expect "decoded bank bounds" ((read bytes).any fun b =>
+      Gallery.bit b.flags 0 && Gallery.bit b.cg 7 && !Gallery.bit b.cg 0 && Gallery.bit b.music 1)
+      [(read bytes.pop).isSome,(read (bytes.extract 0 (cgStart+249))).isSome,
+       (read (bytes.set! (musicStart-3) 1)).isSome]
+  let program : Program := #[#[⟨0,.menu 7 2⟩,⟨1,.set 8 (.bin .add (.lit 1) (.read 9))⟩,
+    ⟨2,.test (.read 24007) ⟨0,3⟩⟩]]
+  let check := Persistence.Opcode.check program [7,8,9,24007]
+  expect "planner setter collision" (check [26003])
+    ([7,8,9,24007].map fun k => check [k])
   expect "End roll +8 state guards" (Gallery.callback995 50 && Gallery.callbackKanon 101)
     [Gallery.callback995 101,Gallery.callbackKanon 100]
   let type2 := fun (id : UInt16) => if id == 1142 then 142 else if id == 1162 then 162 else 0
@@ -256,8 +272,11 @@ private def nativeSlices : Except String Unit := do
   expect "SUMMER prefix and scene" (choose dream "seen700")
     [choose (dream.write 12074 0) "seen700",choose dream "seen170",
      Unlock.airChoice dream 0 0 0 "seen700" 0]
-  let start := Unlock.kanonStart (Kanon.initial 2)
-  expect "Kanon Start history root" (start 2) [start 1,start 6]
+  let p : Compiled := ⟨#[#[⟨10,.returnmenu⟩]],#["seen050"]⟩
+  let g : Graph := ⟨#[⟨"seen050+10",#[]⟩],#[⟨"seen050",0,0,0⟩,⟨"seen050",1,0,0⟩],#[],#[]⟩
+  let play := fun root s => (Unlock.episode false g (Unlock.initial p g false) root s "seen050+10").isOk
+  expect "episode admission at shared entry" (play 0 (Kanon.initial 0))
+    [play 1 (Kanon.initial 0),play 1 (Kanon.initial 1)]
   let matchesProbe := fun (merge : BitVec 8 → BitVec 8 → BitVec 8) => merge 85 170 == 255
   expect "decoded bitmap OR" (matchesProbe Persistence.mergeByte)
     [matchesProbe (fun _ incoming => incoming)]
