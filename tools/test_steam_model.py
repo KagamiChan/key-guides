@@ -59,7 +59,7 @@ class SteamModelTests(unittest.TestCase):
     def test_removed_opcode_inventory_rejected(self):
         model = json.loads((MODELS / "AIR" / "vm.json").read_bytes())
         del model["assumed_inert"]["0x171"]
-        with self.assertRaisesRegex(ValueError, "inert"):
+        with self.assertRaisesRegex(ValueError, "skipped opcode inventory"):
             verify(model)
 
     def test_marker_drift_rejected(self):

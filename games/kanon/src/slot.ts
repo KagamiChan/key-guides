@@ -4,6 +4,8 @@ function requireField(ok: boolean, field: string) {
 }
 
 export function parseKanonInfo(bytes: Uint8Array) {
+  // Validate metadata lengths and fields only. Skip the leading 8-byte hash
+  // because its coverage has not been independently verified for Kanon info.
   requireField(bytes.length === 3628, 'info size')
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.length)
   const u16 = (at: number) => view.getUint16(at, true)
@@ -49,6 +51,46 @@ export function parseKanonInfo(bytes: Uint8Array) {
   }
 }
 
+// XXH64 with seed zero. Reduce to unsigned 64 bits before every right shift.
+export function xxh64(bytes: Uint8Array): bigint {
+  const p1 = 0x9e3779b185ebca87n
+  const p2 = 0xc2b2ae3d27d4eb4fn
+  const p3 = 0x165667b19e3779f9n
+  const p4 = 0x85ebca77c2b2ae63n
+  const p5 = 0x27d4eb2f165667c5n
+  const u64 = (x: bigint) => BigInt.asUintN(64, x)
+  function rotate(x: bigint, bits: bigint) {
+    const word = u64(x)
+    return u64(word << bits) | (word >> (64n - bits))
+  }
+  const round = (acc: bigint, word: bigint) => u64(rotate(acc + word * p2, 31n) * p1)
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.length)
+  let i = 0
+  let hash = p5
+  if (bytes.length >= 32) {
+    const lanes = [p1 + p2, p2, 0n, -p1]
+    while (i + 32 <= bytes.length) {
+      for (let lane = 0; lane < 4; lane++, i += 8) {
+        lanes[lane] = round(lanes[lane]!, view.getBigUint64(i, true))
+      }
+    }
+    hash = rotate(lanes[0]!, 1n) + rotate(lanes[1]!, 7n) + rotate(lanes[2]!, 12n) + rotate(lanes[3]!, 18n)
+    for (const lane of lanes) hash = u64((hash ^ round(0n, lane)) * p1 + p4)
+  }
+  hash = u64(hash + BigInt(bytes.length))
+  for (; i + 8 <= bytes.length; i += 8) {
+    hash = u64(rotate(hash ^ round(0n, view.getBigUint64(i, true)), 27n) * p1 + p4)
+  }
+  if (i + 4 <= bytes.length) {
+    hash = u64(rotate(hash ^ (BigInt(view.getUint32(i, true)) * p1), 23n) * p2 + p3)
+    i += 4
+  }
+  for (; i < bytes.length; i++) hash = u64(rotate(hash ^ (BigInt(bytes[i]!) * p5), 11n) * p1)
+  hash = u64((hash ^ (hash >> 33n)) * p2)
+  hash = u64((hash ^ (hash >> 29n)) * p3)
+  return hash ^ (hash >> 32n)
+}
+
 export function parseKanonDat(bytes: Uint8Array) {
   // One literal, then at most one definition for each u16 code from 257.
   const maxCodes = 1 + 65536 - 257
@@ -56,7 +98,10 @@ export function parseKanonDat(bytes: Uint8Array) {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.length)
   const u32 = (at: number) => view.getUint32(at, true)
   const tag = (at: number, value: string) => [...value].every((c, i) => bytes[at + i] === c.charCodeAt(0))
-  requireField(tag(0, 'SAVEDATA\0') && tag(17, 'LZW\0'), 'slot signature')
+  // Native Kanon 0x2868F7–0x2869F1 hashes the entire packed stream, including its LZW tag.
+  const lzwOffset = 17
+  requireField(tag(0, 'SAVEDATA\0') && tag(lzwOffset, 'LZW\0'), 'slot signature')
+  requireField(view.getBigUint64(9, true) === xxh64(bytes.subarray(lzwOffset)), 'slot checksum')
   const size = u32(21),
     count = u32(29)
   requireField(size === 360007 && u32(25) === 1 && u32(33) === size && bytes.length === 37 + 2 * count, 'single block')

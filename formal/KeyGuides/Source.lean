@@ -1,7 +1,8 @@
 import KeyGuides.VM
 
 /-! Control-flow semantics for retained Steam records. Raw offsets can address
-inert records. Fetch resolves them within the same scene, including on return. -/
+records skipped by the register projection, including on return. Fetch advances
+within the same scene. Native effects of skipped records are outside this model. -/
 
 namespace KeyGuides
 

@@ -90,10 +90,14 @@ def dispatches(model):
 
 
 def filtered_counts(model):
-    """Only writes to unread registers can be absent after inert opcodes are removed."""
+    """Count omitted assignments after accounting for opaque records.
+
+    The legacy assumed_inert key records skips in the register projection.
+    These counts establish neither native harmlessness nor register liveness.
+    """
     raw = Counter(model["opcodes"])
     if model["assumed_inert"] != {op: n for op, n in raw.items() if int(op, 16) in SKIP}:
-        raise ValueError("Wrong inert opcode inventory")
+        raise ValueError("Wrong skipped opcode inventory")
     if sum(raw.values()) != sum(entry[0] for entry in model["entries"].values()):
         raise ValueError("Wrong archive record total")
     raw.subtract(model["assumed_inert"])

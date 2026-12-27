@@ -3,7 +3,7 @@ import argparse
 from hashlib import sha256
 import json
 from pathlib import Path
-from struct import calcsize, unpack_from
+from struct import calcsize, iter_unpack, unpack_from
 
 from extract_source import SOURCE
 from pak_search import TEST, read, search
@@ -75,8 +75,23 @@ WINDOWS = {"seen090": [(224696, 238408), (249330, 253938)],
            "seen166": [(129686, 137354), (137374, 137840)]}
 
 
-def observations(game, script, indexed, music):
-    commands, windows = [], []
+def task_call(tasks, scene, pc, op, raw, after):
+    """Resolve the one-based task key after the optional header words."""
+    offset = 4 + 2 * ((op >> 8) & 3).bit_count()
+    key, = unpack_from("<h", raw, offset)
+    if not 1 <= key <= len(tasks) or not tasks[key - 1]:
+        raise ValueError(f"Invalid task at {scene}+{pc}")
+    task = tasks[key - 1]
+    if task not in (b"task::EventScroll", b"task::EndRoll900", b"task::EndRoll995",
+                    b"task::Kanon_EndRoll"):
+        return None
+    args = [value for value, in iter_unpack("<h", raw[offset + 2:])]
+    return dict(scene=scene, pc=pc, after=after, opcode=op, key=key,
+                task=task.decode(), args=args, sha256=digest(raw))
+
+
+def observations(game, script, indexed, music, tasks):
+    commands, windows, calls = [], [], []
     for scene, chunk in scenes(script):
         records = decode(chunk)
         if game == "Kanon":
@@ -87,6 +102,11 @@ def observations(game, script, indexed, music):
                 windows.append(dict(scene=scene, start=start, stop=stop, offsets=offsets,
                                     sha256=digest(chunk[start:stop])))
         for pc, (op, raw, after) in records.items():
+            if op & 255 == 0x7C:
+                call = task_call(tasks, scene, pc, op, raw, after)
+                if call:
+                    calls.append(call)
+                continue
             if op in (0x37, 0x137):
                 value, = unpack_from("<H", raw, 6 if op == 0x37 else 8)
                 if value not in indexed and not (game == "Kanon" and value in (1039, 10407)):
@@ -98,7 +118,7 @@ def observations(game, script, indexed, music):
             else:
                 continue
             commands.append(dict(scene=scene, pc=pc, after=after, opcode=op, resource=value, sha256=digest(raw)))
-    return commands, windows
+    return commands, windows, calls
 
 
 def reached_commands(script, commands):
@@ -128,19 +148,20 @@ def audit(game, folder):
     if [(r["base"], len(r["indices"])) for r in reverse] != [(p["base"], p["count"]) for p in packs]:
         raise ValueError("Gallery directory mismatch")
     indexed = {r["base"] + i: n for r in reverse for i, n in enumerate(r["indices"]) if n >= 0}
-    system = system_lists(dict(archive_entries(script))[SYSTEM])
+    auxiliary = {k: v for k, v in archive_entries(script) if k in (SYSTEM, "_task")}
+    system = system_lists(auxiliary[SYSTEM])
     music = directory(folder / "music/MUSIC.PAK")
     tracks = list(range(music["base"], music["base"] + music["count"]))
     if system["cg"] != [sorted(indexed, key=indexed.get)] * 2 or system["music"] != [tracks] * 2:
         raise ValueError("System enumeration mismatch")
     grid = [value for page in table["pages"] for slot in page
             for value in ([slot] if slot > 0 else table["groups"][-slot - 1])]
-    commands, windows = observations(game, script, indexed, tracks)
+    commands, windows, calls = observations(game, script, indexed, tracks, auxiliary["_task"].split(b"\0"))
     reached = {c["resource"] for c in reached_commands(script, commands)}
     raw = dict(build=build, sha256=pin, param=digest(param), table=table, images=packs,
                music=music, system=system, commands=commands, windows=windows)
     return dict(raw=raw, grid=grid, missingCG=sorted(set(grid) - reached),
-                missingMusic=sorted(set(tracks) - reached))
+                missingMusic=sorted(set(tracks) - reached), taskCalls=calls)
 
 
 if __name__ == "__main__":

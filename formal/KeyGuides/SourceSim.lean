@@ -21,8 +21,9 @@ def check (rows : Array Row) (p : Compiled) :=
   (p.program.map Array.size).toList.sum == rows.size &&
   rows.all (checkRow p (address rows p.scenes))
 
-/-- Raw control transfers and return frames may point inside an inert gap.
-The source fetch is the first retained row at or beyond that address. -/
+/-- Raw control transfers and return frames may target records omitted by the
+register projection. Fetch takes the first retained row at or beyond that
+address without modeling the skipped records' native effects. -/
 def fetch (rows : Array Row) (l : Loc) :=
   (rows.toList.filter (·.loc.scene == l.scene)).find? (l.pc ≤ ·.loc.pc)
 

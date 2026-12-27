@@ -9812,5 +9812,91 @@
   "missingMusic": [
     100025,
     100026
+  ],
+  "taskCalls": [
+    {
+      "scene": "seen241",
+      "pc": 399520,
+      "after": 399532,
+      "opcode": 892,
+      "key": 4,
+      "task": "task::EndRoll900",
+      "args": [
+        2
+      ],
+      "sha256": "a533173577bae81646f8c5fb4834d1a2ef7e345ef0901b71222dc2113bd9f207"
+    },
+    {
+      "scene": "seen420",
+      "pc": 355608,
+      "after": 355620,
+      "opcode": 892,
+      "key": 3,
+      "task": "task::EndRoll995",
+      "args": [
+        1
+      ],
+      "sha256": "33aba6e1c702208bb1d7ab533d1c268afb47a0ae0df3721e2343b51ea695e891"
+    },
+    {
+      "scene": "seen444",
+      "pc": 21896,
+      "after": 21906,
+      "opcode": 380,
+      "key": 7,
+      "task": "task::EventScroll",
+      "args": [
+        1
+      ],
+      "sha256": "b1ff35c727549bfa2ee7f6d59fddbbae699c158995c4ce34f0fbc8db94f08833"
+    },
+    {
+      "scene": "seen444",
+      "pc": 22476,
+      "after": 22486,
+      "opcode": 380,
+      "key": 7,
+      "task": "task::EventScroll",
+      "args": [
+        2
+      ],
+      "sha256": "d22e264b8009c9f69e10230f53580b350137ab6da34e30ff3f5a26419226e7cb"
+    },
+    {
+      "scene": "seen444",
+      "pc": 22686,
+      "after": 22696,
+      "opcode": 380,
+      "key": 7,
+      "task": "task::EventScroll",
+      "args": [
+        0
+      ],
+      "sha256": "139488ad4b8011a8ebc5946d080b573616b904323f1f71dce8434397abbb81ab"
+    },
+    {
+      "scene": "seen501",
+      "pc": 483276,
+      "after": 483288,
+      "opcode": 892,
+      "key": 4,
+      "task": "task::EndRoll900",
+      "args": [
+        0
+      ],
+      "sha256": "be2df0f0a602aaa7bf58e2f12409daf5e4fa3aea7cbcfbae69592685be931d54"
+    },
+    {
+      "scene": "seen610",
+      "pc": 295798,
+      "after": 295810,
+      "opcode": 892,
+      "key": 4,
+      "task": "task::EndRoll900",
+      "args": [
+        1
+      ],
+      "sha256": "e4591990dcc5f284e89c6419d65c5ee0a1597efc5a620942cb9893c7824a40ca"
+    }
   ]
 }

@@ -1,5 +1,9 @@
 import { expect, test } from 'vitest'
-import { parseKanonDat, parseKanonInfo } from './slot.ts'
+import { parseKanonDat, parseKanonInfo, xxh64 } from './slot.ts'
+
+test('matches the seed-zero XXH64 vector for ASCII a', () => {
+  expect(xxh64(new TextEncoder().encode('a'))).toBe(0xd24ec4f1a98c6e5bn)
+})
 
 function info() {
   const bytes = new Uint8Array(3628)
@@ -51,6 +55,8 @@ function slot() {
   const bytes = new Uint8Array(37 + 2 * codes.length)
   const view = new DataView(bytes.buffer)
   bytes.set(new TextEncoder().encode('SAVEDATA\0'), 0)
+  // Independently computed with Python xxhash.xxh64 over bytes 17 through EOF.
+  view.setBigUint64(9, 0x41f788c1bbb4d7edn, true)
   bytes.set(new TextEncoder().encode('LZW\0'), 17)
   for (const [i, n] of [360007, 1, codes.length, 360007].entries()) view.setUint32(21 + i * 4, n, true)
   codes.forEach((n, i) => view.setUint16(37 + i * 2, n, true))
@@ -64,13 +70,29 @@ test('checks exact LZW expansion without retaining bytes or progress', () => {
   expect(input).toEqual(original)
 })
 
+test('rejects a flipped checksum bit, a wrong tag and a one-byte truncation before decoding', () => {
+  const flipped = slot()
+  flipped[9] = flipped[9]! ^ 1
+  expect(() => parseKanonDat(flipped)).toThrow('slot checksum')
+  const wrongTag = slot()
+  wrongTag[0] = 0
+  expect(() => parseKanonDat(wrongTag)).toThrow('slot signature')
+  expect(() => parseKanonDat(slot().subarray(0, -1))).toThrow('slot checksum')
+})
+
+// Keep malformed streams checksummed so the decoder reaches the structural checks.
+function rehash(bytes: Uint8Array) {
+  new DataView(bytes.buffer, bytes.byteOffset, bytes.length).setBigUint64(9, xxh64(bytes.subarray(17)), true)
+  return bytes
+}
+
 test('rejects malformed headers, dictionary overflow, truncation, reserved and forward codes', () => {
-  expect(() => parseKanonDat(slot().subarray(0, -1))).toThrow()
+  expect(() => parseKanonDat(rehash(slot().subarray(0, -1)))).toThrow('single block')
   expect(() => parseKanonDat(new Uint8Array(150000))).toThrow()
-  for (const offset of [0, 8, 17, 21, 25, 29, 33]) {
+  for (const offset of [8, 17, 21, 25, 29, 33]) {
     const bytes = slot()
     bytes[offset] = 0xff
-    expect(() => parseKanonDat(bytes)).toThrow()
+    expect(() => parseKanonDat(rehash(bytes))).toThrow()
   }
   for (const [i, value] of [
     [0, 257],
@@ -81,6 +103,6 @@ test('rejects malformed headers, dictionary overflow, truncation, reserved and f
   ] as const) {
     const bytes = slot()
     new DataView(bytes.buffer).setUint16(37 + i * 2, value, true)
-    expect(() => parseKanonDat(bytes)).toThrow()
+    expect(() => parseKanonDat(rehash(bytes))).toThrow()
   }
 })

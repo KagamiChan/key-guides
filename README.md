@@ -46,10 +46,11 @@ Option indices start at zero.
 
 ## Phase 6 evidence and limits
 
-See [Native runtime evidence](docs/native-runtime.md) for the separate
-executable analysis, including the chapter selector, achievement requests,
-system save merge and counterexamples to opcode inertness. The table below
-describes the narrower archive audit and its proof boundary.
+The table combines the archive audit with [native static analysis and
+isolated probes](docs/native-runtime.md). The published Lean certificate
+checks the script model and selected rules on decoded inputs. It assumes
+the native runtime implements those rules. The last column lists what
+the certificate does not establish end to end.
 
 Run `python -B tools/audit_persistence.py` against the installed Steam builds
 (`--common PATH` selects the library). It checks all ten source JSON values
@@ -58,14 +59,17 @@ by re-extraction, then compares a separate record scan with
 these inventories. The tool reads SCRIPT.PAK, PARAM.PAK and the game
 executable as bytes. It never launches the game or accesses player saves.
 
-| Subject | Checked evidence | Open boundary |
+| Subject | Archive and native evidence | Outside the published Lean certificate |
 | --- | --- | --- |
-| AIR entries | DREAM `seen170`, SUMMER `seen700`, AIR `seen163`, First Sky `seen800` occur as executable strings. No decoded story call or transfer enters them. The variable table names 12070–12072 but the retained program neither tests nor writes them. | Initial availability, button dispatch and unlock order |
+| AIR entries | The selector offers a prefix of DREAM (`seen170`), SUMMER (`seen700`), AIR (`seen163`), First Sky (`seen800`). In priority order it offers four entries if 12077 is set or the override equals 1, three if 12076 is set, two if 12073–12075 are all set, otherwise one. Lean proves this priority on decoded flags. | Which flags reach the selector in play and whether title input starts the selected chapter |
 | AIR completion | All paths to the corresponding exits execute writes of 1 to 12073–12077. The last slot is written 1, 0, 1 in script order. SUMMER writes 12079 near entry and First Sky writes 12083 near its exit. | Accumulation across native restarts, save timing and disk commits |
 | DREAM record | Before `seen241+415282`, 69 copies write 1–69 into 12001–12069. Entry at `seen163` copies them back before its first menu. The linked record has 12061 zero and 12019 reflects pick 0 at `seen190+183028`. | Which record a new game or a mid-route reload supplies |
 | Kanon | `seen401+340340` sets Nayuki 12001 and `seen288+385812` sets Mai 12002 before the respective exits. Their tests are at `seen166+86952` and `seen248+105726`. No other 12xxx slot is tested. | Native initialization at `seen050`, reset timing and old-save precedence |
-| Ending markers | All 12 marked AIR exits out of 15 and all 11 Kanon exits require their respective 0x17A record. No additional 0x17A occurs in the scanned record streams. | Effects of opaque commands, including any gallery, music or completion triggers |
-| Steam | Both binaries contain `ACHIEVEMENT_%03d`. No literal catalog key was found. Some localized titles occur as byte substrings in the PAKs. | No verified argument, API call or grant for any of the 15 AIR or 14 Kanon entries |
+| Kanon title | The builder creates two pages with seven initially enabled buttons, five on the first page and two on the second. No progress gate was found in the builder. | Runtime admission and successful slot restoration |
+| System data | The decoded slot 0 layout locates packed flags, CG and music bitmaps. The reader merges each with live bytes by OR. Isolated round trips checked the SAVEDATA envelope and XXH64 over the packed payload. Lean proves the OR rule given matching byte positions. | Reset order, disk durability and which state survives a reload |
+| Ending markers | All paths to 12 of 15 AIR exits and all 11 Kanon exits require the corresponding `0x17A` record. Its signed operand indexes `ACHIEVEMENT_%03d` (1–12 in AIR and 1–11 in Kanon). | Whether the native handler runs with Steam stats ready on a given playthrough |
+| Steam | The ready path calls `SetAchievement` and `StoreStats`. Separate gallery and music checks request the last two indices. The completion loop requests index 0 if every other entry passes. | Successful Steam grants for any of the 15 AIR or 14 Kanon entries |
+| Collection tasks | Native dispatch links 13 story call sites to end roll and EventScroll tasks. Lean checks replay coverage for each site individually. | Task scheduling, skips, alias resolution and a single play history that collects everything |
 
 The inventories list the raw write and test sites, both directions of each
 copy, marker tails and other candidate signals. The auxiliary system flag
@@ -118,7 +122,8 @@ Lean checks instruction relocation, all legal continuations, guard exclusions,
 scores and carry against the retained VM before replay. Every remaining guard
 outcome needs a concrete execution. Strict mode also checks the pinned missing
 menu inventory and the independent AIR exclusion evidence. A title return
-ends a run. The entry and inert-opcode assumptions above still apply.
+ends a run. Replay assumes the stated entries and treats skipped commands
+as opaque. Native effects can change getter inputs or stall execution.
 
 After building the Workers, run `pnpm verify:published` from the repository
 root. It checks each immutable directory digest and runs
@@ -259,8 +264,10 @@ covers 0x37 and 0x137, including subscene-only IDs 1011, 1056, 1135 and
 100025 and 100026. Kanon lacks a direct reference for track 100021.
 
 Each witness can come from a different play. The achievements page and
-companion show these counts from the verified manifest. Playback, native
-unlocks, persistence, completion criteria and Steam grants remain unverified.
+companion show these counts from the verified manifest. Native tasks use
+all five IDs without direct story references. The published Lean certificate
+does not trace playback, collection unlocks or persistence through to a
+complete collection and a successful Steam grant.
 
 The lazy planner explores one event at a time. An example stops at the
 first input or exit boundary after the hit. AIR bird goals require the
@@ -334,8 +341,9 @@ handoff supplies a history for a subsequent entry without asserting a
 title-screen unlock.
 
 Ending details distinguish required script markers from clear writes.
-All Steam catalog entries remain unverified,
-including gallery and music. Ending names and route groups are editorial.
+Native analysis identifies achievement requests, including gallery and
+music. The published Lean certificate does not establish that Steam awards
+them. Ending names and route groups are editorial.
 Search selects the same safe or full projection as the reader before
 indexing. The publication contains both variants.
 The local Kanon slot reader validates metadata and compressed block length
