@@ -16,6 +16,10 @@ run_cmd do
         let mod := (file.withExtension "").components.foldl Name.str .anonymous
         unless modules.contains mod do throwError "Missing audited module {mod}"
   let allowed := #[``propext,``Classical.choice,``Quot.sound]
+  -- Require these slice proofs to remain theorem roots in the module audit.
+  let mut required := [``KeyGuides.Unlock.air_later_priority, ``KeyGuides.Unlock.first_sky_iff,
+    ``KeyGuides.Unlock.air_ignores_12083, ``KeyGuides.Persistence.merge_preserves,
+    ``KeyGuides.Persistence.merge_after_clear_iff]
   let mut state : CollectAxioms.State := {}
   let mut count := 0
   for (name,info) in env.constants.toList do
@@ -23,10 +27,13 @@ run_cmd do
     let mod := modules[idx.toNat]!
     unless [`KeyGuides,`Checks,`VerifyMain].any (·.isPrefixOf mod) do continue
     if info.isUnsafe && !info.isTheorem then continue
-    if info.isTheorem then count := count + 1
+    if info.isTheorem then
+      count := count + 1
+      required := required.erase name
     let (_,next) := ((CollectAxioms.collect name).run env).run state
     unless next.axioms.all allowed.contains do
       throwError "{name}: forbidden dependency in {← collectAxioms name}"
     state := next
   unless count > 0 do throwError "Empty audit"
+  unless required.isEmpty do throwError "Missing audited theorems {required}"
   logInfo m!"Audited {count} theorems. Dependencies: {state.axioms}"

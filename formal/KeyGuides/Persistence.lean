@@ -153,6 +153,22 @@ def clears (air : Bool) :=
 
 def noGrants (claims : Json) := claims == .arr #[]
 
+/-- One decoded varS1, CG or music byte in the pinned AIR and Kanon merge
+loops. The model assumes corresponding live and incoming byte positions. -/
+def mergeByte (live incoming : BitVec 8) := live ||| incoming
+
+theorem merge_preserves (live incoming : BitVec 8) (i : Fin 8)
+    (set : live.getLsbD i = true) : (mergeByte live incoming).getLsbD i = true := by
+  simp [mergeByte,set]
+
+theorem merge_after_clear_iff (live incoming : BitVec 8) (i : Fin 8) :
+    (mergeByte (live &&& ~~~(BitVec.twoPow 8 i.val)) incoming).getLsbD i = true ↔
+      incoming.getLsbD i = true := by
+  simp [mergeByte,BitVec.getLsbD_twoPow,i.isLt]
+
+-- Selector arithmetic does not establish title admission or reset. Decoded
+-- merges do not establish disk I/O or reload order. Isolated counters and
+-- readiness checks leave opaque effects, grants and full completion open.
 def gaps := #["titleAdmission","nativeReset","diskPersistence","reloadPrecedence",
   "opaqueOpcodeEffects","steamGrant","galleryMusicCompletion"]
 

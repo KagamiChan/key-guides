@@ -46,6 +46,11 @@ Option indices start at zero.
 
 ## Phase 6 evidence and limits
 
+See [Native runtime evidence](docs/native-runtime.md) for the separate
+executable analysis, including the chapter selector, achievement requests,
+system save merge and counterexamples to opcode inertness. The table below
+describes the narrower archive audit and its proof boundary.
+
 Run `python -B tools/audit_persistence.py` against the installed Steam builds
 (`--common PATH` selects the library). It checks all ten source JSON values
 by re-extraction, then compares a separate record scan with

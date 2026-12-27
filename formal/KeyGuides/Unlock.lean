@@ -5,6 +5,38 @@ import KeyGuides.Effects
 namespace KeyGuides.Unlock
 open Reduction
 
+/-- Conditional model of the pinned AIR binary on decoded flags. The stage
+at 323250 ignores the title override. Neither slice proves entry or reset. -/
+def airStage (s : Store) : Nat :=
+  if s.read 12077 = 1 then 3
+  else if s.read 12076 = 1 then 2
+  else if s.read 12073 = 1 ∧ s.read 12074 = 1 ∧ s.read 12075 = 1 then 1
+  else 0
+
+/-- Visible prefix length only. The caller supplies u32[57D584]. -/
+def airChapterCount (s : Store) (override : UInt32) : Nat :=
+  if override = 1 then 4 else airStage s + 1
+
+-- No consistency premise on earlier flags, even when both later flags are set.
+theorem air_later_priority (s : Store) (override : UInt32) :
+    (s.read 12077 = 1 → airStage s = 3 ∧ airChapterCount s override = 4) ∧
+    (s.read 12077 ≠ 1 → s.read 12076 = 1 → airStage s = 2 ∧
+      (override ≠ 1 → airChapterCount s override = 3)) := by
+  constructor
+  · intro h
+    simp [airChapterCount,airStage,h]
+  · intro h k
+    simp [airChapterCount,airStage,h,k]
+
+theorem first_sky_iff (s : Store) (override : UInt32) :
+    airChapterCount s override = 4 ↔ override = 1 ∨ s.read 12077 = 1 := by
+  unfold airChapterCount airStage
+  (repeat' split) <;> simp_all
+
+theorem air_ignores_12083 (s : Store) (override : UInt32) (v : Int) :
+    airChapterCount (s.write 12083 v) override = airChapterCount s override := by
+  simp [airChapterCount,airStage,Store.read_write]
+
 def fresh_state : State := ⟨none,[],{}⟩
 
 /-- Each engine boundary is an explicit premise, including the first entry.

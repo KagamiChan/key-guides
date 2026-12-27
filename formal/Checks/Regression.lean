@@ -209,6 +209,20 @@ private def stepRecovery : Except String Unit := do
     split.result withLater 19 == "seen180+229770")
     [split.result s 18 == "seen410+16002",split.result withLater 19 == "seen410+16002"]
 
+private def nativeSlices : Except String Unit := do
+  let summer := ({} : Store).write 12076 1
+  let bird := ({} : Store).write 12077 1
+  let firstSky := fun s => Unlock.airChapterCount s 0 == 4
+  expect "AIR later flags and First Sky before its own clear"
+    (firstSky bird && firstSky (summer.write 12077 1) && Unlock.airChapterCount summer 0 == 3)
+    [firstSky summer,firstSky bird && bird.read 12083 == 1]
+  expect "AIR exact override and independent stage"
+    (Unlock.airChapterCount summer 1 == 4 && Unlock.airStage summer == 2)
+    [Unlock.airChapterCount summer 2 == 4]
+  let matchesProbe := fun (merge : BitVec 8 → BitVec 8 → BitVec 8) => merge 85 170 == 255
+  expect "decoded bitmap OR" (matchesProbe Persistence.mergeByte)
+    [matchesProbe (fun _ incoming => incoming)]
+
 private def persistence : Except String Unit := do
   let w : Row := ⟨⟨"s",20⟩,.set 12002 (.lit 1),30⟩
   let endLoc := Loc.mk "s" 44
@@ -256,6 +270,7 @@ def run : Except String Unit := do
   let check := fun prior j => (Sibling.check code false "seen050+10" prior ("seen050+0",1)
     {span with start := 20,sibling := j,stop := 40}).isOk
   expect "Selectable sibling" (check [] 0) [check [] 2,check [] 1,check [("absent",0)] 0]
+  nativeSlices
   persistence
   stepRecovery
   events

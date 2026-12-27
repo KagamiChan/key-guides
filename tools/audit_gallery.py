@@ -101,6 +101,20 @@ def observations(game, script, indexed, music):
     return commands, windows
 
 
+def reached_commands(script, commands):
+    """Observe skipped fetches in the retained model without changing their successor."""
+    game, code, _ = read(script)
+    for cmd in commands:
+        key = cmd["scene"], cmd["pc"]
+        if key in code:
+            raise ValueError("Expected skipped command")
+        after = cmd["after"]
+        # Both successors continue at the next record. The synthetic slot is outside u16.
+        code[key] = TEST, (65536, "==", 0, after), after
+    missed = set(search(game, code)["missing_guard_arms"])
+    return [c for c in commands if f"{c['scene']}+{c['pc']}:True" not in missed]
+
+
 def audit(game, folder):
     script = (folder / "SCRIPT.PAK").read_bytes()
     param = (folder / "PARAM.PAK").read_bytes()
@@ -122,17 +136,7 @@ def audit(game, folder):
     grid = [value for page in table["pages"] for slot in page
             for value in ([slot] if slot > 0 else table["groups"][-slot - 1])]
     commands, windows = observations(game, script, indexed, tracks)
-    # Observe inert fetches without altering the archive or retained VM. Both
-    # successors continue at the next record. The synthetic slot is outside u16.
-    _, code, _ = read(script)
-    for cmd in commands:
-        key = cmd["scene"], cmd["pc"]
-        if key in code:
-            raise ValueError("Expected skipped command")
-        after = cmd["after"]
-        code[key] = TEST, (65536, "==", 0, after), after
-    missed = set(search(game, code)["missing_guard_arms"])
-    reached = {c["resource"] for c in commands if f"{c['scene']}+{c['pc']}:True" not in missed}
+    reached = {c["resource"] for c in reached_commands(script, commands)}
     raw = dict(build=build, sha256=pin, param=digest(param), table=table, images=packs,
                music=music, system=system, commands=commands, windows=windows)
     return dict(raw=raw, grid=grid, missingCG=sorted(set(grid) - reached),
