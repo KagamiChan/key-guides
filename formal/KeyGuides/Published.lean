@@ -175,6 +175,28 @@ def checkSaves (g : Graph) (guide facts planner inventory : Json)
     let ds ← details n "fork"
     unless ds.map (fun a => field (field a "scope") "rows") == #[toJson rows] do throw "Wrong save scope"
 
+-- Number all source menus, including unreachable ones, in chapter and script order.
+def menuOrder (bindings : Array Json) (menus : Json) : Except String (Array String) := do
+  let scenes := (← bindings.mapM (arr · "scenes")).flatten
+  let mut order : RBMap (Nat × Nat) String (compareLex (compareOn Prod.fst) (compareOn Prod.snd)) := {}
+  for site in (← menus.getObj?).fold (fun xs k _ => k::xs) [] do
+    let [scene,offset] := site.splitOn "+" | throw s!"Invalid menu {site}"
+    let some rank := scenes.findIdx? (· == .str scene) | throw s!"Missing scene {scene}"
+    let some pos := offset.toNat? | throw s!"Invalid offset {site}"
+    order := order.insert (rank,pos) site
+  return order.toList.toArray.map Prod.snd
+
+def checkOrdinal (label : Json) (number : Nat) : Except String Unit := do
+  for lang in ["zh","en","ja"] do
+    let sep := if lang == "ja" then "・" else " · "
+    unless ((← str label lang).splitOn sep).head? == some s!"#{number}" do
+      throw s!"Wrong {lang} menu ordinal at #{number}"
+
+def calendarDay (date : Json) : Except String String := do
+  let pad := fun (n : Nat) => if n < 10 then s!"0{n}" else toString n
+  let month ← if field date "month" == .null then pure "unknown" else pad <$> (field date "month").getNat?
+  return month ++ "-" ++ pad (← (field date "day").getNat?)
+
 def check (g : Graph) (paths : Array Display.Path) (facts guide menus manifest planner inventory : Json)
     (sections : Array Json) : Except String Unit := do
   checkPlanner g paths facts planner
@@ -221,7 +243,7 @@ def check (g : Graph) (paths : Array Display.Path) (facts guide menus manifest p
   let mut related : Std.HashSet (String × String) := {}
   for chapter in sections do
     let id ← str chapter "id"
-    partitions := partitions ++ (← arr chapter "partitions")
+    for part in ← arr chapter "partitions" do partitions := partitions.push (id,part)
     for node in ← arr chapter "nodes" do
       detailTypes node
       let key ← str node "id"
@@ -274,10 +296,19 @@ def check (g : Graph) (paths : Array Display.Path) (facts guide menus manifest p
   let absent ← arr facts "unreachable"
   let skips ← arr facts "skipCauses"
   let saves ← arr planner "saves"
-  for (site,menu) in (← menus.getObj?).fold (fun xs k v => (k,v)::xs) [] do
+  let ordered ← menuOrder bindings menus
+  let mut days : RBMap String (Array Json) compare := {}
+  for h : i in [:ordered.size] do
+    let site := ordered[i]
+    let menu := field menus site
     let n ← takeNode site "menu"
     pending := pending.erase site
+    checkOrdinal (field n "label") (i+1)
     unless field n "date" == field menu "date" do throw "Changed menu date"
+    if !air then
+      let day ← calendarDay (field menu "date")
+      let item := Json.mkObj [("id",.str site),("label",field n "label")]
+      days := days.insert day (((days.find? day).getD #[]).push item)
     let prompt := field menu "prompt"
     exactFact n "prompt" (if prompt == .null then none else some
       (Json.mkObj [("kind",.str "prompt"),("text",prompt)]))
@@ -323,6 +354,8 @@ def check (g : Graph) (paths : Array Display.Path) (facts guide menus manifest p
       let effects ← details o "choice_effect"
       unless effects.map (fun d => field (field d "scope") "rows") ==
           (if affected.isEmpty then #[] else #[toJson affected]) do throw "Wrong exclusion scope"
+  let calendar := days.toList.map fun (day,items) => Json.mkObj [("day",.str day),("menus",.arr items)]
+  unless field manifest "calendar" == .arr calendar.toArray do throw "Changed calendar"
   for t in ends do
     let id ← str t "site"
     let n ← takeNode id "ending"
@@ -355,12 +388,12 @@ def check (g : Graph) (paths : Array Display.Path) (facts guide menus manifest p
   for part in ← arr facts "conditions" do
     let steps ← arr part "steps"
     if !steps.any (fun s => live.contains ((str s "site").toOption.getD "")) then continue
-    unless partitions.contains part do throw "Changed partition"
     count := count+1
     for stage in steps do
       let id ← str stage "site"
       if !live.contains id then continue
       let n ← takeNode id "condition"
+      unless partitions.contains (← str owners id,part) do throw s!"Changed or misplaced partition at {id}"
       pending := pending.erase id
       let b := field stage "basis"
       let ref ← if field b "kind" == .str "priorClear" then do
@@ -429,16 +462,27 @@ def airControls (manifest : Json) (sections : Array Json)
     return i : Except String Nat)
   let question ← find "seen170+109764"
   let other ← find "seen170+151242"
+  let first ← find "seen170+28458"
+  let third ← find "seen170+81448"
   let pick ← find "seen170+49474:1"
   let ds ← arr nodes[pick]! "details"
   let bogus := Json.mkObj [("source",.str "derived"),("ownership",.str "option"),
     ("purpose",.str "warning"),("priority",.str "caution"),
     ("scope",Json.mkObj [("kind",.str "all")]),("fact",Json.mkObj [("kind",.str "unreachable")])]
   for (name,changed) in [
+      ("menu ordinal",nodes.modify first (·.setObjVal! "label" (field nodes[third]! "label"))),
       ("condition label",nodes.modify question (·.setObjVal! "label" (field nodes[other]! "label"))),
       ("option reachability",nodes.modify pick (·.setObjVal! "details" (.arr (ds.push bogus))))] do
     if (accepts manifest (sections.set! 0 (dream.setObjVal! "nodes" (.arr changed)))).isOk then
       throw s!"Accepted mutated {name}"
+  let parts ← arr dream "partitions"
+  let some i := parts.findIdx? (fun p => ((arr p "steps").toOption.getD #[]).any
+      (field · "site" == field nodes[question]! "id")) | throw "Missing DREAM partition"
+  let some j := sections.findIdx? (field · "id" == .str "misuzu") | throw "Missing Misuzu"
+  let moved := (← arr sections[j]! "partitions").push parts[i]!
+  let ss := sections.modify 0 (·.setObjVal! "partitions" (.arr (parts.eraseIdx! i)))
+  if (accepts manifest (ss.modify j (·.setObjVal! "partitions" (.arr moved)))).isOk then
+    throw "Accepted misplaced DREAM partition"
   let bad := (field manifest "entry").setObjVal! "section" (.str "summer")
   if (accepts (manifest.setObjVal! "entry" bad) sections).isOk then throw "Accepted wrong handoff chapter"
 
@@ -475,9 +519,15 @@ def run (game : String) (dir : System.FilePath) (repair : Json := .null) : IO Un
   let (p,seen,g,paths,facts) ← verify true game
   let accept := fun p ss => check g paths facts guide menus manifest p inventory ss
   IO.ofExcept (accept planner sections)
-  if game == "Kanon" then IO.ofExcept (controls planner sections accept)
+  let acceptManifest := fun m => check g paths facts guide menus m planner inventory
+  if game == "Kanon" then
+    IO.ofExcept (controls planner sections accept)
+    let calendar ← IO.ofExcept (arr manifest "calendar")
+    let bad := calendar.modify 0 (·.setObjVal! "day" (.str "01-06"))
+    if (acceptManifest (manifest.setObjVal! "calendar" (.arr bad)) sections).isOk then
+      throw (IO.userError "Accepted changed calendar day")
   else
-    IO.ofExcept (airControls manifest sections fun m => check g paths facts guide menus m planner inventory)
+    IO.ofExcept (airControls manifest sections acceptManifest)
     IO.ofExcept (repairControls p seen g inventory planner repair)
   IO.println s!"{game}: checked {sections.size} sections, {paths.size} caller paths and {g.rows.size} rows"
 

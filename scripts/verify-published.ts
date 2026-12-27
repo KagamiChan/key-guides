@@ -43,3 +43,4 @@ execFileSync('lake', ['exe', 'key-guides-published', ...dirs, JSON.stringify([ke
   cwd: 'formal',
   stdio: 'inherit',
 })
+console.log('Lean rejected the misplaced DREAM partition, swapped menu label and changed Kanon calendar day.')

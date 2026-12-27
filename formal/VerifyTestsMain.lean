@@ -1,5 +1,5 @@
 import Checks.Regression
-import KeyGuides.Verify
+import KeyGuides.Published
 
 open Lean KeyGuides
 
@@ -20,4 +20,8 @@ private def petition : IO Unit := do
 def main : IO Unit := do
   IO.ofExcept Checks.run
   petition
+  let label := Json.mkObj [("zh",.str "#1"),("en",.str "#1"),("ja",.str "#1")]
+  for lang in ["zh","en","ja"] do
+    if (Published.checkOrdinal (label.setObjVal! lang (.str "#10")) 1).isOk then
+      throw (IO.userError s!"Accepted #10 as #1 in {lang}")
   IO.println "Passed source, dispatch, guard, terminal, plan, skip, scoped commitment, sibling, handoff, threshold, reset, condition, first-hit event, step policy, live phase, entry delta, decision, recovery, clear write, marker bypass and Steam grant controls."
