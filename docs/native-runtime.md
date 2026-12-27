@@ -286,9 +286,31 @@ the result, and a script can still explicitly clear a flag.
   to 61360. This is a separate parser from the slot 0 system reader.
 * The application method at 2D5F90 / 2D0750 measures a serialized stream,
   merges the retained input, serializes again and calls the config.dat
-  routine. The complete config wrapper, flush order and forced-exit
-  durability remain open. The probes used no filesystem, Steam upload
-  or live restart. Scenario metadata alone cannot establish unlocks.
+  routine. Isolated Unicorn dispatch/envelope probes (Phase C,
+  `out/live-saves/report.md`) additionally verified:
+  * Dispatch `-1` → raw system writer (`data000.dat`, 4691 / 4679 B body,
+    4708 / 4696 B on disk), `255` → raw voice writer (`data255.dat`, 2210 B
+    body, 2227 B on disk), and nonnegative indexed requests (`data001.dat`,
+    `data007.dat` with native LZW 916 B → 933 B on disk), all framed with
+    `SAVEDATA\0` + unaligned u64le XXH64 (seed 0) over bytes `+17..EOF`.
+    One-byte truncation, changed tag and zero checksum were rejected (12/12
+    per game). Note that the envelope carries no game/slot identity field, so
+    identical frames are indistinguishable by checksum alone.
+  * Two clear-then-OR load orders with live `0x02` and disk `0x01`: startup
+    `2D4872 / 2CF032` clears to `0x00`, selects slot 0, reads and merges to
+    `0x01` (missing/truncated leaves `0x00`); the second path `2D7085 /
+    2D1815` selects slot 0, reads, **clears to `0x00`**, and merges to
+    `0x01` (missing/truncated leaves `0x02`); direct `15CD80 / 1594C0` does
+    not clear (`0x02 | 0x01 = 0x03`).
+  * `config.dat` (`2CE186 / 2C9006`): `i32le span` (includes hash, excludes
+    tag) + `config\0` + u64le XXH64 (seed 0) + payload. Removing one payload
+    byte still reached the success branch with an empty span and zero hash,
+    so callers must enforce bounds independently.
+* **Deferred live observation**: Full GUI save-lifecycle observation (when
+  the running game flushes on new game, manual save, old-slot load, chapter
+  restart, title return, clean exit and forced termination) requires an
+  isolated Windows Sandbox / clean profile without touching real saves or
+  Steam Cloud, and is deferred until that environment is enabled.
 
 ## Scope of opcode reduction
 
@@ -369,20 +391,27 @@ Other effects also rule out unconditional inertness.
 
 ## Lean boundary
 
-* `Unlock.lean` proves AIR selector priority and the four-entry test
-  on decoded flags. Journey checks assume title admission and modeled
-  carry or reset, including the DREAM handoff and Kanon's two clears.
+* `Unlock.lean` proves AIR selector priority, launch/F11 counter cycle,
+  ordinary prefix lower bound and the four-entry test on decoded flags.
+  `Unlock.checkJourneys` applies `Witness.admitted` to every episode and
+  preserves/checks AIR `12079`. Journey checks assume native title
+  admission and modeled carry or reset.
 * `Persistence.lean` checks copy and clear sites and proves bytewise OR
   preserves live bits. After clearing a bit, its merged value equals
   the incoming bit. Corresponding byte positions are assumed.
-* `Gallery.lean` checks the expanded inventory and replay span coverage
-  for all 13 calls. The fetch theorem requires a run and a covering
-  fetch. Zero missing means every required bit is set. AIR's request
-  equivalence assumes native correspondence. Eligibility requires four
-  pages, a nonempty list and zero missing.
-* `Effects.lean` checks exit writes and silent reconvergence for the
-  9 / 4 modeled system tests. Its frame theorem assumes changes confined
-  to the listed setters. Adding Kanon 24007 invalidates that frame.
+* `Gallery.lean` cross-checks `data/evidence/{AIR,Kanon}/gallery.json`
+  `taskCalls` against `taskInventory`, checks all 13 replay span covers,
+  validates decoded system-bank bounds/offsets, runs all four request
+  predicates (AIR/Kanon gallery, AIR/Kanon music, 314 single-bit
+  omissions), and checks the four local task write/callback exclusions
+  in `Verify.lean`.
+* `Effects.lean` checks exit writes, real compiled register frames
+  (AIR 178 operands + 6 reserved = 184 vs 10 setters; Kanon 72 vs 11),
+  silent reconvergence for the 9 / 4 callback tests, retry-store
+  inventories (21 / 39 unique stores, `0x134` operands excluding direct
+  retry), and conditional retry bounds (`bounded`, `prefix_bound`,
+  `no_fixed_retry`, `reject_stutter`). Adding Kanon 24007 invalidates the
+  disjoint setter frame.
 
 `Persistence.gaps` retains `titleAdmission`, `nativeReset`,
 `diskPersistence`, `reloadPrecedence`, `opaqueOpcodeEffects`, `steamGrant`
