@@ -31,6 +31,8 @@ run_cmd do
     ``KeyGuides.Gallery.callback995_excluded, ``KeyGuides.Gallery.callbackKanon_excluded,
     ``KeyGuides.Persistence.bounded, ``KeyGuides.Persistence.prefix_bound,
     ``KeyGuides.Persistence.arbitrary_callback, ``KeyGuides.Persistence.no_fixed_retry,
+    ``KeyGuides.Persistence.callback_join, ``KeyGuides.Persistence.ordinary_reads,
+    ``KeyGuides.Persistence.Retry.conditional, ``KeyGuides.Gallery.callback900_excluded,
     ``Checks.reject_stutter]
   let mut state : CollectAxioms.State := {}
   let mut count := 0

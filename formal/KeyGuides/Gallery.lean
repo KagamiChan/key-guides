@@ -165,6 +165,37 @@ theorem callbackKanon_excluded {s : Int} (dispatch : s = 100 ∨ s = 102) :
     callbackKanon s = false := by
   rcases dispatch with rfl | rfl <;> decide
 
+def callback900 (s : Int) := decide (1 ≤ s)
+
+theorem callback900_excluded {s : Int} (initial : s ≤ 0) : callback900 s = false := by
+  simp [callback900,show ¬ 1 ≤ s by omega]
+
+/-- Sample local dispatch states against the validated system order.
+Only argument 1 starts EventScroll. Updates and cleanup give no write
+witness. No scheduler progress or success of a native lookup follows. -/
+def taskStates (air : Bool) (calls : List TaskCall) (cg tracks : List Nat) : Bool :=
+  let type2 := fun id : UInt16 =>
+    let i := cg.indexOf id.toNat
+    if i < cg.length then i+1 else 0
+  let music := writesTarget tracks.length
+  let starts := fun name => calls.any fun c => c.task == name &&
+    (name != "task::EventScroll" || c.args == [1])
+  if air then
+    starts "task::EndRoll900" && tracks[24]? == some 100025 &&
+    !music (.roll900 (-1)) && music (.roll900 0) && !callback900 0 && callback900 1 &&
+    starts "task::EndRoll995" && tracks[25]? == some 100026 &&
+    music .roll995Initial && ([100,101,102] : List Int).all (fun s =>
+      !callback995 s && music (.roll995Dispatch s) == (s == 102) &&
+      cg995 (s == 102) 0 0 type2 cg.length == (s == 102,0)) &&
+    cg995 true 1 0 type2 cg.length == (false,0) &&
+    cg995 true 0 1162 type2 cg.length == (false,0) &&
+    starts "task::EventScroll" &&
+    writesTarget cg.length (.eventScroll type2)
+  else
+    starts "task::Kanon_EndRoll" &&
+    tracks[20]? == some 100021 && ([100,101,102] : List Int).all (fun s =>
+      callbackKanon s == (s == 101) && music (.kanonEndRoll s) == (s != 101))
+
 def missingCount (required : List Nat) (bitmap : Nat → Bool) :=
   (required.filter fun i => !bitmap i).length
 
@@ -339,6 +370,7 @@ def check (air : Bool) (vm persistence evidence : Json) (seen : Replay.Seen) :
   checkTaskCalls calls evidence
   unless raw.getObjValD "sha256" == .str archive &&
       witnessedTasks calls spans == calls do throw "Unwitnessed gallery task or wrong archive"
+  unless taskStates air calls (cg.head?.getD []) tracks do throw "Invalid gallery task states"
   let absent ← missing grid (cmds.filter image) spans
   let silent ← missing tracks (cmds.filter (!image ·)) spans
   unless evidence.getObjValD "missingCG" == toJson absent &&

@@ -45,6 +45,7 @@ def verify (strict : Bool) (game : String) : IO (Compiled × Replay.Seen × Grap
     unless SourceSim.check rows p && (!air || Dispatch.copyBlocks rows) do
       throw (IO.userError "Source mismatch")
     let _ ← IO.ofExcept (Persistence.Opcode.verify p.program air)
+    let _ ← IO.ofExcept (Persistence.Retry.verify air vm)
     pure (rows,p)
   let g ← timed "candidate graph" fun _ => candidateGraph game p
   let closure ← IO.ofExcept (vm.getObjVal? "with_carry")
@@ -77,7 +78,7 @@ def verify (strict : Bool) (game : String) : IO (Compiled × Replay.Seen × Grap
     pure (gates ++ picks)
   let seen ← timed "replay" fun _ => IO.ofExcept (Replay.cover p g rows missing count)
   let evidence ← IO.ofExcept (Json.parse (← IO.FS.readFile s!"../data/evidence/{game}/gallery.json"))
-  let (gallery,cmds) ← timed "gallery" fun _ => IO.ofExcept (Gallery.check air vm audit evidence seen)
+  let (gallery,cmds) ← timed "gallery and task states" fun _ => IO.ofExcept (Gallery.check air vm audit evidence seen)
   IO.println gallery.compress
   let inventory ← IO.ofExcept (Json.parse (← IO.FS.readFile s!"../data/evidence/{game}/events.json"))
   let windows ← IO.ofExcept (Sibling.windows build vm (← load game "messages"))

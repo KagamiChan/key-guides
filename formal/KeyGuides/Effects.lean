@@ -261,19 +261,6 @@ theorem prefix_bound {S : Type} (inv : S → Prop) (retry : S → S → Prop) (b
     obtain ⟨ht,lt⟩ := step _ _ hn (run n (by omega))
     exact ⟨ht, by omega⟩
 
-def systemTests (p : Compiled) (air : Bool) (events : Array Lean.Json) : Bool := Id.run do
-  let mut count := 0
-  for h : i in [:p.program.size] do
-    for j in [:p.program[i].size] do
-      let c := Cursor.mk i j
-      let some ⟨line,.test (.bin _ (.read k) _) d⟩ := p.program.fetch c | continue
-      if k < 24000 then continue
-      unless (if air then k == 24003 else k == 24006 || k == 24007) do return false
-      if events.any (fun e => (e.getObjValD "trigger").getObjValD "site" == .str (site p c line)) then return false
-      unless (common p.program (next c) d).isSome do return false
-      count := count+1
-  return count == (if air then 9 else 4)
-
 namespace Opcode
 
 /-- Only the audited numeric setters are in scope. Native callbacks and
@@ -373,5 +360,201 @@ theorem rejectAlias : ¬ Frame Kanon.planner (24007 :: Kanon.setters) := by
   simp at bad
 
 end Opcode
+
+abbrev Triggers := Std.HashSet String
+
+/-- The destination remains observable. Only jumps before it are erased. -/
+inductive Quiet (p : Compiled) (events : Triggers) : Cursor → Cursor → Prop where
+  | stop {c ins} (fetch : p.program.fetch c = some ins)
+      (kept : ∀ d, ins.op ≠ .jump d) : Quiet p events c c
+  | jump {c line d e} (fetch : p.program.fetch c = some ⟨line,.jump d⟩)
+      (clear : events.contains (site p c line) = false)
+      (tail : Quiet p events d e) : Quiet p events c e
+
+def quietArm (p : Compiled) (events : Triggers) (c : Cursor) :
+    Nat → Option {d // Quiet p events c d}
+  | 0 => none
+  | n+1 => do
+    match h : p.program.fetch c with
+    | none => none
+    | some ⟨line,op⟩ =>
+      match op with
+      | .jump d =>
+        if free : events.contains (site p c line) = false then
+          let tail ← quietArm p events d n
+          return ⟨tail.val,.jump h free tail.property⟩
+        else none
+      | .test .. | .set .. | .menu .. | .ret | .call .. | .returnmenu | .stop =>
+        return ⟨c,.stop h (by simp)⟩
+
+def callbackJoin (p : Compiled) (events : Triggers) (c : Cursor) (line : Nat) (d : Cursor) :
+    Option Cursor := do
+  guard (!events.contains (site p c line))
+  let a ← quietArm p events (next c) 16
+  let b ← quietArm p events d 16
+  if a.val = b.val then some a.val else none
+
+theorem callback_join {p events c line d dest}
+    (ok : callbackJoin p events c line d = some dest) (ks : List Cursor) (s : Store) (pass : Bool) :
+    events.contains (site p c line) = false ∧
+    Quiet p events (if pass then next c else d) dest ∧
+    Reachable p.program (state (if pass then next c else d) ks s) (state dest ks s) := by
+  unfold callbackJoin at ok
+  cases ha : quietArm p events (next c) 16 <;> cases hb : quietArm p events d 16 <;>
+    cases he : events.contains (site p c line) <;> simp [ha,hb,he,guard,failure] at ok
+  rename_i a b
+  obtain ⟨eq,rfl⟩ := ok
+  have path : Quiet p events (if pass then next c else d) a.val := by
+    split
+    · exact a.property
+    · rw [eq]; exact b.property
+  refine ⟨rfl,path,?_⟩
+  suffices ∀ x y, Quiet p events x y → ∀ origin, Reachable p.program origin (state x ks s) →
+      Reachable p.program origin (state y ks s) from this _ _ path _ .refl
+  intro x y q
+  induction q with
+  | stop => exact fun _ h => h
+  | jump f _ _ ih =>
+    intro origin h
+    exact ih origin (.step (a := .advance) h (by simp [transition,state,f,execute]))
+
+def ordinary (e : Expr) := (Opcode.reads e).all (· < 24000)
+
+theorem ordinary_reads {e k} (ok : ordinary e = true) (read : k ∈ Opcode.reads e) :
+    k < 24000 := by simpa using List.all_eq_true.mp ok k read
+
+private def callbacks (air : Bool) : List (String × Slot × Nat) :=
+  if air then
+    [(430682,430920),(430920,431170),(431170,431428),(431428,431678),(431678,431914),
+     (431914,432178),(432178,432412),(432412,432654),(432654,483288)].map fun (pc,d) =>
+      (s!"seen501+{pc}",24003,d)
+  else [("seen110+22712",24007,36408),("seen110+36408",24007,49486),
+        ("seen160+154572",24006,165324),("seen166+264716",24006,275030)]
+
+def systemTests (p : Compiled) (air : Bool) (events : Array Lean.Json) : Bool := Id.run do
+  let mut triggers : Triggers := {}
+  for e in events do
+    let .str id := (e.getObjValD "trigger").getObjValD "site" | return false
+    triggers := triggers.insert id
+  let mut pending := callbacks air
+  for h : i in [:p.program.size] do
+    for j in [:p.program[i].size] do
+      let c := Cursor.mk i j
+      let some ins := p.program.fetch c | return false
+      match ins.op with
+      | .set k e => unless k < 24000 && ordinary e do return false
+      | .menu k _ => unless k < 24000 do return false
+      | .test e d =>
+        if ordinary e then continue
+        let .bin cmp (.read k) (.lit 0) := e | return false
+        unless cmp == (if k == 24006 then Bin.eq else Bin.ne) do return false
+        let some dest := callbackJoin p triggers c ins.line d | return false
+        let some target := p.program.fetch dest | return false
+        let key := (site p c ins.line,k,target.line)
+        unless dest.scene == i && pending.contains key do return false
+        pending := pending.erase key
+      | _ => pure ()
+  return pending.isEmpty
+
+namespace Retry
+
+/-- Native store RVAs by low-byte handler or task entry. Aliases share stores.
+The VM supplies record counts. Store addresses and signed operands come
+from the pinned native audit and are not reconstructed from VM rows. -/
+structure Family where
+  name : String
+  records : List (String × Nat)
+  stores : List Nat
+  deriving DecidableEq
+
+def families (air : Bool) : List Family :=
+  if air then [
+    ⟨"0x18",[("0x318",6)],[0x18ed90]⟩,
+    ⟨"0x24",[("0x324",49025)],[0x193215,0x193448,0x193502,0x19278d,0x192fa5]⟩,
+    ⟨"0x29",[("0x129",2615),("0x29",1)],[0x18f595]⟩,
+    ⟨"0x2b",[("0x32b",155)],[0x194ad1]⟩,
+    ⟨"0x2d",[("0x12d",155)],[0x194e5b,0x194f42]⟩,
+    ⟨"0x34",[("0x134",15)],[0x18f595,0x197ae3]⟩,
+    ⟨"0x35",[("0x135",3),("0x35",28843)],[0x18f7c5]⟩,
+    ⟨"0x37",[("0x137",9),("0x37",11478)],[0x18f595,0x18f6f4]⟩,
+    ⟨"0x3a",[("0x13a",3)],[0x190307]⟩,
+    ⟨"0x48",[("0x148",428),("0x48",2661)],[0x190713,0x190a32]⟩,
+    ⟨"0x4a",[("0x14a",10),("0x4a",11975)],[0x18f7c5]⟩,
+    ⟨"0x6b",[("0x16b",1232)],[0x195b4a]⟩,
+    ⟨"0x6d",[("0x16d",4)],[0x190307]⟩,
+    ⟨"0x71",[("0x171",888),("0x71",2)],[0x195fff,0x1964d3]⟩,
+    ⟨"0x77",[("0x377",2)],[0x196ff2]⟩,
+    ⟨"0x7c",[("0x17c",10),("0x37c",4),("0x7c",12)],[0x18f455]⟩]
+  else [
+    ⟨"0x18",[("0x318",1)],[0x18b19c]⟩,
+    ⟨"0x24",[("0x324",37919)],[0x18eb3b,0x18f370,0x18f5f2,0x18f839,0x18f8f1]⟩,
+    ⟨"0x29",[("0x129",97),("0x29",2413)],[0x18b943]⟩,
+    ⟨"0x2b",[("0x32b",262)],[0x190e59]⟩,
+    ⟨"0x2d",[("0x12d",69),("0x2d",193)],[0x1911ea,0x19125f]⟩,
+    ⟨"0x2e",[("0x12e",1)],[0x191413,0x19159e]⟩,
+    ⟨"0x34",[("0x134",32)],[0x18b943,0x193d6a]⟩,
+    ⟨"0x35",[("0x135",10773),("0x35",7)],[0x18bb72]⟩,
+    ⟨"0x37",[("0x137",10),("0x37",9994)],[0x18b943,0x18ba98]⟩,
+    ⟨"0x3a",[("0x13a",2),("0x3a",1)],[0x18c6c7]⟩,
+    ⟨"0x48",[("0x148",327),("0x48",2779)],[0x18cde3,0x18cac6]⟩,
+    ⟨"0x4a",[("0x14a",35),("0x34a",1),("0x4a",10903)],[0x18bb72]⟩,
+    ⟨"0x6b",[("0x16b",1224),("0x6b",5)],[0x191e60]⟩,
+    ⟨"0x6d",[("0x16d",15)],[0x18c6c7]⟩,
+    ⟨"0x71",[("0x171",804)],[0x18d5de,0x1927b3]⟩,
+    ⟨"0x77",[("0x377",1)],[0x1932b0]⟩,
+    ⟨"0x7c",[("0x17c",217),("0x37c",6),("0x7c",298)],[0x18b805]⟩,
+    ⟨"task2.entryEffects",[],[0x355a8c,0x355c40]⟩,
+    ⟨"task3.entryEffects",[],[0x357433,0x35730b,0x35739f,0x35745f]⟩,
+    ⟨"task4.entryEffects",[],[0x3582b4]⟩,
+    ⟨"task5.entryEffects",[],[0x359513,0x3594f7]⟩,
+    ⟨"task6.entryEffects",[],[0x35a167]⟩,
+    ⟨"task7.entryEffects",[],[0x35a7bc,0x35a953]⟩,
+    ⟨"task8.entryEffects",[],[0x35bb92]⟩,
+    ⟨"task9.entryEffects",[],[0x35c88c,0x35ca3d]⟩,
+    ⟨"task10.entryEffects",[],[0x35df9f]⟩]
+
+def stores (fs : List Family) := (fs.flatMap Family.stores).eraseDups
+
+def operands134 (air : Bool) : List (Int × Nat) :=
+  if air then [(-1,15)] else [(-1,29),(-3,3)]
+
+def inventoryOK (air : Bool) (fs : List Family) (operands : List (Int × Nat)) :=
+  (stores fs).length == (if air then 21 else 39) && fs == families air &&
+    operands == operands134 air && operands.all (fun x => x.1 < 1)
+
+/-- One common rank must decrease across sites, including retries that
+redispatch through another handler. No native progress is assumed here. -/
+def Contract (sites : List Nat) : Prop :=
+  ∀ (S : Type) (inv done : S → Prop) (edge : Nat → S → S → Prop) (budget : S → Nat),
+    let retry := fun s t => ∃ pc ∈ sites, edge pc s t
+    (∀ pc ∈ sites, ∀ s t, inv s → edge pc s t → inv t ∧ budget t < budget s) →
+    ((∀ s, inv s → done s ∨ ∃ t, retry s t) →
+      ∀ s, inv s → ∃ n ≤ budget s, Finishes retry done s n) ∧
+    (∀ trace : Nat → S, inv (trace 0) → ∀ n, (∀ i, i < n → retry (trace i) (trace (i+1))) →
+      inv (trace n) ∧ budget (trace n) + n ≤ budget (trace 0))
+
+theorem conditional (sites : List Nat) : Contract sites := by
+  intro S inv done edge budget retry step
+  have decrease : ∀ s t, inv s → retry s t → inv t ∧ budget t < budget s := by
+    rintro s t h ⟨pc,mem,e⟩
+    exact step pc mem s t h e
+  exact ⟨fun total => bounded inv done retry budget total decrease,
+    prefix_bound inv retry budget decrease⟩
+
+def verify (air : Bool) (vm : Lean.Json) :
+    Except String (PLift (Contract (stores (families air)))) := do
+  let fs := families air
+  let args := operands134 air
+  let skipped ← vm.getObjVal? "assumed_inert"
+  unless inventoryOK air fs args &&
+      skipped.getObjValD "0x134" == Lean.toJson (args.map Prod.snd).sum do
+    throw "Invalid retry inventory or direct 0x134 retry"
+  for f in fs do
+    for (op,count) in f.records do
+      unless skipped.getObjValD op == Lean.toJson count do
+        throw s!"Retry family {f.name} record mismatch at {op}"
+  return ⟨conditional _⟩
+
+end Retry
 
 end KeyGuides.Persistence

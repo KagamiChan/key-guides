@@ -261,6 +261,28 @@ private def galleryAndFrame : Except String Unit := do
     [write 25 (.roll900 (-1)),write 26 (.roll995Dispatch 101),
      write 161 (.eventScroll type2),write 21 (.kanonEndRoll 101)]
 
+private def nativeChecks : Except String Unit := do
+  let p : Compiled := ⟨#[#[⟨10,.test (.read 24003) ⟨0,2⟩⟩,⟨20,.jump ⟨0,3⟩⟩,
+    ⟨30,.jump ⟨0,3⟩⟩,⟨40,.returnmenu⟩]],#["s"]⟩
+  let joins := fun id => Persistence.callbackJoin p (({} : Persistence.Triggers).insert id) ⟨0,0⟩ 10 ⟨0,2⟩ == some ⟨0,3⟩
+  expect "Events only at the retained join" (joins "s+40") [joins "s+10",joins "s+20",joins "s+30"]
+  expect "Callback copied into an expression" (Persistence.ordinary (.read 1))
+    [Persistence.ordinary (.read 24003),Persistence.ordinary (.bin .add (.lit 1) (.read 24007))]
+  for air in [true,false] do
+    let fs := Persistence.Retry.families air
+    let args := Persistence.Retry.operands134 air
+    let valid := Persistence.Retry.inventoryOK air
+    expect "Retry inventory" (valid fs args)
+      [valid fs.dropLast args,valid fs.reverse args,valid fs [(1,15)]]
+  let calls := (Gallery.taskInventory true).2
+  let cg := List.range' 1001 162
+  let check := fun entries ids => Gallery.taskStates true entries ids (List.range' 100001 28)
+  expect "Task starts and system indices" (check calls cg)
+    [check (calls.filter (fun c => c.task != "task::EventScroll" || c.args != [1])) cg,
+     check calls cg.reverse,check calls cg.dropLast]
+  let kanon := Gallery.taskStates false (Gallery.taskInventory false).2 []
+  expect "Kanon dispatch music" (kanon (List.range' 100001 22)) [kanon (List.range' 100001 20)]
+
 private def nativeSlices : Except String Unit := do
   let summer := ({} : Store).write 12076 1
   let bird := ({} : Store).write 12077 1
@@ -339,6 +361,7 @@ def run : Except String Unit := do
     {span with start := 20,sibling := j,stop := 40}).isOk
   expect "Selectable sibling" (check [] 0) [check [] 2,check [] 1,check [("absent",0)] 0]
   galleryAndFrame
+  nativeChecks
   nativeSlices
   persistence
   stepRecovery
