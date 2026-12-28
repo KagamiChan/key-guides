@@ -9,6 +9,7 @@ inductive Event where
   | answered (id : String) (index : Nat)
   | wrote (id : String)
   | tested (id : String) (pass : Bool)
+  | returned (scene : Nat)
   | exit (id : String)
   | chapterLink (source : String) (entry : Nat)
   deriving DecidableEq, Hashable
@@ -24,6 +25,7 @@ def events (p : Compiled) (s : State) (a : Action) : List Event :=
       [.beforeMenu (site p c line), .answered (site p c line) j]
     | some ⟨line,.set ..⟩, .advance => [.wrote (site p c line)]
     | some ⟨line,.test e _⟩, .advance => [.tested (site p c line) (e.eval s.regs != 0)]
+    | some ⟨_,.ret⟩, .advance => [.returned c.scene]
     | some ⟨line,.returnmenu⟩, .advance => [.exit (site p c line)]
     | _, _ => []
 

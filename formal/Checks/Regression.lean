@@ -1,3 +1,4 @@
+import KeyGuides.Score
 import KeyGuides.Event
 import KeyGuides.Effects
 import KeyGuides.Recovery
@@ -465,7 +466,24 @@ private def journeys : Except String Unit := do
   expect "Compatible histories" (mixed == .possible)
     [mixed == .guaranteed,mixed == .impossible,Recovery.quantify [] id == .guaranteed]
 
+private def scoreConservation : Except String Unit := do
+  let add := fun k d => Op.set (α := Cursor) k (.bin .add (.read k) (.lit d))
+  let check := fun delta cap allow =>
+    let code := (Array.range 7).flatMap fun i =>
+      #[Instr.mk (4*i) (add 6002 3),⟨4*i+1,add 6005 3⟩,
+        ⟨4*i+2,add 6002 delta⟩,⟨4*i+3,.call ⟨1,0⟩⟩]
+    let p : Compiled := ⟨#[code.push ⟨28,.returnmenu⟩,
+      #[⟨0,.test (.bin .le (.read 6003) (.lit cap)) ⟨1,2⟩⟩,
+        ⟨1,add 6003 1⟩,⟨2,.ret⟩]],#["s","seen500"]⟩
+    let gains := Std.HashMap.ofList ((List.range 7).map fun i => (s!"s+{4*i+1}",(3 : Int)))
+    let inputs := Std.HashMap.ofList ((List.range 7).map fun i =>
+      (s!"s+{4*i+3}",if i == 6 && !allow then [] else [Int.ofNat i]))
+    Monitor.check p (Kanon.Score.spec p ⟨1,gains,inputs⟩ 0) 0
+  expect "score conservation through the seventh return" (check (-3) 5 true)
+    [check (-2) 5 true,check (-3) 4 true,check (-3) 5 false]
+
 def run : Except String Unit := do
+  scoreConservation
   journeys
   eventIdentity
   propositionStrength

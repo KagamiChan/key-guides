@@ -117,7 +117,10 @@ structure Seen where
   arms : Std.HashSet String := {}
   historyArms : Std.HashSet (Nat × String) := {}
   exits : Std.HashSet String := {}
-  ports : Std.HashSet (Nat × Nat) := {}
+  ports : Std.HashSet (Nat × Nat × Int) := {}
+  scoreSearch : Bool := false
+  peak : Std.HashMap Nat (List Required.Pick) := {}
+  calls : Std.HashMap (Nat × String × Int) (List Required.Pick) := {}
   examples : Std.HashMap String (Nat × List Required.Pick) := {}
   saves : Array (Store × Nat × List Required.Pick) := #[]
   picks : Array Required.Pick := #[]
@@ -150,17 +153,26 @@ def walk {rows origin} (idx : Index rows) (raw : RawRun rows origin) (g : Graph)
       unless row.site == site p c ins.line && row.children.size == n do throw "Menu mismatch"
       for j in [:n] do
         let pick := (j + (((hash (i,seed)).toNat >>> 32) % n)) % n
-        if out.ports.contains (i,pick) then continue
-        out := {out with ports := out.ports.insert (i,pick)}
+        -- Equal planner totals can hide different remainders before a call.
+        let port := (i,pick,if out.scoreSearch then run.now.regs.read 6002 else 0)
+        if out.ports.contains port then continue
+        out := {out with ports := out.ports.insert port}
         let bit := out.offsets[row.site]! + pick
         out ← walk idx (← raw.take f (.choose pick)) g row.children[pick]! (← run.take (.choose pick)) seed (path ||| (1 <<< bit)) ((row.site,pick)::prior) out fuel
       return out
     | _ =>
+      if let .call d := ins.op then
+        if out.scoreSearch && p.scenes[d.scene]? == some "seen500" then
+          let h := (start.regs.read 12001).toNat + 2 * (start.regs.read 12002).toNat
+          let key := (h,site p c ins.line,run.now.regs.read 6003)
+          out := {out with calls := out.calls.insertIfNew key prior}
       if let some id := run.label then
         let bird := p.scenes[start.cursor.get!.scene]? == some "seen163"
         let prev := out.samples[id]?.getD ⟨path,path,bird⟩
         let sample := Sample.mk (prev.every &&& path) (prev.somePick ||| path) bird
         let history := (start.regs.read 12001).toNat + 2 * (start.regs.read 12002).toNat
+        if out.scoreSearch && run.now.regs.read 6002 == 5 then
+          out := {out with peak := out.peak.insertIfNew history prior}
         out := {out with
           examples := out.examples.insertIfNew id (if bird then 0 else history,prior)
           arms := out.arms.insert id, samples := out.samples.insert id sample,
@@ -188,8 +200,14 @@ def cover (p : Compiled) (g : Graph) (rows : Array Row) (missing : Array String)
       for (s,path,prior) in regs do
         let origin := state ⟨r.entry,0⟩ [] s
         let raw : Machine Loc := ⟨some ⟨r.scene,0⟩,[],s⟩
-        seen ← walk idx (origin := raw) ⟨raw,.refl⟩ g r.row (p := p) (start := origin)
-          ⟨origin,.refl⟩ seed path prior seen (rows.size * g.rows.size)
+        let visit := fun acc => walk idx (origin := raw) ⟨raw,.refl⟩ g r.row (p := p) (start := origin)
+          ⟨origin,.refl⟩ seed path prior acc (rows.size * g.rows.size)
+        -- Score witnesses need a finer quotient. Keep the extra visitors
+        -- independent of published arm samples and their canonical order.
+        if seed == 0 && r.scene == "seen050" then
+          let extra ← visit {seen with scoreSearch := true}
+          seen := {seen with calls := extra.calls, peak := extra.peak}
+        seen ← visit seen
     if seen.arms.size == count then break
   unless Guard.inventory rows seen.arms.toList missing count do
     let gaps := (Guard.outcomes rows).filter fun id => !seen.arms.contains id && !missing.contains id
