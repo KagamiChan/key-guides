@@ -1,3 +1,4 @@
+import KeyGuides.AirCompletion
 import KeyGuides.Score
 import KeyGuides.JointReport
 import KeyGuides.Effects
@@ -509,6 +510,63 @@ private def eventIdentity : Except String Unit := do
     [Sibling.matchesEvidence w [(10,50)] [] 3 (some 12)
       (Lean.toJson {shared with tier := "messagePrefix"})]
 
+open AirFrame in
+private def airFrameChecks : Except String Unit := do
+  let r : Root := ⟨"seen241",0,0,0⟩
+  let g : Graph := ⟨#[],#[r],#[],#[]⟩
+  let accepts := fun code air => checked ⟨#[code],#[r.scene]⟩ g r air (fun _ => true)
+  let step := fun op air => accepts #[⟨10,op⟩,⟨20,.returnmenu⟩] air
+  for op in [Op.test (.read 12073) (⟨0,1⟩ : Cursor),.set 1 (.read 12019)] do
+    expect "AIR-only persistent read" (step op true) [step op false]
+  expect "Retained slots outside the copy block"
+    (step (.set 1 (.read 2)) false && step (.menu 2 2) false)
+    [step (.set 12001 (.read 2)) true,step (.menu 12069 2) true]
+  -- The Misuzu return has phase 69 by definition. Its incoming edge must certify the last copy.
+  let saves := (Array.range 69).map fun i =>
+    (⟨414302+i*14,.set (12001+i) (.read (1+i))⟩ : Instr)
+  let finish := fun block => accepts
+    (#[⟨10,.set 12085 (.lit 1)⟩,⟨20,.set 12073 (.lit 1)⟩] ++ block ++ #[⟨415282,.returnmenu⟩]) false
+  expect "Complete Misuzu copy block" (finish saves) [finish saves.pop,finish #[]]
+  expect "Ordinary exit at phase zero" (accepts #[⟨20,.returnmenu⟩] false)
+    [accepts #[⟨414302,.set 12001 (.read 1)⟩,⟨414316,.returnmenu⟩] false]
+
+open AirCompletion AirFrame in
+private def completion : Except String Unit := do
+  let prefixCode := (Array.range 69).map fun i =>
+    (⟨32+i*18,.set (1+i) (.read (12001+i))⟩ : Instr)
+  let restores := fun code => loads ⟨#[code],#["seen163"]⟩ 0
+  expect "AIR restores all 69 slots" (restores prefixCode)
+    [restores prefixCode.pop,restores (prefixCode.set! 1 ⟨49,.set 2 (.read 12002)⟩),
+     restores (prefixCode.set! 1 ⟨50,.set 2 (.read 12001)⟩)]
+  let allDream := [misuzu,kano,minagi]
+  let dream := ([12073,12074,12075,12015,12021,12041] : List Nat).foldl
+    (fun (s : Store) k => s.write k 1) {}
+  let summerClear := dream.write 12076 1
+  let enterSummer := fun s => Unlock.airChoice s 0 1 1 "seen700" 0
+  let enterAir := fun s => Unlock.airChoice s 0 2 3 "seen163" 0
+  let enterSky := fun s => Unlock.airChoice s 0 3 2 "seen800" 0
+  expect "Ordinary chapter prerequisites"
+    (enterSummer dream && enterAir summerClear && enterSky (summerClear.write 12077 1))
+    [enterSummer (dream.write 12075 0),enterAir dream,enterSky summerClear]
+  let longer := [kano,summer,bird,sky]
+  expect "Shortest completion through First Sky"
+    (strategy allDream [summer,bird,sky] && plan allDream longer goals)
+    [strategy allDream [bird,sky],strategy allDream [summer,bird],strategy goals [],
+     strategy allDream longer]
+  -- Keep the AIR chapter available to isolate the Misuzu prerequisite.
+  let noMisuzu := [kano,minagi,summer]
+  expect "Bird requires Misuzu" (plan (allDream ++ [summer]) [bird] goals)
+    [plan noMisuzu [bird] (update noMisuzu bird)]
+  expect "Legal chapter transitions"
+    (legal [] 0 misuzu [misuzu] && legal goals 2 sky goals &&
+     legal allDream 1 summer (allDream ++ [summer]))
+    [legal [] 1 misuzu [misuzu],legal allDream 2 sky allDream,legal [] 1 summer [summer]]
+  let late := legal goals 0 misuzu
+  expect "Replacement preserves AIR and gallery" (late goals)
+    [late (allDream ++ [summer]),late allDream]
+  let save := fun src => edge 18 19 ⟨414554,.set 12019 (.read src)⟩
+  expect "Replacement copies the new history" (save 19) [save 12019,save 18]
+
 open Unlock.MultiRun in
 private def journeys : Except String Unit := do
   let start : Persistence.Journal Episode := {}
@@ -642,6 +700,8 @@ def run : Except String Unit := do
   jointResiduals
   jointInventory
   scoreConservation
+  airFrameChecks
+  completion
   journeys
   eventIdentity
   propositionStrength

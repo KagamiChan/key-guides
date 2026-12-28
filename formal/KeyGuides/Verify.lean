@@ -1,3 +1,4 @@
+import KeyGuides.AirCompletion
 import KeyGuides.Score
 import KeyGuides.JointReport
 import KeyGuides.Gallery
@@ -73,6 +74,12 @@ def verify (strict : Bool) (game : String) : IO (Compiled × Replay.Seen × Grap
   let audit ← IO.ofExcept (Json.parse (← IO.FS.readFile s!"../data/evidence/{game}/persistence.json"))
   IO.ofExcept (Persistence.verify air vm audit rows g)
   let (exits,markers,absent) ← IO.ofExcept (Terminals.verify air vm nodes audit rows g)
+  if air then
+    timed "AIR completion" fun _ => do
+      unless AirCompletion.certificate p g do throw (IO.userError "Invalid AIR completion certificate")
+      let masks := AirCompletion.masks
+      let classes := masks.length + (masks.filter (·.contains AirFrame.misuzu)).length
+      IO.println s!"{masks.length} AIR masks, {classes} history classes, minimum episodes through First Sky {masks.map (fun v => (AirCompletion.remaining v).length)}"
   timed "conditional title journeys" fun _ => do
     IO.ofExcept (Unlock.MultiRun.check air g)
     IO.ofExcept (Unlock.checkJourneys p g air)
