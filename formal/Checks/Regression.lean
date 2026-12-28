@@ -45,6 +45,15 @@ private def dispatch : Except String Unit := do
   let cut : SkipCauses.Region := {⟨0,2⟩}
   expect "gate entrance" (SkipCauses.closed p.program [] (some (gate,true)) cut)
     [SkipCauses.closed p.program [] (some (gate,false)) cut]
+  -- Both runs take the same gate arm. A later choice can still miss s+30.
+  let q : Compiled := ⟨#[#[⟨0,.test (.lit 1) ⟨0,4⟩⟩,⟨10,.menu 6004 2⟩,
+    ⟨20,.test (.read 6004) ⟨0,4⟩⟩,⟨30,.returnmenu⟩,⟨40,.returnmenu⟩]],#["s"]⟩
+  let forced := SkipCauses.destination q ⟨0,1⟩ 5
+  let bypass := fun j => SkipCauses.exitsWithout q.program ⟨0,3⟩ (state ⟨0,0⟩ [] {})
+    [.advance,.choose j,.advance,.advance]
+  expect "gate sufficiency" (forced == some (⟨0,1⟩,"s+10"))
+    [forced == some (⟨0,3⟩,"s+30")]
+  expect "complete gate bypass" (bypass 0) [bypass 1]
 
 private def plans : Except String Unit := do
   let path := #[("s+10",0)]
@@ -449,6 +458,11 @@ private def propositionStrength : Except String Unit := do
   expect "necessary picks still permit bypass"
     (must == #[("a",0)] && (← SkipCauses.sufficient forced "goal" must.toList))
     [← SkipCauses.sufficient g "goal" must.toList]
+  let formula := fun arms =>
+    let e : SkipCauses.Entry := ⟨#[("a",#[3,0]),("b",arms)],#[2,3,1,0]⟩
+    e.valid g.rows "goal"
+  expect "exact entrance alternatives" (formula #[1,1,0])
+    [formula #[1,1,1],formula #[1,0,0]]
   let shared := Display.collapse g "b" "b"
   let obs := Lean.Json.mkObj [("eventArms",Lean.toJson [true]),("passCounters",Lean.toJson [6002]),
     ("failCounters",.arr #[]),("strength",.str "localEquivalence"),("collapse",shared)]

@@ -27,6 +27,8 @@ run_cmd do
     ``KeyGuides.Condition.Separator.no_flip,
     ``KeyGuides.Condition.independent_causal, ``KeyGuides.Monitor.Table.member,
     ``KeyGuides.Display.collapse_sound, ``KeyGuides.SkipCauses.entrance_sufficient,
+    ``KeyGuides.SkipCauses.Entry.exact, ``KeyGuides.SkipCauses.Entry.vm_exact,
+    ``KeyGuides.SkipCauses.gate_sufficient, ``KeyGuides.SkipCauses.first_entrance,
     ``KeyGuides.SkipCauses.entrance_not_sufficient, ``KeyGuides.SkipCauses.necessary, ``KeyGuides.SkipCauses.entrance,
     ``KeyGuides.Unlock.air_later_priority, ``KeyGuides.Unlock.first_sky_iff,
     ``KeyGuides.Unlock.air_ignores_12083, ``KeyGuides.Persistence.merge_preserves,

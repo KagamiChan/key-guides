@@ -109,7 +109,8 @@ def verify (strict : Bool) (game : String) : IO (Compiled × Replay.Seen × Grap
   let skips ← timed "static entrances" fun _ => do
     let picks ← IO.ofExcept (SkipCauses.choices g menus)
     let gates ← IO.ofExcept (SkipCauses.gates p g rows missing (if air then 6001 else 6004) stages picks)
-    IO.println s!"{gates.size} gate cuts, {picks.size} scoped menu cuts"
+    let refined := (picks.filter (!·.enough)).size
+    IO.println s!"{gates.size} sufficient gate cuts, {picks.size} scoped menu cuts ({refined} refined to exact predicates)"
     pure (gates ++ picks.map toJson)
   IO.println s!"{conditions.size} partitions, {counters.size} internal two-way counter tests"
   let paths ← IO.ofExcept (Display.derive g conditions starts)
