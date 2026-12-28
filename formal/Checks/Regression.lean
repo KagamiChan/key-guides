@@ -1,3 +1,4 @@
+import KeyGuides.DirectCollections
 import KeyGuides.ExitOperands
 import KeyGuides.Reset
 import KeyGuides.RetryProgress
@@ -536,6 +537,49 @@ private def resetChecks (air : Bool) : Except String Unit := do
     expect "End roll menu gate" (accept rows raw a)
       [forged {a with first := unlocked},forged {a with second := a.second.drop 1},
        accept (rows.push bypass) raw a]
+
+open DirectCollections in
+def collectionChecks (air : Bool) (d : DirectCollections.Data) (spans : Spans) (raw : String) :
+    Except String Unit := do
+  let accept := fun data text => (DirectCollections.verify air data spans text).isOk
+  let reencode := fun data => accept data (DirectCollections.canonical air data (titleSites air))
+  let some id := (ids d true).head? | throw "Missing direct CG"
+  let drop := fun key => {d with cmds := d.cmds.filter (·.resource != key)}
+  let corrupt := d.reverse.map fun r =>
+    if r.base ≤ id && id-r.base < r.indices.length then
+      {r with indices := r.indices.set (id-r.base) (-1)}
+    else r
+  let wrong := d.cmds.map fun c => if c.resource == id then {c with opcode := 0x6b} else c
+  let unpinned := d.cmds.map fun c => if anchor air c then {c with pc := c.pc+1} else c
+  expect "Direct inventory and reachable command bindings" (accept d raw)
+    [accept d (raw ++ " "),reencode (drop id),reencode (drop 100001),
+     reencode {d with cmds := wrong},accept {d with cmds := unpinned} raw,
+     accept {d with reverse := corrupt} raw,accept {d with count := d.count-1} raw,
+     accept d (DirectCollections.canonical air d (if air then titleSites false else []))]
+  let some c := d.cmds.find? (·.resource == id) | throw "Missing image command"
+  let some m := d.cmds.find? (anchor air) | throw "Missing direct track"
+  let s : DirectCollections.State := ⟨fun i => i == 3,fun i => i == 4,{},fun _ => false,0⟩
+  let x : Image := {type2 := fun k => if k == id then 2 else 3,limit := 3}
+  let showImage := fun a => display air c a s
+  let suppressed := display air c x {s with gate := 1}
+  let retry := display air c {x with poll := {busy := true}} {s with gate := 1}
+  let redirect := {x with aliasOf := fun _ => 7}
+  expect "CG commit, retry, suppression and alias"
+    ((showImage x).cg 1 && suppressed.gate == 0 && suppressed.cg 3 &&
+     retry.gate == 1 && (showImage redirect).cg 2 &&
+     (showImage {redirect with poll := {mode := 1,busy := true}}).cg 1)
+    [suppressed.cg 1,(showImage {x with limit := 1}).cg 1,
+     (showImage {x with type2 := fun _ => 0}).cg 1,(showImage redirect).cg 1,
+     (showImage {x with poll := {busy := true}}).cg 1,
+     (showImage {x with poll := {found := false}}).cg 1,
+     (showImage {x with poll := {secondary := 8,secondaryFound := false}}).cg 1]
+  let i := m.resource-100001
+  let hear := fun a => (play m a s).music i
+  expect "Track playback eligibility and title bounds"
+    (hear {limit := i+1} && (title 12 s).music 11 && (title 11 s).music 4)
+    [hear {limit := i},hear {limit := 22,mode := 5,reg26033 := 1},
+     hear {limit := 22,current := m.resource,playing := true},(title 11 s).music 11,
+     (play {m with opcode := 0x37} {limit := 22} s).music i]
 
 private def nativeChecks : Except String Unit := do
   let p : Compiled := ⟨#[#[⟨10,.test (.read 24003) ⟨0,2⟩⟩,⟨20,.jump ⟨0,3⟩⟩,

@@ -32,6 +32,9 @@ private def galleryControls (game : String) : IO Unit := do
   let persistence ← Published.readJson ("../data/evidence" / game : System.FilePath) "persistence"
   let check := fun e => Gallery.check air vm persistence e seen
   let (_,cmds) ← IO.ofExcept (check evidence)
+  let direct ← IO.ofExcept (DirectCollections.read evidence)
+  let collections ← IO.FS.readFile s!"../data/evidence/{game}/collections.json"
+  IO.ofExcept (Checks.collectionChecks air direct seen.spans.toList collections)
   let reject := fun name e => do
     if (check e).isOk then throw (IO.userError s!"Accepted {name}")
   let table := raw.getObjValD "table"
