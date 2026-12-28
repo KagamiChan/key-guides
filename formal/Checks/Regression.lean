@@ -2,6 +2,7 @@ import KeyGuides.AirCompletion
 import KeyGuides.Score
 import KeyGuides.JointReport
 import KeyGuides.Callbacks
+import KeyGuides.Admission
 import KeyGuides.Opaque
 import KeyGuides.Recovery
 import KeyGuides.Unlock
@@ -516,6 +517,37 @@ private def nativeSlices : Except String Unit := do
   expect "decoded bitmap OR" (matchesProbe Persistence.mergeByte)
     [matchesProbe (fun _ incoming => incoming)]
 
+private def admissionChecks : Except String Unit := do
+  let names := #["seen170","seen700","seen163","seen800","seen050"]
+  let p ← compile (names.map fun n => ⟨⟨n,0⟩,.returnmenu,4⟩)
+  let graph := fun (xs : List (Nat × Nat)) =>
+    Graph.mk rows (xs.map fun (i,h) => Root.mk names[i]! h i 0).toArray #[] #[]
+  let g := graph [(0,0),(1,0),(3,0),(2,0),(2,1)]
+  let k := graph [(4,0),(4,1),(4,2),(4,3)]
+  let a := Admission.air
+  let m := Admission.kanon
+  let valid := fun air g raw => (Admission.verify air p g raw).isOk
+  let check := fun (x : Admission.Selector) => valid true g (Admission.render x)
+  let menu := fun (x : Admission.Menu) => valid false k (Admission.render x)
+  let raw := Admission.render a
+  expect "Title evidence and compiled bindings" (valid true g (raw.replace "\n" "\r\n") && menu m)
+    [valid true g (" " ++ raw),valid true g (raw.dropRight 2),
+     valid true (graph [(0,0),(1,0),(2,0),(3,0),(2,1)]) raw,
+     valid false (graph [(4,0),(4,1),(4,2),(4,2)]) (Admission.render m),
+     (Admission.verify true {p with scenes := names.set! 1 "seen800"} g raw).isOk,
+     (Admission.verify true {p with program := #[]} g raw).isOk]
+  expect "AIR title prefix" (check a)
+    ([check {a with starts := a.starts.reverse},check {a with registers := 12083 :: a.registers.drop 1},
+      check {a with gallery := [12077,1,3,4]}] ++
+      a.starts.map fun scene => check {a with starts := a.starts.erase scene})
+  let moved := fun i j => menu {m with targets := m.targets.set i m.targets[j]!}
+  expect "Kanon title pages" (menu m)
+    [menu {m with spans := [4*m.stride,2*m.stride]},menu {m with spans := m.spans.reverse},
+     menu {m with stride := 0x1C0},menu {m with targets := m.targets.drop 1},
+     menu {m with args := m.args.reverse},menu {m with first := "seen080"},menu {m with page := [0x388,0x38C,0x390]},
+     menu {m with items := [0,0,1]},menu {m with items := [1,1,1]},menu {m with items := [1,0,0]},
+     moved 1 5,moved 1 6,moved 5 0]
+
 private def callbackChecks : Except String Unit := do
   for air in [true,false] do
     let sites := Persistence.callbacks air
@@ -986,6 +1018,7 @@ def run : Except String Unit := do
   opaqueChecks
   nativeChecks
   nativeSlices
+  admissionChecks
   callbackChecks
   persistence
   stepRecovery
