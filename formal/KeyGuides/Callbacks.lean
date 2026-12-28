@@ -130,10 +130,12 @@ theorem forced (s : Native) (g : Gates) (id : Nat) :
     pass .mode (step s (.message true)) g = false ∧
     pass .mode (step s (.operand134 (-1))) g = false ∧
     pass .mode (step s .moji269) g = false ∧
-    pass .air (step s (.setter 0 true)) {g with enabled := false} = false ∧
+    pass .air s {g with enabled := false} = false ∧
+    pass .air (step s (.setter 0 true)) {g with edge := false, atCF := false, reload := false} = false ∧
     pass .music160 (step s .stop) g = true ∧
     pass .music166 (step (step s (.request id)) .activate) g = (id != 100001) := by
-  exact ⟨rfl,rfl,rfl,rfl,rfl,(exact_arms _ g).2.2.2⟩
+  refine ⟨rfl,rfl,rfl,rfl,?_,rfl,(exact_arms _ g).2.2.2⟩
+  simp [pass,getter,airValue,step,truth]
 
 def tracks : Callback → List (Nat × Nat)
   | .music160 => [(63450,100001),(131132,100002)]
@@ -176,19 +178,35 @@ theorem vm_arm (x : CallbackSite) (s : Native) (g : Gates) :
     simp [CallbackSite.slot,Expr.eval,Store.read_write,pass,truth] <;>
     split <;> simp_all
 
-theorem compatible {p events c line d dest}
-    (ok : callbackJoin p events c line d = some dest) (ks : List Cursor) (s : Store)
-    (k : Callback) (n : Native) (g : Gates) :
-    Reachable p.program (state (if pass k n g then next c else d) ks s) (state dest ks s) :=
-  (callback_join ok ks s (pass k n g)).2.2
+theorem compatible {p : Compiled} {events c dest} {resolve : Loc → Cursor}
+    {r : Row} {x : CallbackSite} {n g arm}
+    (takes : Takes r x n g arm)
+    (fetch : p.program.fetch c = some ⟨r.loc.pc,r.op.relocate resolve⟩)
+    (ok : callbackJoin p events c r.loc.pc (resolve ⟨x.scene,x.target⟩) = some dest)
+    (ks : List Cursor) (s : Store) :
+    let regs := s.write x.slot (getter x.kind n g)
+    Reachable p.program (state c ks regs) (state dest ks regs) := by
+  intro regs
+  obtain ⟨e,op,eval⟩ := takes
+  rw [op,Op.relocate] at fetch
+  have first : Reachable p.program (state c ks regs)
+      (state (if arm then next c else resolve ⟨x.scene,x.target⟩) ks regs) := by
+    refine .step (a := .advance) .refl ?_
+    specialize eval s
+    cases arm <;> simp at eval <;> simp [transition,state,fetch,execute,regs,eval]
+  have tail := (callback_join ok ks regs arm).2.2
+  generalize state dest ks regs = final at tail ⊢
+  induction tail with
+  | refl => exact first
+  | step _ h ih => exact .step ih h
 
 def testJson (x : CallbackSite) := Json.arr #[.str x.scene,toJson x.pc,toJson 275,
   .arr #[toJson x.slot,.str (if x.slot == 24006 then "==" else "!="),toJson 0,toJson x.target],
   toJson (x.pc+24)]
 
-def evidence (air : Bool) : Json :=
+def evidenceFields (air : Bool) : List (String × Json) :=
   let xs := callbacks air
-  Json.mkObj [
+  [
     ("field",toJson (if air then 0xc03c18 else 0xbed6d8)),
     ("reads",toJson (if air then [0x9546e] else [0x2ed5fb,0x2ed5e9])),
     ("stores",toJson (stores air)),("calls",toJson (calls air)),
@@ -202,23 +220,31 @@ def evidence (air : Bool) : Json :=
     ("tracks",toJson (xs.flatMap fun x => (tracks x.kind).map fun (pc,id) =>
       Json.arr #[.str x.scene,toJson pc,toJson id]))]
 
+/-- Preserve the audit writer's field order and trailing newline for exact equality. -/
+def renderEvidence (entries : List (String × Json)) : String :=
+  let fields := entries.map fun (key,value) => (toJson key).compress ++ ":" ++ value.compress
+  "{" ++ String.intercalate "," fields ++ "}\n"
+
+def evidence (air : Bool) := renderEvidence (evidenceFields air)
+
 def sourceTests (rows : Array Row) := rows.toList.filter fun r => match r.op with
   | .test e _ => !ordinary e
   | _ => false
 
-def check (air : Bool) (rows : Array Row) (p : Compiled) (events : Array Json) (raw : Json) :=
+def check (air : Bool) (rows : Array Row) (p : Compiled) (events : Array Json) (raw : String) :=
   raw == evidence air && sourceTests rows == (callbacks air).map CallbackSite.row &&
     systemTests p air events
 
-def Certified (air : Bool) (rows : Array Row) (p : Compiled) (events : Array Json) (raw : Json) :=
-  check air rows p events raw = true ∧
+def Certified (air : Bool) (rows : Array Row) (p : Compiled) (events : Array Json) (raw : String) :=
+  raw = evidence air ∧ sourceTests rows = (callbacks air).map CallbackSite.row ∧
+    systemTests p air events = true ∧
     ∀ r ∈ sourceTests rows, ∃ x ∈ callbacks air, x.row = r ∧
       ∀ arm, ∃ ws g, Trace x.kind ws g ∧ Takes r x (ws.foldl step {}) g arm
 
 theorem classify {air rows p events raw} (h : check air rows p events raw = true) :
     Certified air rows p events raw := by
-  refine ⟨h,?_⟩
   simp only [check,Bool.and_eq_true,beq_iff_eq] at h
+  refine ⟨h.1.1,h.1.2,h.2,?_⟩
   rw [h.1.2]
   intro r hr
   obtain ⟨x,hx,rfl⟩ := List.mem_map.mp hr
@@ -227,7 +253,7 @@ theorem classify {air rows p events raw} (h : check air rows p events raw = true
   obtain ⟨ws,g,t,rfl⟩ := both x.kind arm
   exact ⟨ws,g,t,vm_arm x _ _⟩
 
-def verify (air : Bool) (rows : Array Row) (p : Compiled) (events : Array Json) (raw : Json) :
+def verify (air : Bool) (rows : Array Row) (p : Compiled) (events : Array Json) (raw : String) :
     Except String (PLift (Certified air rows p events raw)) :=
   if h : check air rows p events raw then .ok ⟨classify h⟩
   else .error "Invalid callback evidence, TEST or observable arm"

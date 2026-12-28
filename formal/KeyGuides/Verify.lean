@@ -118,7 +118,7 @@ def verify (strict : Bool) (game : String) : IO (Compiled × Replay.Seen × Grap
   let events ← timed "event monitors" fun _ => IO.ofExcept (Event.derive p g air seen windows extra rows cmds bindings inventory)
   timed "joint events" fun _ => Joint.Report.verify p g air inventory
   unless Persistence.inventory p g air do throw (IO.userError "Wrong exit write sequence")
-  let callbacks ← IO.ofExcept (Json.parse (← IO.FS.readFile s!"../data/evidence/{game}/callbacks.json"))
+  let callbacks ← IO.FS.readFile s!"../data/evidence/{game}/callbacks.json"
   let _ ← IO.ofExcept (Callbacks.verify air rows p events callbacks)
   IO.println s!"{events.size} certified events"
   let (stages,starts,counters,arms,splits) ← timed "conditions" fun _ =>

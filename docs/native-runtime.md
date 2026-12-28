@@ -4,7 +4,8 @@ Run `python -B tools/audit_native.py D:/random` with the Steam library at
 `D:/SteamLibrary/steamapps/common` or pass `--common PATH`. The tool reads
 the two local executables and the pinned story streams. It checks hashes,
 skipped record counts, signed trophy operands and the direct argument transfer.
-Pass `--write` to refresh `native.json` and `opaque.json`. The latter keeps
+Pass `--write` to refresh `callbacks.json`, `native.json` and `opaque.json`.
+The `opaque.json` report keeps
 the skipped histogram, signed indexed operands, adjacency count and selected
 x64 operands without script text. CI checks its digest without local game files.
 The child binary check in `opaque.json` covers only AIR `0x4A` (190140–19020C).
@@ -420,7 +421,8 @@ transfers and task effects). Getter callbacks still read mutable state.
 
 The two `callbacks.json` extracts record decimal RVAs, raw TESTs, physical
 predecessors, signed 0x134 operands and local music requests. Run the audit
-above to compare them or add `--write` to regenerate both native reports.
+above to compare all three files byte for byte or add `--write` to regenerate
+`callbacks.json`, `native.json` and `opaque.json` after both games pass.
 The pinned executables and archives are only needed for extraction. The
 CI verifier pins both files and checks the source rows, relocated false
 edges and quiet destinations separately. A TEST passes by falling through.
@@ -644,7 +646,7 @@ Other effects also rule out unconditional inertness.
   `refresh`, `loop_vs_refresh` and `shared_setter` cover the copied child projection even
   for arbitrary finite child bodies. The model assumes the observed
   control transfers, nonaliasing and effect bounds. It does not prove
-  x64 refinement, callback stability or progress. A03, A04 and A08–A13
+  x64 refinement, callback stability or progress. A04 and A08–A13
   remain open.
 
 `Persistence.gaps` retains `titleAdmission`, `nativeReset`,

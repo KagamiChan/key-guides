@@ -65,11 +65,11 @@ def callback_evidence(game, image, pak):
                           (0xBED6D8, 0x899E0, 0x44C458))
     stores, calls = [], []
     # MOV [RIP+disp32], r32/imm32. Include the immediate in next RIP.
-    for match in re.finditer(rb"(?=([\x89\xc7][\x05\x0d\x15\x1d\x25\x2d\x35\x3d]))", image[:end]):
+    for match in re.finditer(rb"(?=\x89[\x05\x0d\x15\x1d\x25\x2d\x35\x3d]|\xc7\x05)", image[:end]):
         pc = match.start()
         imm = image[pc] == 0xC7
         if pc + (10 if imm else 6) + unpack_from("<i", image, pc + 2)[0] == field:
-            stores.append(pc - (image[pc - 1] == 0x44))
+            stores.append(pc - (not imm and image[pc - 1] == 0x44))
     for match in re.finditer(rb"\xe8", image[:end]):
         pc = match.start()
         if pc + 5 + unpack_from("<i", image, pc + 1)[0] == helper:
@@ -208,7 +208,7 @@ def opaque_report(game, image, auxiliary, counts, indexed, pairs):
                 reads=reads, clears=clears, child=child)
 
 
-def audit(game, exe, pak, write=False):
+def audit(game, exe, pak):
     digest, index, primary, secondary, reader, setter = PROFILES[game]
     vm = json.loads((ROOT / "data/source" / game / "vm.json").read_bytes())
     if sha256(exe).hexdigest() != digest:
@@ -220,11 +220,6 @@ def audit(game, exe, pak, write=False):
     image = bytes(0xC00) + exe
 
     callbacks = callback_evidence(game, image, pak)
-    path = EVIDENCE / game / "callbacks.json"
-    if write:
-        path.write_text(json.dumps(callbacks, separators=(",", ":")) + "\n", encoding="utf-8", newline="\n")
-    elif json.loads(path.read_bytes()) != callbacks:
-        raise ValueError(f"{game}: callback evidence mismatch")
 
     def target(table, key):
         return unpack_from("<I", image, table + key * 4)[0]
@@ -332,7 +327,7 @@ def audit(game, exe, pak, write=False):
         "taskCalls": calls,
         "systemDataOffsets": {"varS1": 8, "cg": cg, "music": music},
         "callbackGuardIds": sorted(guards),
-    }
+    }, callbacks
 
 
 if __name__ == "__main__":
@@ -344,10 +339,17 @@ if __name__ == "__main__":
     print("Automated static binary and story checks with symbolic model witnesses.")
     print("One-off Unicorn probes in docs/native-runtime.md are not run here.")
     reports = [audit(name, (args.binaries / f"{name}..exe").read_bytes(),
-                     (args.common / name / "files/SCRIPT.PAK").read_bytes(), args.write) for name in PROFILES]
-    if args.write:
-        for opaque, report in reports:
-            path = EVIDENCE / report["game"] / "native.json"
-            path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n")
-            path.with_name("opaque.json").write_text(
-                json.dumps(opaque, sort_keys=True, separators=(",", ":")) + "\n", encoding="utf-8", newline="\n")
+                     (args.common / name / "files/SCRIPT.PAK").read_bytes()) for name in PROFILES]
+    for opaque, report, callbacks in reports:
+        files = {
+            "native.json": json.dumps(report, indent=2),
+            "opaque.json": json.dumps(opaque, sort_keys=True, separators=(",", ":")),
+            "callbacks.json": json.dumps(callbacks, separators=(",", ":")),
+        }
+        for filename, content in files.items():
+            path = EVIDENCE / report["game"] / filename
+            data = (content + "\n").encode("utf-8")
+            if args.write:
+                path.write_bytes(data)
+            elif path.read_bytes() != data:
+                raise ValueError(f"{path}: evidence mismatch")

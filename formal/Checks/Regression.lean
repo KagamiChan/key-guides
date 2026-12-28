@@ -530,7 +530,24 @@ private def callbackChecks : Except String Unit := do
     let p ← compile rows
     let raw := Callbacks.evidence air
     let accepts := fun rs code j => (Callbacks.verify air rs code #[] j).isOk
+    let some last := sites.getLast? | throw "No callback fixture"
+    -- Earlier joins may be the next TEST, which cannot carry a trigger.
+    let observed := fun event => (Callbacks.verify air rows p #[event] raw).isOk
+    let atSite := fun (loc : Loc) => observed (Lean.Json.mkObj [
+      ("trigger",Lean.Json.mkObj [("site",.str loc.key)])])
+    expect "callback trigger visibility" (atSite ⟨last.scene,last.joinPC⟩)
+      [atSite last.row.loc,atSite ⟨last.scene,last.pc+24⟩,atSite ⟨last.scene,last.target⟩,
+       observed (.mkObj [("trigger",.mkObj [("site",.null)])])]
+    -- Keep both jumps and the TEST target intact, relocating only their shared stop.
+    let shifted := rows.modify (rows.size-1) fun r =>
+      {r with loc := ⟨last.scene,last.joinPC+1⟩}
+    expect "callback join PC" (accepts rows p raw) [accepts rows (← compile shifted) raw]
     let some x := sites.head? | throw "No callback fixture"
+    let extra := fun op => compile (rows.push ⟨⟨"extra",0⟩,op,4⟩)
+    expect "system slots outside TEST" (accepts rows (← extra (.set 1 (.lit 0))) raw)
+      [accepts rows (← extra (.set x.slot (.lit 0))) raw,
+       accepts rows (← extra (.set 1 (.read x.slot))) raw,
+       accepts rows (← extra (.menu x.slot 2)) raw]
     let wrong := fun cmp pc => rows.setIfInBounds 0 {x.row with
       op := .test (.bin cmp (.read x.slot) (.lit 0)) ⟨x.scene,pc⟩}
     let cmp := wrong .eq x.target
@@ -541,17 +558,25 @@ private def callbackChecks : Except String Unit := do
        accepts edge p raw, accepts rows (← compile edge) raw,
        accepts (rows.eraseIdxIfInBounds 0) p raw,
        accepts rows (← compile (rows.eraseIdxIfInBounds 0)) raw]
+    let fields := Callbacks.evidenceFields air
+    let replace := fun key value => accepts rows p (Callbacks.renderEvidence
+      (fields.map fun (k,v) => (k,if k == key then value else v)))
     let dropFirst := fun key => do
-      let entries ← (raw.getObjValD key).getArr?
-      return accepts rows p (raw.setObjVal! key (.arr (entries.extract 1 entries.size)))
+      let entries ← ((Lean.Json.mkObj fields).getObjValD key).getArr?
+      return replace key (.arr (entries.extract 1 entries.size))
     expect "callback record and writer inventories" (accepts rows p raw)
       [← dropFirst "preceding",← dropFirst "tests",← dropFirst "operands134",
        ← dropFirst "stores",← dropFirst "calls",← dropFirst "reads",
-       accepts rows p (raw.setObjVal! "forced" (.bool true))]
+       accepts rows p (Callbacks.renderEvidence (fields ++ [("forced",.bool true)]))]
     unless air do
+      let flipped := rows.map fun r => if r.loc == last.row.loc then
+        {r with op := .test (.bin .ne (.read 24006) (.lit 0)) ⟨last.scene,last.target⟩}
+        else r
+      expect "Kanon music equality" (accepts rows p raw)
+        [accepts flipped p raw,accepts rows (← compile flipped) raw]
       expect "audio activation and request" (accepts rows p raw)
         [← dropFirst "audioStores",← dropFirst "tracks",← dropFirst "audioLayout",
-         accepts rows p (raw.setObjValAs! "stores" ((Callbacks.stores false).erase 0x357515))]
+         replace "stores" (Lean.toJson ((Callbacks.stores false).erase 0x357515))]
 
 private def persistence : Except String Unit := do
   let bank : Persistence.SystemBank := ⟨2,1⟩
