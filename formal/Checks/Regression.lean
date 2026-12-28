@@ -1,3 +1,4 @@
+import KeyGuides.RetryProgress
 import KeyGuides.AirCompletion
 import KeyGuides.Score
 import KeyGuides.JointReport
@@ -464,6 +465,43 @@ private def opaqueChecks : Except String Unit := do
      observed (nested m [clear] false) second,
      observed first {second with buffer := none},observed first first]
 
+open Persistence.Retry in
+private def retryChecks (air : Bool) : Except String Unit := do
+  let a := inventory air
+  let mkVM := fun (rs : List (String × Nat)) =>
+    Lean.Json.mkObj [("assumed_inert",Lean.Json.mkObj (rs.map fun (k,n) => (k,Lean.toJson n)))]
+  let vm := mkVM (records a)
+  let raw := canonical a
+  let change := fun op => (verify air (mkVM ((records a).map fun (k,n) =>
+    (k,if k == op then n+1 else n))) raw a).isOk
+  let altered := fun b => (verify air vm (canonical b) b).isOk
+  let dropSite := a.fs.map fun f => if f.name == "0x24" then { f with sites := f.sites.tail } else f
+  let badTotal := raw.replace (toString (total a)) (toString (total a + 1))
+  expect "Retry evidence" (verify air vm (raw.replace "\n" "\r\n") a).isOk
+    [change "0x324",change "0x318",change "0x7c",change "0x37",change "0x137",
+     (verify air vm (raw ++ " ") a).isOk,(verify air vm badTotal a).isOk,
+     altered { a with fs := a.fs.dropLast },altered { a with fs := dropSite },
+     altered { a with reset := [(1,if air then 15 else 32)] },
+     altered { a with short := a.short.map fun x => (if air then 9 else 8,x.2) },
+     altered { a with long := [(1,if air then 9 else 10)] }]
+  let released := fun (s : Schedule) (i : Nat) => (finishBy s i).isOk
+  let counter := fun (p : Poll) => released (frozen air [.counter] p) 0
+  expect "Signed counter decrement" (counter {counterPoll with counter := 2} &&
+      counter {counterPoll with main := false} && counter {counterPoll with selector := 1} &&
+      counter {counterPoll with counter := -2147483648})
+    [counter counterPoll,counter {counterPoll with counter := 1},counter {bypass := true}]
+  let special : Poll := {busy := true, operand := if air then 9 else 8}
+  let display := fun p => released (frozen air displayGates p) 0
+  expect "Display exemption still needs both lookups" (display special)
+    [display {special with found := false},display {special with secondary := 1, secondaryFound := false}]
+  let task := fun p => released (frozen air [.dispatch] p) 0
+  expect "Task completion gate" (task {taskPoll with d98 := true, dad := true, taskReady := true})
+    [task {taskPoll with d98 := true, taskReady := true},task {taskPoll with dad := true, taskReady := true}]
+  let polls := fun i => ({busy := i < 2,found := i != 2} : Poll)
+  let s : Schedule := ⟨air,displayGates,polls⟩
+  expect "Simultaneous release after display and lookup retries" (released s 3)
+    [released s 1,released s 2,released (frozen air [.dispatch] taskPoll) 3]
+
 private def nativeChecks : Except String Unit := do
   let p : Compiled := ⟨#[#[⟨10,.test (.read 24003) ⟨0,2⟩⟩,⟨20,.jump ⟨0,3⟩⟩,
     ⟨30,.jump ⟨0,3⟩⟩,⟨40,.returnmenu⟩]],#["s"]⟩
@@ -472,11 +510,7 @@ private def nativeChecks : Except String Unit := do
   expect "Callback copied into an expression" (Persistence.ordinary (.read 1))
     [Persistence.ordinary (.read 24003),Persistence.ordinary (.bin .add (.lit 1) (.read 24007))]
   for air in [true,false] do
-    let fs := Persistence.Retry.families air
-    let args := Persistence.Retry.operands134 air
-    let valid := Persistence.Retry.inventoryOK air
-    expect "Retry inventory" (valid fs args)
-      [valid fs.dropLast args,valid fs.reverse args,valid fs [(1,15)]]
+    retryChecks air
   let calls := (Gallery.taskInventory true).2
   let cg := List.range' 1001 162
   let check := fun entries ids => Gallery.taskStates true entries ids (List.range' 100001 28)

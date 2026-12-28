@@ -502,69 +502,73 @@ def systemTests (p : Compiled) (air : Bool) (events : Array Lean.Json) : Bool :=
 
 namespace Retry
 
+inductive Gate where
+  | counter | channel | preload | pending | transition | playback | input | asset
+  | active | timer | timedChannels | resetBypass | resetMode | display | displayId
+  | lookup | displayPending | layers | animation | displayMask | music | musicActive
+  | audioChannel | audioQueue | resources | dispatch | child | entry | entryInput
+  | fadeA | fadeB | fadeC
+  deriving DecidableEq
+
 /-- Native store RVAs by low-byte handler or task entry. Aliases share stores.
 The VM supplies record counts. Store addresses and signed operands come
 from the pinned native audit and are not reconstructed from VM rows. -/
 structure Family where
   name : String
   records : List (String × Nat)
-  stores : List Nat
+  sites : List (Nat × Gate)
   deriving DecidableEq
 
 def families (air : Bool) : List Family :=
   if air then [
-    ⟨"0x18",[("0x318",6)],[0x18ed90]⟩,
-    ⟨"0x24",[("0x324",49025)],[0x193215,0x193448,0x193502,0x19278d,0x192fa5]⟩,
-    ⟨"0x29",[("0x129",2615),("0x29",1)],[0x18f595]⟩,
-    ⟨"0x2b",[("0x32b",155)],[0x194ad1]⟩,
-    ⟨"0x2d",[("0x12d",155)],[0x194e5b,0x194f42]⟩,
-    ⟨"0x34",[("0x134",15)],[0x18f595,0x197ae3]⟩,
-    ⟨"0x35",[("0x135",3),("0x35",28843)],[0x18f7c5]⟩,
-    ⟨"0x37",[("0x137",9),("0x37",11478)],[0x18f595,0x18f6f4]⟩,
-    ⟨"0x3a",[("0x13a",3)],[0x190307]⟩,
-    ⟨"0x48",[("0x148",428),("0x48",2661)],[0x190713,0x190a32]⟩,
-    ⟨"0x4a",[("0x14a",10),("0x4a",11975)],[0x18f7c5]⟩,
-    ⟨"0x6b",[("0x16b",1232)],[0x195b4a]⟩,
-    ⟨"0x6d",[("0x16d",4)],[0x190307]⟩,
-    ⟨"0x71",[("0x171",888),("0x71",2)],[0x195fff,0x1964d3]⟩,
-    ⟨"0x77",[("0x377",2)],[0x196ff2]⟩,
-    ⟨"0x7c",[("0x17c",10),("0x37c",4),("0x7c",12)],[0x18f455]⟩]
+    ⟨"0x18",[("0x318",6)],[(0x18ed90,.counter)]⟩,
+    ⟨"0x24",[("0x324",49025)],[(0x193215,.pending),(0x193448,.transition),(0x193502,.playback),(0x19278d,.channel),(0x192fa5,.preload)]⟩,
+    ⟨"0x29",[("0x129",2615),("0x29",1)],[(0x18f595,.input)]⟩,
+    ⟨"0x2b",[("0x32b",155)],[(0x194ad1,.asset)]⟩,
+    ⟨"0x2d",[("0x12d",155)],[(0x194e5b,.active),(0x194f42,.timer)]⟩,
+    ⟨"0x34",[("0x134",15)],[(0x18f595,.resetBypass),(0x197ae3,.resetMode)]⟩,
+    ⟨"0x35",[("0x135",3),("0x35",28843)],[(0x18f7c5,.display)]⟩,
+    ⟨"0x37",[("0x137",9),("0x37",11478)],[(0x18f595,.displayId),(0x18f6f4,.lookup)]⟩,
+    ⟨"0x3a",[("0x13a",3)],[(0x190307,.displayPending)]⟩,
+    ⟨"0x48",[("0x148",428),("0x48",2661)],[(0x190713,.layers),(0x190a32,.animation)]⟩,
+    ⟨"0x4a",[("0x14a",10),("0x4a",11975)],[(0x18f7c5,.displayMask)]⟩,
+    ⟨"0x6b",[("0x16b",1232)],[(0x195b4a,.music)]⟩,
+    ⟨"0x6d",[("0x16d",4)],[(0x190307,.musicActive)]⟩,
+    ⟨"0x71",[("0x171",888),("0x71",2)],[(0x195fff,.audioChannel),(0x1964d3,.audioQueue)]⟩,
+    ⟨"0x77",[("0x377",2)],[(0x196ff2,.resources)]⟩,
+    ⟨"0x7c",[("0x17c",10),("0x37c",4),("0x7c",12)],[(0x18f455,.dispatch)]⟩]
   else [
-    ⟨"0x18",[("0x318",1)],[0x18b19c]⟩,
-    ⟨"0x24",[("0x324",37919)],[0x18eb3b,0x18f370,0x18f5f2,0x18f839,0x18f8f1]⟩,
-    ⟨"0x29",[("0x129",97),("0x29",2413)],[0x18b943]⟩,
-    ⟨"0x2b",[("0x32b",262)],[0x190e59]⟩,
-    ⟨"0x2d",[("0x12d",69),("0x2d",193)],[0x1911ea,0x19125f]⟩,
-    ⟨"0x2e",[("0x12e",1)],[0x191413,0x19159e]⟩,
-    ⟨"0x34",[("0x134",32)],[0x18b943,0x193d6a]⟩,
-    ⟨"0x35",[("0x135",10773),("0x35",7)],[0x18bb72]⟩,
-    ⟨"0x37",[("0x137",10),("0x37",9994)],[0x18b943,0x18ba98]⟩,
-    ⟨"0x3a",[("0x13a",2),("0x3a",1)],[0x18c6c7]⟩,
-    ⟨"0x48",[("0x148",327),("0x48",2779)],[0x18cde3,0x18cac6]⟩,
-    ⟨"0x4a",[("0x14a",35),("0x34a",1),("0x4a",10903)],[0x18bb72]⟩,
-    ⟨"0x6b",[("0x16b",1224),("0x6b",5)],[0x191e60]⟩,
-    ⟨"0x6d",[("0x16d",15)],[0x18c6c7]⟩,
-    ⟨"0x71",[("0x171",804)],[0x18d5de,0x1927b3]⟩,
-    ⟨"0x77",[("0x377",1)],[0x1932b0]⟩,
-    ⟨"0x7c",[("0x17c",217),("0x37c",6),("0x7c",298)],[0x18b805]⟩,
-    ⟨"task2.entryEffects",[],[0x355a8c,0x355c40]⟩,
-    ⟨"task3.entryEffects",[],[0x357433,0x35730b,0x35739f,0x35745f]⟩,
-    ⟨"task4.entryEffects",[],[0x3582b4]⟩,
-    ⟨"task5.entryEffects",[],[0x359513,0x3594f7]⟩,
-    ⟨"task6.entryEffects",[],[0x35a167]⟩,
-    ⟨"task7.entryEffects",[],[0x35a7bc,0x35a953]⟩,
-    ⟨"task8.entryEffects",[],[0x35bb92]⟩,
-    ⟨"task9.entryEffects",[],[0x35c88c,0x35ca3d]⟩,
-    ⟨"task10.entryEffects",[],[0x35df9f]⟩]
+    ⟨"0x18",[("0x318",1)],[(0x18b19c,.counter)]⟩,
+    ⟨"0x24",[("0x324",37919)],[(0x18eb3b,.channel),(0x18f370,.preload),(0x18f5f2,.pending),(0x18f839,.transition),(0x18f8f1,.playback)]⟩,
+    ⟨"0x29",[("0x129",97),("0x29",2413)],[(0x18b943,.input)]⟩,
+    ⟨"0x2b",[("0x32b",262)],[(0x190e59,.asset)]⟩,
+    ⟨"0x2d",[("0x12d",69),("0x2d",193)],[(0x1911ea,.active),(0x19125f,.timer)]⟩,
+    ⟨"0x2e",[("0x12e",1)],[(0x191413,.timedChannels),(0x19159e,.transition)]⟩,
+    ⟨"0x34",[("0x134",32)],[(0x18b943,.resetBypass),(0x193d6a,.resetMode)]⟩,
+    ⟨"0x35",[("0x135",10773),("0x35",7)],[(0x18bb72,.display)]⟩,
+    ⟨"0x37",[("0x137",10),("0x37",9994)],[(0x18b943,.displayId),(0x18ba98,.lookup)]⟩,
+    ⟨"0x3a",[("0x13a",2),("0x3a",1)],[(0x18c6c7,.displayPending)]⟩,
+    ⟨"0x48",[("0x148",327),("0x48",2779)],[(0x18cde3,.animation),(0x18cac6,.layers)]⟩,
+    ⟨"0x4a",[("0x14a",35),("0x34a",1),("0x4a",10903)],[(0x18bb72,.displayMask)]⟩,
+    ⟨"0x6b",[("0x16b",1224),("0x6b",5)],[(0x191e60,.music)]⟩,
+    ⟨"0x6d",[("0x16d",15)],[(0x18c6c7,.musicActive)]⟩,
+    ⟨"0x71",[("0x171",804)],[(0x18d5de,.audioChannel),(0x1927b3,.audioQueue)]⟩,
+    ⟨"0x77",[("0x377",1)],[(0x1932b0,.resources)]⟩,
+    ⟨"0x7c",[("0x17c",217),("0x37c",6),("0x7c",298)],[(0x18b805,.dispatch)]⟩,
+    ⟨"task2.entryEffects",[],[(0x355a8c,.child),(0x355c40,.entry)]⟩,
+    ⟨"task3.entryEffects",[],[(0x357433,.fadeC),(0x35730b,.fadeA),(0x35739f,.fadeB),(0x35745f,.entryInput)]⟩,
+    ⟨"task4.entryEffects",[],[(0x3582b4,.entry)]⟩,
+    ⟨"task5.entryEffects",[],[(0x359513,.entry),(0x3594f7,.entry)]⟩,
+    ⟨"task6.entryEffects",[],[(0x35a167,.entryInput)]⟩,
+    ⟨"task7.entryEffects",[],[(0x35a7bc,.child),(0x35a953,.entry)]⟩,
+    ⟨"task8.entryEffects",[],[(0x35bb92,.entryInput)]⟩,
+    ⟨"task9.entryEffects",[],[(0x35c88c,.child),(0x35ca3d,.entry)]⟩,
+    ⟨"task10.entryEffects",[],[(0x35df9f,.entry)]⟩]
 
-def stores (fs : List Family) := (fs.flatMap Family.stores).eraseDups
+def stores (fs : List Family) := ((fs.flatMap Family.sites).map Prod.fst).eraseDups
 
 def operands134 (air : Bool) : List (Int × Nat) :=
   if air then [(-1,15)] else [(-1,29),(-3,3)]
-
-def inventoryOK (air : Bool) (fs : List Family) (operands : List (Int × Nat)) :=
-  (stores fs).length == (if air then 21 else 39) && fs == families air &&
-    operands == operands134 air && operands.all (fun x => x.1 < 1)
 
 /-- One common rank must decrease across sites, including retries that
 redispatch through another handler. No native progress is assumed here. -/
@@ -584,20 +588,6 @@ theorem conditional (sites : List Nat) : Contract sites := by
     exact step pc mem s t h e
   exact ⟨fun total => bounded inv done retry budget total decrease,
     prefix_bound inv retry budget decrease⟩
-
-def verify (air : Bool) (vm : Lean.Json) :
-    Except String (PLift (Contract (stores (families air)))) := do
-  let fs := families air
-  let args := operands134 air
-  let skipped ← vm.getObjVal? "assumed_inert"
-  unless inventoryOK air fs args &&
-      skipped.getObjValD "0x134" == Lean.toJson (args.map Prod.snd).sum do
-    throw "Invalid retry inventory or direct 0x134 retry"
-  for f in fs do
-    for (op,count) in f.records do
-      unless skipped.getObjValD op == Lean.toJson count do
-        throw s!"Retry family {f.name} record mismatch at {op}"
-  return ⟨conditional _⟩
 
 end Retry
 
