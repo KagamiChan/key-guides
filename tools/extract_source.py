@@ -11,10 +11,33 @@ import air_graph
 import kanon_graph
 import steam_anchors
 from pak_search import ADD, CALL, COPY, EXIT, JUMPS, MENU, RETURN, SET, SUB, TEST, TRANSFER
-from steam_model import BUILDS, compile_model, dispatches
+from steam_model import BUILDS, compile_model, dispatches, filtered_counts
 from steam_records import decode, scenes
 
 SOURCE = Path(__file__).resolve().parents[1] / "data" / "source"
+
+
+def assignment_evidence(model, data):
+    """Recover the complement of the retained rows. Lean quantifies over all literals."""
+    if sha256(data).hexdigest() != BUILDS[model["game"]][2]:
+        raise ValueError("Unexpected assignment archive")
+    retained = {(s, pc) for s, pc, *_ in model["program"]}
+    groups = defaultdict(list)
+    counts = Counter()
+    for scene, chunk in scenes(data):
+        for pc, (op, raw, after) in decode(chunk).items():
+            if op not in (1, SET, ADD, SUB) or (scene, pc) in retained:
+                continue
+            if op not in (1, SET) or after - pc != (8 if op == 1 else 10):
+                raise ValueError(f"Unsupported erased record at {scene}+{pc}")
+            dst = unpack_from("<H", raw, 4 if op == 1 else 6)[0]
+            groups[scene, op, dst].append(pc)
+            counts[hex(op)] += 1
+    if counts != filtered_counts(model):
+        raise ValueError("Assignment inventory mismatch")
+    rows = [[*key, pcs] for key, pcs in sorted(groups.items())]
+    return (json.dumps(rows, separators=(",", ":")) + "\n").encode()
+
 
 def arm_window(rows, start):
     """Follow immediate jumps, stopping at the first raw interval or retained action."""
@@ -163,7 +186,11 @@ def main():
                         help="Steam steamapps/common directory containing AIR and Kanon")
     args = parser.parse_args()
     for game in ("AIR", "Kanon"):
-        files = extract(game, (args.common / game / "files" / "SCRIPT.PAK").read_bytes())
+        data = (args.common / game / "files" / "SCRIPT.PAK").read_bytes()
+        files = extract(game, data)
+        evidence = SOURCE.parent / "evidence" / game / "assignments.json"
+        evidence.parent.mkdir(parents=True, exist_ok=True)
+        evidence.write_bytes(assignment_evidence(files["vm"], data))
         folder = SOURCE / game
         folder.mkdir(parents=True, exist_ok=True)
         for name, obj in files.items():
