@@ -5,7 +5,7 @@ import KeyGuides.Gallery
 import KeyGuides.Unlock
 import KeyGuides.SkipCauses
 import KeyGuides.Display
-import KeyGuides.Effects
+import KeyGuides.Opaque
 import KeyGuides.Episode
 import KeyGuides.KanonClosure
 
@@ -61,8 +61,9 @@ def verify (strict : Bool) (game : String) : IO (Compiled × Replay.Seen × Grap
     let p ← IO.ofExcept (compile rows)
     unless SourceSim.check rows p && (!air || Dispatch.copyBlocks rows) do
       throw (IO.userError "Source mismatch")
-    let _ ← IO.ofExcept (Persistence.Opcode.verify p.program air)
     let _ ← IO.ofExcept (Persistence.Retry.verify air vm)
+    let audit ← IO.ofExcept (Json.parse (← IO.FS.readFile s!"../data/evidence/{game}/opaque.json"))
+    let _ ← IO.ofExcept (Persistence.Opaque.verify p.program air vm (← IO.ofExcept (fromJson? audit)))
     pure (rows,p)
   let g ← timed "candidate graph" fun _ => candidateGraph game p
   let closure ← IO.ofExcept (vm.getObjVal? "with_carry")
