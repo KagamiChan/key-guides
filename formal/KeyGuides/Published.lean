@@ -550,6 +550,203 @@ def eventTrace (g : Graph) (goal : Event.Goal) (picks : List Required.Pick) :
       states := states.push (encode i m)
   return .arr states
 
+/-- Compact preorder of the event product. Each incoming edge carries
+its target derivative and the production planner's feasibility bit. -/
+abbrev ProductTable := Std.HashMap Nat (Event.Memory × Bool)
+
+def position (g : Graph) (goal : Event.Goal) (i : Nat) (m : Event.Memory) :=
+  i * 256 + (Event.progressCode goal m + 1).toNat * 8 +
+    (goal.pattern.before && m.visited).toNat * 4 + m.linked.toNat * 2 +
+    (Event.predict goal m g.rows[i]!.site).toNat
+
+def visit (g : Graph) (goal : Event.Goal) (bytes : ByteArray) (i : Nat) (m : Event.Memory)
+    (atWord : Nat) (seen : ProductTable) : Nat → Except String (Nat × ProductTable × Bool)
+  | 0 => throw "Cyclic event product"
+  | fuel+1 => do
+    let offset := atWord * 4
+    unless offset + 3 < bytes.size do throw "Truncated event product"
+    let word := bytes[offset]!.toNat + bytes[offset+1]!.toNat * 256 +
+      bytes[offset+2]!.toNat * 65536 + bytes[offset+3]!.toNat * 16777216
+    let key := position g goal i m
+    unless word / 2 == key do throw s!"Wrong event derivative {goal.pattern.id}/{atWord}/{i}"
+    let planned := word % 2 == 1
+    if let some (_,live) := seen[key]? then
+      unless planned == live do throw "Changed plan at repeated derivative"
+      return (atWord+1,seen,live)
+    let r := g.rows[i]!
+    let mut nextWord := atWord+1
+    let mut table := seen
+    let mut live := Event.predict goal m r.site
+    for h : j in [:r.children.size] do
+      let (n,t,b) ← visit g goal bytes r.children[j] (Event.answer goal m (r.site,j)) nextWord table fuel
+      nextWord := n
+      table := t
+      live := live || b
+    if goal.linked && !m.linked && Air.validLink r.site "seen163" then
+      let some root := g.roots.find? (fun b => b.scene == "seen163" &&
+        b.history == (g.heard.contains i).toNat) | throw "Missing event transfer"
+      let (n,t,b) ← visit g goal bytes root.row {m with linked := true} nextWord table fuel
+      nextWord := n
+      table := t
+      live := live || b
+    unless planned == live do throw s!"Wrong event feasibility {goal.pattern.id}/{i}"
+    return (nextWord,table.insert key (m,live),live)
+
+def verdict : Recovery.Feasibility → Json
+  | .invalid => .str "invalid"
+  | .guaranteed => .str "guaranteed"
+  | .possible => .str "possible"
+  | .impossible => .str "impossible"
+
+local instance : Inhabited Event.Memory := ⟨{}⟩
+
+def joinCase (g : Graph) (goal : Event.Goal) (table : ProductTable) (item : Json) :
+    Except String (Bool × Bool) := do
+  let join ← str item "join"
+  let picks : List Required.Pick ← fromJson? (field item "picks")
+  let mut states := #[]
+  for (key,m,_) in table.toList do
+    let i := key / 256
+    if m.linked || g.rows[i]!.site != join then continue
+    let some dest := Recovery.replay g.rows i picks | continue
+    states := states.push (position g goal dest (picks.foldl (Event.answer goal) m))
+  let keys := states.qsort (· < ·)
+  let rows := ((keys.map (· / 256)).toList.eraseDups).toArray
+  let hit := Recovery.quantify keys.toList fun k => k % 2 == 1
+  let feasible := Recovery.quantify keys.toList fun k => table[k]!.2
+  let mut statuses := #[]
+  if let some i := rows[0]? then
+    let r := g.rows[i]!
+    unless rows.all (fun j => g.rows[j]!.site == r.site) do throw "Ambiguous join menu"
+    for j in [:r.children.size] do
+      if hit != .impossible || feasible == .impossible then
+        statuses := statuses.push Json.null
+      else
+        let kept := Recovery.quantify keys.toList fun k =>
+          let next := Event.answer goal table[k]!.1 (r.site,j)
+          table[position g goal g.rows[k/256]!.children[j]! next]!.2
+        statuses := statuses.push (match kept with
+          | .guaranteed => .str "viable" | .possible => .str "risk" | _ => .str "trap")
+  let accepts := fun x => field x "states" == toJson keys && field x "rows" == toJson rows &&
+    field x "feasibility" == verdict feasible && field x "hitScope" == verdict hit &&
+    field x "statuses" == .arr statuses
+  unless accepts item do throw s!"Wrong event join {join}"
+  let merged := keys.size > rows.size
+  if merged && accepts (item.setObjVal! "states" (toJson keys.pop)) then throw "Accepted lost derivative"
+  for name in ["feasibility","hitScope"] do
+    let wrong := if field item name == verdict .possible then verdict .guaranteed else verdict .possible
+    if accepts (item.setObjVal! name wrong) then throw "Accepted wrong history quantifier"
+  if statuses.contains (.str "trap") &&
+      accepts (item.setObjVal! "statuses" (.arr (statuses.map fun s =>
+        if s == .str "trap" then .str "viable" else s))) then throw "Accepted wrong option"
+  return (merged,statuses.contains (.str "risk"))
+
+/-- Index turns by step so distinct visits to one row can have different
+live answers. Check the entire returned suffix, including repeated picks. -/
+def checkRecovery (g : Graph) (planner item : Json) (event : Option (Event.Goal × ProductTable)) :
+    Except String Unit := do
+  let id ← str item "id"
+  let path : List Required.Pick ← fromJson? (field item "path")
+  let start := g.roots[0]!.row
+  let some history := Recovery.trace g.rows start path | throw "Invalid recovery trace"
+  let saves ← arr planner "saves"
+  let mut eligible := #[]
+  let mut choices := #[]
+  let mut memory : Event.Memory := {}
+  let ranks ← if event.isSome then pure #[] else
+    Guidance.distances g.rows (Required.parents g.rows) (Commit.target g.rows id)
+  for t in history do
+    let r := g.rows[t.row]!
+    let mut declared := false
+    for s in saves do
+      if field s "menu" != .str r.site || !(← arr s "rows").contains (toJson t.row) then continue
+      if let some _ := event then
+        if field s "kind" == .str "events" then
+          for c in ← arr s "comparisons" do
+            if field c "row" == toJson t.row then
+              for outcomes in ← arr c "outcomes" do
+                if (← outcomes.getArr?).contains (.str id) then declared := true
+      else if field s "kind" == .str "compare" && ranks[t.row]! > 0 then declared := true
+    eligible := eligible.push declared
+    let (options,next) := match event with
+      | some (goal,table) =>
+        let live := (List.range r.children.size).filter fun j =>
+          table[position g goal r.children[j]! (Event.answer goal memory (r.site,j))]!.2
+        (live,Event.answer goal memory (r.site,t.pick))
+      | none => (Recovery.exits g.rows (Required.bits ranks) t,memory)
+    choices := choices.push options
+    memory := next
+  let turns := history.enum.map fun (i,t) => Recovery.Turn.mk i t.pick
+  let live : Recovery.Live := fun t => choices[t.row]!
+  let some lost := turns.find? (Recovery.lost live) | throw s!"No lost goal {id}/{choices.size}"
+  let some alt := Recovery.alternate live lost | throw "No alternative"
+  let loss := field item "loss"
+  let suffix : List Required.Pick ← fromJson? (field loss "suffix")
+  let menu := path[lost.row]!.1
+  unless lost.row+1 == path.length && suffix.head? == some (menu,alt) && loss == Json.mkObj
+      [("step",toJson lost.row),("menu",.str menu),("pick",toJson lost.pick),("beforeLink",.bool false),
+       ("alternative",toJson alt),("suffix",toJson suffix)] do throw "Wrong first loss"
+  let repaired := path.take lost.row ++ suffix
+  let some dest := Recovery.replay g.rows start repaired | throw "Invalid repair path"
+  if let some (goal,_) := event then
+    unless Event.predict goal (repaired.foldl (Event.answer goal) {}) g.rows[dest]!.site do
+      throw "Repair misses event"
+  else unless Commit.target g.rows id dest do throw "Repair misses ending"
+  let save := field item "save"
+  match Recovery.reload live (fun t => eligible[t.row]!) turns with
+  | none => unless event.isSome && save == Json.null do throw "Missing reload witness"
+  | some t =>
+    let expected := Json.mkObj [("step",toJson t.row),("offset",toJson t.row),
+      ("menu",toJson path[t.row]!.1),("beforeLink",.bool false),("suffix",toJson (repaired.drop t.row))]
+    let accepts := fun x => x == expected
+    unless t.row < lost.row && accepts save && !accepts (save.setObjVal! "step" (toJson (t.row+1))) do
+      throw "Wrong reload point"
+
+def products (g : Graph) (air : Bool) (planner inventory cases : Json) (bytes : ByteArray) :
+    Except String (Nat × Nat × Nat) := do
+  let candidates : Array Event.Candidate ← fromJson? inventory
+  let events ← arr planner "events"
+  let index ← arr cases "events"
+  let joins ← arr cases "joins"
+  let loss := field cases "loss"
+  let origins := if air then #[0] else #[0,1,2,3]
+  unless index.size == events.size && events.size == (if air then 43 else 41) do throw "Event count"
+  let mut cursor := 0
+  let mut count := 0
+  let mut merged := false
+  let mut risk := false
+  let mut checked := 0
+  let mut recovered := false
+  for e in events, entry in index do
+    let id ← str e "id"
+    let some a := candidates.find? (fun c => "event:" ++ branch c.site c.polarity == id)
+      | throw "Unknown candidate"
+    let linked := field (field e "scope") "kind" == .str "linked"
+    let goal : Event.Goal := ⟨a,.tested a.site a.polarity,linked,← fromJson? (field e "frontier")⟩
+    unless field entry "id" == .str id && field entry "origins" == toJson origins &&
+        a.prior.length < 30 && g.rows.size < 2^23 do throw "Wrong event starts or encoding bounds"
+    let mut seen : ProductTable := {}
+    for root in origins do
+      let (n,t,_) ← visit g goal bytes g.roots[root]!.row {} cursor seen (g.rows.size*2+1)
+      cursor := n
+      seen := t
+      if root == 0 then
+        for item in joins do
+          if field item "id" == .str id then
+            let (m,r) ← joinCase g goal seen item
+            merged := merged || m
+            risk := risk || r
+            checked := checked+1
+        if field loss "id" == .str id then
+          checkRecovery g planner loss (some (goal,seen))
+          recovered := true
+    unless field entry "end" == toJson cursor do throw "Incomplete event product"
+    count := count + seen.size
+  unless checked == joins.size && checked == 7 && merged && risk && recovered &&
+      cursor * 4 == bytes.size do throw "Incomplete planner coverage"
+  checkRecovery g planner (field cases "ending") none
+  return (count,cursor-events.size*origins.size,checked)
+
 def joinControls (g : Graph) (traces : Json) : Except String Unit := do
   let rows := g.rows
   let levels := Required.levels rows.size (fun i => rows[i]!.children) #[g.roots[0]!.row] rows.size
@@ -596,7 +793,7 @@ def repairControls (p : Compiled) (seen : Replay.Seen) (g : Graph) (inventory pl
       accepts suffix record m && !accepts suffix other m && !accepts suffix record {linked := true} &&
       !accepts suffix.dropLast record m do throw "Invalid linked repair or accepted mutation"
 
-def run (game : String) (dir : System.FilePath) (repair : Json := .null) : IO Unit := do
+def run (game : String) (dir : System.FilePath) (repair : Json) : IO Unit := do
   let manifest ← readJson dir "manifest"
   unless dir.fileName == (str manifest "hash").toOption do throw (IO.userError "Publication directory mismatch")
   let guide ← readJson ("../data/semantics" / game : System.FilePath) "guide"
@@ -610,6 +807,12 @@ def run (game : String) (dir : System.FilePath) (repair : Json := .null) : IO Un
   let accept := fun p ss => check g paths facts guide menus manifest p inventory native ss
   IO.ofExcept (accept planner sections)
   let events ← IO.ofExcept (arr planner "events")
+  let casesDir : System.FilePath := ← IO.ofExcept (str repair "dir")
+  let cases ← readJson casesDir game
+  let bytes ← IO.FS.readBinFile (casesDir / (game ++ ".bin"))
+  let started ← IO.monoMsNow
+  let (states,edges,joins) ← IO.ofExcept (products g (game == "AIR") planner inventory cases bytes)
+  IO.println s!"{game}: {events.size} events, {states} states, {edges} edges, {joins} event joins, 2 recoveries ({(← IO.monoMsNow)-started} ms)"
   let swapped := events.modify 0 (·.setObjVal! "identity" (field events[1]! "identity"))
   if (accept (planner.setObjVal! "events" (.arr swapped)) sections).isOk then
     throw (IO.userError "Accepted swapped event evidence")

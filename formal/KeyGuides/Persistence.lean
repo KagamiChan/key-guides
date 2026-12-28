@@ -288,6 +288,11 @@ structure Journal (α : Type) where
   disk : List α := []
   scenario : Store := {}
 
+structure Snapshots where
+  live : Store := {}
+  disk : Store := {}
+  scenario : Store := {}
+
 namespace Journal
 variable {α : Type}
 

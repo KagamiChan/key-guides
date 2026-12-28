@@ -50,6 +50,9 @@ run_cmd do
     ``KeyGuides.Unlock.MultiRun.latest_restart, ``KeyGuides.Unlock.MultiRun.clear_value,
     ``KeyGuides.Unlock.MultiRun.clear_writes, ``KeyGuides.Unlock.MultiRun.flushed_monotone,
     ``KeyGuides.Unlock.MultiRun.admitted_clear, ``KeyGuides.Unlock.MultiRun.queries,
+    ``KeyGuides.Unlock.MultiRun.reset_clear, ``KeyGuides.Unlock.MultiRun.lockstep,
+    ``KeyGuides.Unlock.MultiRun.air_view, ``KeyGuides.Unlock.MultiRun.admitted_queries,
+    ``KeyGuides.Unlock.MultiRun.admitted_restart, ``KeyGuides.Recovery.invalid_iff,
     ``KeyGuides.Event.excluded_answer,
     ``KeyGuides.Recovery.quantify_iff, ``Checks.reject_stutter]
   let mut state : CollectAxioms.State := {}

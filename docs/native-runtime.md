@@ -474,11 +474,43 @@ Other effects also rule out unconditional inertness.
 
 ## Lean boundary
 
+* `Condition.counter_history` and `counter_arm` relate the recursive
+  contribution ledger to VM tests of Kanon 6002, 6003 and 6006 at
+  12, 6 and 15 sites per root. The ledger accounts for subtraction,
+  saturation and the change of meaning of 6006 in the later phase.
+* `Condition.independent_causal` holds all other answers fixed when
+  one changed answer reverses a test. The audit records witnesses for
+  268 of 449 steps. Local reconvergence alone gives no such witness.
+  `SkipCauses.entrance_sufficient` certifies 459 sufficient entrances.
+  `entrance_not_sufficient` witnesses bypasses for 111 others.
+* `Sibling.exact_anchor` binds 84 event identities to VM coordinates
+  and evidence. There are 83 message prefixes and one resource action
+  (`bathroom-door`). Event names and translations remain editorial.
+* `Recovery.quantify_iff` and `invalid_iff` distinguish all, some, no
+  and empty compatible histories. Each history may use a different
+  continuation. `Published.products` checks every reachable derivative
+  of the 43 AIR and 41 Kanon events against the TypeScript monitor,
+  including starts, answers, chapter transfers, hits and feasibility.
+  Representative root-zero joins compare full derivative sets, hit
+  scope and option verdicts. Confirmed recovery cases check first loss,
+  alternatives, `Recovery.reload` and the returned suffix in both games.
+  These cases sample UI histories. The exhaustive check covers the
+  event automata.
+
 * `Unlock.lean` proves AIR selector priority, launch/F11 counter cycle,
   ordinary prefix lower bound and the four-entry test on decoded flags.
   `Unlock.checkJourneys` applies `Witness.admitted` to every episode and
   preserves/checks AIR `12079`. Journey checks assume native title
   admission and modeled carry or reset.
+* `Unlock.MultiRun.Admitted` requires a title-admitted VM run to each
+  recorded exit. AIR DREAM records the terminal value of 12019.
+  Other AIR exits must preserve it. Given the closed exit-write table,
+  `lockstep` relates live and disk stores to the journal after any
+  admitted action sequence for AIR 12073–12077 and 12079 and Kanon
+  12001–12002. `admitted_queries` also gives both AIR chapter and gallery
+  queries and the latest DREAM value on each copy. Under the snapshot
+  assumptions below, `admitted_restart` restores the latest flushed
+  DREAM value, including zero, across crash, old-slot reload and query.
 * `Persistence.lean` checks copy and clear sites and proves bytewise OR
   preserves live bits. The pointwise system model distinguishes direct
   merge from the two reset orders. Assuming completed snapshot replacement,

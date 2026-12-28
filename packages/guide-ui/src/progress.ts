@@ -11,6 +11,7 @@ import {
   recovery,
   endingStep,
   type EventGoal,
+  type EventPosition,
   type PublicationManifest,
   type PlannerArtifact,
   type PickStep,
@@ -240,6 +241,7 @@ type Run = {
   sites?: string[]
   partial?: boolean
   feasibility?: ReturnType<typeof quantify>
+  eventStates?: EventPosition[]
   hitScope?: ReturnType<typeof quantify>
   eventHit?: boolean
   eventPath?: PickStep[]
@@ -278,6 +280,7 @@ function planEvent(
     })
   }
   return {
+    eventStates: states,
     eventHit,
     eventPath,
     hitScope,

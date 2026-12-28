@@ -89,10 +89,11 @@ export function eventMonitor(graph: PlannerGraph, goal: EventGoal, link?: Handof
     }
     return s
   }
-  const key = (s: EventPosition) => [s.row, s.progress, s.visited, s.linked, s.hit].join('/')
+  const key = (s: EventPosition) =>
+    (s.row * (steps.length + 2) + s.progress + 1) * 8 + Number(s.visited) * 4 + Number(s.linked) * 2 + Number(s.hit)
   function positions(starts: EventPosition[], target: string) {
     const found: EventPosition[] = []
-    const seen = new Set<string>()
+    const seen = new Set<number>()
     const queue = [...starts]
     for (const s of queue) {
       const id = key(s)
@@ -108,7 +109,7 @@ export function eventMonitor(graph: PlannerGraph, goal: EventGoal, link?: Handof
   }
   // Cache one successful continuation per product state. This is an
   // example, with no minimum-length or unique-route claim.
-  const paths = new Map<string, PickStep[] | undefined>()
+  const paths = new Map<number, PickStep[] | undefined>()
   function plan(s: EventPosition): PickStep[] | undefined {
     if (s.hit) return []
     if (s.progress < 0) return

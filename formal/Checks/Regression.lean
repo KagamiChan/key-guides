@@ -442,6 +442,10 @@ private def journeys : Except String Unit := do
   let finish := fun b => Persistence.Action.finish (Episode.mk "seen241+415282" b)
   for b in [false,true] do
     let old := ({} : Store).write 12019 (!b).toNat
+    let terminal := old.write 12019 b.toNat
+    expect "VM DREAM projection" (records true old terminal ⟨"seen241+415282",b⟩)
+      [records true old terminal ⟨"seen241+415282",!b⟩,
+       records true old terminal ⟨"seen703+119682",b⟩]
     let prior := start.run [finish (!b),.flush,.crashRestart,finish b]
     let after := fun xs => flags true (prior.run xs).live 12019
     let saved := after [.flush,.crashRestart,.reloadScenarioSlot old,.query]

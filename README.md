@@ -129,9 +129,17 @@ as opaque. Native effects can change getter inputs or stall execution.
 After building the Workers, run `pnpm verify:published` from the repository
 root. It checks each immutable directory digest and runs
 `lake exe key-guides-published AIR_DIR KANON_DIR REPAIR_JSON` from `formal/`.
-The last argument pairs the retained DREAM picks with the suffix returned
-by the published planner. Lean replays both through the actual chapter
-handoff and stops at the first input or exit after the event trigger.
+The third argument is a JSON object. `repair` holds the retained DREAM
+picks and the planner's replacement suffix. `hit` and `miss` record the
+answer and handoff states for the repair and its excluded alternative.
+Lean replays the repair through the VM to the first boundary after the
+trigger. `rows`, `feasibility` and `statuses` describe the Kanon ending
+join. `dir` names a temporary directory containing `AIR.json` and
+`Kanon.json` with event IDs, origins, stream offsets, inferred joins and
+confirmed event and ending recoveries. The matching `.bin` files carry
+one little-endian 32-bit word per start or transition in depth-first
+order, encoding row, progress, visit, link, hit and plan feasibility.
+The script removes these files after verification.
 The checker regenerates both VM certificates and compares the
 planner, manifest bindings, physical choices, ordered splits, phase rules,
 save comparisons, derived details, question labels, event references,

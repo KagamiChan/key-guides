@@ -209,6 +209,22 @@ def initial (p : Compiled) (g : Graph) (air : Bool) : Checked p g air :=
   have empty : ∀ e ∈ w.assumptions, admission p g air e.1 e.2 := by simp [w,fresh]
   ⟨w,empty,w.admitted g air empty⟩
 
+namespace MultiRun
+
+/-- Conditional on admitted episodes, reset preserving system flags, and
+the certified DREAM record. Other exits ignore the heard parameter. -/
+structure Episode where
+  exit : String
+  heard : Bool := false
+
+def dream (e : Episode) : Option Bool :=
+  if Air.validLink e.exit "seen163" then some e.heard else none
+
+def records (air : Bool) (s t : Store) (e : Episode) : Bool :=
+  !air || t.read 12019 == (match dream e with | some b => (b.toNat : Int) | none => s.read 12019)
+
+end MultiRun
+
 def episode {p : Compiled} (air : Bool) (g : Graph) (prior : Checked p g air) (root : Nat)
     (s : Store) (goal : String) (heard : Option Bool := none) : Except String (Checked p g air) := do
   let some r := g.roots[root]? | throw "Missing root"
@@ -219,6 +235,8 @@ def episode {p : Compiled} (air : Bool) (g : Graph) (prior : Checked p g air) (r
   let start := state ⟨r.entry,0⟩ [] s
   if h : checkAdmission p g air root prior.title start then
     let ⟨w,step⟩ ← finish prior.toWitness (start := start) ⟨start,.refl⟩ goal path.toList 10000
+    unless MultiRun.records air prior.title.regs w.title.regs ⟨goal,heard.getD false⟩ do
+      throw s!"Incorrect DREAM projection at {goal}"
     have entries : ∀ e ∈ w.assumptions, admission p g air e.1 e.2 := by
       rw [step]
       intro e mem
@@ -292,15 +310,6 @@ theorem restart_trace_preserves {p g air table k admit project s xs t}
     simp [applyWrites]
 
 namespace MultiRun
-
-/-- Conditional on admitted episodes, reset preserving system flags, and
-the certified DREAM record. Other exits ignore the heard parameter. -/
-structure Episode where
-  exit : String
-  heard : Bool := false
-
-def dream (e : Episode) : Option Bool :=
-  if Air.validLink e.exit "seen163" then some e.heard else none
 
 def sets (air : Bool) (k : Slot) (e : Episode) :=
   applyWrites k 0 (expectedWrites air e.exit) == 1
@@ -398,15 +407,114 @@ theorem queries (es : List Episode) (counter : UInt32) :
   generalize es.any (sets true 12079) = f
   simp <;> (repeat' split) <;> simp_all
 
+def clearSlots (air : Bool) : List Slot :=
+  if air then [12073,12074,12075,12076,12077,12079] else [12001,12002]
+
+def clearRule (air : Bool) (e : Episode) (k : Slot) (old : Int) :=
+  tracked air k && applyWrites k old (expectedWrites air e.exit) ==
+    (if sets air k e then 1 else old)
+
+def reset (air : Bool) (s : Store) := if air then carry s else restart s
+
+/-- Chronological actions. A completed snapshot replaces disk, startup
+clears before loading, and scenario reload frames both system copies. -/
+inductive Admitted (p : Compiled) (g : Graph) (air : Bool) :
+    List (Persistence.Action Episode) → Snapshots → Prop where
+  | fresh : Admitted p g air [] {}
+  | finish {xs s start c line t heard} (prev : Admitted p g air xs s)
+      (entry : admission p g air ⟨none,[],s.live⟩ (state start [] (reset air s.live)))
+      (root : Point.mk start [] [] ∈ initialPoints g)
+      (run : Reachable p.program (state start [] (reset air s.live)) (state c [] t))
+      (exit : p.program.fetch c = some ⟨line,.returnmenu⟩)
+      (record : records air s.live t ⟨site p c line,heard⟩ = true)
+      (rule : ∀ k ∈ clearSlots air, ∀ old ∈ [0,1],
+        clearRule air ⟨site p c line,heard⟩ k old = true) :
+      Admitted p g air (xs ++ [.finish ⟨site p c line,heard⟩]) ⟨t,s.disk,{}⟩
+  | flush {xs s} (prev : Admitted p g air xs s) :
+      Admitted p g air (xs ++ [.flush]) {s with disk := s.live}
+  | crash {xs s} (prev : Admitted p g air xs s) :
+      Admitted p g air (xs ++ [.crashRestart]) ⟨s.disk,s.disk,{}⟩
+  | reload {xs s} (prev : Admitted p g air xs s) (old : Store) :
+      Admitted p g air (xs ++ [.reloadScenarioSlot old]) {s with scenario := old}
+  | query {xs s} (prev : Admitted p g air xs s) :
+      Admitted p g air (xs ++ [.query]) s
+
+theorem reset_clear (air : Bool) (s : Store) (k : Slot) (mem : k ∈ clearSlots air) :
+    (reset air s).read k = s.read k ∧ k ≠ 12019 := by
+  cases air <;> simp [clearSlots] at mem
+  · rcases mem with rfl | rfl <;> simp [reset,restart,Kanon.nayuki,Kanon.mai,Store.read_write]
+  · rcases mem with rfl | rfl | rfl | rfl | rfl | rfl <;>
+      simp [reset,carry,Air.clears,Store.read_write]
+
+def Agrees (air : Bool) (s : Store) (es : List Episode) : Prop :=
+  (∀ k ∈ clearSlots air, s.read k = flags air es k) ∧
+  (air = true → s.read 12019 = flags true es 12019)
+
+theorem lockstep {p g air table xs s} (ok : closed p g air table = true)
+    (trace : Admitted p g air xs s) :
+    let j := ({} : Journal Episode).run xs
+    Agrees air s.live j.live ∧ Agrees air s.disk j.disk ∧ s.scenario = j.scenario := by
+  induction trace with
+  | fresh =>
+    have init : Agrees air {} [] := by simp [Agrees,Store.read,flags]
+    exact ⟨init,init,rfl⟩
+  | @finish xs s start c line t heard prev _ root run exit record rule ih =>
+    simp only [Journal.run,List.foldl_append,List.foldl_cons,List.foldl_nil,Journal.step]
+    refine ⟨⟨?_,?_⟩,ih.2.1,trivial⟩
+    · intro k mem
+      obtain ⟨resetEq,ne⟩ := reset_clear air s.live k mem
+      have prior := ih.1.1 k mem
+      have bit : s.live.read k ∈ [0,1] := by
+        rw [prior,clear_value _ _ _ ne]
+        split <;> simp
+      have h := rule k mem _ bit
+      simp only [clearRule,Bool.and_eq_true,beq_iff_eq] at h
+      rw [episode_read ok h.1 root run exit,resetEq,h.2,prior]
+      simp [flags,ne,Journal.run]
+    · intro eq
+      subst air
+      simp [records] at record
+      rw [record,ih.1.2 rfl]
+      simp [flags,Journal.run]
+  | flush _ ih => simp only [Journal.run,List.foldl_append]; exact ⟨ih.1,ih.1,ih.2.2⟩
+  | crash _ ih => simp only [Journal.run,List.foldl_append]; exact ⟨ih.2.1,ih.2.1,rfl⟩
+  | reload _ _ ih => simp only [Journal.run,List.foldl_append]; exact ⟨ih.1,ih.2.1,rfl⟩
+  | query _ ih => simp only [Journal.run,List.foldl_append]; exact ih
+
+def AirView (s : Store) (es : List Episode) (counter : UInt32) : Prop :=
+  s.read 12019 = ((es.findSome? dream).getD false).toNat ∧
+  airChapterCount s counter = airChapterCount (title es) counter ∧
+  airGalleryPages s counter = airGalleryPages (title es) counter
+
+theorem air_view {s es} (h : Agrees true s es) (counter) : AirView s es counter := by
+  refine ⟨(h.2 rfl).trans (latest es),?_⟩
+  simp [airChapterCount,airStage,airGalleryPages,title,Store.read_write,
+    h.1 12073 (by decide),h.1 12074 (by decide),h.1 12075 (by decide),
+    h.1 12076 (by decide),h.1 12077 (by decide),h.1 12079 (by decide)]
+
+theorem admitted_queries {p g table xs s} (ok : closed p g true table = true)
+    (trace : Admitted p g true xs s) (counter : UInt32) :
+    let j := ({} : Journal Episode).run xs
+    AirView s.live j.live counter ∧ AirView s.disk j.disk counter :=
+  ⟨air_view (lockstep ok trace).1 _,air_view (lockstep ok trace).2.1 _⟩
+
+theorem admitted_restart {p g table xs s} (ok : closed p g true table = true)
+    (trace : Admitted p g true xs s) (old : Store) :
+    let j := ({} : Journal Episode).run xs
+    Admitted p g true (xs ++ [.crashRestart,.reloadScenarioSlot old,.query]) ⟨s.disk,s.disk,old⟩ ∧
+    s.disk.read 12019 = ((j.disk.findSome? dream).getD false).toNat := by
+  refine ⟨?_,(admitted_queries ok trace 0).2.1⟩
+  simpa only [List.append_assoc,List.cons_append,List.nil_append] using
+    ((trace.crash.reload old).query)
+
 /-- Check the set-or-preserve abstraction against every certified terminal,
 including the transient zero in AIR's 12077 sequence. -/
 def check (air : Bool) (g : Graph) : Except String Unit := do
   for r in g.rows do
     if r.children.isEmpty then
-      for k in (if air then [12073,12074,12075,12076,12077,12079] else [12001,12002]) do
+      for k in clearSlots air do
         for old in [0,1] do
-          unless tracked air k && applyWrites k old (expectedWrites air r.site) ==
-              (if sets air k ⟨r.site,false⟩ then 1 else old) do
+          unless clearRule air ⟨r.site,false⟩ k old do
             throw s!"Non-monotone exit {r.site}/{k}"
 
 end MultiRun

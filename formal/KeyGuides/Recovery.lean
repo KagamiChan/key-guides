@@ -292,6 +292,10 @@ def quantify {α : Type} (xs : List α) (ok : α → Bool) : Feasibility :=
   if xs.isEmpty then .invalid else if xs.all ok then .guaranteed
   else if xs.any ok then .possible else .impossible
 
+theorem invalid_iff {α : Type} (xs : List α) (ok : α → Bool) :
+    quantify xs ok = .invalid ↔ xs = [] := by
+  cases xs <;> simp [quantify] <;> split <;> simp_all <;> split <;> simp_all
+
 theorem quantify_iff {α : Type} (xs : List α) (ok : α → Bool) :
     (quantify xs ok = .guaranteed ↔ xs ≠ [] ∧ ∀ x ∈ xs, ok x = true) ∧
     (quantify xs ok = .possible ↔ (∃ x ∈ xs, ok x = true) ∧ ∃ x ∈ xs, ok x = false) ∧

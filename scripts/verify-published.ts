@@ -1,9 +1,20 @@
 import { execFileSync } from 'node:child_process'
-import { readdirSync, readFileSync } from 'node:fs'
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
 import { digest, parseJson } from '../packages/compiler/src/certificate.ts'
 import { planRun } from '../packages/guide-ui/src/progress.ts'
-import { eventMonitor, plannerArtifact, publicationManifest, recovery, replay, type PickStep } from '@key-guides/core'
+import {
+  eventMonitor,
+  plannerArtifact,
+  publicationManifest,
+  recovery,
+  replay,
+  forward,
+  type EventPosition,
+  type PlannerArtifact,
+  type PickStep,
+} from '@key-guides/core'
 
 const dirs = ['air', 'kanon'].map((app) => {
   const root = resolve('apps', app, 'dist/client/publication')
@@ -85,12 +96,98 @@ const traces = {
   feasibility: midway.feasibility,
   statuses: kanon.graph.rows[rows[0]].children.map((_, i) => midway.status.get(join + ':' + i)),
 }
-execFileSync('lake', ['exe', 'key-guides-published', ...dirs, JSON.stringify(traces)], {
-  cwd: 'formal',
-  stdio: 'inherit',
-})
-console.log(
-  'Verified',
-  air.events.length + kanon.events.length,
-  'events and both gallery summaries. Lean rejected event, gallery, partition, label and calendar mutations.',
-)
+
+// Preorder, one little-endian word per root or edge, including revisits.
+// Lean expands the same graph independently and checks every plan bit.
+function code(s: EventPosition) {
+  if (s.progress < -1 || s.progress >= 31 || s.row >= 2 ** 23) throw Error('Event state overflow')
+  return s.row * 256 + (s.progress + 1) * 8 + Number(s.visited) * 4 + Number(s.linked) * 2 + Number(s.hit)
+}
+
+function products(p: PlannerArtifact, game: string, dir: string) {
+  const words: number[] = []
+  const events = p.events.map((e) => {
+    const m = eventMonitor(p.graph, e, p.handoff)
+    const seen = new Set<number>()
+    function visit(s: EventPosition) {
+      const id = code(s)
+      words.push(id * 2 + Number(!!m.plan(s)))
+      if (seen.has(id)) return
+      seen.add(id)
+      p.graph.rows[s.row].children.forEach((_, j) => visit(m.answer(s, j)))
+      const next = m.transfer(s)
+      if (next) visit(next)
+    }
+    for (const root of m.origins) visit(m.start(root))
+    return { id: e.id, origins: m.origins, end: words.length }
+  })
+  const bytes = Buffer.alloc(words.length * 4)
+  words.forEach((n, i) => bytes.writeUInt32LE(n, i * 4))
+  writeFileSync(resolve(dir, game + '.bin'), bytes)
+  return events
+}
+
+function joins(p: PlannerArtifact, id: string) {
+  const event = p.events.find((e) => e.id === id)!
+  const sites: [string, string, PickStep[]][] = [
+    p.graph.rows[p.graph.roots[0].row].site,
+    event.pick[0],
+    event.frontier[0],
+    'invalid',
+  ].map((site) => [id, site, []])
+  for (const j of [0, 1]) sites.push([id, event.pick[0], [[event.pick[0], j]]])
+  sites.push(p.handoff ? ['event:seen203+72536:1', 'seen190+180382', []] : [id, 'seen080+8574', []])
+  return sites.map(([goal, join, picks]) => {
+    const run = planRun(p, { kind: 'inferred', root: 0, join, prior: [], picks }, goal)
+    const rows = (run.scope?.rows ?? []).toSorted((a, b) => a - b)
+    const states = (run.eventStates ?? []).map(code).sort((a, b) => a - b)
+    const statuses = rows.length
+      ? p.graph.rows[rows[0]].children.map((_, i) => run.status.get(p.graph.rows[rows[0]].site + ':' + i))
+      : []
+    return {
+      id: goal,
+      join,
+      picks,
+      rows,
+      states,
+      statuses,
+      feasibility: run.invalid ? 'invalid' : run.feasibility,
+      hitScope: run.invalid ? 'invalid' : run.hitScope,
+    }
+  })
+}
+
+function repairCase(p: PlannerArtifact, id: string, path: PickStep[]) {
+  const history = { kind: 'confirmed', root: 0, picks: path } as const
+  const result = recovery(p, id, history)
+  const actual = planRun(p, history, id).scope?.recovery
+  if (!result || JSON.stringify(result) !== JSON.stringify(actual)) throw Error('Recovery mismatch ' + id)
+  return { id, path, ...result }
+}
+function endingCase(p: PlannerArtifact, id: string, row: number) {
+  const path = forward(p.graph, p.graph.roots[0].row).pathTo(row)!
+  const r = p.graph.rows[row]
+  const bad = r.children.findIndex((i) => !p.guidance.nodes[i].reachable.exits.includes(id))
+  return repairCase(p, id, [...path, [r.site, bad]])
+}
+const dir = mkdtempSync(resolve(tmpdir(), 'key-guides-'))
+try {
+  for (const [game, p, id, ending] of [
+    ['AIR', air, 'event:seen190+183140:1', endingCase(air, 'seen241+289008', 531)],
+    ['Kanon', kanon, 'event:seen080+156652:1', endingCase(kanon, 'seen288+225194', 2844)],
+  ] as const) {
+    const event = p.events.find((e) => e.id === id)!
+    const m = eventMonitor(p.graph, event, p.handoff)
+    const path = m.plan(m.start(0))!
+    const idx = path.findIndex(([s]) => s === event.pick[0])
+    const loss = repairCase(p, id, [...path.slice(0, idx), [event.pick[0], 1 - event.pick[1]]])
+    const cases = { events: products(p, game, dir), joins: joins(p, id), ending, loss }
+    writeFileSync(resolve(dir, game + '.json'), JSON.stringify(cases))
+  }
+  execFileSync('lake', ['exe', 'key-guides-published', ...dirs, JSON.stringify({ ...traces, dir })], {
+    cwd: 'formal',
+    stdio: 'inherit',
+  })
+} finally {
+  rmSync(dir, { recursive: true, force: true })
+}
