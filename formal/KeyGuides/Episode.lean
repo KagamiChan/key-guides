@@ -34,10 +34,10 @@ def derive (rows : Rows) : Table := Id.run do
     if !r.children.isEmpty then
       let mut a : Summary := ⟨rows.size,0,2 ^ bit r.site⟩
       for j in r.children do
-        let b := data[j]!
+        let b := data[j]?.getD {}
         a := ⟨min a.lo (b.lo+1),max a.hi (b.hi+1),a.sites ||| b.sites⟩
       data := data.set! i a
-    for (parent,_) in back[i]! do
+    for (parent,_) in back[i]?.getD #[] do
       pending := pending.modify parent (· - 1)
       if pending[parent]! == 0 then todo := todo.push parent
   return ⟨fun i => data[i]?.getD {},bit⟩

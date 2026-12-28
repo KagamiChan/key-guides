@@ -23,15 +23,16 @@ def candidateGraph (game : String) (p : Compiled) : IO Graph := do
   IO.ofExcept (Json.parse out >>= Graph.decode p (game == "AIR"))
 
 private def episodes (air : Bool) (g : Graph) : IO Unit := do
-  -- Graph.decode fixes DREAM, SUMMER, First Sky, AIR histories 0/1 or Kanon histories 0–3.
-  let expected := if air then #[(37,87),(0,0),(0,0),(1,14),(1,17)]
-    else #[(44,96),(44,96),(44,97),(44,97)]
+  let expected := if air then
+    #[("seen170",0,37,87),("seen700",0,0,0),("seen800",0,0,0),
+      ("seen163",0,1,14),("seen163",1,1,17)]
+    else #[("seen050",0,44,96),("seen050",1,44,96),("seen050",2,44,97),("seen050",3,44,97)]
   let t := Episode.derive g.rows
   unless Episode.checked g.rows t && g.roots.size == expected.size do
     throw (IO.userError "Invalid episode bounds or repeated physical menu")
-  for r in g.roots, (lo,hi) in expected do
-    unless Episode.exactRange t r.row lo hi do
-      throw (IO.userError s!"Unexpected answer range at {r.scene}/{r.history}")
+  for r in g.roots, (scene,history,lo,hi) in expected do
+    unless r.scene == scene && r.history == history && Episode.exactRange t r.row lo hi do
+      throw (IO.userError s!"Expected {scene}/{history} with {lo}–{hi} answers, got {r.scene}/{r.history} with {(t.get r.row).lo}–{(t.get r.row).hi}")
     IO.println s!"{r.scene}/{r.history}: {(t.get r.row).lo}–{(t.get r.row).hi} answers"
 
 def verify (strict : Bool) (game : String) : IO (Compiled × Replay.Seen × Graph × Array Display.Path × Json) := do

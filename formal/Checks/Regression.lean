@@ -65,6 +65,20 @@ private def plans : Except String Unit := do
   expect "physical menu revisited in another row"
     (follows repeatSite "s+30" 0 [("s+10",1),("s+10",0)])
     [Episode.checked repeatSite (Episode.derive repeatSite)]
+  let revisit := (detour.push ⟨"s+10",#[1,2]⟩).set! 3 ⟨"s+50",#[4,2]⟩
+  let u := Episode.derive revisit
+  -- Keep the intermediate menu's own bit but hide the later visit from the root.
+  let middle := {u.get 3 with sites := 2 ^ u.bit "s+50"}
+  expect "physical menu revisited after an intervening menu"
+    (follows revisit "s+30" 0 [("s+10",1),("s+50",0),("s+10",0)])
+    [Episode.checked revisit u,
+     Episode.checked revisit {u with get := fun i => if i == 3 then middle else u.get i}]
+  let child := {t.get 3 with sites := 0}
+  expect "menu includes its own site" (Episode.checked detour t)
+    [Episode.checked detour {t with get := fun i => if i == 3 then child else t.get i}]
+  let leaf : Rows := #[⟨"s+30",#[]⟩]
+  let acceptsLeaf := fun lo hi => Episode.checked leaf ⟨fun _ => {lo,hi}, fun _ => 0⟩
+  expect "leaf has zero bounds" (acceptsLeaf 0 0) [acceptsLeaf 1 0, acceptsLeaf 0 1, acceptsLeaf 1 1]
   let goal := checkPlanWith detour (Required.parents detour) 0 "s+30"
   expect "shortest path" (goal path #[]) [goal #[("s+10",1),("s+50",0)] #[]]
   let d ← Guidance.distances rows back (· == 1)
