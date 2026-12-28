@@ -5,6 +5,7 @@ import KeyGuides.Unlock
 import KeyGuides.SkipCauses
 import KeyGuides.Display
 import KeyGuides.Effects
+import KeyGuides.Episode
 
 open Lean KeyGuides
 
@@ -20,6 +21,18 @@ def load (game file : String) : IO Json := do
 def candidateGraph (game : String) (p : Compiled) : IO Graph := do
   let out ← IO.Process.run {cmd := "python", args := #["-B","candidates.py",game]}
   IO.ofExcept (Json.parse out >>= Graph.decode p (game == "AIR"))
+
+private def episodes (air : Bool) (g : Graph) : IO Unit := do
+  -- Graph.decode fixes DREAM, SUMMER, First Sky, AIR histories 0/1 or Kanon histories 0–3.
+  let expected := if air then #[(37,87),(0,0),(0,0),(1,14),(1,17)]
+    else #[(44,96),(44,96),(44,97),(44,97)]
+  let t := Episode.derive g.rows
+  unless Episode.checked g.rows t && g.roots.size == expected.size do
+    throw (IO.userError "Invalid episode bounds or repeated physical menu")
+  for r in g.roots, (lo,hi) in expected do
+    unless Episode.exactRange t r.row lo hi do
+      throw (IO.userError s!"Unexpected answer range at {r.scene}/{r.history}")
+    IO.println s!"{r.scene}/{r.history}: {(t.get r.row).lo}–{(t.get r.row).hi} answers"
 
 def verify (strict : Bool) (game : String) : IO (Compiled × Replay.Seen × Graph × Array Display.Path × Json) := do
   let air := game == "AIR"
@@ -54,6 +67,7 @@ def verify (strict : Bool) (game : String) : IO (Compiled × Replay.Seen × Grap
   IO.println s!"{game} {number}: {rows.size} instructions, {g.rows.size} planner rows"
   timed "static dispatch" fun _ => do
     IO.ofExcept (Dispatch.certify p g air missing nodes rows)
+  timed "episode lengths and physical menu uniqueness" fun _ => episodes air g
   let count ← IO.ofExcept (closure.getObjVal? "guard_arms" >>= Json.getNat?)
   let audit ← IO.ofExcept (Json.parse (← IO.FS.readFile s!"../data/evidence/{game}/persistence.json"))
   IO.ofExcept (Persistence.verify air vm audit rows g)

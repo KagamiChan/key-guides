@@ -21,6 +21,7 @@ run_cmd do
     ``KeyGuides.Kanon.Score.boundary, ``KeyGuides.Kanon.Score.caller_return,
     ``KeyGuides.Kanon.Score.sharp, ``KeyGuides.Kanon.Score.caller_exact, ``KeyGuides.Kanon.Score.history_of_reachable,
     ``KeyGuides.Kanon.award_bound, ``KeyGuides.Kanon.quiet_flags,
+    ``KeyGuides.Episode.vm_exact, ``KeyGuides.Episode.vm_prefix,
     ``KeyGuides.Kanon.joins_sound, ``KeyGuides.Condition.counter_history,
     ``KeyGuides.Condition.counter_arm, ``KeyGuides.Condition.basis_iff_arm,
     ``KeyGuides.Condition.independent_causal, ``KeyGuides.Monitor.Table.member,
