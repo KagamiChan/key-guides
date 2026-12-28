@@ -7,7 +7,11 @@ import KeyGuides.Unlock
 import KeyGuides.SkipCauses
 import KeyGuides.Published
 import KeyGuides.Episode
+<<<<<<< HEAD
 import KeyGuides.Erasure
+=======
+import KeyGuides.KanonClosure
+>>>>>>> origin/main
 
 namespace Checks
 open KeyGuides KeyGuides.Reduction
@@ -721,12 +725,67 @@ private def erasure : Except String Unit := do
     [Erasure.partition false [8002] [] [8002],Erasure.partition false [26019] [26019] [],
      Erasure.partition false [30023] [30023] []]
 
+open Kanon Kanon.Closure in
+private def kanonRoots : Except String Unit := do
+  let p : Compiled := ⟨#[#[⟨0,.returnmenu⟩]],#["seen050"]⟩
+  let rows : Rows := #[⟨mai.exit,#[]⟩,⟨sayuri,#[]⟩,⟨"seen050+10",#[0,1]⟩]
+  let roots := (Array.range 4).map fun h => Root.mk "seen050" h 0 (if h < 2 then 0 else 2)
+  let g : Graph := ⟨rows,roots,#[0,0,0],#[]⟩
+  let change := fun i f => {g with roots := roots.modify i f}
+  expect "Kanon title entries" (entries p g)
+    [entries p (change 1 fun r => {r with scene := "seen051"}),
+     entries p (change 1 fun r => {r with entry := 1}),
+     entries p {g with roots := roots.swapIfInBounds 0 1},
+     entries p {g with roots := roots.pop},
+     entries {p with program := #[#[]]} g]
+  let reach := fun graph => paths graph sayuri #[0,1,2]
+  let move := fun i row => change i fun r => {r with row}
+  expect "Kanon Sayuri paths" (reach g)
+    [reach (move 0 2),reach (move 1 2),reach (move 2 0),reach (move 3 0),
+     paths g sayuri #[0,1,1],reach (move 0 rows.size)]
+  let allMai := fun graph => paths graph mai.exit #[1,0,2]
+  expect "Kanon Mai paths" (allMai g) [allMai (move 3 1)]
+  let exits := endings.toArray
+  expect "Kanon exits" (Terminals.exact exits exits) [Terminals.exact exits.pop exits]
+
+open Kanon Kanon.Closure in
+private def kanonClosure : Except String Unit := do
+  let n := nayuki.exit
+  let m := mai.exit
+  expect "Sayuri gate" (available true sayuri)
+    [valid freshTitle [sayuri],valid (true,false) [sayuri],available true "seen248+235765"]
+  let completes := fun h e => (Kanon.completion h e).eval (initial h)
+  expect "Kanon completion availability" (completes 2 sayuri)
+    [completes 0 sayuri,completes 1 sayuri,completes 2 "seen248+235765"]
+  expect "Chronological clears" (valid freshTitle [n,n,m,sayuri,m,sayuri])
+    [valid freshTitle [sayuri,m],valid freshTitle [n,n,sayuri,m]]
+  let fits := fun h goals budget => decide (minimum h goals ≤ budget)
+  expect "Additional episodes" (fits freshTitle [sayuri,m] 2 && fits (false,true) [sayuri] 1)
+    [fits freshTitle [sayuri,m] 1,fits freshTitle [sayuri] 1,fits (true,false) [sayuri,n] 2,
+     fits (true,true) [sayuri,n] 1,fits freshTitle endings 10]
+  let rows : Array Row := #[
+    ⟨⟨"seen401",340340⟩,.set 12001 (.lit 1),340350⟩,
+    ⟨⟨"seen166",86952⟩,.test (.bin .ne (.read 12001) (.lit 1)) ⟨"seen166",86984⟩,86976⟩,
+    ⟨⟨"seen288",385812⟩,.set 12002 (.lit 1),385822⟩,
+    ⟨⟨"seen248",105726⟩,.test (.bin .ne (.read 12002) (.lit 1)) ⟨"seen248",105758⟩,105750⟩]
+  expect "Kanon write/read sites" (coordinates rows) ((List.range 4).map fun i =>
+    coordinates (rows.modify i fun r => {r with loc := {r.loc with pc := r.loc.pc+1}}))
+  let replaceOp := fun i op => coordinates (rows.modify i fun r => {r with op})
+  for (i,k,other,scene,pc) in [(0,12001,12002,"seen166",86984),(2,12002,12001,"seen248",105758)] do
+    let test := fun cmp slot value dest =>
+      replaceOp (i+1) (.test (.bin cmp (.read slot) (.lit value)) ⟨scene,dest⟩)
+    expect s!"Kanon clear operations at {scene}" (coordinates rows)
+      [replaceOp i (.set other (.lit 1)),replaceOp i (.set k (.lit 0)),
+       test .ne other 1 pc,test .ne k 0 pc,test .eq k 1 pc,test .ne k 1 (pc+1)]
+
 def run : Except String Unit := do
   erasure
   jointEvents
   jointDiagrams
   jointResiduals
   jointInventory
+  kanonRoots
+  kanonClosure
   scoreConservation
   airFrameChecks
   completion

@@ -8,6 +8,7 @@ import KeyGuides.Display
 import KeyGuides.Effects
 import KeyGuides.Episode
 import KeyGuides.Erasure
+import KeyGuides.KanonClosure
 
 open Lean KeyGuides
 
@@ -84,6 +85,8 @@ def verify (strict : Bool) (game : String) : IO (Compiled × Replay.Seen × Grap
       let masks := AirCompletion.masks
       let classes := masks.length + (masks.filter (·.contains AirFrame.misuzu)).length
       IO.println s!"{masks.length} AIR masks, {classes} history classes, minimum episodes through First Sky {masks.map (fun v => (AirCompletion.remaining v).length)}"
+  else
+    timed "Kanon cross-run closure" fun _ => IO.ofExcept (Kanon.Closure.verify p g rows exits)
   timed "conditional title journeys" fun _ => do
     IO.ofExcept (Unlock.MultiRun.check air g)
     IO.ofExcept (Unlock.checkJourneys p g air)
