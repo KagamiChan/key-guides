@@ -370,6 +370,91 @@ def retry_report(game, image, counts, operands):
                           for op in (0x37, 0x137, 0x134)})
 
 
+def reset_report(game, image, varnum, spans):
+    air = game == "AIR"
+    clear = 0x1040B0 if air else 0x102280
+    memset = 0x43DBD0 if air else 0x43B5B0
+    calls = ([(0x321EFA, 0x1FD180), (0x1FD606, 0x17FA20), (0x17FE85, clear),
+              (0x1C0982, 0x1EA8D0), (0x1C09AC, 0x1E7ED0), (0x18CF24, 0x104690),
+              (0x201641, 0x18F3B0)] if air else
+             [(0x31BC29, 0x1F5B40), (0x1F5FC6, 0x17C180), (0x17C5DC, clear),
+              (0x1BA252, 0x1E37D0), (0x1BA27C, 0x1E0CF0), (0x193CE0, 0x899E0),
+              (0x355323, 0x102860)])
+    for site, target in calls:
+        check_call(image, site, target)
+    # BackToTitle stops Script via +0xc8, distinct from the +0x68 task teardown.
+    stop, handler, dispatch, table, script, method = (
+        (0x1C05CD, 0xC4C50, 0xC4CAF, 0x487960, 0x1580DD0, 0x1FF200) if air else
+        (0x1B9EAD, 0xC2C60, 0xC2CBF, 0x4847E0, 0x14C7E10, 0x1F7BF0))
+    check_call(image, stop, handler)
+    # Table positions include the same 0xc00 padding as the text view above.
+    if (stop + unpack_from("<i", image, stop - 4)[0] != script
+            or image[dispatch:dispatch+6] != bytes.fromhex("ff 90 c8 00 00 00")
+            or unpack_from("<Q", image, table)[0] != 0x140000000 + method):
+        raise ValueError("Unexpected Script stop dispatch")
+    gate = 0x321EAB if air else 0x31BBDA
+    if (unpack_from("<I", image, gate)[0] != (0x6105 if air else 0x5D6D)
+            or image[gate+4:gate+8] != bytes.fromhex("00 0f 94 c3")):
+        raise ValueError("Unexpected fresh-start gate")
+    music = 0x195D31 if air else 0x192047
+    if image[music:music+7] != bytes.fromhex("c6 87 20 01 00 00 00"):
+        raise ValueError("Unexpected music yield")
+    if not air and (image[0x355318:0x355323] != bytes.fromhex("ba a3 65 00 00 41 b8 01 00 00 00")
+                    or image[0x35157C:0x351585] != bytes.fromhex("66 c7 87 20 01 00 00 00 00")):
+        raise ValueError("Unexpected EndRoll gate or suspension")
+    # Match each guarded zero fill to its _varnum loader via the RIP-relative global.
+    fills = []
+    for guard, call in [(6, 33), (38, 59), (64, 88), (93, 117), (122, 146), (151, 175)]:
+        site = clear + call
+        check_call(image, site, memset)
+        if image[site-8:site-4] != bytes.fromhex("33 d2 41 b8"):
+            raise ValueError("Unexpected fill arguments")
+        count = clear + guard + 7 + unpack_from("<i", image, clear + guard + 2)[0]
+        for i in range(6):
+            loader = (0x874CE if air else 0x8490E) + 36*i
+            if loader + 6 + unpack_from("<i", image, loader + 2)[0] == count:
+                break
+        else:
+            raise ValueError("Unbound scenario count")
+        offset = image[site-9] if call == 59 else unpack_from("<I", image, site-12)[0]
+        fills.append([offset, unpack_from("<I", image, site-4)[0], i])
+    check_call(image, clear + 0x120, memset)
+    for pos, size, index in ((0xC2, 8, 13), (0xD5, 32, 14), (0xEF, 64, 15), (0x114, 4000, 11)):
+        fills.append([unpack_from("<I", image, clear + pos)[0], size, index])
+    gates = []
+    for site in ((0x1D9890, 0x1DA0DE) if air else
+                 (0x1D2C9A, 0x1D34A6, 0x1D515C, 0x20D065, 0x211EAB)):
+        if unpack_from("<BI", image, site) != (0xBA, 26019):
+            raise ValueError("Unexpected menu gate")
+        call = site + (8 if site < 0x200000 else 12)
+        check_call(image, call, 0x15F170 if air else 0x15B8B0 if site < 0x200000 else 0x1023C0)
+        if image[call+5:call+8] == bytes.fromhex("85 c0 75"):
+            gates.append([site, call + 9 + unpack_from("<b", image, call+8)[0]])
+            continue
+        if image[call+5:call+9] != bytes.fromhex("85 c0 0f 85"):
+            raise ValueError("Unexpected menu branch")
+        gates.append([site, call + 13 + unpack_from("<i", image, call+9)[0]])
+    return dict(varnum=unpack_from("<16h", varnum), spans=spans, gates=gates, fills=fills, calls=calls)
+
+
+def reset_record(pc, op, raw, after):
+    if op == 0x324:
+        return [pc, after, op]
+    start = 4 + 2 * (op >> 8 & 3).bit_count()
+    fmt = {1: "hh", 0x101: "hh", 0x17A: "h", 0x134: "b", 0x37C: "hhh",
+           0x135: "bb", 0x37: "bbh", 0x148: "h", 0x4A: "h", 0x10B: "hhh",
+           0x1A: "", 0x1B: "", 0x29: "", 0x48: "", 0x319: "", 0x129: "",
+           0x35: "bb", 0x13E: "hb", 0x89: "", 0x318: ""}.get(op)
+    if op == 0x16B:
+        fmt = "ihb" if len(raw) > start else ""
+    if fmt is None:
+        raise ValueError(f"Unexpected reset span opcode {op:#x}")
+    fields = unpack_from("<" + fmt, raw, start)
+    if op == 0x319:
+        fields = unpack_from("<H", raw, 6)
+    return [pc, after, op, *fields]
+
+
 def audit(game, exe, pak):
     digest, index, primary, secondary, reader, setter = PROFILES[game]
     vm = json.loads((ROOT / "data/source" / game / "vm.json").read_bytes())
@@ -395,9 +480,17 @@ def audit(game, exe, pak):
     tasks = auxiliary["_task"].split(b"\0")
     calls = []
     guards = set()
+    windows = ({"seen420": (355734, 355798), "seen700": (0, 244)} if game == "AIR" else
+               {"seen288": (385802, 385918), "seen401": (340330, 340446)})
+    spans = {scene: [] for scene in sorted(windows, reverse=True)}
     for scene, chunk in scenes(pak):
         previous = None
         for pc, (op, raw, after) in decode(chunk).items():
+            if scene in windows and windows[scene][0] <= pc <= windows[scene][1]:
+                spans[scene].append(reset_record(pc, op, raw, after))
+            if game == "AIR" and op in (1, 0x101, 0x103, 0x104):
+                if unpack_from("<H", raw, 4 if op == 1 else 6)[0] == 98:
+                    raise ValueError("Unexpected story write to AIR 98")
             if op in operands:
                 offset = 4 + 2 * (op >> 8 & 3).bit_count()
                 operands[op][unpack_from("<b", raw, offset)[0]] += 1
@@ -493,26 +586,27 @@ def audit(game, exe, pak):
         "taskCalls": calls,
         "systemDataOffsets": {"varS1": 8, "cg": cg, "music": music},
         "callbackGuardIds": sorted(guards),
-    }, callbacks, admission_evidence(game, image, pak)
+    }, callbacks, admission_evidence(game, image, pak), reset_report(game, image, auxiliary["_varnum"], spans)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("binaries", type=Path, help="Directory with AIR..exe and Kanon..exe")
     parser.add_argument("--common", type=Path, default=Path("D:/SteamLibrary/steamapps/common"))
-    parser.add_argument("--write", action="store_true", help="Regenerate admission.json, callbacks.json, native.json, opaque.json and retry.json for both games")
+    parser.add_argument("--write", action="store_true", help="Regenerate admission.json, callbacks.json, native.json, opaque.json, reset.json and retry.json for both games")
     args = parser.parse_args()
     print("Automated static binary and story checks with symbolic model witnesses.")
     print("One-off Unicorn probes in docs/native-runtime.md are not run here.")
     reports = [audit(name, (args.binaries / f"{name}..exe").read_bytes(),
                      (args.common / name / "files/SCRIPT.PAK").read_bytes()) for name in PROFILES]
-    for retry, opaque, report, callbacks, admission in reports:
+    for retry, opaque, report, callbacks, admission, reset in reports:
         # Lean Json.compress emits object keys in descending order.
         files = {
             "admission.json": json.dumps(dict(sorted(admission.items(), reverse=True)), separators=(",", ":")),
             "native.json": json.dumps(report, indent=2),
             "opaque.json": json.dumps(opaque, sort_keys=True, separators=(",", ":")),
             "callbacks.json": json.dumps(callbacks, separators=(",", ":")),
+            "reset.json": json.dumps(reset, separators=(",", ":")),
             "retry.json": json.dumps(retry, separators=(",", ":")),
         }
         for filename, content in files.items():

@@ -1,3 +1,4 @@
+import KeyGuides.Reset
 import KeyGuides.RetryProgress
 import KeyGuides.AirCompletion
 import KeyGuides.Score
@@ -65,6 +66,8 @@ def verify (strict : Bool) (game : String) : IO (Compiled × Replay.Seen × Grap
     let p ← IO.ofExcept (compile rows)
     unless SourceSim.check rows p && (!air || Dispatch.copyBlocks rows) do
       throw (IO.userError "Source mismatch")
+    let reset ← IO.FS.readFile s!"../data/evidence/{game}/reset.json"
+    let _ ← IO.ofExcept (Reset.verify air rows reset (Reset.inventory air))
     let retry ← IO.FS.readFile s!"../data/evidence/{game}/retry.json"
     let _ ← IO.ofExcept (Persistence.Retry.verify air vm retry (Persistence.Retry.inventory air))
     let audit ← IO.ofExcept (Json.parse (← IO.FS.readFile s!"../data/evidence/{game}/opaque.json"))

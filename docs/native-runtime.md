@@ -5,7 +5,7 @@ Run `python -B tools/audit_native.py D:/random` with the Steam library at
 the two local executables and the pinned story streams. It checks hashes,
 skipped record counts, signed trophy operands and the direct argument transfer.
 Pass `--write` to refresh `admission.json`, `callbacks.json`, `native.json`,
-`opaque.json` and `retry.json` together after both games pass.
+`opaque.json`, `reset.json` and `retry.json` together after both games pass.
 The `opaque.json` report keeps
 the skipped histogram, signed indexed operands, adjacency count and selected
 x64 operands without script text. CI checks its digest without local game files.
@@ -193,6 +193,122 @@ AIR's title range calls 1041F0 at 323267–32341F (12073–12077, 12079,
 14001) and 31F8FC (14001), with one 104690 write at 31F918 (14001).
 LabelSelect at 31E3F0 uses dwords +0x10028 and +0x1002C for two optional
 entries. No static writer was found. Their source remains unresolved.
+
+## Episode reset and interruption
+
+`reset.json` records the first 16 signed counts in `_varnum`, zero fills
+as [byte offset, byte size, count index], direct call pairs, 26019 tests
+paired with their nonzero destinations and selected physical spans.
+Each record holds the PC, aligned successor, opcode and selected numeric
+operands. The message has coordinates and opcode only. All JSON numbers
+are decimal. The executable and archive pins apply before extraction.
+
+### Fresh start and confirmed return
+
+TitleMenu tests byte +6105 / +5D6D at 321EA8 / 31BBD8. The zero case
+passes true in R9B to 1FD180 / 1F5B40 at 321EFA / 31BC29. For a resolved
+scene, 1FD5FE / 1F5FBE tests that argument. The fresh branch calls
+17FA20 / 17C180 on Script+E68. At 17FE85 / 17C5DC the VM passes
+[VM+150] to 1040B0 / 102280. The other branch skips the clear.
+The getter divides the decimal ID by 2000 and uses one-based indices.
+The table gives the live ranges for these builds and the capacity of
+each guarded fill. A zero count skips the fill.
+
+| Storage | AIR IDs | Kanon IDs | Hex base | Bytes |
+| --- | --- | --- | --- | --- |
+| Scenario bits | 1–101 | 1–72 | 1684 | 250 |
+| Two-bit and four-bit | none | none | 1490, 10A8 | 500, 1000 |
+| Scenario bytes | 6001–6003 | 6001–6006 | 8D8 | 2000 |
+| Scenario words | 8001–8002 | none | 8 | 2000 |
+| Scenario dwords | none | none | 7D8 | 256 |
+| Working dwords | 22001–22010 | same | 2D18 | 4000 |
+| Control bits | 26001–26041 | same | 3CB8 | 8 |
+| Control byte | 28001 | same | 3CC0 | 32 |
+| Control words | 30001–30032 | same | 3CE0 | 64 |
+
+The routine also resets the index at +3D20. The 20000 band has zero
+configured entries and 24000 dispatches callbacks. The launch code then
+writes 26021, 26028 and 30024 (1FD6CA–1FD70E / 1F608A–1F60CE).
+The zero theorem describes the fill boundary. In particular, the bit
+fill ends just before +177E. The full abstract 12000–12999 projection
+is preserved, with only 12001–12089 / 12001–12002 configured. AIR also
+keeps byte 14001. Neither CG nor music is in the fill set.
+
+SystemMenu binds BackToTitle at 315E43 / 30EEF3. Confirmation at
+1C0319 / 1B9BF9 takes the branch to 1C038F / 1B9C6F. The Script stop
+at 1C05CD / 1B9EAD goes through C4C50 / C2C60. For an active,
+non-deferred stop, vtable slot +C8 at C4CAF / C2CBF selects 1FF200 /
+1F7BF0, which invalidates PCs and clears VM execution flags. The
+separate +68 task teardown (1FCD00 / 1F56F0) can reinitialize the VM.
+The ordinary confirmed return sets BackToTitle+DF8 at 1C097A / 1BA24A.
+No scenario or system bank fill occurs on the inspected stop path.
+The return model frames the live allocation, excluding concurrent writers,
+load, process teardown and later title activity such as music playback.
+The subsequent conditional calls at 1C09AC / 1BA27C do not establish
+disk durability.
+
+`Reset.correspondence` compares the fresh state with the planner.
+Kanon keeps both configured bits. AIR keeps 12001–12069, 12073–12077
+and 12079. For example, 12083 survives in native memory while
+`Unlock.carry` projects it away. The AIR story has no assignment or
+menu destination 98. Bit 97 starts clear. At seen170+230608 the test
+98 != 0 therefore takes the false edge to +230638 in a fresh run.
+
+### Interruption windows
+
+The model assumes normal main-VM execution, no pending external stop,
+no debug or load operation and the audited message or selection input
+paths. A request includes the other UI prerequisites and confirmation.
+The scheduler can suspend without admitting a menu. A title return
+requires an admitted request. These results do not assert eventual
+dispatch or cover arbitrary indirect task callbacks.
+
+* SUMMER first writes 12079 at seen700+54. The two display sequences
+  and 0x318 at +150 lead to a message at +244 with 26019 still zero.
+  The AIR message gates at 1D9890 and 1DA0DE can reach SystemMenu
+  activation at 1D9BE0 and 1DA63F. Returning here keeps 12079 set and
+  leaves the incoming 12076 unchanged. Its write is at seen703+119658
+  before EXIT +119682. Thus a fresh partial run can expose gallery
+  page four without completing SUMMER.
+* In seen420, +355734 through +355774 are five consecutive 0x101
+  assignments, in order 12077=1, 99=0, 12077=0, 99=1, 12077=1.
+  18CF63–18CFA7 reaches the setter at 18CF24 and returns handled.
+  The loop at 201563–201698 continues while VM+120 is set. There is
+  no second header word, wait, retry, message or menu between writes.
+  The transient zero is inaccessible to the modeled menu. Trophy 11
+  at +355784 precedes an operand-free 0x16B at +355792. Its zero
+  defaults skip the negative-duration retry. The normal music tail
+  clears VM+120 at 195D31, with no following 0x76 to resume inline.
+  This boundary occurs **after** the final one, before EXIT +355798.
+* Kanon sets 26019 to one at seen401+340330 and seen288+385802.
+  The following writes at +340340 and +385812 set 12001 and 12002.
+  Relative to each write, +10 is 0x134(−1), +18 is 0x16B(0,180,0),
+  +32 is 0x148(180), +40 is 0x37C task 12(1,4000), +54 is 0x148(60),
+  +62 is 0x135(1,−1), +70 is 0x37(0,0,−536), +78 is 0x29,
+  +82 is 0x4A(0), +88 is 0x48, +92 is 0x17A(4 / 10), +100 is
+  operand-free 0x16B and +106 is EXIT (+340446 / +385918).
+  There is no message or choice. The −1 handler can suspend at
+  193CD0 and clears the mode at 193CE0 without taking the positive
+  retry. The music tail can suspend at 192047. Display and task
+  readiness can retry. EndRoll dispatch at 193E71 / 193E87 reaches
+  3514D0, whose start clears VM+120/+121 at 35157C. The update at
+  355318–355323 reasserts 26019. No record in either span unlocks it.
+
+Kanon MessageWin checks 26019 through 15B8B0 at 1D2C9A, 1D34A6 and
+1D515C. Nonzero bypasses the menu paths to 1D2FAD, 1D3897 and 1D532D.
+20D065 and 211EAB similarly guard 20D085 and 211ED8. The item
+callback installed at 34A46C–34A48F opens SystemMenu at 34CAA2.
+The enable check at 34ADA7–34ADB5 clears item +2A1 for nonzero
+26019 (AIR 353C01–353C0F). These checks guard opening the menu.
+The separate item disable loop at 30F3E2–30F486 only
+disables indices 0, 1, 4 and 5. BackToTitle is index 3. The proof
+excludes opening through those gates throughout both spans, even
+allowing suspension at every non-assignment other than trophy and EXIT.
+It does not turn the gate into a global prohibition on task invocation.
+If an independent return is admitted, the written bit is already one
+and the stop preserves it. LogVoice activation at 1B941A belongs to
+a separate task. ClearSave's clear at 1AF89A and menu activation at
+1AFC17 are outside this pre-exit interval.
 
 ## Resources without direct story operands
 
@@ -477,9 +593,9 @@ transfers and task effects). Getter callbacks still read mutable state.
 
 The two `callbacks.json` extracts record decimal RVAs, raw TESTs, physical
 predecessors, signed 0x134 operands and local music requests. Run the audit
-above to compare all five files byte for byte or add `--write` to regenerate
-`admission.json`, `callbacks.json`, `native.json`, `opaque.json` and
-`retry.json` after both games pass.
+above to compare all six files byte for byte or add `--write` to regenerate
+`admission.json`, `callbacks.json`, `native.json`, `opaque.json`,
+`reset.json` and `retry.json` after both games pass.
 The pinned executables and archives are only needed for extraction. The
 CI verifier pins both files and checks the source rows, relocated false
 edges and quiet destinations separately. A TEST passes by falling through.
@@ -729,6 +845,11 @@ No fairness or eventual release is inferred from the archive.
   `Unlock.checkJourneys` applies `Witness.admitted` to every episode and
   preserves/checks AIR `12079`. Journey checks assume native title
   admission and modeled carry or reset.
+* `Reset.lean` checks [episode reset and interruption](#episode-reset-and-interruption).
+  The certificate binds the canonical reports to the retained VM rows.
+  `no_bypass` uses the source trace cut to exclude entry past the first
+  write or lock on paths to each audited EXIT. Native instruction
+  correspondence and the scope of the input gates remain external.
 * `Unlock.MultiRun.Admitted` requires a title-admitted VM run to each
   recorded exit. AIR DREAM records the terminal value of 12019.
   Other AIR exits must preserve it. Given the closed exit-write table,
@@ -774,7 +895,7 @@ No fairness or eventual release is inferred from the archive.
   `refresh`, `loop_vs_refresh` and `shared_setter` cover the copied child projection even
   for arbitrary finite child bodies. The model assumes the observed
   control transfers, nonaliasing and effect bounds. It does not prove
-  x64 refinement, callback stability or progress. A06–A13 remain open.
+  x64 refinement, callback stability or progress. A07–A13 remain open.
 
 `Persistence.gaps` retains `titleAdmission`, `nativeReset`,
 `diskPersistence`, `reloadPrecedence`, `opaqueOpcodeEffects`, `steamGrant`

@@ -1,3 +1,4 @@
+import KeyGuides.Reset
 import KeyGuides.RetryProgress
 import KeyGuides.AirCompletion
 import KeyGuides.Score
@@ -503,6 +504,38 @@ private def retryChecks (air : Bool) : Except String Unit := do
   expect "Simultaneous release after display and lookup retries" (released s 3)
     [released s 1,released s 2,released (frozen air [.dispatch] taskPoll) 3]
 
+private def resetChecks (air : Bool) : Except String Unit := do
+  let a := Reset.inventory air
+  let rows := (Reset.targets air).toArray
+  let raw := Reset.canonical air a
+  let accept := fun rs text evidence => (Reset.verify air rs text evidence).isOk
+  let forged := fun evidence => accept rows (Reset.canonical air evidence) evidence
+  let clearSystem : Reset.Fill := ⟨0x177e,250,6⟩
+  expect "Episode bank fills" (accept rows (raw.replace "\n" "\r\n") a)
+    [accept rows (raw ++ " ") a,forged {a with fills := clearSystem :: a.fills},
+     forged {a with fills := a.fills.filter (·.offset != 0x1684)}]
+  for r in rows do
+    let replace := fun row => accept (rows.map fun x => if x.loc = r.loc then row else x) raw a
+    let op := match r.op with
+      | .set k (.lit n) => Op.set k (.lit (1-n))
+      | .test _ d => .test (.bin .eq (.read 98) (.lit 0)) d
+      | _ => .stop
+    expect r.loc.key (accept rows raw a)
+      [replace {r with loc := {r.loc with pc := r.loc.pc+1}},replace {r with op}]
+  if air then
+    let extra : Row := ⟨⟨"seen170",0⟩,.set 98 (.lit 1),10⟩
+    let pause := a.second.map fun r =>
+      if r.pc == 355744 then {r with code := 804,args := []} else r
+    expect "Read-only guard and uninterrupted writes" (accept rows raw a)
+      [accept (rows.push extra) raw a,forged {a with second := pause}]
+  else
+    let unlocked := a.first.map fun r =>
+      if r.pc == 340330 then {r with args := [26019,0]} else r
+    let bypass : Row := ⟨⟨"seen050",0⟩,.jump ⟨"seen401",340340⟩,10⟩
+    expect "End roll menu gate" (accept rows raw a)
+      [forged {a with first := unlocked},forged {a with second := a.second.drop 1},
+       accept (rows.push bypass) raw a]
+
 private def nativeChecks : Except String Unit := do
   let p : Compiled := ⟨#[#[⟨10,.test (.read 24003) ⟨0,2⟩⟩,⟨20,.jump ⟨0,3⟩⟩,
     ⟨30,.jump ⟨0,3⟩⟩,⟨40,.returnmenu⟩]],#["s"]⟩
@@ -511,6 +544,7 @@ private def nativeChecks : Except String Unit := do
   expect "Callback copied into an expression" (Persistence.ordinary (.read 1))
     [Persistence.ordinary (.read 24003),Persistence.ordinary (.bin .add (.lit 1) (.read 24007))]
   for air in [true,false] do
+    resetChecks air
     retryChecks air
   let calls := (Gallery.taskInventory true).2
   let cg := List.range' 1001 162

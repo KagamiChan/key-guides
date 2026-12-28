@@ -111,6 +111,11 @@ if __name__ == "__main__":
     build, vm, flow, menus = (json.loads((folder / f"{name}.json").read_bytes())
                               for name in ("build", "vm", "graph", "menus"))
     check_source(game, build, vm, flow, menus)
+    reset_pin = {"AIR": "24a9e75262e416be9f5562d144b1bccb5fce1cf0e9c3979277593e9d82bf22a8",
+                 "Kanon": "799283f893fab425ff871be710a0c558f89983173caee8c3dda8721849d9e239"}
+    reset = (folder.parents[1] / "evidence" / game / "reset.json").read_bytes()
+    if sha256(reset.replace(b"\r\n", b"\n")).hexdigest() != reset_pin[game]:
+        raise ValueError("Reset extraction differs from pinned archives and executables")
     retry_pin = {"AIR": "5e86c46b36ff1f915874206fff8b6b23951867c89da793ca76f618e39956dd89",
                  "Kanon": "c0b7f995046e8faf2d0f882507f1d5072617b3ddcfc1b416f52a53f65f090dee"}
     retry = (folder.parents[1] / "evidence" / game / "retry.json").read_bytes()
