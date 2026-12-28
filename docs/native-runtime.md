@@ -425,22 +425,86 @@ transfers and task effects). Getter callbacks still read mutable state.
   8C028. Neither dependency establishes a reachable guard change.
   Kanon 24006 reads F3AFE8 and its writer inventory remains open.
 
-All identified direct retry stores copy current PC (+0x20) to next PC
-(+0x24) and clear +0x120. No alternate story target was found. The
-109,521 / 78,357 candidate records include busy task dispatch. A
-persistent blocking condition can repeat indefinitely.
+### Retry and progress
 
-* 0x318 (6 / 1) requires the main VM, dword 50EA64 / 50BD88 ≠ 1
-  and either positive signed mode or a nonzero bypass byte as above.
-  It retries for a zero counter or a signed nonpositive result after
-  decrement at 158FF88 / 14D6ED8, setting mode to 2.
-* Outside modes 1–5, 0x37/0x137 retries on a busy display if the
-  signed first byte differs from 9 / 8 (all observed operands), or
-  on a failed lookup of the requested ID or a nonzero secondary ID.
-* All 0x134 operands (15 / 32) are −1 or −3. Both exclude every
-  direct retry, which requires a value ≥ 1. Reset effects remain.
+The pinned story inventories contain 109,536 / 78,389 records in the
+audited handler families. Excluding 15 / 32 direct retries ruled out by
+the signed operand leaves **109,521 / 78,357 candidates**. These are
+static counts, including 26 / 521 dispatches via the 0x7C family.
+The nine Kanon task entries contribute 16 additional store sites and
+zero additional story records.
 
-Other effects also rule out unconditional inertness.
+Run `python -B tools/audit_native.py D:/random` to compare both local
+images and archives with `data/evidence/{AIR,Kanon}/retry.json`.
+Use `--write` to regenerate the native reports. The audit scans the
+selected handler blocks and shared tails for the EAX copy from VM+20
+to VM+24 and the zero byte write at VM+120 (hex offsets). The clear
+can precede the copy. At 35730B two global writes intervene before
+35731A. At 18BA98 the clear reloads the same VM from RSP+70.
+The distinct store counts are **21 / 39**, including shared targets and
+the reset handlers. The evidence contains sorted store RVAs, opcode
+counts, signed histograms and the candidate total. CI checks the LF
+digest, canonical serialization and VM counts without the local images.
+
+The following are local branch conditions after control reaches the
+corresponding test. Addresses are AIR / Kanon RVAs. A normal mode here
+means outside 1–5 (962C0 / 93BD0). A failed resource test may itself
+start a request before retrying.
+
+| Handler | Store RVAs | Blocking test |
+|---|---|---|
+| 0x318 | 18ED90 / 18B19C | Main VM, dword 50EA64 / 50BD88 ≠ 1, positive signed mode or bypass byte, then zero counter or signed nonpositive result after decrement at 158FF88 / 14D6ED8. The retry writes mode 2. The decrement wraps at 32 bits. |
+| 0x24 | 19278D / 18EB3B | Enabled channel still active or below the register 30024 time threshold, with the skip gate clear, B46 and 1CD4 set and the channel mode allowed. |
+| 0x24 | 192FA5 / 18F370 | Requested asset unavailable (10B5A0 / 109440), or pending preload, queue or animation without input on the alternate path. |
+| 0x24 | 193215 / 18F5F2 | Active channel scan and input gates, no skip, then nonempty range or B46 clear, B45 set or B47 set. |
+| 0x24 | 193448, 193502 / 18F839, 18F8F1 | Transition resource unavailable (CCAC0 / CAAD0 false), or playback still active (158990 / 1551A0 true). |
+| 0x29 | 18F595 / 18B943 | Normal mode, 26021 zero, at least one active slot of three, both child and input predicates true (C55A0 and 32700 / C35B0 and 32000). |
+| 0x2B | 194AD1 / 190E59 | Resource lookup 1B13B0 / 1AAC50 failed. Request via 1B1380 / 1AAC20. |
+| 0x2D | 194E5B, 194F42 / 1911EA, 19125F | Normal mode. With 26021 set, channel +384 remains active after input processing. Otherwise the timer, input or skip flags still demand a poll. |
+| 0x2E | Kanon 191413, 19159E | Zero ID and an active channel below the positive duration threshold, or the untimed path with no accepted input or skip. Nonzero ID can wait on CAAD0 like 0x24. |
+| 0x134 | 18F595, 197AE3 / 18B943, 193D6A | Signed operand ≥ 1 and mode 1–5, split by the bypass byte. The signed comparison at 197AB2 / 193D39 excludes every observed record. Reset effects remain. |
+| 0x35 | 18F7C5 / 18BB72 | Normal mode and busy display (61100 / 5E9F0). |
+| 0x37 | 18F595, 18F6F4 / 18B943, 18BA98 | Normal mode and busy display with signed byte ≠ 9 / 8, or normal mode and failure of the requested ID or a nonzero secondary ID (1F3E40 / 1EC950). The byte exemption skips only the busy test. |
+| 0x3A | 190307 / 18C6C7 | Normal mode, busy display and 5C760 / 5A050 false. |
+| 0x48 | 190713, 190A32 / 18CAC6, 18CDE3 | Normal mode. Negative selector and a missing layer ID, or busy unready display, active animation (1383E0 / 135810) or pending transition (1F5460 / 1EDF70). |
+| 0x4A | 18F7C5 / 18BB72 | Normal mode, busy display and either nonzero selector, active mask (13A820 / 137790) or failed display readiness. |
+| 0x6B, 0x6D | 195B4A, 190307 / 191E60, 18C6C7 | Music wait with no input (95240 / 92EF0 false) and playback pending (1569F0 / 153060 true). 0x6D additionally checks normal mode and active channel +384. |
+| 0x71 | 195FFF, 1964D3 / 18D5DE, 1927B3 | Nonzero effective wait and channel +384 equal to 1, or an active channel stop or missing audio request latched during the scan (RSP+79 / RSP+78). Kanon branches back to the shared tail at 1922E4. |
+| 0x77 | 196FF2 / 1932B0 | One of the required resources failed lookup, or selector 5 with 95610 / 93190 true and display ID unavailable. |
+| 0x7C | 18F455 / 18B805 | Task present, DC1 set, E04 or skip set, and readiness helper 15F050 / 15B790 false. |
+
+Signed byte readers 1B24C0 / 1ABD60 follow the optional header words.
+AIR has 9,021 twos and 2,457 zeros for 0x37, nine zeros for 0x137,
+and 15 values of −1 for 0x134. Kanon has 7,547 ones and 2,447 zeros,
+ten zeros, and 29 values of −1 plus three of −3 respectively.
+AIR contains six 0x318 records and Kanon contains one.
+
+Task readiness fails when D34 equals 2 and the child at D0 is absent,
+C4F is set or C55A0 / C35B0 returns true, unless (D98 or D9C equal
+to 2), DAD and C9FB0 / C7FC0 all permit completion. Kanon task entry
+tests use the following branches.
+
+* Tasks 2, 7 and 9 test the same child condition at 355A8C, 35A7BC
+  and 35C88C. Their other stores (355C40, 35A953, 35CA3D), task 4
+  (3582B4), both task 5 paths (359513, 3594F7) and task 10 (35DF9F)
+  wait on entry readiness. In special mode the owner must match.
+  Otherwise the object must exist and C42A0 must succeed.
+* Tasks 3, 6 and 8 use the entry test directly on one path and
+  retry when 92EF0 fails on the other (35745F, 35A167, 35BB92).
+  Task 3 also checks the objects at 1050, 1058 and 1060 (35730B,
+  35739F, 357433). State +1128 of 1 or 3, or 2 with +1164 unequal
+  to zero or unordered, triggers 3D550 and retry.
+
+`RetryProgress.lean` models the selected branch and helper observations
+at each scheduler poll. The native mapping is a static audit boundary.
+Lean checks the inventory and proves that a simultaneous release at
+poll H bounds retries from poll i by H − i, even if different stores
+block earlier polls. Completion means leaving this retry loop. A zero
+counter with mode 2, a continuously busy display, either missing ID
+and a busy task each admit an infinite trace with no finite completion.
+No fairness or eventual release is inferred from the archive.
+
+### Other effects that preclude unconditional inertness
 
 * All 96 / 89 records of 0x10B have index 1 and mode 0 after the optional
   header word. Both require `1 ≤ index ≤ i16le(_varnum,32) = 3` for this
@@ -548,12 +612,13 @@ Other effects also rule out unconditional inertness.
   in `Verify.lean`.
 * `Effects.lean` checks exit writes, real compiled register frames
   (AIR 178 operands + 6 reserved = 184 vs 10 setters; Kanon 72 vs 11),
-  silent reconvergence for the 9 / 4 callback tests, retry-store
-  inventories (21 / 39 unique stores, `0x134` operands excluding direct
-  retry), and conditional retry bounds (`bounded`, `prefix_bound`,
+  silent reconvergence for the 9 / 4 callback tests and conditional
+  retry bounds (`bounded`, `prefix_bound`,
   `no_fixed_retry`, `reject_stutter`). Adding Kanon 24007 invalidates the
   disjoint setter frame.
-
+* `RetryProgress.lean` checks the [retry inventory](#retry-and-progress)
+  against both VM files and native reports. It proves direct reset
+  exclusion, progress under a release schedule and persistent stalls.
 * `Persistence.Opaque` compares all 36 / 38 kinds against both inventories.
   `control` uses the decoded aligned width or a current-PC retry with
   +0x120 cleared. `support`, `indexed_frame`, `single` and `multi` frame

@@ -101,6 +101,11 @@ if __name__ == "__main__":
     build, vm, flow, menus = (json.loads((folder / f"{name}.json").read_bytes())
                               for name in ("build", "vm", "graph", "menus"))
     check_source(game, build, vm, flow, menus)
+    retry_pin = {"AIR": "5e86c46b36ff1f915874206fff8b6b23951867c89da793ca76f618e39956dd89",
+                 "Kanon": "c0b7f995046e8faf2d0f882507f1d5072617b3ddcfc1b416f52a53f65f090dee"}
+    retry = (folder.parents[1] / "evidence" / game / "retry.json").read_bytes()
+    if sha256(retry.replace(b"\r\n", b"\n")).hexdigest() != retry_pin[game]:
+        raise ValueError("Retry extraction differs from pinned archives and executables")
     opaque_pin = {"AIR": "a0c75847320bbf533fd8cc8d506a1abae86905530340e034a9b09d33679b76ec",
                   "Kanon": "25a6c43dda88d798d0af2046ba5a4cc179687eecf17abd798c2f3f46abe535ce"}
     opaque = (folder.parents[1] / "evidence" / game / "opaque.json").read_bytes()
