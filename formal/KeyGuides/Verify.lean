@@ -6,6 +6,7 @@ import KeyGuides.Gallery
 import KeyGuides.Unlock
 import KeyGuides.SkipCauses
 import KeyGuides.Display
+import KeyGuides.Callbacks
 import KeyGuides.Opaque
 import KeyGuides.Episode
 import KeyGuides.Erasure
@@ -119,7 +120,8 @@ def verify (strict : Bool) (game : String) : IO (Compiled × Replay.Seen × Grap
   let events ← timed "event monitors" fun _ => IO.ofExcept (Event.derive p g air seen windows extra rows cmds bindings inventory)
   timed "joint events" fun _ => Joint.Report.verify p g air inventory
   unless Persistence.inventory p g air do throw (IO.userError "Wrong exit write sequence")
-  unless Persistence.systemTests p air events do throw (IO.userError "Observable system input")
+  let callbacks ← IO.FS.readFile s!"../data/evidence/{game}/callbacks.json"
+  let _ ← IO.ofExcept (Callbacks.verify air rows p events callbacks)
   IO.println s!"{events.size} certified events"
   let (stages,starts,counters,arms,splits) ← timed "conditions" fun _ =>
     IO.ofExcept (Condition.derive p g air rows seen nodes)

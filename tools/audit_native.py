@@ -1,6 +1,6 @@
 """Cross-check local native dispatch tables against the pinned story streams."""
 import argparse
-from collections import Counter
+from collections import Counter, defaultdict
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -9,7 +9,7 @@ from struct import unpack_from
 
 from audit_gallery import EVIDENCE, reached_commands, task_call
 from pak_search import SKIP
-from steam_records import TEST, archive_entries, decode, scenes
+from steam_records import JUMPS, TEST, archive_entries, decode, scenes, target as jump_target
 
 ROOT = Path(__file__).resolve().parents[1]
 # SHA-256, primary map and table, secondary table, signed reader, trophy setter.
@@ -56,6 +56,91 @@ def check_air(image):
 def validate_task_calls(game, recorded, extracted):
     if json.dumps(recorded, sort_keys=True) != json.dumps(extracted, sort_keys=True):
         raise ValueError(f"{game}: gallery taskCalls differ from _task and story records")
+
+
+def callback_evidence(game, image, pak):
+    """Extract only instruction coordinates, scalar operands and record extents."""
+    air = game == "AIR"
+    field, helper, end = ((0xC03C18, 0x8BF90, 0x44E854) if air else
+                          (0xBED6D8, 0x899E0, 0x44C458))
+    stores, calls = [], []
+    # MOV [RIP+disp32], r32/imm32. Include the immediate in next RIP.
+    for match in re.finditer(rb"(?=\x89[\x05\x0d\x15\x1d\x25\x2d\x35\x3d]|\xc7\x05)", image[:end]):
+        pc = match.start()
+        imm = image[pc] == 0xC7
+        if pc + (10 if imm else 6) + unpack_from("<i", image, pc + 2)[0] == field:
+            stores.append(pc - (not imm and image[pc - 1] == 0x44))
+    for match in re.finditer(rb"\xe8", image[:end]):
+        pc = match.start()
+        if pc + 5 + unpack_from("<i", image, pc + 1)[0] == helper:
+            calls.append(pc)
+    if air:
+        check_call(image, 0x2F3E15, 0x95240)
+        getters = [(0x9546E, 7, field)]
+    else:
+        getters = [(0x2ED5FB, 6, field), (0x2ED5E9, 10, 0xF3AFE8)]
+        if unpack_from("<I", image, 0x2ED5EF)[0] != 100001:
+            raise ValueError("Unexpected audio comparison")
+    for pc, size, addr in getters:
+        if pc + size + unpack_from("<i", image, pc + 2)[0] != addr:
+            raise ValueError("Unexpected getter target")
+    audio = []
+    layout = []
+    if not air:
+        # Current and pending instances of the same 0x148-byte record.
+        for pc, prefix in [(0x155663, "488981"), (0x1546CA, "8986"), (0x154D88, "4489be")]:
+            if not image.startswith(bytes.fromhex(prefix + "e8000000"), pc):
+                raise ValueError("Unexpected audio store")
+            audio.append(pc)
+        base = 0x191EF2 + unpack_from("<i", image, 0x191EEE)[0]
+        current = unpack_from("<I", image, 0x1546CC)[0]
+        pending = unpack_from("<I", image, 0x1546C6)[0]
+        if (base + current != 0xF3AFE8 or pending - current != 0x148
+                or image[0x1546C4:0x1546C6] != b"\x8b\x86"
+                or image[0x2ED5F3:0x2ED5F6] != bytes.fromhex("0f94c0")
+                or image[0x152357:0x15235D] != bytes.fromhex("899f30020000")):
+            raise ValueError("Unexpected music object or getter")
+        layout = [base, current, pending, 100001]
+        for pc, target in [(0x151DE6, 0x155610), (0x151DF2, 0x155610), (0x154772, 0x155610),
+                           (0x191F92, 0x98740), (0xA4E66, 0x152090), (0x98A3D, 0x152610)]:
+            check_call(image, pc, target)
+    tests, before, resets, tracks = [], [], [], []
+    for scene, chunk in scenes(pak):
+        previous = None
+        records = decode(chunk)
+        incoming = defaultdict(list)
+        for pc, (op, raw, after) in records.items():
+            if op not in JUMPS:
+                incoming[after].append(pc)
+            if op in JUMPS or op == TEST:
+                incoming[jump_target(raw)].append(pc)
+        for pc, (op, raw, after) in records.items():
+            if op == TEST and re.match(rb"\(#24\d{3}", raw[8:]):
+                key, cmp, value = re.fullmatch(rb"\(#(\d+)(!=|==)(\d+)\)\0", raw[8:-4]).groups()
+                tests.append([scene, pc, op, [int(key), cmp.decode(), int(value),
+                              jump_target(raw)], after])
+                before.append(previous)
+            if op == 0x134:
+                resets.append([scene, pc, unpack_from("<b", raw, 6)[0]])
+            if op == TEST and raw[8:].startswith(b"(#24006"):
+                # Local predecessor closure, stopping at the first music command per path.
+                pending, seen = [pc], set()
+                while pending:
+                    cursor = pending.pop()
+                    if cursor in seen:
+                        continue
+                    seen.add(cursor)
+                    code, record, _ = records[cursor]
+                    if code & 255 == 0x6B:
+                        if code != 0x16B:
+                            raise ValueError("Unexpected music record")
+                        tracks.append([scene, cursor, unpack_from("<I", record, 6)[0]])
+                    else:
+                        pending.extend(incoming[cursor])
+            previous = [scene, pc, op, after]
+    return dict(field=field, reads=[pc for pc, _, _ in getters], stores=stores,
+                calls=calls, audioLayout=layout, audioStores=audio, tests=tests, preceding=before,
+                operands134=resets, tracks=sorted(tracks))
 
 
 def opaque_report(game, image, auxiliary, counts, indexed, pairs):
@@ -240,6 +325,8 @@ def audit(game, exe, pak):
     # Both pinned .text sections start at RVA 0x1000 and file offset 0x400.
     image = bytes(0xC00) + exe
 
+    callbacks = callback_evidence(game, image, pak)
+
     def target(table, key):
         return unpack_from("<I", image, table + key * 4)[0]
 
@@ -350,28 +437,30 @@ def audit(game, exe, pak):
         "taskCalls": calls,
         "systemDataOffsets": {"varS1": 8, "cg": cg, "music": music},
         "callbackGuardIds": sorted(guards),
-    }
+    }, callbacks
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("binaries", type=Path, help="Directory with AIR..exe and Kanon..exe")
     parser.add_argument("--common", type=Path, default=Path("D:/SteamLibrary/steamapps/common"))
-    parser.add_argument("--write", action="store_true", help="Regenerate native.json, opaque.json and retry.json")
+    parser.add_argument("--write", action="store_true", help="Regenerate callbacks.json, native.json, opaque.json and retry.json for both games")
     args = parser.parse_args()
     print("Automated static binary and story checks with symbolic model witnesses.")
     print("One-off Unicorn probes in docs/native-runtime.md are not run here.")
     reports = [audit(name, (args.binaries / f"{name}..exe").read_bytes(),
                      (args.common / name / "files/SCRIPT.PAK").read_bytes()) for name in PROFILES]
-    for retry, opaque, report in reports:
-        path = EVIDENCE / report["game"] / "retry.json"
-        raw = json.dumps(retry, separators=(",", ":")) + "\n"
-        if args.write:
-            path.write_text(raw, encoding="utf-8", newline="\n")
-        elif path.read_text(encoding="utf-8") != raw:
-            raise ValueError(f"Stale retry evidence in {path}")
-        if args.write:
-            path = EVIDENCE / report["game"] / "native.json"
-            path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n")
-            path.with_name("opaque.json").write_text(
-                json.dumps(opaque, sort_keys=True, separators=(",", ":")) + "\n", encoding="utf-8", newline="\n")
+    for retry, opaque, report, callbacks in reports:
+        files = {
+            "native.json": json.dumps(report, indent=2),
+            "opaque.json": json.dumps(opaque, sort_keys=True, separators=(",", ":")),
+            "callbacks.json": json.dumps(callbacks, separators=(",", ":")),
+            "retry.json": json.dumps(retry, separators=(",", ":")),
+        }
+        for filename, content in files.items():
+            path = EVIDENCE / report["game"] / filename
+            data = (content + "\n").encode("utf-8")
+            if args.write:
+                path.write_bytes(data)
+            elif path.read_bytes() != data:
+                raise ValueError(f"{path}: evidence mismatch")
