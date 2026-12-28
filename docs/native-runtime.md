@@ -4,7 +4,14 @@ Run `python -B tools/audit_native.py D:/random` with the Steam library at
 `D:/SteamLibrary/steamapps/common` or pass `--common PATH`. The tool reads
 the two local executables and the pinned story streams. It checks hashes,
 skipped record counts, signed trophy operands and the direct argument transfer.
-It lists candidate handler addresses and probes task calls in the existing
+Pass `--write` to refresh `native.json` and `opaque.json`. The latter keeps
+the skipped histogram, signed indexed operands, adjacency count and selected
+x64 operands without script text. CI checks its digest without local game files.
+The child binary check in `opaque.json` covers only AIR `0x4A` (190140–19020C).
+Kanon `0x48`/`0x4A` and AIR `0x48`/181EC0 remain documented x64 evidence
+outside that artifact.
+
+The tool lists candidate handler addresses and probes task calls in the existing
 symbolic model. The findings below also use x64 inspection and
 isolated native probes on reconstructed inputs. All addresses are hexadecimal
 RVAs, with AIR first in pairs. The preferred image base is 0x140000000.
@@ -511,15 +518,24 @@ persistent blocking condition can repeat indefinitely.
 
 Other effects also rule out unconditional inertness.
 
-* 0x10B (96 / 89 records) writes indexed state via +0x25B8 / +0x2590
-  at 18DBF3–18DC03 / 18A126–18A141.
+* All 96 / 89 records of 0x10B have index 1 and mode 0 after the optional
+  header word. Both require `1 ≤ index ≤ i16le(_varnum,32) = 3` for this
+  bank (876FA → 18DBC0 / 84B3A → 18A0BF). AIR writes VM dword +0 and
+  an ID in 201–211 to `[VM+25B8] + 8*index` and the following dword
+  (18DBF3–18DC03). Kanon uses `[VM+2590] + 12*index + 4*lane`
+  for active lanes 0–2 (18A0CD–18A1F5). Every triple is consecutive
+  from 201+3k through 203+3k for k in 0–33, so the −1 fallback is unused.
+  The string lookups at 1A131A / 19C96F use those same arrays. Their
+  separation from numeric SystemData and global banks assumes valid,
+  distinct allocations. The index is not a numeric register ID.
 * AIR 0x89 (11,966) is not unhandled: after the primary/secondary tables
   miss, the game-specific dispatcher 2F7520 handles low bytes 0x79 and
   0x89 (only when register 26021 is zero). The 0x89 branch at 2F755A
   reads registers 26021, 101, 8001 and 8002, updates UI globals, calls
   1F5ED0 and writes register 8002 (0x1F42) to 0 through 104690 at
   2F7824/2F7848. The 0x79 branch at 2F785F reads a signed operand and
-  has a retry path for value 998. Both break a no-effect claim, although
+  has a retry path for value 998 (2F7893), outside both skipped inventories.
+  Both break a no-effect claim, although
   the touched registers lie outside the model's TEST/COPY read set.
 * Every AIR 0x89 record immediately follows a 0x13E record (both counts
   11,966) and no branch in the primary/secondary executors names 0x89;
@@ -538,15 +554,16 @@ Other effects also rule out unconditional inertness.
 * Nested execution uses a dedicated child VM at 1588D90. 180100 copies
   parent fields into it through 180390, whose memcpy at 1805A1 copies
   0x9C8 bytes from parent+0x158 to child+0x158 while 180100 restores
-  child-specific pointers including +0x150 (18012B–180172). The separate
-  initializer 181EC0 additionally copies the parent's 0x3D28-byte
-  SystemData block from [parent+0x150] to [child+0x150] at
-  181F4A–181F5F and points the copy's first qword back at the child
-  (181F6B–181F70). No copy of that block back to the parent was found
-  in the nested 190140–19020C loop; the child's own +0x150 buffer is
-  preserved rather than aliased. Global setters such as 15B550 and the
-  reuse of the child buffer still need explicit coverage, so the
-  nested paths remain outside a completed reduction theorem.
+  child-specific pointers including +0x150 (18012B–180172). **Both**
+  180100 and 181EC0 copy 0x3D28 bytes from [parent+0x150] into
+  [child+0x150] and rebind the first qword to the child (18019F–1801C5
+  and 181F4A–181F70). The first also copies the indexed array at
+  1801F4–18026D. The 0x4A family calls 180100 at 190129 and 1901D8.
+  The back edge at 190166 reuses child state without recopying.
+  The 0x48 family has a similar loop at 190951–19099A. No SystemData
+  copy-back was found. Parent +0x120 can change. The read-bit setter
+  15B550 uses global storage at 15B589, including calls from 0x324
+  (19390C, 193F59), 0x29 (19761C) and the 0x4A tail (19022B).
 
 ## Lean boundary
 
@@ -617,6 +634,18 @@ Other effects also rule out unconditional inertness.
   retry), and conditional retry bounds (`bounded`, `prefix_bound`,
   `no_fixed_retry`, `reject_stutter`). Adding Kanon 24007 invalidates the
   disjoint setter frame.
+
+* `Persistence.Opaque` compares all 36 / 38 kinds against both inventories.
+  `control` uses the decoded aligned width or a current-PC retry with
+  +0x120 cleared. `support`, `indexed_frame`, `single` and `multi` frame
+  numeric planner and persistent registers and untouched shared cells
+  for admitted effects. Callback answers, task state, UI, read bits,
+  CG, music and Steam requests have separate effects. `isolated`,
+  `refresh`, `loop_vs_refresh` and `shared_setter` cover the copied child projection even
+  for arbitrary finite child bodies. The model assumes the observed
+  control transfers, nonaliasing and effect bounds. It does not prove
+  x64 refinement, callback stability or progress. A03, A04 and A08–A13
+  remain open.
 
 `Persistence.gaps` retains `titleAdmission`, `nativeReset`,
 `diskPersistence`, `reloadPrecedence`, `opaqueOpcodeEffects`, `steamGrant`
