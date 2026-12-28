@@ -113,7 +113,7 @@ def direct (op : String) : Global → Bool
   | .request _ => op == "0x17a"
   | .readBit _ => ["0x29","0x129","0x324","0x4a","0x14a","0x34a"].contains op
   | .music _ => task op || ["0x6b","0x16b","0x17b"].contains op
-  | .cg _ => task op || ["0x324","0x89"].contains op
+  | .cg _ => task op || ["0x37","0x137","0x324","0x89"].contains op
   | .callback _ => task op || ["0x324","0x30","0x130","0x134"].contains op
   | .task _ => task op || ["0x318","0x37","0x137","0x79"].contains op
   | .ui _ => true
@@ -164,12 +164,15 @@ def accepts (air : Bool) (e : Evidence) (s : State) (a : Action) :=
     operandsOK air e a &&
     a.writes.all (writeOK air s.toLocal a.op)
 
--- Dword offsets, for the pinned index 1. Kanon writes at most three lanes.
+-- Dword offsets use the decoded index. Kanon writes at most three lanes.
 def strings (air : Bool) (s : Local) (row : List Nat) (lanes : Nat) : Cells :=
   match row with
-  | [1,0,n] => fun i => if air && i == 2 then s.scene else if air && i == 3 then n else s.strings i
-  | [1,0,n,m,k] => fun i =>
-    if !air && 3 ≤ i && i < 3 + lanes then ([n,m,k][i-3]?.map Int.ofNat).getD (s.strings i)
+  | [idx,0,n] => fun i =>
+    if air && i == 2 * idx then s.scene else if air && i == 2 * idx + 1 then n else s.strings i
+  | [idx,0,n,m,k] => fun i =>
+    let base := 3 * idx
+    if !air && base ≤ i && i < base + lanes then
+      ([n,m,k][i-base]?.map Int.ofNat).getD (s.strings i)
     else s.strings i
   | _ => s.strings
 
@@ -180,23 +183,30 @@ def run (air : Bool) (s : State) (a : Action) (lanes : Nat) : State :=
                  shared := fun g => if permits a.op g && (a.op != "0x89" || s.regs 26021 == 0)
                    then a.globals g else s.shared g }
 
-theorem indexed_frame (air : Bool) (s : Local) (row : List Nat) (lanes i : Nat)
-    (outside : if air then i ≠ 2 ∧ i ≠ 3 else i < 3 ∨ 6 ≤ i) :
+theorem indexed_frame {air : Bool} {skipped : Json} {e : Evidence}
+    (checked : check air skipped e) (s : Local) (row : List Nat) (mem : row ∈ e.indexed)
+    (lanes i : Nat) (outside : if air then i ≠ 2 ∧ i ≠ 3 else i < 3 ∨ 6 ≤ i) :
     strings air s row lanes i = s.strings i := by
-  unfold strings
-  split <;> cases air <;> simp_all
+  simp only [check,Bool.and_eq_true] at checked
+  have ok := List.all_eq_true.mp checked.1.2 row mem
+  clear checked
+  unfold indexedOK at ok
+  split at ok <;> cases air <;> simp_all [strings]
   rcases outside with h | h
   · simp [show ¬3 ≤ i by omega]
   · rw [List.getElem?_eq_none (by simp; omega)]
     simp
 
 theorem control {air : Bool} {s : Control} {a : Action} (ok : controlOK air s a) :
-    a.flags.stack = s.stack ∧
+    a.flags.stack = s.stack ∧ a.size ≥ 4 ∧
     (a.flags.pc = s.pc + a.size + a.size % 2 ∨
-     (a.flags.pc = s.pc ∧ a.flags.active = false ∧ retryable air a.op a.operand)) := by
+     (a.flags.pc = s.pc ∧ a.flags.active = false ∧ retryable air a.op a.operand ∧
+      (a.op = "0x318" → a.flags.mode = 2))) := by
   cases h : a.retry <;> simp [controlOK,nextPC,h] at ok
-  · exact ⟨ok.2, .inl ok.1.2⟩
-  · exact ⟨ok.1.2, .inr ⟨ok.1.1.2,ok.2.1.2,ok.2.1.1⟩⟩
+  · exact ⟨ok.2,ok.1.1,.inl ok.1.2⟩
+  · refine ⟨ok.1.2,ok.1.1.1,.inr ⟨ok.1.1.2,ok.2.1.2,ok.2.1.1,?_⟩⟩
+    intro op
+    simpa [op] using ok.2.2
 
 private theorem untouched {air : Bool} {s : Local} {op : String} {ws : Writes} {i : Slot}
     (known : (kinds air).any (·.1 == op))
@@ -242,11 +252,13 @@ inductive Trace (air : Bool) (e : Evidence) : State → List String → State �
   | cons {s t a ops lanes} (ok : accepts air e s a)
       (tail : Trace air e (run air s a lanes) ops t) : Trace air e s (a.op :: ops) t
 
+def Preserved (p : Program) (air : Bool) (s : State) (ops : List String) (t : State) : Prop :=
+  s.stack = t.stack ∧ (∀ i, Protected p air i → s.regs i = t.regs i) ∧
+  ∀ g, (∀ op ∈ ops, permits op g = false) → s.shared g = t.shared g
+
 theorem multi {air : Bool} {e : Evidence} {p : Program} {s t : State} {ops : List String}
     (frame : Opcode.Frame (Opcode.registers p ++ Opcode.reserved air) (setters air))
-    (path : Trace air e s ops t) :
-    s.stack = t.stack ∧ (∀ i, Protected p air i → s.regs i = t.regs i) ∧
-    ∀ g, (∀ op ∈ ops, permits op g = false) → s.shared g = t.shared g := by
+    (path : Trace air e s ops t) : Preserved p air s ops t := by
   induction path with
   | nil => exact ⟨rfl,fun _ _ => rfl,fun _ _ => rfl⟩
   | @cons s t a ops lanes ok _ ih =>
@@ -260,11 +272,12 @@ theorem multi {air : Bool} {e : Evidence} {p : Program} {s t : State} {ops : Lis
     simp [run,clear a.op (by simp)]
 
 def verify (p : Program) (air : Bool) (vm : Json) (e : Evidence) :
-    Except String (PLift (∀ {s ops t}, Trace air e s ops t →
-      ∀ i, Protected p air i → s.regs i = t.regs i)) := do
-  unless check air (← vm.getObjVal? "assumed_inert") e do throw "Invalid opaque inventory"
-  let frame ← Opcode.verify p air
-  return ⟨fun path => (multi frame.down path).2.1⟩
+    Except String (PLift (check air (vm.getObjValD "assumed_inert") e = true ∧
+      ∀ {s ops t}, Trace air e s ops t → Preserved p air s ops t)) := do
+  if h : check air (vm.getObjValD "assumed_inert") e then
+    let frame ← Opcode.verify p air
+    return ⟨h, fun path => multi frame.down path⟩
+  else throw "Invalid opaque inventory"
 
 /- The two call sites reinitialize the same private buffer. Only the loop
 back edge reuses its contents. A child body can include retained operations. -/
@@ -287,6 +300,13 @@ theorem refresh (m : Machine) (body : List (State → State)) (a b : Bool) :
     let first := nested m body a
     (nested first [] b).buffer = some { m.parent with
       active := a, shared := (body.foldl (fun s f => f s) m.parent).shared } := rfl
+
+theorem loop_vs_refresh (m : Machine) (b1 b2 : List (State → State)) (a b : Bool) :
+    let child := b1.foldl (fun s f => f s) m.parent
+    let fresh := { m.parent with active := a, shared := child.shared }
+    (nested m (b1 ++ b2) a).buffer = some (b2.foldl (fun s f => f s) child) ∧
+    (nested (nested m b1 a) b2 b).buffer = some (b2.foldl (fun s f => f s) fresh) := by
+  simp [nested,List.foldl_append]
 
 def markRead (i : Nat) (s : State) : State :=
   { s with shared := fun g => if g = .readBit i then 1 else s.shared g }

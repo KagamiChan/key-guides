@@ -68,15 +68,24 @@ def opaque_report(game, image, auxiliary, counts, indexed, pairs):
     def relative(site):
         return site + 6 + unpack_from("<i", image, site + 2)[0]
 
-    if relative(load) != relative(compare):
+    if (image[load:load + 2] != bytes.fromhex("89 05")
+            or image[compare:compare + 2] != bytes.fromhex("3b 0d")
+            or relative(load) != relative(compare)):
         raise ValueError("Indexed bound differs from _varnum loader")
-    bases = [unpack_from("<I", image, site + 3)[0] for site in (
-        [0x18DBE8, 0x18DBFC] if air else [0x18A110, 0x18A13A])]
+    loads = ([(0x18DBE8, "49 8b 95"), (0x18DBFC, "49 8b 8d")] if air else
+             [(0x18A110, "4d 8b 85"), (0x18A13A, "49 8b 85")])
+    bases = []
+    for site, opcode in loads:
+        if image[site:site + 3] != bytes.fromhex(opcode):
+            raise ValueError(f"Unexpected indexed base load at {site:#x}")
+        bases.append(unpack_from("<I", image, site + 3)[0])
     reads, clears, child = [], [], None
     if air:
         for site, call in [(0x2F7533, 0x2F7538), (0x2F7569, 0x2F7573),
                            (0x2F7582, 0x2F7589), (0x2F759F, 0x2F75A4), (0x2F76F3, 0x2F76F8)]:
             check_call(image, call, 0x1041F0)
+            if image[site] != 0xBA:
+                raise ValueError(f"Expected register ID in EDX at {site:#x}")
             reads.append(unpack_from("<I", image, site + 1)[0])
         for call in [0x2F7824, 0x2F7848]:
             check_call(image, call, 0x104690)
@@ -90,12 +99,18 @@ def opaque_report(game, image, auxiliary, counts, indexed, pairs):
             check_call(image, site, target)
         # LEA RCX at both setup and fetch sites, then the saved/restored
         # pointer and the two memcpy operands (RCX destination, RDX source).
-        if (image[0x18012B:0x18012E] != bytes.fromhex("4c 8b b9")
+        objects = (0x190122, 0x190143, 0x1901D1, 0x1901E0)
+        if any(image[site:site + 3] != bytes.fromhex("48 8d 0d") for site in objects):
+            raise ValueError("Expected child object in RCX")
+        if (image[0x18019F:0x1801A1] != bytes.fromhex("41 b8")
+                or image[0x1801A5:0x1801A8] != bytes.fromhex("49 8b 8d")
+                or image[0x1801AC:0x1801AF] != bytes.fromhex("48 8b 97")
+                or image[0x18012B:0x18012E] != bytes.fromhex("4c 8b b9")
                 or image[0x180164:0x180167] != bytes.fromhex("4d 89 bd")
                 or image[0x1801C5:0x1801C8] != bytes.fromhex("4c 89 28")):
             raise ValueError("Unexpected child pointer preservation")
         child = dict(
-            objects=[relative(site + 1) for site in (0x190122, 0x190143, 0x1901D1, 0x1901E0)],
+            objects=[relative(site + 1) for site in objects],
             offsets=[unpack_from("<I", image, site + 3)[0]
                      for site in (0x18012B, 0x180164, 0x1801A5, 0x1801AC)],
             copyBytes=unpack_from("<I", image, 0x1801A1)[0],

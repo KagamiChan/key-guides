@@ -7,7 +7,11 @@ skipped record counts, signed trophy operands and the direct argument transfer.
 Pass `--write` to refresh `native.json` and `opaque.json`. The latter keeps
 the skipped histogram, signed indexed operands, adjacency count and selected
 x64 operands without script text. CI checks its digest without local game files.
-It lists candidate handler addresses and probes task calls in the existing
+The child binary check in `opaque.json` covers only AIR `0x4A` (190140–19020C).
+Kanon `0x48`/`0x4A` and AIR `0x48`/181EC0 remain documented x64 evidence
+outside that artifact.
+
+The tool lists candidate handler addresses and probes task calls in the existing
 symbolic model. The findings below also use x64 inspection and
 isolated native probes on reconstructed inputs. All addresses are hexadecimal
 RVAs, with AIR first in pairs. The preferred image base is 0x140000000.
@@ -556,7 +560,7 @@ Other effects also rule out unconditional inertness.
   numeric planner and persistent registers and untouched shared cells
   for admitted effects. Callback answers, task state, UI, read bits,
   CG, music and Steam requests have separate effects. `isolated`,
-  `refresh` and `shared_setter` cover the copied child projection even
+  `refresh`, `loop_vs_refresh` and `shared_setter` cover the copied child projection even
   for arbitrary finite child bodies. The model assumes the observed
   control transfers, nonaliasing and effect bounds. It does not prove
   x64 refinement, callback stability or progress. A03, A04 and A08–A13

@@ -62,7 +62,7 @@ run_cmd do
     ``KeyGuides.Persistence.Opaque.support, ``KeyGuides.Persistence.Opaque.single,
     ``KeyGuides.Persistence.Opaque.multi,
     ``KeyGuides.Persistence.Opaque.isolated, ``KeyGuides.Persistence.Opaque.refresh,
-    ``KeyGuides.Persistence.Opaque.shared_setter,
+    ``KeyGuides.Persistence.Opaque.loop_vs_refresh, ``KeyGuides.Persistence.Opaque.shared_setter,
     ``KeyGuides.Sibling.before_overlap, ``KeyGuides.Sibling.exact_anchor,
     ``KeyGuides.Sibling.message_prefix_sound,
     ``KeyGuides.Sibling.sibling_message_span, ``KeyGuides.Sibling.difference_sound,

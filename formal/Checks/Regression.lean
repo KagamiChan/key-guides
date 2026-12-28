@@ -363,40 +363,67 @@ private def opaqueChecks : Except String Unit := do
       if air then some childSites else none⟩
     let valid := check air e.counts
     let extra := counts (("0x79",1)::ks)
+    let missing := counts ks.dropLast
+    let wrong := counts (("0x10b",1)::ks.filter (·.1 != "0x10b"))
+    let planner := if air then Persistence.Opcode.AIR.planner else Persistence.Opcode.Kanon.planner
+    let retained := planner.filter fun i => !(Persistence.Opcode.reserved air).contains i
+    let program : Program := #[(retained.map fun i => ⟨0,.menu i 2⟩).toArray]
+    let verified := fun skipped evidence =>
+      (Persistence.Opaque.verify program air (Lean.Json.mkObj [("assumed_inert",skipped)]) evidence).isOk
+    expect "Opaque verifier" (verified e.counts e)
+      [verified extra e,verified missing e,verified wrong e,verified e.counts {e with bound := 2}]
+    expect "VM skipped inventory" (check air e.counts e)
+      [check air extra e,check air missing e,check air wrong e]
+    let badRows := if air then [[2,0,201],[1,0,200],[1,0,212],[1,2,201]]
+      else [[2,0,201,202,203],[1,0,198,199,200],[1,0,202,203,204],
+            [1,0,201,203,203],[1,0,201,202,204],[1,0,303,304,305],[1,2,201,202,203]]
+    expect "Indexed inventory" (valid e)
+      (badRows.map fun r => valid {e with indexed := r :: e.indexed.tail})
     expect "Opaque coverage" (valid e)
-      [valid {e with counts := counts ks.dropLast},valid {e with counts := extra},
+      [valid {e with counts := missing},valid {e with counts := extra},
        check air extra {e with counts := extra},
-       valid {e with counts := counts (("0x10b",1)::ks.filter (·.1 != "0x10b"))},
+       valid {e with counts := wrong},
        valid {e with bound := 0},valid {e with bases := [0x150,0x150]},
        valid {e with indexed := e.indexed.tail},
-       valid {e with indexed := [1,2,201] :: e.indexed.tail},
-       valid {e with indexed := [1,0,201,202,304] :: e.indexed.tail},
+       valid {e with child := if air then none else some childSites},
        valid {e with pairs := e.pairs + 1},valid {e with reads := [26021,101,8002]},
        valid {e with clears := [8002,12001]}]
     let n := if air then 12 else 16
     let a : Persistence.Opaque.Action := ⟨"0x10b",n,false,0,row,[],{ctl with pc := 20+n},s.shared,false⟩
     let accept := accepts air e s
+    let absent := if air then [1,0,202] else [1,0,204,205,206]
+    expect "Indexed action operands" (accept a && indexedOK air absent)
+      (accept {a with row := absent} :: accept {a with size := n-1} ::
+        badRows.map fun r => accepts air {e with indexed := r :: e.indexed.tail} s {a with row := r})
     expect "Indexed destination and PC" (accept a)
       [accept {a with writes := [(2,1)]},accept {a with writes := [(12001,1)]},
        accept {a with row := [12001,0,201]},accept {a with op := "0x79",row := []},
        accept {a with flags := {a.flags with pc := 99}},
        accept {a with flags := {a.flags with stack := []}}]
-    let out := run air s a 3
-    expect "Separate string storage" (out.strings 3 == 201 && out.regs 12001 == 7)
-      [if air then out.strings 2 != 31 else out.strings 5 != 203]
+    let stored := fun state action =>
+      let out := run air state action 3
+      out.strings 3 == 201 && out.regs 12001 == 7 &&
+        (if air then out.strings 2 == 31 else out.strings 4 == 202 && out.strings 5 == 203)
+    let shifted := {a with row := 2 :: row.tail}
+    expect "Separate string storage" (stored s a && (run air s shifted 3).strings 6 ==
+        (if air then 0 else 201) && (!air || (run air s shifted 3).strings 4 == 31))
+      [stored s shifted,stored s {a with row := absent},
+       if air then stored {s with scene := 0} a else stored s {a with row := [1,0,201,202,204]}]
     let reset := {a with op := "0x134",row := [],operand := -1,globals := fun _ => 1}
     expect "Callback reset without direct retry" (accept reset &&
         (run air s reset 0).shared (.callback 24007) == 1)
-      [accept {reset with operand := 1},accept {reset with row := row},
+      [accept {reset with size := 3,flags := {ctl with pc := 24}},accept {reset with operand := 1},accept {reset with row := row},
        (run air s reset 0).shared (.music 0) == 1]
     expect "Shared effects" (permits "0x17a" (.request 1) && permits "0x324" (.readBit 1) &&
-        permits "0x17b" (.music 0) && permits "0x7c" (.cg 1) && permits "0x137" (.task 1))
+        permits "0x17b" (.music 0) && permits "0x7c" (.cg 1) && permits "0x137" (.task 1) &&
+        permits "0x37" (.cg 1) && permits "0x137" (.cg 1))
       [permits "0x10b" (.music 1),permits "0x37" (.request 1)]
     let wait := {a with
       op := "0x318",row := [],retry := true,
       flags := {ctl with active := false,mode := 2}}
     expect "Retry effects" (accept wait)
       [accept {wait with op := "0x134",operand := -1},accept {wait with flags := ctl},
+       accept {wait with flags := {wait.flags with pc := 20+n}},
        accept {wait with flags := {wait.flags with mode := 1}},
        accept {wait with flags := {wait.flags with active := true}}]
     if air then
@@ -409,9 +436,14 @@ private def opaqueChecks : Except String Unit := do
          sites {childSites with copyBytes := 0},sites {childSites with setters := [0x15b550]},
          sites {childSites with objects := childSites.objects.tail}]
       let ui := {a with op := "0x89",size := 4,flags := {ctl with pc := 24},row := [],writes := [(8002,0)]}
+      let gated := {s with regs := fun i => if i == 26021 then 1 else s.regs i}
+      let effect := {ui with writes := [],globals := fun _ => 1}
+      expect "Conditional shared effects" (accepts air e gated effect &&
+          (run air gated effect 0).shared (.cg 1) == 0)
+        [(run air s effect 0).shared (.cg 1) == 0]
       expect "Conditional UI clear" (accept ui)
         [accept {ui with writes := [(1,0)]},accept {ui with writes := [(8002,1)]},
-         accepts air e {s with regs := fun _ => 1} ui]
+         accept {ui with size := 6,flags := {ctl with pc := 26}},accepts air e gated ui]
       let roll := {ui with
         op := "0x37c",endRoll995 := true,writes := [(26003,1)],
         flags := {ui.flags with active := false,pending := false}}
