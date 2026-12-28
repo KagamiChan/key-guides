@@ -5,6 +5,7 @@ import KeyGuides.Unlock
 import KeyGuides.SkipCauses
 import KeyGuides.Display
 import KeyGuides.Effects
+import KeyGuides.Episode
 
 open Lean KeyGuides
 
@@ -20,6 +21,19 @@ def load (game file : String) : IO Json := do
 def candidateGraph (game : String) (p : Compiled) : IO Graph := do
   let out ← IO.Process.run {cmd := "python", args := #["-B","candidates.py",game]}
   IO.ofExcept (Json.parse out >>= Graph.decode p (game == "AIR"))
+
+private def episodes (air : Bool) (g : Graph) : IO Unit := do
+  let expected := if air then
+    #[("seen170",0,37,87),("seen700",0,0,0),("seen800",0,0,0),
+      ("seen163",0,1,14),("seen163",1,1,17)]
+    else #[("seen050",0,44,96),("seen050",1,44,96),("seen050",2,44,97),("seen050",3,44,97)]
+  let t := Episode.derive g.rows
+  unless Episode.checked g.rows t && g.roots.size == expected.size do
+    throw (IO.userError "Invalid episode bounds or repeated physical menu")
+  for r in g.roots, (scene,history,lo,hi) in expected do
+    unless r.scene == scene && r.history == history && Episode.exactRange t r.row lo hi do
+      throw (IO.userError s!"Expected {scene}/{history} with {lo}–{hi} answers, got {r.scene}/{r.history} with {(t.get r.row).lo}–{(t.get r.row).hi}")
+    IO.println s!"{r.scene}/{r.history}: {(t.get r.row).lo}–{(t.get r.row).hi} answers"
 
 def verify (strict : Bool) (game : String) : IO (Compiled × Replay.Seen × Graph × Array Display.Path × Json) := do
   let air := game == "AIR"
@@ -54,6 +68,7 @@ def verify (strict : Bool) (game : String) : IO (Compiled × Replay.Seen × Grap
   IO.println s!"{game} {number}: {rows.size} instructions, {g.rows.size} planner rows"
   timed "static dispatch" fun _ => do
     IO.ofExcept (Dispatch.certify p g air missing nodes rows)
+  timed "episode lengths and physical menu uniqueness" fun _ => episodes air g
   let count ← IO.ofExcept (closure.getObjVal? "guard_arms" >>= Json.getNat?)
   let audit ← IO.ofExcept (Json.parse (← IO.FS.readFile s!"../data/evidence/{game}/persistence.json"))
   IO.ofExcept (Persistence.verify air vm audit rows g)
