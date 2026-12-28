@@ -1,5 +1,5 @@
 import KeyGuides.Score
-import KeyGuides.Event
+import KeyGuides.JointReport
 import KeyGuides.Effects
 import KeyGuides.Recovery
 import KeyGuides.Unlock
@@ -554,7 +554,38 @@ private def scoreConservation : Except String Unit := do
   expect "score conservation through the seventh return" (check (-3) 5 true)
     [check (-2) 5 true,check (-3) 4 true,check (-3) 5 false]
 
+private def jointEvents : Except String Unit := do
+  let g : Graph := ⟨#[⟨"s+0",#[1,1,1]⟩,⟨"s+3",#[]⟩],#[⟨"s",0,0,0⟩],#[],#[]⟩
+  let rules := fun (both : Bool) (p : Required.Pick) =>
+    Joint.Rule.mk 0 0 0 (if both && p.2 == 0 then 3 else 2^(p.2%2))
+  let table := fun (both : Bool) =>
+    let rows := Joint.derive g (rules both)
+    fun i => rows.getD i []
+  let separate := table false
+  let together := table true
+  expect "Mutually exclusive alternatives" (Joint.checked g (rules false) separate)
+    [Joint.checked g (rules false) together]
+  expect "Missing attainable pair" (Joint.checked g (rules true) together)
+    [Joint.checked g (rules true) separate]
+  let summarize := fun xs => do
+    let [b] := Joint.family xs 0 | throw "Wrong joint terminal count"
+    let (id,cache) ← (Joint.Report.diagram b.sets).run {}
+    let n := cache.nodes[id]!
+    pure (n.count,Joint.Report.co n 0 1)
+  let single ← summarize (separate 0)
+  let pair ← summarize (together 0)
+  expect "Distinct event sets and co-occurrence" (single == (2,false) && pair == (3,true))
+    [single.2,!pair.2]
+  let p : Compiled := ⟨#[#[⟨0,.menu 1 1⟩,⟨1,.test (.lit 1) ⟨0,3⟩⟩,
+    ⟨2,.test (.lit 1) ⟨0,3⟩⟩,⟨3,.returnmenu⟩]],#["s"]⟩
+  let check := fun reverse =>
+    let (bit,first,last) := if reverse then (1,"s+2","s+1") else (0,"s+1","s+2")
+    let w : Joint.Watch := ⟨bit,0,first,true,(· == .tested last true),none⟩
+    Monitor.check p (Joint.spec (rules true) w {}) 0
+  expect "Reversed physical order" (check false) [check true]
+
 def run : Except String Unit := do
+  jointEvents
   scoreConservation
   journeys
   eventIdentity

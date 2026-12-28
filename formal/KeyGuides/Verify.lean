@@ -1,5 +1,5 @@
 import KeyGuides.Score
-import KeyGuides.Event
+import KeyGuides.JointReport
 import KeyGuides.Gallery
 import KeyGuides.Unlock
 import KeyGuides.SkipCauses
@@ -100,6 +100,7 @@ def verify (strict : Bool) (game : String) : IO (Compiled × Replay.Seen × Grap
   let windows ← IO.ofExcept (Sibling.windows build vm (← load game "messages"))
   let extra : Array Sibling.Window ← IO.ofExcept (fromJson? ((evidence.getObjValD "raw").getObjValD "windows"))
   let events ← timed "event monitors" fun _ => IO.ofExcept (Event.derive p g air seen windows extra rows cmds bindings inventory)
+  timed "joint events" fun _ => Joint.Report.verify p g air inventory
   unless Persistence.inventory p g air do throw (IO.userError "Wrong exit write sequence")
   unless Persistence.systemTests p air events do throw (IO.userError "Observable system input")
   IO.println s!"{events.size} certified events"
