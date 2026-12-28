@@ -118,7 +118,8 @@ structure Seen where
   historyArms : Std.HashSet (Nat × String) := {}
   exits : Std.HashSet String := {}
   ports : Std.HashSet (Nat × Nat) := {}
-  saves : Array (Store × Nat) := #[]
+  examples : Std.HashMap String (Nat × List Required.Pick) := {}
+  saves : Array (Store × Nat × List Required.Pick) := #[]
   picks : Array Required.Pick := #[]
   offsets : Std.HashMap String Nat := {}
   samples : Std.HashMap String Sample := {}
@@ -126,7 +127,7 @@ structure Seen where
 /-- Replay deterministic instructions up to a checked decision. A port is
 expanded once per traversal. All sibling actions share this exact boundary. -/
 def walk {rows origin} (idx : Index rows) (raw : RawRun rows origin) (g : Graph) (i : Nat) (run : Run p start) (seed path : Nat)
-    (seen : Seen) : Nat → Except String Seen
+    (prior : List Required.Pick) (seen : Seen) : Nat → Except String Seen
   | 0 => .error "Non-decreasing replay"
   | fuel+1 => do
     let some c := run.now.cursor | throw "Early title"
@@ -143,7 +144,7 @@ def walk {rows origin} (idx : Index rows) (raw : RawRun rows origin) (g : Graph)
       let title ← run.take .advance
       unless title.now.cursor.isNone do throw "Missing title return"
       if key == "seen241+415282" then
-        out := {out with saves := out.saves.push (project run.now.regs,path)}
+        out := {out with saves := out.saves.push (project run.now.regs,path,prior)}
       return {out with exits := out.exits.insert key}
     | .menu _ n =>
       unless row.site == site p c ins.line && row.children.size == n do throw "Menu mismatch"
@@ -152,7 +153,7 @@ def walk {rows origin} (idx : Index rows) (raw : RawRun rows origin) (g : Graph)
         if out.ports.contains (i,pick) then continue
         out := {out with ports := out.ports.insert (i,pick)}
         let bit := out.offsets[row.site]! + pick
-        out ← walk idx (← raw.take f (.choose pick)) g row.children[pick]! (← run.take (.choose pick)) seed (path ||| (1 <<< bit)) out fuel
+        out ← walk idx (← raw.take f (.choose pick)) g row.children[pick]! (← run.take (.choose pick)) seed (path ||| (1 <<< bit)) ((row.site,pick)::prior) out fuel
       return out
     | _ =>
       if let some id := run.label then
@@ -161,9 +162,10 @@ def walk {rows origin} (idx : Index rows) (raw : RawRun rows origin) (g : Graph)
         let sample := Sample.mk (prev.every &&& path) (prev.somePick ||| path) bird
         let history := (start.regs.read 12001).toNat + 2 * (start.regs.read 12002).toNat
         out := {out with
+          examples := out.examples.insertIfNew id (if bird then 0 else history,prior)
           arms := out.arms.insert id, samples := out.samples.insert id sample,
           historyArms := out.historyArms.insert (history,id)}
-      walk idx (← raw.take f .advance) g i (← run.take .advance) seed path out fuel
+      walk idx (← raw.take f .advance) g i (← run.take .advance) seed path prior out fuel
 
 def cover (p : Compiled) (g : Graph) (rows : Array Row) (missing : Array String)
     (count : Nat) : Except String Seen := do
@@ -181,13 +183,13 @@ def cover (p : Compiled) (g : Graph) (rows : Array Row) (missing : Array String)
     for r in g.roots do
       if r.scene == "seen050" then seen := {seen with ports := {}}
       let regs := if r.scene == "seen163" then seen.saves.filter (fun s => s.1.read 12019 == (r.history : Int))
-        else if r.scene == "seen050" then #[(Kanon.initial r.history,0)] else #[({},0)]
+        else if r.scene == "seen050" then #[(Kanon.initial r.history,0,[])] else #[({},0,[])]
       if regs.isEmpty then throw "Missing DREAM save"
-      for (s,path) in regs do
+      for (s,path,prior) in regs do
         let origin := state ⟨r.entry,0⟩ [] s
         let raw : Machine Loc := ⟨some ⟨r.scene,0⟩,[],s⟩
         seen ← walk idx (origin := raw) ⟨raw,.refl⟩ g r.row (p := p) (start := origin)
-          ⟨origin,.refl⟩ seed path seen (rows.size * g.rows.size)
+          ⟨origin,.refl⟩ seed path prior seen (rows.size * g.rows.size)
     if seen.arms.size == count then break
   unless Guard.inventory rows seen.arms.toList missing count do
     let gaps := (Guard.outcomes rows).filter fun id => !seen.arms.contains id && !missing.contains id

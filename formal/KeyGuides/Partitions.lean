@@ -93,6 +93,29 @@ structure Stage where
   no : String
   deriving ToJson
 
+/-- Samples nominate one prefix per arm. Re-run both alternatives on
+the pinned VM. Failure to find a pair leaves only local equivalence. -/
+def witness (p : Compiled) (g : Graph) (seen : Replay.Seen) (air : Bool)
+    (id : String) (yes : Bool) (pick : Required.Pick) (fuel : Nat) : Option Flip := Id.run do
+  for pass in [yes,!yes] do
+    let some (history,rev) := seen.examples[arm id pass]? | continue
+    let some root := g.roots.find? (fun r => r.history == history && r.scene ==
+      (if air then "seen170" else "seen050")) | continue
+    let start := state ⟨root.entry,0⟩ [] (if air then {} else Kanon.initial history)
+    let xs := rev.reverse
+    for (i,a) in xs.enum do
+      if a.1 != pick.1 then continue
+      for alt in seen.picks do
+        if alt.1 != pick.1 || alt == pick || (a != pick && a != alt) then continue
+        let w : Flip := ⟨history,xs.take i,pick,alt.2,xs.drop (i+1)⟩
+        if counterfactual p id start yes w fuel then return some w
+  return none
+
+def Stage.pick (s : Stage) : Option Required.Pick := do
+  let kind := s.basis.getObjValD "kind"
+  guard (kind == .str "picked" || kind == .str "carried")
+  return (← (s.basis.getObjValD "menu").getStr?.toOption,← (s.basis.getObjValD "index").getNat?.toOption)
+
 def Stage.edges (s : Stage) := [s.yes,s.no]
 
 def terminals (steps : List Stage) :=
@@ -170,7 +193,7 @@ def impact (p : Compiled) (c : Cursor) (id : String) (k : Slot) : Except String 
     ("join",.str (site p join ins.line))]
 
 def derive (p : Compiled) (g : Graph) (air : Bool) (source : Array Row) (seen : Replay.Seen)
-    (nodes : Json) : Except String (Array Json × Array Json × Array Json × List PhaseArm × List Split) := do
+    (nodes : Json) : Except String (Array (Bool × Stage) × Array Json × Array Json × List PhaseArm × List Split) := do
   histories p g air source nodes seen
   let mut stages := #[]
   let mut residuals := 0
@@ -228,6 +251,6 @@ def derive (p : Compiled) (g : Graph) (air : Bool) (source : Array Row) (seen : 
     throw s!"Invalid decision table or phase arm ({arms.length} phase answers)"
   let answers := starts.map fun ((id,j),dest) =>
     Json.mkObj [("menu",.str id),("index",toJson j),("at",.str dest)]
-  return (← partitions air stages, answers, counters, arms, ds)
+  return (stages, answers, counters, arms, ds)
 
 end KeyGuides.Condition

@@ -3,7 +3,7 @@ import KeyGuides.Effects
 import KeyGuides.Recovery
 import KeyGuides.Unlock
 import KeyGuides.SkipCauses
-import KeyGuides.Partitions
+import KeyGuides.Published
 
 namespace Checks
 open KeyGuides KeyGuides.Reduction
@@ -394,7 +394,35 @@ theorem reject_stutter (budget : Nat → Nat) :
     ¬ (∀ s t : Nat, s = t → budget t < budget s) :=
   fun step => Persistence.no_fixed_retry budget (step 0 0 rfl)
 
+private def propositionStrength : Except String Unit := do
+  let p ← compile (source .eq)
+  let start := state ⟨0,0⟩ [] {}
+  let w : Condition.Flip := ⟨0,[],("s+10",0),1,[]⟩
+  let causal := Condition.counterfactual p "s+20" start true
+  expect "same-prefix flip" (causal w 5)
+    [causal {w with alternative := 0} 5,causal {w with later := [("s+10",0)]} 5,
+     causal {w with prior := [("s+10",0)]} 5]
+  let g : Graph := ⟨#[⟨"a",#[1,3]⟩,⟨"b",#[2,2,3]⟩,⟨"goal",#[]⟩,⟨"miss",#[]⟩],
+    #[⟨"s",0,0,0⟩],#[],#[]⟩
+  let must := Required.required g.rows (Required.parents g.rows) 0 "goal" #[("a",0),("b",0)]
+  let forced := {g with rows := g.rows.set! 1 ⟨"b",#[2,2]⟩}
+  expect "necessary picks still permit bypass"
+    (must == #[("a",0)] && (← SkipCauses.sufficient forced "goal" must.toList))
+    [← SkipCauses.sufficient g "goal" must.toList]
+  let shared := Display.collapse g "b" "b"
+  let obs := Lean.Json.mkObj [("eventArms",Lean.toJson [true]),("passCounters",Lean.toJson [6002]),
+    ("failCounters",.arr #[]),("strength",.str "localEquivalence"),("collapse",shared)]
+  let gate := Lean.Json.mkObj [("overlapRoots",.arr #[]),("strength",.str "entranceNecessary")]
+  let facts := Lean.Json.mkObj [("conditionAudit",.arr #[obs]),("skipCauses",.arr #[gate])]
+  let accepts := fun item cuts => (Published.checkConditionAudit facts
+    (Lean.Json.mkObj [("conditionAudit",.arr #[item]),("gateCuts",.arr cuts)])).isOk
+  expect "only the next menu agrees" (accepts obs #[gate] && shared.getObjValD "dimension" == .str "nextMenu")
+    [accepts (obs.setObjVal! "collapse" (shared.setObjVal! "dimension" (.str "global"))) #[gate],
+     accepts (obs.setObjVal! "strength" (.str "independentCausal")) #[gate],
+     accepts obs #[],accepts obs #[gate.setObjVal! "overlapRoots" (Lean.toJson [0])]]
+
 def run : Except String Unit := do
+  propositionStrength
   let span : Sibling.Contrast := ⟨[],0,10,30,50,[10,20,30],[30]⟩
   let valid := Sibling.distinct ⟨"s",10,50,[10,20,30]⟩
   expect "Shared message tail" (valid span 2 (some 10))

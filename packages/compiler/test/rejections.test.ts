@@ -140,7 +140,7 @@ test('save comparisons need a witnessed difference in the requested scope', () =
 })
 test('a valid-looking menu cannot replace a certified skip destination', () => {
   const corrupt = structuredClone(facts)
-  const cut = corrupt.skipCauses.find((c) => c.root === undefined && c.target !== id)!
+  const cut = corrupt.skipCauses.find((c) => !('root' in c) && c.target !== id)!
   cut.target = id
   expect(() => load(policy, { ...input, facts: corrupt })).toThrow(/Invalid skip target/)
 })
@@ -158,7 +158,7 @@ test('a condition cannot swap its reader answers or skip a checkpoint', () => {
 })
 test('a necessary answer cannot also be declared a bypass', () => {
   const corrupt = structuredClone(facts)
-  const cut = corrupt.skipCauses.find((c) => c.root !== undefined)!
+  const cut = corrupt.skipCauses.find((c) => 'root' in c)!
   if (!('not' in cut.when) || !('all' in cut.when.not.child)) throw Error('Missing entrance')
   const pick = cut.when.not.child.all.children[0]
   if (!('picked' in pick)) throw Error('Missing pick')

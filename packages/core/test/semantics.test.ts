@@ -12,6 +12,8 @@ import {
 
 test('a negated requirement needs evidence and bypasses remain root-scoped', () => {
   const rule: SkipCause = {
+    strength: 'entranceNecessary',
+    entranceSufficient: false,
     root: 1,
     target: 'next',
     when: {
@@ -52,7 +54,16 @@ test('rules keep their reading position, while automatic checks precede results'
     ownership: 'condition',
     purpose: 'prerequisite',
     priority: 'rule',
-    fact: { kind: 'skip', rule: { target: 'a', when: { picked: { site: 'prior', index: 1 } }, bypasses: [] } },
+    fact: {
+      kind: 'skip',
+      rule: {
+        strength: 'entranceNecessary',
+        entranceSufficient: false,
+        target: 'a',
+        when: { picked: { site: 'prior', index: 1 } },
+        bypasses: [],
+      },
+    },
   }
   const path: Detail = { ...rule, priority: 'path', purpose: 'outcome', fact: { kind: 'marker', number: 1 } }
   const score: Detail = { ...path, priority: 'rule', fact: { kind: 'score', delta: 1 } }

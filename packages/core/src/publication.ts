@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { id, index, referenceToken } from './references.ts'
 import { localized } from './language.ts'
 import { conditionPartition, nodeSchema } from './node-schema.ts'
+import { gateCut } from './skip-causes.ts'
 import { eventGoal } from './planner/events.ts'
 import { plannerGraph, pick, handoff } from './planner/replay.ts'
 
@@ -100,7 +101,34 @@ export const displayPath = z.strictObject({
 export function pathNodes({ pick, via, target }: z.infer<typeof displayPath>) {
   return [pick.join(':'), ...via.flatMap(([id, pass]) => [id, id + ':' + Number(pass)]), target]
 }
+const observation = z.strictObject({
+  site: id,
+  linked: z.boolean(),
+  yesPass: z.boolean(),
+  basis: z.enum(['picked', 'carried', 'priorClear', 'phase', 'threshold', 'outcomes']),
+  pick: pick.nullable(),
+  shown: z.boolean(),
+  collapse: z.strictObject({ dimension: z.enum(['nextMenu', 'ending', 'checkpoint']), target: id }).nullable(),
+  eventArms: z.array(z.boolean()),
+  passCounters: z.array(index),
+  failCounters: z.array(index),
+})
+export const conditionAudit = z.discriminatedUnion('strength', [
+  observation.extend({ strength: z.literal('localEquivalence'), witness: z.null() }),
+  observation.extend({
+    strength: z.literal('independentCausal'),
+    witness: z.strictObject({
+      history: index,
+      prior: z.array(pick),
+      pick,
+      alternative: index,
+      later: z.array(pick),
+    }),
+  }),
+])
 export const plannerArtifact = z.strictObject({
+  conditionAudit: z.array(conditionAudit),
+  gateCuts: z.array(gateCut),
   paths: z.array(displayPath),
   compounds: z.array(conditionPartition),
   graph: plannerGraph,

@@ -203,6 +203,91 @@ theorem basis_iff_arm {entry c ks r m line e dst caller yes}
     simp [meaning] at test
     exact iff_of_false (by simp [test]) (fun eq => ne (by simp [eq]))
 
+/-- A trace consumes exactly the supplied menu coordinates, including across
+the optional DREAM handoff. Automatic instructions cannot consume a pick. -/
+inductive FiresAfter (vm : Compiled) (id : String) : State → List Required.Pick → Bool → Prop where
+  | hit {s c line e dst} (pos : s.cursor = some c)
+      (fetch : vm.program.fetch c = some ⟨line,.test e dst⟩) (name : site vm c line = id) :
+      FiresAfter vm id s [] (e.eval s.regs != 0)
+  | auto {s t xs b} (move : transition vm.program s .advance = some t)
+      (tail : FiresAfter vm id t xs b) : FiresAfter vm id s xs b
+  | choice {s t xs b menu j} (move : step vm s (.choose j) =
+      some (t,[.beforeMenu menu,.answered menu j]))
+      (tail : FiresAfter vm id t xs b) : FiresAfter vm id s ((menu,j)::xs) b
+  | link {s t xs b entry} (move : step vm s .advance = some (t,[.exit "seen241+415282"]))
+      (bird : vm.scenes.findIdx? (· == "seen163") = some entry)
+      (tail : FiresAfter vm id (state ⟨entry,0⟩ [] (Replay.project s.regs)) xs b) :
+      FiresAfter vm id s xs b
+
+def traceArm (vm : Compiled) (id : String) (s : State) (xs : List Required.Pick) :
+    Nat → Option {b // FiresAfter vm id s xs b}
+  | 0 => none
+  | fuel+1 => do
+    let some c := s.cursor | none
+    if pos : s.cursor = some c then
+      match f : vm.program.fetch c with
+      | some ⟨line,.test _ _⟩ =>
+        if name : site vm c line = id then
+          match xs with
+          | [] => return ⟨_,.hit pos f name⟩
+          | _ => none
+        else
+          let some t := transition vm.program s .advance | none
+          if h : transition vm.program s .advance = some t then
+            let a ← traceArm vm id t xs fuel
+            return ⟨_,.auto h a.property⟩
+          else none
+      | some ⟨_,.menu ..⟩ =>
+        match xs with
+        | [] => none
+        | (menu,j)::rest =>
+          let some (t,_) := step vm s (.choose j) | none
+          if h : step vm s (.choose j) = some (t,[.beforeMenu menu,.answered menu j]) then
+            let a ← traceArm vm id t rest fuel
+            return ⟨_,.choice h a.property⟩
+          else none
+      | some ⟨_,.returnmenu⟩ =>
+        let some (t,_) := step vm s .advance | none
+        let some entry := vm.scenes.findIdx? (· == "seen163") | none
+        if h : step vm s .advance = some (t,[.exit "seen241+415282"]) then
+          if bird : vm.scenes.findIdx? (· == "seen163") = some entry then
+            let a ← traceArm vm id (state ⟨entry,0⟩ [] (Replay.project s.regs)) xs fuel
+            return ⟨_,.link h bird a.property⟩
+          else none
+        else none
+      | _ =>
+        match h : transition vm.program s .advance with
+        | none => none
+        | some t =>
+          let a ← traceArm vm id t xs fuel
+          return ⟨_,.auto h a.property⟩
+    else none
+
+structure Flip where
+  history : Nat
+  prior : List Required.Pick
+  pick : Required.Pick
+  alternative : Nat
+  later : List Required.Pick
+  deriving Lean.ToJson
+
+def Flip.inputs (w : Flip) (j : Nat) := w.prior ++ (w.pick.1,j)::w.later
+
+def counterfactual (vm : Compiled) (id : String) (s : State) (yes : Bool) (w : Flip) (fuel : Nat) :=
+  w.pick.2 != w.alternative &&
+  (traceArm vm id s (w.inputs w.pick.2) fuel).any (·.val == yes) &&
+  (traceArm vm id s (w.inputs w.alternative) fuel).any (·.val == !yes)
+
+theorem independent_causal {vm id s yes w fuel}
+    (ok : counterfactual vm id s yes w fuel = true) :
+    w.pick.2 ≠ w.alternative ∧ FiresAfter vm id s (w.inputs w.pick.2) yes ∧
+      FiresAfter vm id s (w.inputs w.alternative) (!yes) := by
+  unfold counterfactual at ok
+  cases h : traceArm vm id s (w.inputs w.pick.2) fuel <;>
+    cases k : traceArm vm id s (w.inputs w.alternative) fuel <;> simp [h,k] at ok
+  rename_i a b
+  exact ⟨ok.1.1,ok.1.2 ▸ a.property,ok.2 ▸ b.property⟩
+
 /-- An automatic interval stops before the first test, input or exit, with
 the exact caller. No selection or test can occur in the interior. -/
 inductive Interval (p : Compiled) : State → List Slot → String → Store → Prop where

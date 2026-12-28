@@ -21,7 +21,8 @@ import {
   localized,
   plannerGraph,
   predicate,
-  skipCause,
+  certifiedEntrance,
+  conditionAudit,
 } from '@key-guides/core'
 import { verifyPlanner } from './verify.ts'
 import { bindings, gameId } from './bindings.ts'
@@ -51,7 +52,8 @@ const factsSchema = z.strictObject({
   terminals: z.array(
     z.strictObject({ site: id, markerOnAllPaths: index.nullable(), clear: index.nullable(), exitId: index }),
   ),
-  skipCauses: z.array(skipCause),
+  skipCauses: z.array(certifiedEntrance),
+  conditionAudit: z.array(conditionAudit),
   conditions: z.array(conditionPartition),
   afterAnswers: z.array(z.strictObject({ menu: id, index, at: id })),
   phaseArms: z.array(z.strictObject({ pick, stage: id, search: z.boolean(), later: z.boolean(), firstMenu: id })),
@@ -251,11 +253,12 @@ export function load(policy: GamePolicy, inputs: ReturnType<typeof readInputs>) 
     if (scores.length && children.some((j, p) => scores[j] !== scores[i] + nodes[site].options![p].score!))
       throw Error('Score mismatch ' + site)
   }
-  for (const { target, root, when, bypasses } of facts.skipCauses) {
+  for (const rule of facts.skipCauses) {
+    const { target, when, bypasses } = rule
     if (!['gate', 'menu'].includes(nodes[target]?.kind) || !('not' in when))
       throw Error('Invalid skip target ' + target)
     const needs = when.not.child
-    if (root === undefined) {
+    if (!('root' in rule)) {
       const required = 'any' in needs && needs.any.children[0]
       const bypass = bypasses[0]
       if (
@@ -280,7 +283,7 @@ export function load(policy: GamePolicy, inputs: ReturnType<typeof readInputs>) 
       if (next !== target || bypass.observed.site !== site || bypass.observed.pass === pass)
         throw Error('Invalid skip target or bypass ' + target)
     } else if (
-      !roots[root] ||
+      !roots[rule.root] ||
       !menus[target] ||
       !('all' in needs) ||
       [...needs.all.children, ...bypasses].some(
@@ -314,13 +317,20 @@ type GraphInput = z.infer<typeof graphSchema>
 
 function verifyConditions(facts: Facts, nodes: GraphInput['nodes'], entries: GraphInput['entries']) {
   // Cross-check physical targets using the independently normalized graph.
-  function first(at?: string) {
+  function first(at?: string, counters?: number[]) {
     const stack: string[] = []
     const seen = new Set<string>()
     while (at && nodes[at]) {
       if (seen.has(at)) throw Error('Cyclic automatic interval')
       seen.add(at)
       const node = nodes[at]
+      if (
+        facts.build.game === 'Kanon' &&
+        (node.kind === 'set' || node.kind === 'add') &&
+        node.register &&
+        [6002, 6003, 6005, 6006].includes(node.register)
+      )
+        counters?.push(node.register)
       if (node.kind === 'return') at = stack.pop()
       else if (node.target) {
         if (node.continuation) stack.push(node.continuation)
@@ -375,6 +385,7 @@ function verifyConditions(facts: Facts, nodes: GraphInput['nodes'], entries: Gra
         return verifyExpression(e.left, register) && verifyExpression(e.right, register)
     }
   }
+  const audit = new Map(facts.conditionAudit.map((a) => [a.site, a]))
   for (const { scope, steps, outcomes } of facts.conditions) {
     if (
       !entries.some(
@@ -390,8 +401,32 @@ function verifyConditions(facts: Facts, nodes: GraphInput['nodes'], entries: Gra
       const gate = nodes[site]
       if (basis.kind === 'outcomes' && !verifyExpression(basis.expression, gate.predicate!.left.register))
         throw Error('Invalid outcome expression ' + site)
-      if (first(yesPass ? gate.yes : gate.no) !== yes || first(yesPass ? gate.no : gate.yes) !== no)
+      const passCounters: number[] = [],
+        failCounters: number[] = []
+      const pass = first(gate.yes, passCounters),
+        fail = first(gate.no, failCounters)
+      if ((yesPass ? pass : fail) !== yes || (yesPass ? fail : pass) !== no)
         throw Error('Invalid condition polarity or target ' + site)
+      const a = audit.get(site)
+      const choice = 'menu' in basis ? [basis.menu, basis.index] : null
+      if (
+        !a ||
+        a.linked !== (scope.kind === 'linked') ||
+        a.basis !== basis.kind ||
+        a.yesPass !== yesPass ||
+        !isDeepStrictEqual(choice, a.pick) ||
+        !isDeepStrictEqual(passCounters, a.passCounters) ||
+        !isDeepStrictEqual(failCounters, a.failCounters)
+      )
+        throw Error('Invalid condition evidence ' + site)
+      const w = a.witness
+      if (
+        w &&
+        (!isDeepStrictEqual(choice, w.pick) ||
+          w.alternative === w.pick[1] ||
+          !nodes[w.pick[0]]?.options?.[w.alternative])
+      )
+        throw Error('Invalid causal flip ' + site)
       if (
         'menu' in basis &&
         (!nodes[basis.menu]?.options?.[basis.index] || (basis.kind === 'carried' && scope.kind !== 'linked'))

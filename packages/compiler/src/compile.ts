@@ -77,6 +77,8 @@ export function project({ config, facts, nodes: physical, menus, handoff, trophi
   const planner = plannerArtifact.parse({
     graph,
     paths: facts.paths,
+    conditionAudit: facts.conditionAudit,
+    gateCuts: facts.skipCauses.filter((c) => !('root' in c)),
     compounds: facts.conditions.filter((p) => p.steps.some((s) => s.basis.kind === 'outcomes')),
     events: config.events.map((e) => e.goal),
     guidance,
@@ -141,14 +143,22 @@ export function project({ config, facts, nodes: physical, menus, handoff, trophi
   }
   // Gate cuts are certified entrance constraints, not questions for the player.
   // Keep the complete row-scoped answer edges and the proved pick prerequisites.
-  const scoped = facts.skipCauses.filter((c) => c.root !== undefined)
-  const bodies = Map.groupBy(scoped, ({ target, when, bypasses }) => JSON.stringify([target, when, bypasses]))
+  const scoped = facts.skipCauses.filter((c) => 'root' in c)
+  const bodies = Map.groupBy(scoped, ({ target, when, bypasses, entranceSufficient }) =>
+    JSON.stringify([target, when, bypasses, entranceSufficient]),
+  )
   for (const group of bodies.values()) {
-    const { target, when, bypasses } = group[0]
-    detail(nodes.get(target)!, { kind: 'skip', rule: { target, when, bypasses } }, 'prerequisite', 'rule', {
-      kind: 'roots',
-      roots: group.map((r) => r.root!),
-    })
+    const { target, when, bypasses, strength, entranceSufficient } = group[0]
+    detail(
+      nodes.get(target)!,
+      { kind: 'skip', rule: { target, when, bypasses, strength, entranceSufficient } },
+      'prerequisite',
+      'rule',
+      {
+        kind: 'roots',
+        roots: group.map((r) => r.root),
+      },
+    )
   }
 
   function resolve(ref: GuideRef): ReferenceToken {

@@ -307,20 +307,28 @@ inductive AtRow (g : Graph) (start : β) (advance : β → Required.Pick → β)
       (b : i < g.rows.size) (v : j < g.rows[i].children.size) :
       AtRow g start advance g.rows[i].children[j] (advance m (g.rows[i].site,j))
 
+theorem member {g : Graph} {start : β} {advance t accept i m}
+    (ok : closed g start advance t accept = true) (path : AtRow g start advance i m) :
+    m ∈ t[i]! := by
+  obtain ⟨roots,edges⟩ := Bool.and_eq_true_iff.mp ok
+  induction path with
+  | enter root => exact of_decide_eq_true (List.all_eq_true.mp roots _ root)
+  | @answer i m j _ h u ih =>
+    have next := Required.allLt_true
+      (List.all_eq_true.mp (Required.allLt_true edges i h (Nat.zero_le _)) m ih) j u (Nat.zero_le _)
+    exact List.contains_iff_mem.mp (Bool.and_eq_true_iff.mp next).2
+
 theorem all_prefixes {g : Graph} {start : β} {advance t accept i m}
     (ok : closed g start advance t accept = true) (path : AtRow g start advance i m)
     (b : i < g.rows.size) {j} (v : j < g.rows[i].children.size) : accept i m j = true := by
-  obtain ⟨roots,edges⟩ := Bool.and_eq_true_iff.mp ok
+  have mem := member ok path
+  obtain ⟨_,edges⟩ := Bool.and_eq_true_iff.mp ok
   have step {k a l} (mem : a ∈ t[k]!) (bound : k < g.rows.size)
       (valid : l < g.rows[k].children.size) :=
     Bool.and_eq_true_iff.mp (Required.allLt_true
       (List.all_eq_true.mp (Required.allLt_true edges k bound (Nat.zero_le _)) a mem)
       l valid (Nat.zero_le _))
-  suffices m ∈ t[i]! from (step this b v).1
-  clear b v
-  induction path with
-  | enter root => exact of_decide_eq_true (List.all_eq_true.mp roots _ root)
-  | answer _ h u ih => exact List.contains_iff_mem.mp (step ih h u).2
+  exact (step mem b v).1
 
 omit [DecidableEq β] in
 /-- Every answer in a VM play, after any number of automatic

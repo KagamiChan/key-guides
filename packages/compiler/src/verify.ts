@@ -85,7 +85,7 @@ export function verifyPlanner({
   // Stopping at the first visit turns entrance necessity into the same path
   // problem as ending guidance. A bypass must hold at every occurrence.
   const occurrences = Map.groupBy(rows, (r) => r.site)
-  const scoped = skipCauses.filter((rule) => rule.root !== undefined)
+  const scoped = skipCauses.filter((rule) => 'root' in rule)
   for (const [target, rules] of Map.groupBy(scoped, (r) => r.target)) {
     const solver = backward(graph, target, order)
     for (const { root, when, bypasses } of rules) {

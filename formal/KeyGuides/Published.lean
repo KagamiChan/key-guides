@@ -46,7 +46,14 @@ def expectedFlow (g : Graph) (paths : Array Display.Path) : Wires := Id.run do
       edges := edges.insert key ((edges[key]?.getD #[]).push i)
   return edges
 
+def checkConditionAudit (facts planner : Json) : Except String Unit := do
+  let gates := (← arr facts "skipCauses").filter (field · "root" == .null)
+  unless (← arr planner "conditionAudit") == (← arr facts "conditionAudit") do
+    throw "Changed condition strength, witness or observation"
+  unless (← arr planner "gateCuts") == gates do throw "Changed gate cut or root overlap"
+
 def checkPlanner (g : Graph) (paths : Array Display.Path) (facts planner : Json) : Except String Unit := do
+  checkConditionAudit facts planner
   unless field planner "graph" == toJson g && field planner "paths" == toJson paths do
     throw "Changed graph, root, score or display domain"
   for k in ["historyAxes","handoff","guidance"] do
@@ -553,6 +560,11 @@ def run (game : String) (dir : System.FilePath) (repair : Json := .null) : IO Un
   let native ← readJson ("../data/evidence" / game : System.FilePath) "native"
   let accept := fun p ss => check g paths facts guide menus manifest p inventory native ss
   IO.ofExcept (accept planner sections)
+  for key in ["conditionAudit","gateCuts"] do
+    let entries ← IO.ofExcept (arr planner key)
+    for bad in [entries.pop,entries.modify 0 (·.setObjVal! "strength" .null)] do
+      if (accept (planner.setObjVal! key (.arr bad)) sections).isOk then
+        throw (IO.userError s!"Accepted changed {key}")
   let compounds ← IO.ofExcept (arr planner "compounds")
   let first ← IO.ofExcept (arr compounds[0]! "steps")
   let bad := first.modify 0 (·.setObjVal! "basis" (Json.mkObj [("kind",.str "outcomes")]))

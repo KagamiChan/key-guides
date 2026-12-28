@@ -19,7 +19,10 @@ run_cmd do
   -- Require these slice proofs to remain theorem roots in the module audit.
   let mut required := [``KeyGuides.Kanon.award_bound, ``KeyGuides.Kanon.quiet_flags,
     ``KeyGuides.Kanon.joins_sound, ``KeyGuides.Condition.counter_history,
-    ``KeyGuides.Condition.counter_arm,
+    ``KeyGuides.Condition.counter_arm, ``KeyGuides.Condition.basis_iff_arm,
+    ``KeyGuides.Condition.independent_causal, ``KeyGuides.Monitor.Table.member,
+    ``KeyGuides.Display.collapse_sound, ``KeyGuides.SkipCauses.entrance_sufficient,
+    ``KeyGuides.SkipCauses.entrance_not_sufficient, ``KeyGuides.SkipCauses.necessary, ``KeyGuides.SkipCauses.entrance,
     ``KeyGuides.Unlock.air_later_priority, ``KeyGuides.Unlock.first_sky_iff,
     ``KeyGuides.Unlock.air_ignores_12083, ``KeyGuides.Persistence.merge_preserves,
     ``KeyGuides.Persistence.merge_after_clear_iff,

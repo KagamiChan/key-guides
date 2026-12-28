@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from 'node:util'
 import {
   localize,
   pathNodes,
@@ -34,6 +35,20 @@ export function insertConditions(
     next.set(id, target)
     return target
   }
+  const visible = new Set(facts.paths.flatMap((path) => path.via.map(([id]) => id)))
+  const boundaries = new Map(facts.plannerGraph.rows.map((r) => [r.site, r.children.length ? 'nextMenu' : 'ending']))
+  const pending = new Set(stages.keys())
+  for (const audit of facts.conditionAudit) {
+    const { site, shown, collapse } = audit
+    if (!pending.delete(site) || shown !== visible.has(site)) throw Error('Wrong display scope at ' + site)
+    const target = fold(site)
+    const expected = target === site ? null : { target, dimension: boundaries.get(target) ?? 'checkpoint' }
+    if ((shown && collapse) || !isDeepStrictEqual(collapse, expected))
+      throw Error('Invalid collapse dimension at ' + site)
+    const triggers = facts.events.filter((e) => e.trigger.site === site).map((e) => e.trigger.pass)
+    if (!isDeepStrictEqual(triggers, audit.eventArms)) throw Error('Missing arm event at ' + site)
+  }
+  if (pending.size) throw Error('Missing condition observations')
   const routes = Map.groupBy(facts.paths, (p) => p.pick.join(':'))
   const used = new Set<string>()
   const segments = new Map<string, string>()

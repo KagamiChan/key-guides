@@ -71,11 +71,6 @@ def verify (strict : Bool) (game : String) : IO (Compiled × Replay.Seen × Grap
   let menus := rows.filterMap fun r => match r.op with
     | .menu .. => some r.loc.key
     | _ => none
-  let skips ← timed "static entrances" fun _ => do
-    let gates ← IO.ofExcept (SkipCauses.gates p g rows missing (if air then 6001 else 6004))
-    let picks ← IO.ofExcept (SkipCauses.choices g menus)
-    IO.println s!"{gates.size} gate cuts, {picks.size} scoped menu cuts"
-    pure (gates ++ picks)
   let seen ← timed "replay" fun _ => IO.ofExcept (Replay.cover p g rows missing count)
   let evidence ← IO.ofExcept (Json.parse (← IO.FS.readFile s!"../data/evidence/{game}/gallery.json"))
   let (gallery,cmds) ← timed "gallery and task states" fun _ => IO.ofExcept (Gallery.check air vm audit evidence seen)
@@ -87,10 +82,18 @@ def verify (strict : Bool) (game : String) : IO (Compiled × Replay.Seen × Grap
   unless Persistence.inventory p g air do throw (IO.userError "Wrong exit write sequence")
   unless Persistence.systemTests p air events do throw (IO.userError "Observable system input")
   IO.println s!"{events.size} certified events"
-  let (conditions,starts,counters,arms,splits) ← timed "conditions" fun _ =>
+  let (stages,starts,counters,arms,splits) ← timed "conditions" fun _ =>
     IO.ofExcept (Condition.derive p g air rows seen nodes)
+  let conditions ← IO.ofExcept (Condition.partitions air stages)
+  let skips ← timed "static entrances" fun _ => do
+    let picks ← IO.ofExcept (SkipCauses.choices g menus)
+    let gates ← IO.ofExcept (SkipCauses.gates p g rows missing (if air then 6001 else 6004) stages picks)
+    IO.println s!"{gates.size} gate cuts, {picks.size} scoped menu cuts"
+    pure (gates ++ picks.map toJson)
   IO.println s!"{conditions.size} partitions, {counters.size} internal two-way counter tests"
   let paths ← IO.ofExcept (Display.derive g conditions starts)
+  let audit ← timed "condition audit" fun _ =>
+    IO.ofExcept (Display.audit p g seen air stages paths events rows)
   unless Terminals.exact exits seen.exits.toList.toArray do throw (IO.userError "Missing exit")
   IO.println s!"{count} witnessed arms, {missing.size} excluded, {exits.size} exits, unreachable menus {absent}"
   let axes := if air then #[] else #[Kanon.nayuki, Kanon.mai]
@@ -101,7 +104,7 @@ def verify (strict : Bool) (game : String) : IO (Compiled × Replay.Seen × Grap
       ("exit",toJson a.exit),("roots",toJson present)]
   return (p,seen,g,paths,Json.mkObj [("build",build),("gallery",gallery),("events",.arr events),("plannerGraph",toJson g),("guidance",guide),
     ("gaps",toJson Persistence.gaps),("handoff",handoff),("historyAxes",.arr historyAxes),("conditions",.arr conditions),
-    ("paths",toJson paths),("phaseArms",toJson arms),("splits",toJson splits),
+    ("conditionAudit",.arr audit),("paths",toJson paths),("phaseArms",toJson arms),("splits",toJson splits),
     ("afterAnswers",.arr starts),("counterTests",.arr counters),
     ("missingGuardArms",toJson missing),("terminals",markers),
     ("skipCauses",.arr skips),("unreachable",toJson absent)])

@@ -15,7 +15,15 @@ export const cause: z.ZodType<Cause> = z.lazy(() =>
     z.strictObject({ all: z.strictObject({ children: z.array(cause).min(1) }) }),
   ]),
 )
-export const skipCause = z.strictObject({ target: id, root: index.optional(), when: cause, bypasses: z.array(atom) })
+const entrance = z.strictObject({
+  target: id,
+  when: cause,
+  bypasses: z.array(atom),
+  strength: z.literal('entranceNecessary'),
+})
+export const skipCause = entrance.extend({ root: index.optional(), entranceSufficient: z.boolean() })
+export const gateCut = entrance.extend({ overlapRoots: z.array(index) })
+export const certifiedEntrance = z.union([skipCause.extend({ root: index }), gateCut])
 export type SkipCause = z.infer<typeof skipCause>
 
 export type Evidence = {

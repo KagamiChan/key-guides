@@ -1,4 +1,5 @@
 import KeyGuides.Guidance
+import KeyGuides.Partitions
 
 namespace KeyGuides.SkipCauses
 open Lean Reduction
@@ -81,7 +82,92 @@ theorem first_entrance {p rows post c ks i s target pick}
       · simpa [Required.permits,truncate,name,prior] using other
       · simpa [truncate,name,prior] using ih (all _ (arity.symm ▸ valid))
 
-def choices (g : Graph) (menus : Array String) : Except String (Array Json) := do
+abbrev Pending := List Required.Pick
+
+def consume (left : Pending) (a : Required.Pick) := left.filter (· != a)
+
+def guarantees (g : Graph) (target : String) (must : Pending) (t : Monitor.Table Pending) :=
+  Monitor.Table.closed g must consume t (fun _ _ _ => true) &&
+  Required.allLt g.rows.size fun i h =>
+    let r := g.rows[i]'h
+    !r.children.isEmpty || r.site == target || !t[i]!.contains []
+
+/-- Quantify over complete plays of the first-visit truncation. The
+necessary picks can be taken in any order and at repeated menus. -/
+theorem entrance_sufficient {g target must t goal path} {r : Root}
+    (ok : guarantees g target must t = true) (root : r ∈ g.roots.toList)
+    (run : follows g.rows goal r.row path = true)
+    (all : path.foldl consume must = []) : goal = target := by
+  obtain ⟨closed,leaves⟩ := Bool.and_eq_true_iff.mp ok
+  have loop {i left} (atRow : Monitor.Table.AtRow g must consume i left) (legal : follows g.rows goal i path = true)
+      (done : path.foldl consume left = []) : goal = target := by
+    clear run all
+    induction path generalizing i left with
+    | nil =>
+      cases f : g.rows[i]? <;> simp [follows,f] at legal
+      obtain ⟨b,rfl⟩ := Array.getElem?_eq_some_iff.mp f
+      have leaf := Required.allLt_true leaves i b (Nat.zero_le _)
+      simp only [List.foldl_nil] at done
+      subst left
+      simpa [legal.1,legal.2,Monitor.Table.member closed atRow] using leaf
+    | cons a xs ih =>
+      obtain ⟨name,j⟩ := a
+      rw [follows] at legal
+      split at legal <;> try contradiction
+      split at legal <;> try contradiction
+      rename_i b v
+      obtain ⟨eq,tail⟩ := Bool.and_eq_true_iff.mp legal
+      rw [List.foldl_cons,← eq_of_beq eq] at done
+      exact ih (.answer atRow b v) tail done
+  exact loop (.enter root) run all
+
+def counterexample (rows : Rows) (target : String) (must : Pending) (root : Nat)
+    (goal : String) (path : Pending) :=
+  goal != target && follows rows goal root path && (path.foldl consume must).isEmpty
+
+theorem entrance_not_sufficient {rows target must root goal path}
+    (bad : counterexample rows target must root goal path = true) :
+    ¬ ∀ exit xs, follows rows exit root xs = true → xs.foldl consume must = [] → exit = target := by
+  simp [counterexample] at bad
+  exact fun guarantee => bad.1.1 (guarantee goal path bad.1.2 bad.2)
+
+/-- A negative verdict also needs a complete avoiding play. -/
+def sufficient (g : Graph) (target : String) (must : Pending) : Except String Bool := do
+  let #[root] := g.roots | throw "Expected a single entrance root"
+  let mut t : Monitor.Table Pending := Array.mkArray g.rows.size []
+  let mut todo := [(root.row,must,([] : Pending))]
+  while !todo.isEmpty do
+    let (i,left,path)::rest := todo | break
+    todo := rest
+    if t[i]!.contains left then continue
+    t := t.modify i (left :: ·)
+    let r := g.rows[i]!
+    if r.children.isEmpty && r.site != target && left.isEmpty then
+      unless counterexample g.rows target must root.row r.site path.reverse do
+        throw "Invalid avoiding play"
+      return false
+    for h : j in [:r.children.size] do
+      let a := (r.site,j)
+      todo := (r.children[j],consume left a,a::path)::todo
+  unless guarantees g target must t do throw "Incomplete entrance closure"
+  return true
+
+structure Entrance where
+  root : Nat
+  target : String
+  must : Array Required.Pick
+  bypasses : Array Required.Pick
+  enough : Bool
+
+instance : ToJson Entrance where
+  toJson rule :=
+    let atom := fun (a : Required.Pick) => Cause.picked a.1 a.2
+    let needs := Cause.all (rule.must.toList.map atom)
+    Json.mkObj [("strength",.str "entranceNecessary"),("entranceSufficient",toJson rule.enough),
+      ("root",toJson rule.root),("target",toJson rule.target),("when",toJson (Cause.not needs)),
+      ("bypasses",toJson (rule.bypasses.map atom))]
+
+def choices (g : Graph) (menus : Array String) : Except String (Array Entrance) := do
   let mut out := #[]
   for target in menus do
     let rows := truncate g.rows target
@@ -99,10 +185,9 @@ def choices (g : Graph) (menus : Array String) : Except String (Array Json) := d
       for (name,j) in must do
         let some r := rows.find? (·.site == name) | throw "Missing pick"
         for k in [:r.children.size] do
-          if k != j && bypass rows d (name,k) then blocks := blocks.push (Cause.picked name k)
-      let needs := Cause.all (must.toList.map fun (id,j) => .picked id j)
-      out := out.push <| Json.mkObj [("root",toJson ri),("target",toJson target),
-        ("when",toJson (Cause.not needs)),("bypasses",toJson blocks)]
+          if k != j && bypass rows d (name,k) then blocks := blocks.push (name,k)
+      let enough ← sufficient {g with rows, roots := #[g.roots[ri]]} target must.toList
+      out := out.push ⟨ri,target,must,blocks,enough⟩
   return out
 
 /-- Overapproximate every automatic successor, including all possible callers.
@@ -217,7 +302,7 @@ private def destination (p : Compiled) (c : Cursor) : Nat → Option (Cursor × 
 /-- A gate arm must dominate the destination and the opposite arm must
 disconnect it. Overapproximating returns can only remove candidates. -/
 def gates (p : Compiled) (g : Graph) (rows : Array Row) (missing : Array String)
-    (selection : Nat) : Except String (Array Json) := do
+    (selection : Nat) (stages : Array (Bool × Condition.Stage)) (picks : Array Entrance) : Except String (Array Json) := do
   let pcs := rows.map fun r => address rows p.scenes r.loc
   let ret := pcs.toList.filterMap fun c => do
     let ⟨_,.call _⟩ ← p.program.fetch c | none
@@ -242,7 +327,18 @@ def gates (p : Compiled) (g : Graph) (rows : Array Row) (missing : Array String)
           closed p.program ret (some (c,pass)) cut && closed p.program ret none full do
         throw s!"Invalid cut at {name}"
       let needs := Cause.any [.observed id pass]
-      out := out.push <| Json.mkObj [("target",toJson name),("when",toJson (Cause.not needs)),
+      let some (_,stage) := stages.find? (·.2.site == id) | throw "Missing gate basis"
+      -- Compare only within an episode. A recorded bypass excludes that
+      -- answer even when the physical menu can be visited more than once.
+      let mut overlap := #[]
+      if stage.basis.getObjValD "kind" == .str "picked" then
+        let some pick := stage.pick | throw "Missing gate choice"
+        for rule in picks do
+          if rule.target != name then continue
+          let list := if pass == stage.yesPass then rule.must else rule.bypasses
+          if list.contains pick then overlap := overlap.push (toJson rule.root)
+      out := out.push <| Json.mkObj [("strength",.str "entranceNecessary"),
+        ("overlapRoots",.arr overlap),("target",toJson name),("when",toJson (Cause.not needs)),
         ("bypasses",toJson [Cause.observed id (!pass)])]
   return out
 

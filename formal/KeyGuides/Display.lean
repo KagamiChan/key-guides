@@ -111,4 +111,68 @@ def derive (g : Graph) (conditions starts : Array Json) : Except String (Array P
     let via := path.via.filter fun (id,pass) => live.contains (id,!pass)
     if via.isEmpty then none else some {path with via}
 
+/-- Only eliminate a checkpoint when its two normalized destinations
+agree. In particular this says nothing about stores or emitted events. -/
+def normalize (stages : Array (Bool × Stage)) : Except String (Std.HashMap String String) := do
+  let mut dest := ({} : Std.HashMap String String)
+  let mut pending := stages.map Prod.snd
+  for _ in [:stages.size] do
+    if pending.isEmpty then break
+    let mut rest := #[]
+    for s in pending do
+      if pending.any (fun a => a.site == s.yes || a.site == s.no) then
+        rest := rest.push s
+      else
+        let y := dest.getD s.yes s.yes
+        let n := dest.getD s.no s.no
+        dest := dest.insert s.site (if y == n then y else s.site)
+    pending := rest
+  unless pending.isEmpty do throw "Cyclic display checkpoints"
+  return dest
+
+def dimension (g : Graph) (target : String) :=
+  match g.rows.find? (·.site == target) with
+  | some r => if r.children.isEmpty then "ending" else "nextMenu"
+  | none => "checkpoint"
+
+def collapse (g : Graph) (yes no : String) : Json :=
+  if yes == no then Json.mkObj [("dimension",.str (dimension g yes)),("target",.str yes)]
+  else .null
+
+theorem collapse_sound {g yes no claim} (nonempty : claim ≠ Json.null)
+    (ok : collapse g yes no = claim) :
+    yes = no ∧ claim = Json.mkObj [("dimension",.str (dimension g yes)),("target",.str yes)] := by
+  unfold collapse at ok
+  split at ok
+  · exact ⟨eq_of_beq (by assumption),ok.symm⟩
+  · exact False.elim (nonempty ok.symm)
+
+def audit (p : Compiled) (g : Graph) (seen : Replay.Seen) (air : Bool)
+    (stages : Array (Bool × Stage)) (paths : Array Path) (events : Array Json)
+    (source : Array Row) : Except String (Array Json) := do
+  let dest ← normalize stages
+  let mut out := #[]
+  let mut pcs := ({} : Std.HashMap String Cursor)
+  for r in source do
+    if let .test .. := r.op then pcs := pcs.insert r.loc.key (address source p.scenes r.loc)
+  for (linked,s) in stages do
+    let pick := s.pick
+    let causal := pick.bind fun a => witness p g seen air s.site s.yesPass a (source.size * 2)
+    let shown := paths.any fun path => path.via.any (·.1 == s.site)
+    let shared := collapse g (dest.getD s.yes s.yes) (dest.getD s.no s.no)
+    if shown && shared != .null then throw "Collapsed live question"
+    let some f := fork p pcs[s.site]! source.size | throw "Missing arm interval"
+    let counters := fun (writes : List Slot) =>
+      writes.filter fun k => !air && [6002,6003,6005,6006].contains k
+    let triggers := events.filterMap fun e =>
+      let t := e.getObjValD "trigger"
+      if t.getObjValD "site" == .str s.site then some (t.getObjValD "pass") else none
+    out := out.push <| Json.mkObj [("site",.str s.site),("linked",toJson linked),
+      ("basis",s.basis.getObjValD "kind"),("pick",toJson pick),("yesPass",toJson s.yesPass),
+      ("strength",.str (if causal.isSome then "independentCausal" else "localEquivalence")),
+      ("witness",toJson causal),("shown",toJson shown),("collapse",shared),
+      ("eventArms",.arr triggers),("passCounters",toJson (counters f.pass.writes)),
+      ("failCounters",toJson (counters f.fail.writes))]
+  return out
+
 end KeyGuides.Display
