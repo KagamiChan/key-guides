@@ -62,6 +62,12 @@ run_cmd do
     ``KeyGuides.Unlock.MultiRun.air_view, ``KeyGuides.Unlock.MultiRun.admitted_queries,
     ``KeyGuides.Unlock.MultiRun.admitted_restart, ``KeyGuides.Recovery.invalid_iff,
     ``KeyGuides.Event.excluded_answer,
+    ``KeyGuides.Joint.linked_exact, ``KeyGuides.Joint.vm_exact,
+    ``KeyGuides.Joint.joint_iff, ``KeyGuides.Joint.bird_history,
+    ``KeyGuides.Joint.strict_order, ``KeyGuides.Joint.Report.diagram_exact,
+    ``KeyGuides.Joint.Report.count_exact, ``KeyGuides.Joint.Report.containing_exact,
+    ``KeyGuides.Joint.Report.live_exact, ``KeyGuides.Joint.Report.co_exact,
+    ``KeyGuides.Joint.physical, ``KeyGuides.Joint.pair_iff,
     ``KeyGuides.Recovery.quantify_iff, ``Checks.reject_stutter]
   let mut state : CollectAxioms.State := {}
   let mut count := 0

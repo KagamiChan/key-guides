@@ -1,5 +1,5 @@
 import KeyGuides.Score
-import KeyGuides.Event
+import KeyGuides.JointReport
 import KeyGuides.Effects
 import KeyGuides.Recovery
 import KeyGuides.Unlock
@@ -554,7 +554,93 @@ private def scoreConservation : Except String Unit := do
   expect "score conservation through the seventh return" (check (-3) 5 true)
     [check (-2) 5 true,check (-3) 4 true,check (-3) 5 false]
 
+private def jointEvents : Except String Unit := do
+  let g : Graph := ⟨#[⟨"s+0",#[1,1,1]⟩,⟨"s+3",#[]⟩],#[⟨"s",0,0,0⟩],#[],#[]⟩
+  let rules := fun (both : Bool) (p : Required.Pick) =>
+    Joint.Rule.mk 0 0 0 (if both && p.2 == 0 then 3 else 2^(p.2%2))
+  let table := fun (both : Bool) =>
+    let rows := Joint.derive g (rules both)
+    fun i => rows.getD i []
+  let separate := table false
+  let together := table true
+  expect "Mutually exclusive alternatives" (Joint.checked g (rules false) separate)
+    [Joint.checked g (rules false) together]
+  expect "Missing attainable pair" (Joint.checked g (rules true) together)
+    [Joint.checked g (rules true) separate]
+  let p : Compiled := ⟨#[#[⟨0,.menu 1 1⟩,⟨1,.test (.lit 1) ⟨0,4⟩⟩,
+    ⟨2,.test (.lit 1) ⟨0,4⟩⟩,⟨3,.menu 2 1⟩,⟨4,.returnmenu⟩]],#["s"]⟩
+  let check := fun bit first last visit =>
+    let w : Joint.Watch := ⟨bit,0,first,true,(· == .tested last true),visit⟩
+    Monitor.check p (Joint.spec (rules true) w {}) 0
+  expect "Physical trigger bit, order and prerequisite visit" (check 0 "s+1" "s+2" (some "s+0"))
+    [check 2 "s+1" "s+2" none,check 1 "s+2" "s+1" none,
+     check 0 "s+1" "s+2" (some "absent"),check 0 "s+1" "s+2" (some "s+3")]
+
+open Joint Joint.Report in
+private def jointDiagrams : Except String Unit := do
+  let summarize := fun (f : Family) (bit : Nat) => do
+    let (r,s) ← (diagram f).run {}
+    let (n,s) ← (analyze r.val).run s
+    let (c,_) ← (containing r.val bit).run s
+    pure (n.count,n.live,co n bit 0,c.val)
+  -- The high branch already contains both values of bit 0. Setting it
+  -- below bit 2 must collapse those alternatives without losing the low branch.
+  let base := Family.union .unit ((Family.union .unit (.put 1 .unit)).put 4)
+  let lower ← summarize (base.put 1) 2
+  let equal ← summarize (base.put 4) 2
+  let separate ← summarize (.union (.put 1 .unit) (.put 4 .unit)) 2
+  let unseen ← summarize (base.put 1) 1
+  expect "Lower and equal ZDD levels" (lower == (2,5,true,1) && equal == (2,5,true,2))
+    [separate.2.2.1,unseen.2.2.2 != 0]
+  let high ← summarize (.put (2^63+1) .unit) 63
+  let other ← summarize (.put (2^63+2) .unit) 63
+  expect "Last pair row" high.2.2.1 [other.2.2.1]
+
+open Joint in
+private def jointResiduals : Except String Unit := do
+  let g : Graph := ⟨#[⟨"s+0",#[1]⟩,⟨"s+1",#[2]⟩,⟨"s+2",#[3]⟩,⟨"s+4",#[]⟩],
+    #[⟨"s",0,0,0⟩],#[],#[]⟩
+  let p : Compiled := ⟨#[#[⟨0,.menu 1 1⟩,⟨1,.menu 2 1⟩,⟨2,.menu 3 1⟩,
+    ⟨3,.test (.lit 1) ⟨0,4⟩⟩,⟨4,.returnmenu⟩]],#["s"]⟩
+  let check := fun keep start finish defaults => do
+    let rules : Rules := fun pick => match pick.1 with
+      | "s+0" => ⟨2,0,finish,0⟩
+      | "s+1" => ⟨keep,0,0,0⟩
+      | _ => ⟨0,start,0,0⟩
+    let [b] := family ((derive g rules).getD 0 []) defaults | throw "Unexpected residual buckets"
+    let (r,s) ← (Report.diagram b.sets).run {}
+    let (n,_) ← (Report.analyze r.val).run s
+    let hits := [0,1].all fun bit =>
+      let w : Watch := ⟨bit,defaults,"s+3",true,fun _ => false,none⟩
+      Monitor.check p (spec rules w {}) 0
+    pure (n.live == 3,hits)
+  let valid ← check 3 3 1 2
+  let invalid ← [check 2 3 1 2,check 3 1 1 2,check 3 3 0 2,check 3 3 1 0].mapM id
+  expect "Residual family and monitor" (valid.1 && valid.2) (invalid.map fun r => r.1 || r.2)
+  let saved := fun flag =>
+    let dream : Compiled := ⟨#[#[⟨0,.menu 1 1⟩,⟨183140,.test (.lit 1) ⟨0,2⟩⟩,
+      ⟨2,.set 12019 (.lit flag)⟩,⟨3,.jump ⟨1,0⟩⟩],#[⟨415282,.returnmenu⟩],
+      #[⟨0,.returnmenu⟩]],#["seen190","seen241","seen163"]⟩
+    let w : Watch := ⟨0,0,"seen190+183140",true,fun _ => false,none⟩
+    Monitor.check dream (spec (fun _ => ⟨0,0,0,1⟩) w {}) 0
+  expect "DREAM chapter-link provenance" (saved 1) [saved 0]
+
+private def jointInventory : Except String Unit := do
+  let item := fun (i : Nat) => Lean.Json.mkObj [
+    ("id",.str s!"e{i}"),("site",.str s!"s+{i}"),("polarity",.bool true),
+    ("prior",.arr #[]),("pick",Lean.toJson ("m",0)),("exclude",.null),("visit",.null),
+    ("before",.bool false),("gap",.null),("messages",.num 1),("first",.null)]
+  let accepts := fun xs => (Joint.certify ⟨#[],#[]⟩ ⟨#[],#[],#[],#[]⟩ false (.arr xs)).isOk
+  let full := (Array.range 64).map item
+  expect "Joint trigger identity and width" (accepts full)
+    [accepts (full.push (item 64)),accepts #[item 0,(item 1).setObjVal! "site" (.str "s+0")],
+      accepts #[(item 0).setObjVal! "before" (.bool true)]]
+
 def run : Except String Unit := do
+  jointEvents
+  jointDiagrams
+  jointResiduals
+  jointInventory
   scoreConservation
   journeys
   eventIdentity
