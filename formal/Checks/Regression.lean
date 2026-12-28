@@ -7,11 +7,8 @@ import KeyGuides.Unlock
 import KeyGuides.SkipCauses
 import KeyGuides.Published
 import KeyGuides.Episode
-<<<<<<< HEAD
 import KeyGuides.Erasure
-=======
 import KeyGuides.KanonClosure
->>>>>>> origin/main
 
 namespace Checks
 open KeyGuides KeyGuides.Reduction
