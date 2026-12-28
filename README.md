@@ -34,9 +34,10 @@ Option indices start at zero.
   only when all reachable predecessors agree on one line per language, each
   at most 96 characters with alphanumeric content outside speaker markup.
   All text retains its original markup.
-- `messages.json` binds the complete lists of 0x324 record offsets in the
-  sibling windows to the build number and archive SHA-256. Each window
-  includes its start and excludes its stop. It contains no dialogue.
+- `messages.json` indexes the first nonempty raw fetch interval reached
+  through immediate jumps from each test arm, stopping at a retained action.
+  Each half-open interval lists 0x324 offset and serial pairs in record order.
+  The candidate generator pins the extracted file digest for offline checks.
 - `vm.json` is the output of `steam_model.py`. Each program row holds the
   scene, offset, opcode, operands and fallthrough offset. The model records
   skipped opcode counts and guard reachability under the pinned entry and
@@ -197,18 +198,26 @@ the hit at each next menu or exit from the answer history and a set of
 candidate boundary sites. Lean checks both directions on every legal
 continuation, including selection tests omitted by the normalized graph.
 
-For ordinary local evidence, trace each side of the test through local jumps
-and skipped records to the next retained non-jump. Subtract the opposite
-side's offsets. `messages` counts remaining 0x324 records, and `first` is
-the first such offset in traversal order. Menu arrival has separate evidence.
-This check supports editorial naming only. The certified claim concerns
-the arm, without any assertion of message uniqueness, playback or unlock.
-
-For `alley`, `petition` and `quiet-prank-week`, run
-`python -B tools/audit_siblings.py` against the pinned installations.
+Run `python -B tools/audit_siblings.py` against both pinned installations.
 The optional `--common` points to the Steam common directory and `--write`
-refreshes the coordinate evidence. The audit checks the extracted windows
-against the archives. Lean checks both complete offset lists and their
+refreshes the event evidence. The audit checks the source index against the
+archives. Lean derives the positive fetch interval from the VM and checks
+its replay witness. `messages` counts all messages in that interval. `first`
+and `identity.serial` identify the first record by offset and Steam serial.
+
+Lean explores the opposite arm through local jumps, assignments and
+witnessed test outcomes up to menus, calls, returns or scene changes.
+When the opposite outcome is excluded at the last dispatch test, the
+preceding selectable arm provides the comparison. `join` is the earliest
+possible overlap with these fetches, capped at the positive interval end.
+`distinct` counts messages before that boundary. The `messagePrefix` tier
+covers 43 AIR and 40 Kanon events. Image actions identify command sites,
+even when another arm uses the same resource. The `resourceAction` tier
+applies to the bathroom follow-up below. An empty comparison without
+actions yields `editorial`. Titles remain editorial in every tier. Local
+differences imply no full-path narrative, playback or unlock claim.
+
+For `alley`, `petition` and `quiet-prank-week`, Lean also checks the lists and their
 difference against those windows, then replays the shared prefix and
 both selectable answers, using zero for intervening choices. The first
 two comparisons end at different menu boundaries. The third checks
@@ -301,7 +310,8 @@ SHA-256 digests of UTF-8 JSON.stringify output in producer key order.
 - The source bundle is the array `[build, graph, menus, vm]`.
 - The verifier pin covers the complete per-game result.
 - The scene review pin covers the pair of the event inventory and the
-  published `[id, visibility]` tuples in inventory order.
+  published `[id, visibility, zh, en, ja]` tuples in inventory order. Each
+  locale binds both safe and full event labels for editorial review.
 - The catalog pin covers the unchanged Steam metadata array.
 - The editorial pin covers the sorted reviewed tuples
   `[site, exitId, marker, name, route]` with null for absent values.

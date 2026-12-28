@@ -78,7 +78,7 @@ def verify (strict : Bool) (game : String) : IO (Compiled × Replay.Seen × Grap
   let inventory ← IO.ofExcept (Json.parse (← IO.FS.readFile s!"../data/evidence/{game}/events.json"))
   let windows ← IO.ofExcept (Sibling.windows build vm (← load game "messages"))
   let extra : Array Sibling.Window ← IO.ofExcept (fromJson? ((evidence.getObjValD "raw").getObjValD "windows"))
-  let events ← timed "event monitors" fun _ => IO.ofExcept (Event.derive p g air seen (windows ++ extra) rows cmds bindings inventory)
+  let events ← timed "event monitors" fun _ => IO.ofExcept (Event.derive p g air seen windows extra rows cmds bindings inventory)
   unless Persistence.inventory p g air do throw (IO.userError "Wrong exit write sequence")
   unless Persistence.systemTests p air events do throw (IO.userError "Observable system input")
   IO.println s!"{events.size} certified events"

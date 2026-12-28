@@ -95,6 +95,10 @@ if __name__ == "__main__":
     # Skipped records and PARAM are outside vm.json. Pin the read-only
     # extraction independently of all proposed grid and reachability claims.
     evidence = json.loads((folder.parents[1] / "evidence" / game / "gallery.json").read_bytes())
+    message_pin = {'AIR': '4f5ef787727bde2895e61cefa56c9f44f226995d1b6cac2e6346cd7b475296c5',
+                   'Kanon': '7e9b3367083ecf65b66277e664afabcbd6a7207b1cec9ec7332f3970685358e7'}
+    if sha256((folder / "messages.json").read_bytes().strip()).hexdigest() != message_pin[game]:
+        raise ValueError("Message extraction differs from pinned archives")
     raw_pin = {"AIR": "769a953e9896bd8c9c4e8d247c3609bbaff59f606b0a0b48d2f13adb2cc16fdc",
                "Kanon": "59fc776e0a2d77c9e0f3966accc4eba341301c18d717a61a03b17330cb4ab5b4"}
     if sha256(json.dumps(evidence["raw"], sort_keys=True).encode()).hexdigest() != raw_pin[game]:

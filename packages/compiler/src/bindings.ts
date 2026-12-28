@@ -214,12 +214,6 @@ export function bindings(
     )
       throw Error('Unproved event binding ' + e.id)
   }
-  if (
-    scenesReview?.kind !== 'editorial' ||
-    scenesReview.locator !== 'data/evidence/' + game + '/events.json' ||
-    scenesReview.sha256 !== digest([input.inventory, ids.map((k) => [k, guide.events[k].visibility])])
-  )
-    throw Error('Reviewed event binding mismatch')
   const locales = z.strictObject({ zh: localeSchema, en: localeSchema, ja: localeSchema }).parse(input.locales)
   for (const locale of Object.values(locales)) {
     exact(
@@ -243,6 +237,19 @@ export function bindings(
         mode + ' ending label',
       )
   }
+  const reviewedEvents = ids.map((k) => [
+    k,
+    guide.events[k].visibility,
+    locales.zh.events[k],
+    locales.en.events[k],
+    locales.ja.events[k],
+  ])
+  if (
+    scenesReview?.kind !== 'editorial' ||
+    scenesReview.locator !== 'data/evidence/' + game + '/events.json' ||
+    scenesReview.sha256 !== digest([input.inventory, reviewedEvents])
+  )
+    throw Error('Reviewed event binding mismatch')
   const label = (get: (locale: Locale) => string) => localize((k) => get(locales[k]))
   const saves = saveRows(guide, facts, handoff)
   function nodeRef(reference: z.infer<typeof ref>) {

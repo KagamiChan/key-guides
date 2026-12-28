@@ -43,6 +43,9 @@ run_cmd do
     ``KeyGuides.Persistence.arbitrary_callback, ``KeyGuides.Persistence.no_fixed_retry,
     ``KeyGuides.Persistence.callback_join, ``KeyGuides.Persistence.ordinary_reads,
     ``KeyGuides.Persistence.Retry.conditional, ``KeyGuides.Gallery.callback900_excluded,
+    ``KeyGuides.Sibling.before_overlap, ``KeyGuides.Sibling.exact_anchor,
+    ``KeyGuides.Sibling.message_prefix_sound,
+    ``KeyGuides.Sibling.sibling_message_span, ``KeyGuides.Sibling.difference_sound,
     ``Checks.reject_stutter]
   let mut state : CollectAxioms.State := {}
   let mut count := 0

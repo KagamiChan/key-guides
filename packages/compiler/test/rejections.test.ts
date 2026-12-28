@@ -14,7 +14,16 @@ const guide = input.guide as {
   endings: Record<string, unknown>
   saves: Record<string, unknown>
 }
-const en = input.locales.en as { routes: Record<string, string> }
+const en = input.locales.en as { routes: Record<string, string>; events: Record<string, unknown> }
+
+test('requires editorial review when two localized event names trade places', () => {
+  const [a, b] = facts.events.map((event) => event.id)
+  const events = { ...en.events, [a]: en.events[b], [b]: en.events[a] }
+  expect(() => load(policy, { ...input, locales: { ...input.locales, en: { ...en, events } } })).toThrow(
+    /Reviewed event binding/,
+  )
+})
+
 const id = Object.keys(menus)[0]
 const ref = { kind: 'choice' as const, id, index: 0 }
 function note(template: ReferencedTemplate) {

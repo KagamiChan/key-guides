@@ -4,6 +4,7 @@ from bisect import bisect_left
 from collections import Counter, defaultdict
 from hashlib import sha256
 import json
+from struct import unpack_from
 from pathlib import Path
 
 import air_graph
@@ -15,21 +16,48 @@ from steam_records import decode, scenes
 
 SOURCE = Path(__file__).resolve().parents[1] / "data" / "source"
 
-# Raw fetch intervals used by the selectable sibling comparisons.
-MESSAGE_WINDOWS = {
-    "AIR": [("seen203", 72568, 75234)],
-    "Kanon": [("seen198", 178612, 182060), ("seen140", 308548, 314210)],
-}
+def arm_window(rows, start):
+    """Follow immediate jumps, stopping at the first raw interval or retained action."""
+    seen = set()
+    while start not in seen:
+        seen.add(start)
+        pc, op, arg, _ = rows[bisect_left(rows, (start,))]
+        if pc != start or op not in JUMPS:
+            return start, pc
+        start = arg
+    raise ValueError("Cyclic dispatch")
 
 
-def message_windows(game, data):
+def scene_rows(model):
+    result = defaultdict(list)
+    for scene, pc, op, arg, after in model["program"]:
+        result[scene].append((pc, op, arg, after))
+    return result
+
+
+def message_windows(model, data):
+    """Index physical test arms independently of any guide or event inventory."""
     chunks = dict(scenes(data))
     windows = []
-    for scene, start, stop in MESSAGE_WINDOWS[game]:
+    for scene, rows in scene_rows(model).items():
+        spans = {arm_window(rows, start) for _, op, arg, after in rows if op == TEST
+                 for start in (after, arg[3])}
+        if not spans:
+            continue
         records = decode(chunks[scene])
-        offsets = [pc for pc, (op, _, _) in records.items()
-                   if start <= pc < stop and op == steam_anchors.MESSAGE]
-        windows.append(dict(scene=scene, start=start, stop=stop, offsets=offsets))
+        for start, stop in sorted(spans):
+            if start == stop:
+                continue
+            pc = start
+            messages = []
+            while pc < stop:
+                op, raw, after = records[pc]
+                if op == steam_anchors.MESSAGE:
+                    messages.append([pc, unpack_from("<H", raw, 6)[0]])
+                pc = after
+            if pc != stop:
+                raise ValueError("Unaligned message window")
+            windows.append(dict(scene=scene, start=start, stop=stop, messages=messages))
     return windows
 
 
@@ -125,7 +153,7 @@ def extract(game, data):
                    options=sum(len(m["options"]) for m in menus.values()),
                    gates=counts["gate"], exits=counts["exit"], retainedInstructions=len(model["program"]))
     metadata = dict(game=game, app=app, build=build, sha256=digest, schema=1, counts=summary)
-    messages = dict(build=build, sha256=digest, windows=message_windows(game, data))
+    messages = dict(build=build, sha256=digest, windows=message_windows(model, data))
     return dict(build=metadata, graph=flow, menus=menus, vm=model, messages=messages)
 
 
@@ -139,7 +167,7 @@ def main():
         folder = SOURCE / game
         folder.mkdir(parents=True, exist_ok=True)
         for name, obj in files.items():
-            style = dict(separators=(",", ":")) if name == "vm" else dict(indent=2)
+            style = dict(separators=(",", ":")) if name in ("vm", "messages") else dict(indent=2)
             payload = json.dumps(obj, sort_keys=True, ensure_ascii=False, **style)
             (folder / f"{name}.json").write_bytes((payload + "\n").encode())
         print(game, files["build"]["counts"])

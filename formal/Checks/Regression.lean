@@ -421,7 +421,23 @@ private def propositionStrength : Except String Unit := do
      accepts (obs.setObjVal! "strength" (.str "independentCausal")) #[gate],
      accepts obs #[],accepts obs #[gate.setObjVal! "overlapRoots" (Lean.toJson [0])]]
 
+private def eventIdentity : Except String Unit := do
+  let w : Sibling.RawWindow := ⟨"s",10,50,[(12,101),(24,102),(40,103)]⟩
+  let images := [(15,1074)]
+  let claim := Lean.toJson (Sibling.measure w [(30,50)] images)
+  let accepts := fun spans first item => Sibling.matchesEvidence w spans images 3 (some first) item
+  expect "Event first serial and local contrast" (accepts [(30,50)] 12 claim)
+    [accepts [(30,50)] 24 claim, accepts [(30,50)] 12 (claim.setObjVal! "serial" (Lean.toJson 102)),
+     accepts [(30,50)] 12 (claim.setObjVal! "start" (Lean.toJson 11)),
+     accepts [(30,50)] 12 (claim.setObjVal! "images" (Lean.toJson [(15,1075)])),
+     accepts [(20,50)] 12 claim, accepts [(10,50)] 12 claim]
+  let shared := Sibling.measure w [(10,50)] []
+  expect "Identical fetch windows" (shared.tier == "editorial" && shared.distinct == 0)
+    [Sibling.matchesEvidence w [(10,50)] [] 3 (some 12)
+      (Lean.toJson {shared with tier := "messagePrefix"})]
+
 def run : Except String Unit := do
+  eventIdentity
   propositionStrength
   let span : Sibling.Contrast := ⟨[],0,10,30,50,[10,20,30],[30]⟩
   let valid := Sibling.distinct ⟨"s",10,50,[10,20,30]⟩

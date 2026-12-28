@@ -435,7 +435,8 @@ def quietChecks (p : Compiled) (graph : Graph) (a : Candidate) : Bool := Id.run 
   return [(a.site,true),("seen140+308516",false),("seen140+316142",false)].all fun (id,pass) =>
     Condition.certify p graph false id false ⟨basis,pass⟩
 
-def derive (p : Compiled) (graph : Graph) (air : Bool) (seen : Replay.Seen) (windows : Array Sibling.Window)
+def derive (p : Compiled) (graph : Graph) (air : Bool) (seen : Replay.Seen) (rawWindows : Array Sibling.RawWindow)
+    (extra : Array Sibling.Window)
     (rows : Array Row) (cmds : List Gallery.Command) (bindings input : Json) : Except String (Array Json) := do
   let candidates : Array Candidate ← fromJson? input
   let requested ← bindings.getObjVal? "events"
@@ -450,16 +451,19 @@ def derive (p : Compiled) (graph : Graph) (air : Bool) (seen : Replay.Seen) (win
         arms := arms.insert (site p c line) c
   let raw ← input.getArr?
   for a in candidates, item in raw do
+    let quiet := a.id == "quiet-prank-week"
+    let door := a.id == "bathroom-door"
+    let identity ← Sibling.verifyIdentity rows seen rawWindows cmds
+      (if quiet then "seen140+308516" else a.site) (if quiet then false else a.polarity)
+      door a.messages a.first (← item.getObjVal? "identity")
     if ["alley","petition","quiet-prank-week"].contains a.id then
       let proof : Sibling.Contrast ← fromJson? (← item.getObjVal? "contrast")
-      let some w := windows.find? (fun w => a.site.startsWith (w.scene ++ "+") && w.start == proof.start)
+      let some w := rawWindows.find? (fun w => a.site.startsWith (w.scene ++ "+") && w.start == proof.start)
         | throw "Missing sibling window"
-      unless a.polarity && a.gap.isNone && Sibling.distinct w proof a.messages a.first do
+      unless a.polarity && a.gap.isNone && Sibling.distinct w.offsets proof identity.distinct a.first do
         throw s!"Invalid sibling evidence {a.id}"
       Sibling.check rows air a.site a.prior a.pick proof
-    let quiet := a.id == "quiet-prank-week"
     if quiet && (air || !quietChecks p graph a) then throw "Invalid zero-count condition"
-    let door := a.id == "bathroom-door"
     let ayu := a.id == "ayu-unpacking"
     if door || ayu || a.id == "outside-council" then
       let answers ← fromJson? (α := List Nat) (← item.getObjVal? "answers")
@@ -471,8 +475,8 @@ def derive (p : Compiled) (graph : Graph) (air : Bool) (seen : Replay.Seen) (win
           !a.before && a.exclude.isNone && a.prior == (if ayu then [("seen050+40286",0)] else []) do
         throw "Wrong event anchor"
       if door then
-        Sibling.bathroom rows windows cmds answers (← fromJson? (← item.getObjVal? "bypass"))
-      else Sibling.compareTraces rows windows cmds ayu answers a.messages a.first
+        Sibling.bathroom rows extra cmds answers (← fromJson? (← item.getObjVal? "bypass"))
+      else Sibling.compareTraces rows extra cmds ayu answers a.messages a.first
     let some c := arms[a.site]? | throw s!"Missing event test {a.site}"
     let some ⟨_,.test _ dst⟩ := p.program.fetch c | throw "Bad test"
     let some sample := seen.samples[arm a.site a.polarity]? | throw s!"Unwitnessed {a.id}"
@@ -504,7 +508,7 @@ def derive (p : Compiled) (graph : Graph) (air : Bool) (seen : Replay.Seen) (win
     unless (← event.getObjVal? "scope") == scope && (← event.getObjVal? "trigger") == trigger do
       throw s!"Unproved event binding {a.id}"
     let detail := if quiet then [("condition",Json.str "zeroContributions")] else []
-    out := out.push <| Json.mkObj (detail ++ [("id",.str a.id),("requiredBits",toJson bits),("scope",scope),("trigger",trigger),
+    out := out.push <| Json.mkObj (detail ++ [("id",.str a.id),("identity",toJson identity),("requiredBits",toJson bits),("scope",scope),("trigger",trigger),
       ("prior",toJson a.prior),("pick",toJson a.pick),("exclude",toJson a.exclude),
       ("visit",toJson (if a.before then a.visit else none)),("frontier",toJson g.frontier)])
   unless ids.size == (if air then 43 else 41) && (← requested.getObj?).size == out.size do

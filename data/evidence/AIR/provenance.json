@@ -17,7 +17,7 @@
     "verified": {
       "kind": "archive",
       "locator": "formal/certified-facts.json#AIR",
-      "sha256": "01df2726cbaf67d6735b196998f77b8672afd53a55ced8e3c313451ef3b58620"
+      "sha256": "55992df16e92c5265283b03906c492104e7b3531543b7f4dd363fe6f7c552717"
     },
     "ending-review": {
       "kind": "editorial",
@@ -27,7 +27,7 @@
     "scene-review": {
       "kind": "editorial",
       "locator": "data/evidence/AIR/events.json",
-      "sha256": "040fb4c419a096ec2303608f20857027988b731d5779731af2a899f077de2744"
+      "sha256": "a5d71660233b0903ce87f98eacef9303ed490c509181f51dad1840c8a6aacd07"
     }
   },
   "catalog": "steam",

@@ -560,6 +560,10 @@ def run (game : String) (dir : System.FilePath) (repair : Json := .null) : IO Un
   let native ← readJson ("../data/evidence" / game : System.FilePath) "native"
   let accept := fun p ss => check g paths facts guide menus manifest p inventory native ss
   IO.ofExcept (accept planner sections)
+  let events ← IO.ofExcept (arr planner "events")
+  let swapped := events.modify 0 (·.setObjVal! "identity" (field events[1]! "identity"))
+  if (accept (planner.setObjVal! "events" (.arr swapped)) sections).isOk then
+    throw (IO.userError "Accepted swapped event evidence")
   for key in ["conditionAudit","gateCuts"] do
     let entries ← IO.ofExcept (arr planner key)
     for bad in [entries.pop,entries.modify 0 (·.setObjVal! "strength" .null)] do

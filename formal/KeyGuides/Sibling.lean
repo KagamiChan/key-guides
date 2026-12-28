@@ -9,12 +9,147 @@ structure Window where
   offsets : List Nat
   deriving Lean.FromJson
 
-def windows (build vm table : Lean.Json) : Except String (Array Window) := do
+structure RawWindow where
+  scene : String
+  start : Nat
+  stop : Nat
+  messages : List (Nat × Nat)
+  deriving Lean.FromJson
+
+def RawWindow.offsets (w : RawWindow) : Window :=
+  ⟨w.scene,w.start,w.stop,w.messages.map Prod.fst⟩
+
+def windows (build vm table : Lean.Json) : Except String (Array RawWindow) := do
   for key in ["build","sha256"] do
     let pin ← build.getObjVal? key
     unless (← vm.getObjVal? key) == pin && (← table.getObjVal? key) == pin do
       throw "Wrong sibling archive"
   Lean.fromJson? (← table.getObjVal? "windows")
+
+/-- Stop the positive prefix at the earliest possible overlapping raw fetch.
+This compares coordinates only, never the meaning of a localized title. -/
+def boundary (start stop : Nat) (spans : List (Nat × Nat)) : Nat :=
+  spans.foldr (fun (lo,hi) limit =>
+    if lo < stop && start < hi then min (max start lo) limit else limit) stop
+
+theorem before_overlap {start stop pc : Nat} {spans : List (Nat × Nat)}
+    (lower : start ≤ pc) (early : pc < boundary start stop spans) :
+    pc < stop ∧ ∀ span ∈ spans, ¬ (span.1 ≤ pc ∧ pc < span.2) := by
+  induction spans with
+  | nil => exact ⟨early,by simp⟩
+  | cons head tail ih =>
+    change pc < (if head.1 < stop && start < head.2 then
+      min (max start head.1) (boundary start stop tail) else boundary start stop tail) at early
+    simp only [Bool.and_eq_true,decide_eq_true_eq] at early
+    have rest := ih (by split at early <;> omega)
+    refine ⟨rest.1, fun span mem => ?_⟩
+    rcases List.mem_cons.mp mem with rfl | h
+    · split at early <;> omega
+    exact rest.2 span h
+
+structure Identity where
+  start : Nat
+  stop : Nat
+  join : Nat
+  serial : Option Nat
+  distinct : Nat
+  images : List (Nat × Nat)
+  tier : String
+  deriving Lean.ToJson
+
+def measure (w : RawWindow) (spans : List (Nat × Nat)) (images : List (Nat × Nat)) : Identity :=
+  let join := boundary w.start w.stop spans
+  let delta := w.messages.filter (fun m => w.start ≤ m.1 && m.1 < join)
+  ⟨w.start,w.stop,join,w.messages.head?.map Prod.snd,delta.length,images,
+    if !delta.isEmpty then "messagePrefix" else if !images.isEmpty then "resourceAction" else "editorial"⟩
+
+def matchesEvidence (w : RawWindow) (spans images : List (Nat × Nat))
+    (count : Nat) (first : Option Nat) (claim : Lean.Json) :=
+  count == w.messages.length && first == w.messages.head?.map Prod.fst &&
+  claim == Lean.toJson (measure w spans images)
+
+theorem exact_anchor {w spans images count first claim}
+    (ok : matchesEvidence w spans images count (some first) claim = true) :
+    ∃ serial, w.messages.head? = some (first,serial) ∧
+      (measure w spans images).serial = some serial ∧ count = w.messages.length := by
+  simp only [matchesEvidence,Bool.and_eq_true,beq_iff_eq] at ok
+  obtain ⟨⟨size,head⟩,_⟩ := ok
+  cases h : w.messages.head? with
+  | none => simp [h] at head
+  | some msg =>
+    simp [h] at head
+    exact ⟨msg.2,by simp [head],by simp [measure,h],size⟩
+
+theorem message_prefix_sound {w spans images}
+    (positive : (measure w spans images).distinct > 0) :
+    ∃ msg ∈ w.messages, w.start ≤ msg.1 ∧ msg.1 < w.stop ∧
+      ∀ span ∈ spans, ¬ (span.1 ≤ msg.1 ∧ msg.1 < span.2) := by
+  obtain ⟨m,mem⟩ := List.exists_mem_of_ne_nil _ (List.ne_nil_of_length_pos positive)
+  obtain ⟨hw,h⟩ := List.mem_filter.mp mem
+  simp only [Bool.and_eq_true,decide_eq_true_eq] at h
+  exact ⟨m,hw,h.1,before_overlap h.1 h.2⟩
+
+/-- Explore both witnessed test outcomes within the scene, stopping at the
+first menu, call, return or transfer. Combining outcomes may only shorten
+the prefix. A missing replay sample alone cannot discard an arm: cover
+checks the complete arm inventory against the certified exclusions. -/
+def localSpans (rows : Array Row) (arms : Std.HashSet String) (start : Loc) :
+    Except String (List (Nat × Nat)) := do
+  let mut todo := [start]
+  let mut visited : Std.HashSet Loc := {}
+  let mut spans := []
+  for _ in [:4 * rows.size + 2] do
+    let c::rest := todo | return spans
+    todo := rest
+    if visited.contains c || c.scene != start.scene then continue
+    visited := visited.insert c
+    let some r := SourceSim.fetch rows c | throw "Missing sibling row"
+    if c.pc < r.loc.pc then spans := (c.pc,r.loc.pc)::spans
+    match r.op with
+    | .jump d => todo := d::todo
+    | .set .. => todo := r.fall::todo
+    | .test _ d =>
+      if arms.contains (Reduction.arm r.loc.key true) then todo := r.fall::todo
+      if arms.contains (Reduction.arm r.loc.key false) then todo := d::todo
+    | _ => pure ()
+  throw "Incomplete sibling traversal"
+
+def armWindow (rows : Array Row) (raw : Array RawWindow) (dest : Loc) :
+    Except String RawWindow := do
+  let mut c := dest
+  for _ in [:rows.size] do
+    let some r := SourceSim.fetch rows c | throw "Missing arm row"
+    if c.pc < r.loc.pc then
+      let some w := raw.find? (fun w => w.scene == c.scene && w.start == c.pc && w.stop == r.loc.pc)
+        | throw "Unindexed arm interval"
+      return w
+    match r.op with
+    | .jump d => c := d
+    | _ => return ⟨c.scene,c.pc,c.pc,[]⟩
+  throw "Cyclic arm dispatch"
+
+def verifyIdentity (rows : Array Row) (seen : Replay.Seen) (raw : Array RawWindow)
+    (cmds : List Gallery.Command) (site : String) (pass door : Bool)
+    (count : Nat) (first : Option Nat) (claim : Lean.Json) : Except String Identity := do
+  let some r := rows.find? (·.loc.key == site) | throw "Unknown arm"
+  let .test _ d := r.op | throw "Expected test"
+  let w ← armWindow rows raw (if pass then r.fall else d)
+  unless seen.arms.contains (Reduction.arm site pass) && seen.spans.contains (⟨w.scene,w.start⟩,w.stop) do
+    throw "Unobserved event window"
+  let mut other := if pass then d else r.fall
+  if !seen.arms.contains (Reduction.arm site (!pass)) then
+    let some prev := rows.find? (fun x => match x.op with
+      | .test _ dst => dst == r.loc && seen.arms.contains (Reduction.arm x.loc.key true)
+      | _ => false) | throw "Missing dispatch sibling"
+    other := prev.fall
+  let spans ← localSpans rows seen.arms other
+  let join := boundary w.start w.stop spans
+  -- The separately replayed bathroom SELECT has no pre-menu messages.
+  let (lo,hi) := if door then (129686,137354) else (w.start,join)
+  let images := cmds.filterMap fun c =>
+    if Gallery.image c && Gallery.covers c (⟨w.scene,lo⟩,hi) then some (c.pc,c.resource) else none
+  unless matchesEvidence w spans images count first claim do throw s!"Incorrect event identity {site}"
+  return measure w spans images
 
 structure Contrast where
   answers : List Nat

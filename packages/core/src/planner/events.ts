@@ -5,6 +5,15 @@ import { pick, type PickStep, type Handoff, type PlannerGraph } from './replay.t
 
 export const eventGoal = z.strictObject({
   id,
+  identity: z.strictObject({
+    start: index,
+    stop: index,
+    join: index,
+    serial: index.nullable(),
+    distinct: index,
+    images: z.array(z.tuple([index, index])),
+    tier: z.enum(['messagePrefix', 'resourceAction', 'editorial']),
+  }),
   requiredBits: z.array(index),
   scope: z.discriminatedUnion('kind', [
     z.strictObject({ kind: z.literal('episode'), entry: id }),
