@@ -7,6 +7,7 @@ import KeyGuides.Unlock
 import KeyGuides.SkipCauses
 import KeyGuides.Published
 import KeyGuides.Episode
+import KeyGuides.KanonClosure
 
 namespace Checks
 open KeyGuides KeyGuides.Reduction
@@ -694,11 +695,32 @@ private def jointInventory : Except String Unit := do
     [accepts (full.push (item 64)),accepts #[item 0,(item 1).setObjVal! "site" (.str "s+0")],
       accepts #[(item 0).setObjVal! "before" (.bool true)]]
 
+open Kanon Kanon.Closure in
+private def kanonClosure : Except String Unit := do
+  let n := nayuki.exit
+  let m := mai.exit
+  expect "Sayuri gate" (available true sayuri)
+    [valid freshTitle [sayuri],valid (true,false) [sayuri],available true "seen248+235765"]
+  expect "Chronological clears" (valid freshTitle [n,n,m,sayuri,m,sayuri])
+    [valid freshTitle [sayuri,m],valid freshTitle [n,n,sayuri,m]]
+  let fits := fun h goals budget => decide (minimum h goals ≤ budget)
+  expect "Additional episodes" (fits freshTitle [sayuri,m] 2 && fits (false,true) [sayuri] 1)
+    [fits freshTitle [sayuri] 1,fits (true,false) [sayuri,n] 2,
+     fits (true,true) [sayuri,n] 1,fits freshTitle endings 10]
+  let rows : Array Row := #[
+    ⟨⟨"seen401",340340⟩,.set 12001 (.lit 1),340350⟩,
+    ⟨⟨"seen166",86952⟩,.test (.bin .ne (.read 12001) (.lit 1)) ⟨"seen166",86984⟩,86976⟩,
+    ⟨⟨"seen288",385812⟩,.set 12002 (.lit 1),385822⟩,
+    ⟨⟨"seen248",105726⟩,.test (.bin .ne (.read 12002) (.lit 1)) ⟨"seen248",105758⟩,105750⟩]
+  expect "Kanon write/read sites" (coordinates rows) ((List.range 4).map fun i =>
+    coordinates (rows.modify i fun r => {r with loc := {r.loc with pc := r.loc.pc+1}}))
+
 def run : Except String Unit := do
   jointEvents
   jointDiagrams
   jointResiduals
   jointInventory
+  kanonClosure
   scoreConservation
   airFrameChecks
   completion

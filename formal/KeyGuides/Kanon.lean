@@ -17,9 +17,18 @@ def HistoryAxis.value (axis : HistoryAxis) (h : Nat) := h / (2 ^ axis.bit) % 2
 def initial (h : Nat) : Store :=
   (({} : Store).write nayuki.register (nayuki.value h)).write mai.register (mai.value h)
 
+def sayuri := "seen248+235764"
+
+def endings := [nayuki.exit,mai.exit,sayuri,"seen236+228286","seen236+346060",
+  "seen259+8348","seen288+225194","seen412+300626","seen412+307348",
+  "seen424+100862","seen424+110620"]
+
+def available (unlocked : Bool) (id : String) :=
+  endings.contains id && (id != sayuri || unlocked)
+
 def completion (h : Nat) (id : String) : Reduction.Formula :=
   let post := fun (a : HistoryAxis) => Reduction.flag a.register (if id == a.exit then 1 else a.value h)
-  .fork 0 none (post nayuki) (post mai)
+  if available (mai.value h == 1) id then .fork 0 none (post nayuki) (post mai) else .lit false
 
 def scoreEdges (rows : Reduction.Rows) (scores : Array Int) (i : Nat) (gains : Array Int) : Bool :=
   match rows[i]?, scores[i]? with
