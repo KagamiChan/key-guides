@@ -101,6 +101,11 @@ if __name__ == "__main__":
     build, vm, flow, menus = (json.loads((folder / f"{name}.json").read_bytes())
                               for name in ("build", "vm", "graph", "menus"))
     check_source(game, build, vm, flow, menus)
+    opaque_pin = {"AIR": "a0c75847320bbf533fd8cc8d506a1abae86905530340e034a9b09d33679b76ec",
+                  "Kanon": "25a6c43dda88d798d0af2046ba5a4cc179687eecf17abd798c2f3f46abe535ce"}
+    opaque = (folder.parents[1] / "evidence" / game / "opaque.json").read_bytes()
+    if sha256(opaque.replace(b"\r\n", b"\n")).hexdigest() != opaque_pin[game]:
+        raise ValueError("Opaque extraction differs from pinned archives and executables")
     # Skipped records and PARAM are outside vm.json. Pin the read-only
     # extraction independently of all proposed grid and reachability claims.
     evidence = json.loads((folder.parents[1] / "evidence" / game / "gallery.json").read_bytes())

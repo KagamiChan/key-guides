@@ -58,6 +58,71 @@ def validate_task_calls(game, recorded, extracted):
         raise ValueError(f"{game}: gallery taskCalls differ from _task and story records")
 
 
+def opaque_report(game, image, auxiliary, counts, indexed, pairs):
+    air = game == "AIR"
+    reader = PROFILES[game][4]
+    for site in ([0x18DB8D, 0x18DB9B, 0x18DBDE] if air else [0x18A099, 0x18A0A7, 0x18A0F2]):
+        check_call(image, site, reader)
+    load, compare = (0x876FA, 0x18DBC0) if air else (0x84B3A, 0x18A0BF)
+
+    def relative(site):
+        return site + 6 + unpack_from("<i", image, site + 2)[0]
+
+    if (image[load:load + 2] != bytes.fromhex("89 05")
+            or image[compare:compare + 2] != bytes.fromhex("3b 0d")
+            or relative(load) != relative(compare)):
+        raise ValueError("Indexed bound differs from _varnum loader")
+    loads = ([(0x18DBE8, "49 8b 95"), (0x18DBFC, "49 8b 8d")] if air else
+             [(0x18A110, "4d 8b 85"), (0x18A13A, "49 8b 85")])
+    bases = []
+    for site, opcode in loads:
+        if image[site:site + 3] != bytes.fromhex(opcode):
+            raise ValueError(f"Unexpected indexed base load at {site:#x}")
+        bases.append(unpack_from("<I", image, site + 3)[0])
+    reads, clears, child = [], [], None
+    if air:
+        for site, call in [(0x2F7533, 0x2F7538), (0x2F7569, 0x2F7573),
+                           (0x2F7582, 0x2F7589), (0x2F759F, 0x2F75A4), (0x2F76F3, 0x2F76F8)]:
+            check_call(image, call, 0x1041F0)
+            if image[site] != 0xBA:
+                raise ValueError(f"Expected register ID in EDX at {site:#x}")
+            reads.append(unpack_from("<I", image, site + 1)[0])
+        for call in [0x2F7824, 0x2F7848]:
+            check_call(image, call, 0x104690)
+            if image[call-8:call-4] != bytes.fromhex("45 33 c0 ba"):
+                raise ValueError("Expected zero setter")
+            clears.append(unpack_from("<I", image, call - 4)[0])
+        for site, target in [(0x190129, 0x180100), (0x1901D8, 0x180100),
+                             (0x180155, 0x180390), (0x1801B3, 0x43D530),
+                             (0x181F5F, 0x43D530), (0x19022B, 0x15B550),
+                             (0x19761C, 0x15B550)]:
+            check_call(image, site, target)
+        # LEA RCX at both setup and fetch sites, then the saved/restored
+        # pointer and the two memcpy operands (RCX destination, RDX source).
+        objects = (0x190122, 0x190143, 0x1901D1, 0x1901E0)
+        if any(image[site:site + 3] != bytes.fromhex("48 8d 0d") for site in objects):
+            raise ValueError("Expected child object in RCX")
+        if (image[0x18019F:0x1801A1] != bytes.fromhex("41 b8")
+                or image[0x1801A5:0x1801A8] != bytes.fromhex("49 8b 8d")
+                or image[0x1801AC:0x1801AF] != bytes.fromhex("48 8b 97")
+                or image[0x18012B:0x18012E] != bytes.fromhex("4c 8b b9")
+                or image[0x180164:0x180167] != bytes.fromhex("4d 89 bd")
+                or image[0x1801C5:0x1801C8] != bytes.fromhex("4c 89 28")):
+            raise ValueError("Unexpected child pointer preservation")
+        child = dict(
+            objects=[relative(site + 1) for site in objects],
+            offsets=[unpack_from("<I", image, site + 3)[0]
+                     for site in (0x18012B, 0x180164, 0x1801A5, 0x1801AC)],
+            copyBytes=unpack_from("<I", image, 0x1801A1)[0],
+            copyBases=[(image[site] & 1) * 8 + (image[site + 2] & 7)
+                       for site in (0x1801A5, 0x1801AC)],
+            setters=[site + 5 + unpack_from("<i", image, site + 1)[0]
+                     for site in (0x19022B, 0x19761C)])
+    return dict(counts=counts, indexed=indexed, pairs=pairs, bases=bases,
+                bound=unpack_from("<h", auxiliary["_varnum"], 32)[0],
+                reads=reads, clears=clears, child=child)
+
+
 def audit(game, exe, pak):
     digest, index, primary, secondary, reader, setter = PROFILES[game]
     vm = json.loads((ROOT / "data/source" / game / "vm.json").read_bytes())
@@ -73,13 +138,24 @@ def audit(game, exe, pak):
         return unpack_from("<I", image, table + key * 4)[0]
 
     counts = Counter()
+    indexed = []
+    pairs = 0
     markers = []
     auxiliary = {k: v for k, v in archive_entries(pak) if k in ("_task", "_varnum")}
     tasks = auxiliary["_task"].split(b"\0")
     calls = []
     guards = set()
     for scene, chunk in scenes(pak):
+        previous = None
         for pc, (op, raw, after) in decode(chunk).items():
+            if op == 0x10B:
+                # Skip the optional header word. Preserve all signed operands in order.
+                indexed.append(list(unpack_from("<" + ("3h" if game == "AIR" else "5h"), raw, 6)))
+                if len(raw) != 6 + 2 * len(indexed[-1]):
+                    raise ValueError("Unexpected indexed record length")
+            if op == 0x89 and previous == 0x13E and len(raw) == 4:
+                pairs += 1
+            previous = op
             if op == TEST:
                 register = int(re.match(rb"\(#(\d+)", raw[8:])[1])
                 if register >= 24000:
@@ -138,7 +214,7 @@ def audit(game, exe, pak):
     for name in sorted(counts, key=lambda key: int(key, 16)):
         code = int(name, 16) & 255
         first = hex(target(primary, image[index + code + 1])) if code <= 126 else "-"
-        # Only AIR's 0x89 matches a game-specific case among the skipped codes.
+        # 0x79 is absent from both story inventories.
         special = hex(special_handler) if special_handler and code == 0x89 else "-"
         last = hex(target(secondary, code - 26)) if 26 <= code <= 134 else "-"
         print(f"{name:6} {counts[name]:6} {first:9} {special:14} {last}")
@@ -152,7 +228,7 @@ def audit(game, exe, pak):
     for call in calls:
         print(f"{call['scene']}+{call['pc']} {call['task']} args={call['args']}",
               "model witness" if call in reached else "no model witness")
-    return {
+    return opaque_report(game, image, auxiliary, counts, indexed, pairs), {
         "game": game, "build": vm["build"], "exeSha256": digest, "archiveSha256": vm["sha256"],
         "rvas": {
             "opcode89": special_handler, "selectors": [0x312D2E, 0x323250] if special_handler else [],
@@ -171,13 +247,15 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("binaries", type=Path, help="Directory with AIR..exe and Kanon..exe")
     parser.add_argument("--common", type=Path, default=Path("D:/SteamLibrary/steamapps/common"))
-    parser.add_argument("--write", action="store_true", help="Regenerate native.json for both games")
+    parser.add_argument("--write", action="store_true", help="Regenerate native.json and opaque.json")
     args = parser.parse_args()
     print("Automated static binary and story checks with symbolic model witnesses.")
     print("One-off Unicorn probes in docs/native-runtime.md are not run here.")
     reports = [audit(name, (args.binaries / f"{name}..exe").read_bytes(),
                      (args.common / name / "files/SCRIPT.PAK").read_bytes()) for name in PROFILES]
     if args.write:
-        for report in reports:
+        for opaque, report in reports:
             path = EVIDENCE / report["game"] / "native.json"
             path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n")
+            path.with_name("opaque.json").write_text(
+                json.dumps(opaque, sort_keys=True, separators=(",", ":")) + "\n", encoding="utf-8", newline="\n")
