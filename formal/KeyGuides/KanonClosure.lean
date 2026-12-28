@@ -35,7 +35,7 @@ def root (g : Graph) (h : Title) := g.roots[index h]!
 def start (g : Graph) := Cursor.mk g.roots[0]!.entry 0
 
 def entries (p : Compiled) (g : Graph) :=
-  (initialPoints g).all (·.pc == start g) && titles.all fun h =>
+  g.roots.size == titles.length && (initialPoints g).all (·.pc == start g) && titles.all fun h =>
     let r := root g h
     let s := initial (index h)
     r.entry == (start g).scene && r.history == index h &&
@@ -172,7 +172,8 @@ theorem sound (ok : Certified p g) {xs s} (trace : Admitted p g false xs s) :
   induction trace with
   | fresh => exact ⟨⟨rfl,rfl,rfl⟩,⟨rfl,rfl,rfl⟩⟩
   | @finish xs s pc c line t heard _ _ rootMem run exit _ _ ih =>
-    have pcEq := List.all_eq_true.mp (Bool.and_eq_true_iff.mp ok.starts).1 _ rootMem
+    have points := (Bool.and_eq_true_iff.mp (Bool.and_eq_true_iff.mp ok.starts).1).2
+    have pcEq := List.all_eq_true.mp points _ rootMem
     change (pc == start g) = true at pcEq
     rw [eq_of_beq pcEq,reset,if_neg (by decide : ¬ false = true),projected ih.1.2] at run
     obtain ⟨a,b⟩ := result ok run exit
