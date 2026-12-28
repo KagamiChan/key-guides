@@ -478,10 +478,15 @@ Other effects also rule out unconditional inertness.
   contribution ledger to VM tests of Kanon 6002, 6003 and 6006 at
   12, 6 and 15 sites per root. The ledger accounts for subtraction,
   saturation and the change of meaning of 6006 in the later phase.
-* `Condition.independent_causal` holds all other answers fixed when
-  one changed answer reverses a test. The audit records witnesses for
-  268 of 449 steps. Local reconvergence alone gives no such witness.
-  `SkipCauses.entrance_sufficient` certifies 459 sufficient entrances.
+* `Condition.independent_causal` certifies 269 steps (150 AIR, 119 Kanon)
+  with opposite test results from one root and a single changed answer.
+  `Condition.Separator.no_flip` excludes such pairs for the remaining
+  149 choice-bound steps (36 AIR, 113 Kanon). On paths that answer the
+  nominated menu and reach the test, the arm is constant or determined
+  by whether another menu was answered. The VM monitor checks this
+  prediction across all admitted roots, including the DREAM handoff.
+  The other 31 steps have no nominated answer and retain local equivalence.
+* `SkipCauses.entrance_sufficient` certifies 459 sufficient entrances.
   `entrance_not_sufficient` witnesses bypasses for 111 others.
 * `Sibling.exact_anchor` binds 84 event identities to VM coordinates
   and evidence. There are 83 message prefixes and one resource action

@@ -93,12 +93,19 @@ structure Stage where
   no : String
   deriving ToJson
 
-/-- Samples nominate one prefix per arm. Re-run both alternatives on
-the pinned VM. Failure to find a pair leaves only local equivalence. -/
+/-- The first history reaching an arm can skip the very menu under study. -/
+def sampleAt (seen : Replay.Seen) (menu id : String) (pass : Bool) :
+    Option (Nat × List Required.Pick) := do
+  let key := arm id pass
+  let first ← seen.examples[key]?
+  if first.2.any (·.1 == menu) then return first
+  (seen.alternatives[key]?.getD []).reverse.find? fun path => path.2.any (·.1 == menu)
+
+/-- Re-run both alternatives on the pinned VM. Search failure is inconclusive. -/
 def witness (p : Compiled) (g : Graph) (seen : Replay.Seen) (air : Bool)
     (id : String) (yes : Bool) (pick : Required.Pick) (fuel : Nat) : Option Flip := Id.run do
   for pass in [yes,!yes] do
-    let some (history,rev) := seen.examples[arm id pass]? | continue
+    let some (history,rev) := sampleAt seen pick.1 id pass | continue
     let some root := g.roots.find? (fun r => r.history == history && r.scene ==
       (if air then "seen170" else "seen050")) | continue
     let start := state ⟨root.entry,0⟩ [] (if air then {} else Kanon.initial history)
