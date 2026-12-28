@@ -65,6 +65,7 @@ run_cmd do
     ``KeyGuides.Callbacks.exact_arms, ``KeyGuides.Callbacks.forced, ``KeyGuides.Callbacks.both,
     ``KeyGuides.Callbacks.vm_arm, ``KeyGuides.Callbacks.compatible, ``KeyGuides.Callbacks.classify,
     ``KeyGuides.Persistence.callback_join, ``KeyGuides.Persistence.ordinary_reads,
+    ``KeyGuides.ExitOperands.inventory, ``KeyGuides.ExitOperands.effects, ``KeyGuides.ExitOperands.paths, ``KeyGuides.ExitOperands.title,
     ``KeyGuides.Persistence.Retry.reset_excluded,
     ``KeyGuides.Persistence.Retry.vm_total,
     ``KeyGuides.Persistence.Retry.progress,

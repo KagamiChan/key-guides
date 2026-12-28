@@ -1,3 +1,4 @@
+import KeyGuides.ExitOperands
 import KeyGuides.RetryProgress
 import KeyGuides.AirCompletion
 import KeyGuides.Score
@@ -1023,7 +1024,35 @@ private def kanonClosure : Except String Unit := do
       [replaceOp i (.set other (.lit 1)),replaceOp i (.set k (.lit 0)),
        test .ne other 1 pc,test .ne k 0 pc,test .eq k 1 pc,test .ne k 1 (pc+1)]
 
+open ExitOperands in
+private def exitChecks : Except String Unit := do
+  for air in [true,false] do
+    let keys : List Site := if air then [⟨"seen241",354840,32769⟩,⟨"seen241",415282,32770⟩]
+      else [⟨"seen236",346060,32770⟩]
+    let group := fun w n => (List.range n).map fun i => Site.mk "s" (w*100 + i*8) w
+    let xs := keys ++ group 32768 (if air then 9 else 7) ++ group 32769 3 ++
+      group 32770 (if air then 1 else 0)
+    let vm := fun (ys : List Site) => Lean.Json.mkObj [("program",.arr (ys.map Site.row).toArray)]
+    let a := pinned air xs
+    let raw := canonical a
+    let check := fun ys => (ExitOperands.verify air (vm ys) raw a).isOk
+    let both := fun ys =>
+      let b := pinned air ys
+      (ExitOperands.verify air (vm ys) (canonical b) b).isOk
+    let wrong := {a with modeLimit := 3}
+    expect "EXIT evidence and mode 5 retry" (ExitOperands.verify air (vm xs)
+      (raw.replace "\n" "\r\n") a).isOk
+      [(ExitOperands.verify air (vm xs) (" " ++ raw) a).isOk,
+       (ExitOperands.verify air (vm xs) (canonical wrong) wrong).isOk,check xs.tail]
+    for k in keys do
+      expect s!"EXIT {k.scene}+{k.pc}" (check xs)
+        [check (xs.replace k {k with word := 32768}),both (xs.replace k {k with pc := k.pc+2})]
+    let change := fun w => both (xs.modify (fun x => {x with word := w}) keys.length)
+    let duplicate := xs.modify (fun x => {x with pc := x.pc-8}) (keys.length+1)
+    expect "EXIT operand partition" (both xs) [change 32771,change 0,change 32769,both xs.tail,both duplicate]
+
 def run : Except String Unit := do
+  exitChecks
   erasure
   jointEvents
   jointDiagrams
