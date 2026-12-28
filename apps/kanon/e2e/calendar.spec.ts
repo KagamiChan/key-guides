@@ -1,5 +1,6 @@
 import { test as offlineTest, expect } from '@playwright/test'
 import { test } from '@key-guides/e2e'
+import { KANON_INFO_BYTES, xxh64 } from '@key-guides/kanon/slot'
 
 test('calendar and local-only save inspection', async ({ page }) => {
   const requests: string[] = []
@@ -21,7 +22,7 @@ test('calendar and local-only save inspection', async ({ page }) => {
 })
 
 function sample() {
-  const buffer = Buffer.alloc(3628)
+  const buffer = Buffer.alloc(KANON_INFO_BYTES)
   buffer.writeUInt32LE(3600, 8)
   buffer.writeUInt16LE(3, 12)
   buffer.writeUInt16LE(128, 14)
@@ -34,6 +35,7 @@ function sample() {
   buffer.writeUInt16LE(2026, 3612)
   buffer.writeUInt16LE(1, 3614)
   buffer.writeUInt16LE(26, 3616)
+  buffer.writeBigUInt64LE(xxh64(buffer.subarray(14)), 0)
   const file = { name: 'sample.info', mimeType: 'application/octet-stream' }
   return { file, buffer }
 }
