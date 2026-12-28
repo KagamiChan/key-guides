@@ -1,5 +1,5 @@
 """Untrusted choice DAGs and replay candidates from the extraction library."""
-from collections import deque
+from collections import Counter, deque
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -27,7 +27,16 @@ def check_source(game, build, vm, flow, menus):
                   options=sum(len(m["options"]) for m in menus.values()))
     if build["schema"] != 1 or build["counts"] != counts:
         raise ValueError("Build inventory mismatch")
-    filtered_counts(vm)
+    raw = (Path(__file__).resolve().parents[1] / "data" / "evidence" / game / "assignments.json").read_bytes()
+    pins = {"AIR": "32483410cb03bc49634609d700f804fb50163a95c08f31f752ef6dd3b924233c",
+            "Kanon": "571f89be0afcc74f1c95aa2ec1a2087a5a0118015e58f037b46b28ca9dcc77ad"}
+    if sha256(raw.strip()).hexdigest() != pins[game]:
+        raise ValueError("Assignment extraction differs from pinned archives")
+    counts = Counter()
+    for _, op, _, offsets in json.loads(raw):
+        counts[hex(op)] += len(offsets)
+    if counts != filtered_counts(vm):
+        raise ValueError("Wrong erased assignment counts")
     if graph(vm) != flow:
         raise ValueError("Graph differs from retained instructions")
     anchors = {key: {lang: [sha256(opt[lang].encode()).hexdigest()

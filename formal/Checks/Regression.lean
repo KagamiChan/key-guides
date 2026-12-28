@@ -7,6 +7,7 @@ import KeyGuides.Unlock
 import KeyGuides.SkipCauses
 import KeyGuides.Published
 import KeyGuides.Episode
+import KeyGuides.Erasure
 import KeyGuides.KanonClosure
 
 namespace Checks
@@ -782,6 +783,32 @@ private def jointInventory : Except String Unit := do
     [accepts (full.push (item 64)),accepts #[item 0,(item 1).setObjVal! "site" (.str "s+0")],
       accepts #[(item 0).setObjVal! "before" (.bool true)]]
 
+private def erasure : Except String Unit := do
+  let write : Erasure.Write := ⟨⟨"s",10⟩,257,8002⟩
+  let valid := fun k op => Erasure.check #[⟨⟨"s",20⟩,op,30⟩] [{write with dst := k}] [k]
+  expect "Assignment frame" (valid 8002 (.set 3 (.read 4)))
+    [valid 8002 (.test (.read 8002) ⟨"s",0⟩),
+     valid 8002 (.set 3 (.bin .add (.lit 1) (.read 8002))),
+     valid 8002 (.set 8002 (.lit 1)),valid 8002 (.menu 8002 2),
+     valid 12001 .returnmenu,valid 12089 .returnmenu]
+  let code := fun op => #[Row.mk ⟨"s",0⟩ op 10,⟨⟨"s",20⟩,.ret,30⟩]
+  let rows := code (.call ⟨"s",10⟩)
+  let p ← compile rows
+  let bad := {p with program := #[#[⟨0,.call ⟨0,2⟩⟩,⟨20,.ret⟩]]}
+  expect "Erased span relocation" (Erasure.aligned rows [write] && SourceSim.check rows p)
+    [Erasure.aligned (code (.jump ⟨"s",11⟩)) [write],
+     Erasure.aligned (code (.call ⟨"s",21⟩)) [write],
+     Erasure.aligned (code (.test (.lit 0) ⟨"s",19⟩)) [write],
+     Erasure.aligned rows [{write with loc := ⟨"s",11⟩}],
+     Erasure.aligned rows [write,write],SourceSim.check rows bad]
+  let short := fun pc => Erasure.aligned (code (.jump ⟨"s",pc⟩)) [{write with code := 1}]
+  expect "Short assignment extent" (short 18) [short 17]
+  expect "Native reader" (Erasure.partition true [70,8002] [70] [8002])
+    [Erasure.partition true [70,8002] [70,8002] []]
+  expect "Kanon native readers" (Erasure.partition false [8002,26019,30023] [8002] [26019,30023])
+    [Erasure.partition false [8002] [] [8002],Erasure.partition false [26019] [26019] [],
+     Erasure.partition false [30023] [30023] []]
+
 open Kanon Kanon.Closure in
 private def kanonRoots : Except String Unit := do
   let p : Compiled := ⟨#[#[⟨0,.returnmenu⟩]],#["seen050"]⟩
@@ -836,6 +863,7 @@ private def kanonClosure : Except String Unit := do
        test .ne other 1 pc,test .ne k 0 pc,test .eq k 1 pc,test .ne k 1 (pc+1)]
 
 def run : Except String Unit := do
+  erasure
   jointEvents
   jointDiagrams
   jointResiduals

@@ -7,6 +7,7 @@ import KeyGuides.SkipCauses
 import KeyGuides.Display
 import KeyGuides.Opaque
 import KeyGuides.Episode
+import KeyGuides.Erasure
 import KeyGuides.KanonClosure
 
 open Lean KeyGuides
@@ -65,6 +66,9 @@ def verify (strict : Bool) (game : String) : IO (Compiled × Replay.Seen × Grap
     let audit ← IO.ofExcept (Json.parse (← IO.FS.readFile s!"../data/evidence/{game}/opaque.json"))
     let _ ← IO.ofExcept (Persistence.Opaque.verify p.program air vm (← IO.ofExcept (fromJson? audit)))
     pure (rows,p)
+  timed "assignment erasure" fun _ => do
+    let evidence ← IO.FS.readFile s!"../data/evidence/{game}/assignments.json"
+    IO.println (← IO.ofExcept (Json.parse evidence >>= Erasure.verify air rows))
   let g ← timed "candidate graph" fun _ => candidateGraph game p
   let closure ← IO.ofExcept (vm.getObjVal? "with_carry")
   let missing : Array String ← IO.ofExcept (closure.getObjVal? "missing_guard_arms" >>= fromJson?)
