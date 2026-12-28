@@ -1,5 +1,6 @@
 import KeyGuides.Guidance
 import KeyGuides.Partitions
+import KeyGuides.FirstEntry
 
 namespace KeyGuides.SkipCauses
 open Lean Reduction
@@ -173,6 +174,7 @@ def choices (g : Graph) (menus : Array String) : Except String (Array Entrance) 
     let rows := truncate g.rows target
     let back := Required.parents rows
     let d ← Guidance.distances rows back fun i => rows[i]!.site == target
+    let mut exactEntry : Option Entry := none
     for h : ri in [:g.roots.size] do
       let root := g.roots[ri].row
       if d[root]! ≤ 1 then continue
@@ -187,6 +189,12 @@ def choices (g : Graph) (menus : Array String) : Except String (Array Entrance) 
         for k in [:r.children.size] do
           if k != j && bypass rows d (name,k) then blocks := blocks.push (name,k)
       let enough ← sufficient {g with rows, roots := #[g.roots[ri]]} target must.toList
+      unless enough do
+        if exactEntry.isNone then
+          let e ← Entry.derive rows back target
+          unless e.valid g.rows target do throw s!"Invalid complete-play predicate for {target}"
+          exactEntry := some e
+        unless exactEntry.any (·.accepts root path.toList) do throw s!"Missing entrance at {target}"
       out := out.push ⟨ri,target,must,blocks,enough⟩
   return out
 
@@ -289,7 +297,7 @@ private def ancestors (back : Back) (t : Cursor) (stop : Option Cursor) : Region
       if some d != stop then todo := d :: todo
   return region
 
-private def destination (p : Compiled) (c : Cursor) : Nat → Option (Cursor × String)
+def destination (p : Compiled) (c : Cursor) : Nat → Option (Cursor × String)
   | 0 => none
   | n+1 => do
     let ins ← p.program.fetch c
@@ -298,6 +306,71 @@ private def destination (p : Compiled) (c : Cursor) : Nat → Option (Cursor × 
     | .set .. => destination p (next c) n
     | .test .. | .menu .. => return (c,site p c ins.line)
     | _ => none
+
+/-- A concrete bypass must finish the VM run without visiting the target.
+Stuck or prematurely truncated action lists are not witnesses. -/
+def exitsWithout (p : Program) (target : Cursor) (s : State) : List Action → Bool
+  | [] => s.cursor.isNone
+  | a :: rest => s.cursor != some target &&
+      (transition p s a).any fun t => exitsWithout p target t rest
+
+theorem destination_reachable {p c fuel target name}
+    (ok : destination p c fuel = some (target,name)) (ks : List Cursor) (s : Store) :
+    ∃ s', Reachable p.program (state c ks s) (state target ks s') := by
+  suffices ∀ start, Reachable p.program start (state c ks s) →
+      ∃ s', Reachable p.program start (state target ks s') from this _ .refl
+  induction fuel generalizing c s with
+  | zero => simp [destination] at ok
+  | succ n ih =>
+    intro start path
+    cases f : p.program.fetch c <;> simp [destination,f] at ok
+    rename_i ins
+    obtain ⟨line,op⟩ := ins
+    cases op <;> simp at ok
+    case set r e =>
+      exact ih ok (s.write r (e.eval s)) start
+        (.step (a := .advance) path (by simp [transition,state,f,execute]))
+    case jump =>
+      exact ih ok s start (.step (a := .advance) path (by simp [transition,state,f,execute]))
+    all_goals exact ⟨s,ok.1 ▸ path⟩
+
+private theorem forced {p c fuel target name}
+    (ok : destination p c fuel = some (target,name))
+    (ks : List Cursor) (s : Store) (actions : List Action) :
+    exitsWithout p.program target (state c ks s) actions = false := by
+  induction fuel generalizing c s actions with
+  | zero => simp [destination] at ok
+  | succ n ih =>
+    cases f : p.program.fetch c <;> simp [destination,f] at ok
+    rename_i ins
+    obtain ⟨line,op⟩ := ins
+    cases op <;> simp at ok
+    all_goals cases actions with
+    | nil => rfl
+    | cons a rest =>
+      first
+      | rw [ok.1]; simp [exitsWithout,state]
+      | cases a <;> simp [exitsWithout,transition,state,f,execute]
+        exact fun _ => ih ok _ _
+
+/-- After the observed test the only intervening instructions are total
+assignments and jumps. No complete sequence of VM actions can bypass it. -/
+theorem gate_sufficient {p : Compiled} {c line e dst pass fuel target name ks s}
+    (fetch : p.program.fetch c = some ⟨line,.test e dst⟩)
+    (observedArm : (e.eval s != 0) = pass)
+    (ok : destination p (if pass then next c else dst) fuel = some (target,name))
+    (actions : List Action) :
+    exitsWithout p.program target (state c ks s) actions = false := by
+  cases actions with
+  | nil => rfl
+  | cons a rest =>
+    cases a with
+    | choose => simp [exitsWithout,transition,state,fetch,execute]
+    | advance =>
+      have step : transition p.program (state c ks s) .advance =
+          some (state (if pass then next c else dst) ks s) := by
+        cases pass <;> simp [transition,state,fetch,execute] at observedArm ⊢ <;> simp [observedArm]
+      simp [exitsWithout,step,forced ok ks s rest]
 
 /-- A gate arm must dominate the destination and the opposite arm must
 disconnect it. Overapproximating returns can only remove candidates. -/

@@ -45,6 +45,21 @@ private def dispatch : Except String Unit := do
   let cut : SkipCauses.Region := {⟨0,2⟩}
   expect "gate entrance" (SkipCauses.closed p.program [] (some (gate,true)) cut)
     [SkipCauses.closed p.program [] (some (gate,false)) cut]
+  -- Both runs take the same gate arm. A later choice can still miss s+30.
+  let q : Compiled := ⟨#[#[⟨0,.test (.lit 1) ⟨0,4⟩⟩,⟨10,.menu 6004 2⟩,
+    ⟨20,.test (.read 6004) ⟨0,4⟩⟩,⟨30,.returnmenu⟩,⟨40,.returnmenu⟩]],#["s"]⟩
+  let bypass := SkipCauses.exitsWithout q.program ⟨0,3⟩ (state ⟨0,0⟩ [] {})
+  expect "complete gate bypass" (bypass [.advance,.choose 0,.advance,.advance])
+    [bypass [.advance,.choose 1,.advance,.advance], bypass [.advance,.choose 0,.advance],
+     bypass [.choose 0], bypass [.advance,.choose 2]]
+  let chain := fun op =>
+    let code : Compiled := ⟨#[#[⟨0,.set 1 (.lit 1)⟩,⟨10,op⟩,⟨20,.menu 6004 2⟩,
+      ⟨30,.test (.read 1) ⟨0,2⟩⟩]],#["s"]⟩
+    SkipCauses.destination code ⟨0,0⟩ 3
+  expect "gate destination" (chain (.jump ⟨0,3⟩) == some (⟨0,3⟩,"s+30") &&
+      SkipCauses.destination q ⟨0,1⟩ 1 == some (⟨0,1⟩,"s+10"))
+    [(chain (.call ⟨0,3⟩)).isSome,(chain .ret).isSome,(chain .returnmenu).isSome,
+     (chain .stop).isSome,(SkipCauses.destination q ⟨0,1⟩ 0).isSome]
 
 private def plans : Except String Unit := do
   let path := #[("s+10",0)]
@@ -449,6 +464,24 @@ private def propositionStrength : Except String Unit := do
   expect "necessary picks still permit bypass"
     (must == #[("a",0)] && (← SkipCauses.sufficient forced "goal" must.toList))
     [← SkipCauses.sufficient g "goal" must.toList]
+  let formula := fun arms =>
+    let e : SkipCauses.Entry := ⟨#[("a",#[3,0]),("b",arms)],#[2,3,1,0]⟩
+    e.valid g.rows "goal"
+  expect "exact entrance alternatives" (formula #[1,1,0])
+    [formula #[1,1,1],formula #[1,0,0]]
+  -- Isolate the terminal checks from incoming arm consistency.
+  let terminals := fun goal miss =>
+    let e : SkipCauses.Entry := ⟨#[],#[goal,miss]⟩
+    e.valid #[⟨"goal",#[]⟩,⟨"miss",#[]⟩] "goal"
+  expect "entrance terminal values" (terminals 1 0) [terminals 0 0,terminals 1 1]
+  let repeated : Rows := #[⟨"a",#[1,1]⟩,⟨"a",#[2,3]⟩,⟨"goal",#[]⟩,⟨"miss",#[]⟩]
+  let entry ← SkipCauses.Entry.derive repeated (Required.parents repeated) "goal"
+  let full := repeated.set! 2 ⟨"goal",#[3]⟩
+  let elided := {entry with atRow := entry.atRow.set! 0 entry.atRow[1]!}
+  expect "first entry before goal children" (entry.valid full "goal")
+    [elided.valid full "goal"]
+  expect "only the second occurrence decides entry" (entry.accepts 0 [("a",1),("a",0)])
+    [entry.accepts 0 [("a",0),("a",1)]]
   let shared := Display.collapse g "b" "b"
   let obs := Lean.Json.mkObj [("eventArms",Lean.toJson [true]),("passCounters",Lean.toJson [6002]),
     ("failCounters",.arr #[]),("strength",.str "localEquivalence"),("collapse",shared)]
