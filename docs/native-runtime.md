@@ -2,10 +2,11 @@
 
 Run `python -B tools/audit_native.py D:/random` with the Steam library at
 `D:/SteamLibrary/steamapps/common` or pass `--common PATH`. The tool reads
-the two local executables and the pinned story streams. It checks hashes,
-skipped record counts, signed trophy operands and the direct argument transfer.
-Pass `--write` to refresh `admission.json`, `callbacks.json`, `native.json`,
-`opaque.json`, `reset.json` and `retry.json` together after both games pass.
+the two local executables, pinned story and PARAM archives, and resource
+directories. It checks hashes, skipped record counts, signed trophy operands
+and direct argument transfers.
+Pass `--write` to refresh `admission.json`, `callbacks.json`, `collections.json`,
+`native.json`, `opaque.json`, `reset.json` and `retry.json` together after both games pass.
 The `opaque.json` report keeps
 the skipped histogram, signed indexed operands, adjacency count and selected
 x64 operands without script text. CI checks its digest without local game files.
@@ -310,6 +311,68 @@ and the stop preserves it. LogVoice activation at 1B941A belongs to
 a separate task. ClearSave's clear at 1AF89A and menu activation at
 1AFC17 are outside this pre-exit interval.
 
+## Direct collection acquisition
+
+The audit re-extracts the pinned SCRIPT and PARAM inventories and checks
+the image and music directories. Each compact CG or music row in
+`collections.json` contains a resource ID, a zero-based index and the
+distinct story opcodes in ascending order. The handler vector records
+image, playback and explicit flag dispatch, image lookup, track setter,
+bitmap writer, CG and music limit RVAs, the two read/reset pairs for
+30022 and the 26033 operand. The title vector records the literal site,
+ID, player and two bitmap calls. RVAs below are hexadecimal.
+
+| Build | Direct grid IDs | Playback IDs | Explicit music flags | Replay anchor |
+| --- | ---: | ---: | --- | --- |
+| AIR | 121 of 123 | 24 | 100022, 100024 | seen163+12574, 0x16B, 100006, bit 5 |
+| Kanon | 141 of 141 | 20 | 100020 | seen050+102, 0x16B, 100017, bit 16 |
+
+**Images.** 0x37/0x137 reach 18F552 / 18B900. Direct grid operands
+use layer 0 and slot 0 or 1. In normal mode a busy display retries
+(the layer exemptions 9 / 8 do not apply). Missing primary or nonzero
+secondary assets also retry before the setter. The secondary ID comes
+from the layer/slot entry at +82104 / +81EC4. It gates readiness only.
+Modes 1 through 5 skip these polls. Retry preserves both banks and 30022.
+
+18F785 / 18BB32 dispatch to 1982D0 / 194540. On the ordinary path
+19905F / 1952CF call 1F5ED0 / 1EE9E0. Nonzero 30022 suppresses the
+write. Otherwise CE5A0 / CC5B0 supplies a type 0 alias (zero retains
+the requested ID), then 79330 / 76AD0 queries type 2 for the selected
+ID. No pinned image directory declares type 0. Modes 1 through 5 or
+VM byte +259E / +2576 select 1990A3 / 195313, which test the same
+gate but query type 2 directly. Both commit paths clear 30022 even
+on suppression or a failed lookup. An absent or invalid entry returns
+zero. The signed PARAM index plus one supplies the initialized type 2
+value. Only a nonnegative value-minus-one below the live limit at
+501A80 / 4FEDD0 reaches the bitmap writer 15E810 / 15AF50.
+
+**Music.** 0x6B/0x16B reach 195914 / 191C2E. All positive direct
+playback records use 0x16B, mode 2 (default or explicit) and no restart
+byte. Unprefixed 0x6B records request zero. The negative-duration
+stop retry does not apply to these positive IDs. Modes 1 through 5
+require register 26033 to read zero at 195AA1 / 191DB2. Normal playback
+of a different ID reaches 9AE40 / 98740. For the same ID, active
+playback skips the write and inactive playback requires status 12.
+The three 0x17B records instead enter 196D8A / 193049 with the omitted
+flag defaulting to one. They call 15B5A0 / 157CE0 independently of
+playback. All these setters subtract the pinned base 100000, require
+a positive result at most the limit at 501A7C / 4FEDCC, then subtract
+one for the bit. Kanon title playback at 31A104 passes 100012 to
+31D3F0. Both record-search outcomes use that same range test before
+31D4A3 or 31D5AD calls 15AF50. A limit of at least 12 sets bit 11, independently
+of story episodes.
+
+**Proof boundary.** `DirectCollections.lean` checks a replay span and
+an idle, unsuppressed local acquisition witness for every direct ID,
+using the initialized reverse table and system list lengths (162/148
+CG, 28/22 music) as in-range sample limits. Live limits, lookup values,
+mode, readiness and playback state remain parameters. The single-step
+theorems preserve other bits, the other bank, story registers and varS1
+in this projection. They distinguish an attempted write to an already
+set bit from a change. The x64 correspondence, valid initialized
+storage and return of external calls are premises. A fetch alone
+guarantees neither completion nor persistence.
+
 ## Resources without direct story operands
 
 The missing link is the one-based task index in the 0x7C family. Read
@@ -593,9 +656,8 @@ transfers and task effects). Getter callbacks still read mutable state.
 
 The two `callbacks.json` extracts record decimal RVAs, raw TESTs, physical
 predecessors, signed 0x134 operands and local music requests. Run the audit
-above to compare all six files byte for byte or add `--write` to regenerate
-`admission.json`, `callbacks.json`, `native.json`, `opaque.json`,
-`reset.json` and `retry.json` after both games pass.
+above to compare all seven files per game byte for byte or add `--write`
+to regenerate them.
 The pinned executables and archives are only needed for extraction. The
 CI verifier pins both files and checks the source rows, relocated false
 edges and quiet destinations separately. A TEST passes by falling through.

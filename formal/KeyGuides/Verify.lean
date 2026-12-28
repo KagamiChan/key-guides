@@ -1,3 +1,4 @@
+import KeyGuides.DirectCollections
 import KeyGuides.Reset
 import KeyGuides.RetryProgress
 import KeyGuides.AirCompletion
@@ -119,6 +120,9 @@ def verify (strict : Bool) (game : String) : IO (Compiled × Replay.Seen × Grap
     let table ← timed "score conservation" fun _ => IO.ofExcept (Kanon.Score.verify p g rows seen)
     IO.println s!"seen500 caller inputs {table}"
   let (gallery,cmds) ← timed "gallery and task states" fun _ => IO.ofExcept (Gallery.check air vm audit evidence seen)
+  let raw ← IO.FS.readFile s!"../data/evidence/{game}/collections.json"
+  let direct ← IO.ofExcept (DirectCollections.read evidence)
+  let _ ← IO.ofExcept (DirectCollections.verify air direct seen.spans.toList raw)
   IO.println gallery.compress
   let inventory ← IO.ofExcept (Json.parse (← IO.FS.readFile s!"../data/evidence/{game}/events.json"))
   let windows ← IO.ofExcept (Sibling.windows build vm (← load game "messages"))

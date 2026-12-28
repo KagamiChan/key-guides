@@ -7,7 +7,7 @@ from pathlib import Path
 import re
 from struct import unpack_from
 
-from audit_gallery import EVIDENCE, reached_commands, task_call
+from audit_gallery import EVIDENCE, audit as gallery_audit, reached_commands, task_call
 from pak_search import SKIP
 from steam_records import JUMPS, TEST, archive_entries, decode, scenes, target as jump_target
 
@@ -455,7 +455,77 @@ def reset_record(pc, op, raw, after):
     return [pc, after, op, *fields]
 
 
-def audit(game, exe, pak):
+def collections_report(game, image, folder, gallery, target):
+    """Re-extract the pinned PARAM reverse segments, directories and story commands."""
+    if gallery_audit(game, folder) != gallery:
+        raise ValueError(f"{game}: stale gallery extraction")
+    air = game == "AIR"
+    raw = gallery["raw"]
+    reverse = {r["base"] + i: v for r in raw["table"]["reverse"]
+               for i, v in enumerate(r["indices"]) if v >= 0}
+    for path in (folder / "image").glob("*.PAK"):
+        with path.open("rb") as stream:
+            header = stream.read(128)
+        if 0 in header[34:34 + 6 * header[32]:6]:
+            raise ValueError(f"Type-0 image directory in {path}")
+    ops = defaultdict(set)
+    for c in raw["commands"]:
+        ops[c["resource"]].add(c["opcode"])
+    # Check the operand defaults used by the direct-command model.
+    for _, chunk in scenes((folder / "SCRIPT.PAK").read_bytes()):
+        for op, record, _ in decode(chunk).values():
+            if op == 0x6B and unpack_from("<i", record, 4)[0] != 0:
+                raise ValueError("Unexpected unprefixed playback")
+            if op in (0x37, 0x137):
+                layer, slot, key = unpack_from("<bbH", record, 4 if op == 0x37 else 6)
+                if key in gallery["grid"] and (layer != 0 or slot not in (0, 1)):
+                    raise ValueError("Unexpected direct image layer or slot")
+            if op in (0x16B, 0x17B) and len(record) >= 10:
+                key, = unpack_from("<I", record, 6)
+                if key in ops and record[10:] and not (
+                        op == 0x16B and key == 100023 and record[10:] == bytes.fromhex("000002003d")):
+                    raise ValueError("Unexpected direct track operands")
+    base = raw["music"]["base"]
+    cg = [[k, reverse[k], *sorted(ops[k])] for k in gallery["grid"] if k in ops]
+    music = [[k, k-base, *sorted(ops[k])] for k in range(base, base+raw["music"]["count"]) if k in ops]
+
+    handlers = [target(PROFILES[game][3], op-26) for op in (0x37, 0x6B, 0x7B)]
+    setter = 0x15E810 if air else 0x15AF50
+    lookup = 0xCE5A0 if air else 0xCC5B0
+    track = 0x15B5A0 if air else 0x157CE0
+    for site, dest in ([(0x18F785, 0x1982D0), (0x19905F, 0x1F5ED0), (0x1F60A2, lookup),
+                        (0x1F60AF, 0x79330), (0x79343, lookup), (0x1990CF, lookup),
+                        (0x1990F3, setter), (0x195AC8, track), (0x196DC6, track),
+                        (0x9AEB0, setter), (0x9B05D, setter)] if air else
+                       [(0x18BB32, 0x194540), (0x1952CF, 0x1EE9E0), (0x1EEBB2, lookup),
+                        (0x1EEBBF, 0x76AD0), (0x76AE3, lookup), (0x19533F, lookup),
+                        (0x195363, setter), (0x191DDA, track), (0x193085, track),
+                        (0x987B0, setter), (0x9895D, setter)]):
+        check_call(image, site, dest)
+
+    def relative(end):
+        return end + unpack_from("<i", image, end-4)[0]
+
+    limit = relative(track+16)
+    if relative(track+38) != setter or relative(0x79370 if air else 0x76B10) != setter:
+        raise ValueError("Wrong bitmap tail jump")
+    gates = [unpack_from("<I", image, pos)[0] for pos in (
+        (0x1F6089, 0x1F60C6, 0x1990B3, 0x199106, 0x195A9A) if air else
+        (0x1EEB99, 0x1EEBD6, 0x195323, 0x195376, 0x191DAB))]
+    title = []
+    if not air:
+        check_call(image, 0x31A109, 0x31D3F0)
+        for site in (0x31D4A3, 0x31D5AD):
+            check_call(image, site, setter)
+            if relative(site-19) != limit or relative(site-102) != relative(track+6):
+                raise ValueError("Mismatched title music bounds")
+        title = [0x31A104, unpack_from("<I", image, 0x31A105)[0], 0x31D3F0, 0x31D4A3, 0x31D5AD]
+    return dict(title=title, music=music, handlers=handlers + [lookup, track, setter,
+                relative(0x79358 if air else 0x76AF8), limit] + gates, cg=cg)
+
+
+def audit(game, exe, folder):
+    pak = (folder / "SCRIPT.PAK").read_bytes()
     digest, index, primary, secondary, reader, setter = PROFILES[game]
     vm = json.loads((ROOT / "data/source" / game / "vm.json").read_bytes())
     if sha256(exe).hexdigest() != digest:
@@ -586,23 +656,24 @@ def audit(game, exe, pak):
         "taskCalls": calls,
         "systemDataOffsets": {"varS1": 8, "cg": cg, "music": music},
         "callbackGuardIds": sorted(guards),
-    }, callbacks, admission_evidence(game, image, pak), reset_report(game, image, auxiliary["_varnum"], spans)
+    }, collections_report(game, image, folder, gallery, target), callbacks, admission_evidence(game, image, pak), reset_report(game, image, auxiliary["_varnum"], spans)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("binaries", type=Path, help="Directory with AIR..exe and Kanon..exe")
     parser.add_argument("--common", type=Path, default=Path("D:/SteamLibrary/steamapps/common"))
-    parser.add_argument("--write", action="store_true", help="Regenerate admission.json, callbacks.json, native.json, opaque.json, reset.json and retry.json for both games")
+    parser.add_argument("--write", action="store_true", help="Regenerate admission.json, callbacks.json, collections.json, native.json, opaque.json, reset.json and retry.json for both games")
     args = parser.parse_args()
     print("Automated static binary and story checks with symbolic model witnesses.")
     print("One-off Unicorn probes in docs/native-runtime.md are not run here.")
     reports = [audit(name, (args.binaries / f"{name}..exe").read_bytes(),
-                     (args.common / name / "files/SCRIPT.PAK").read_bytes()) for name in PROFILES]
-    for retry, opaque, report, callbacks, admission, reset in reports:
+                     args.common / name / "files") for name in PROFILES]
+    for retry, opaque, report, collections, callbacks, admission, reset in reports:
         # Lean Json.compress emits object keys in descending order.
         files = {
             "admission.json": json.dumps(dict(sorted(admission.items(), reverse=True)), separators=(",", ":")),
+            "collections.json": json.dumps(collections, separators=(",", ":")),
             "native.json": json.dumps(report, indent=2),
             "opaque.json": json.dumps(opaque, sort_keys=True, separators=(",", ":")),
             "callbacks.json": json.dumps(callbacks, separators=(",", ":")),
