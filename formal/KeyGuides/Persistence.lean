@@ -166,9 +166,65 @@ theorem merge_after_clear_iff (live incoming : BitVec 8) (i : Fin 8) :
       incoming.getLsbD i = true := by
   simp [mergeByte,BitVec.getLsbD_twoPow,i.isLt]
 
--- Selector arithmetic does not establish title admission or reset. Decoded
--- merges do not establish disk I/O or reload order. Isolated counters and
--- readiness checks leave opaque effects, grants and full completion open.
+/-- Pointwise model for any corresponding varS1, CG or music byte.
+    Only completed system snapshots are represented on disk. -/
+structure SystemBank where
+  live : BitVec 8
+  disk : BitVec 8
+  deriving DecidableEq
+
+namespace SystemBank
+
+def directMerge (s : SystemBank) : SystemBank :=
+  { s with live := mergeByte s.live s.disk }
+
+-- A failed read includes missing and rejected files. Only startup clears first.
+def secondLoad (s : SystemBank) (readOK : Bool) : SystemBank :=
+  if readOK then directMerge { s with live := 0 } else s
+
+def startupLoad (s : SystemBank) (readOK : Bool) : SystemBank :=
+  let cleared := { s with live := 0 }
+  if readOK then cleared.directMerge else cleared
+
+def midPlay (s : SystemBank) (value : BitVec 8) : SystemBank := { s with live := value }
+
+/-- One completed save or ending snapshot, excluding interrupted writes. -/
+def flush (s : SystemBank) : SystemBank := { s with disk := s.live }
+
+def crashRestart (s : SystemBank) : SystemBank := s.startupLoad true
+
+theorem load_orders (s : SystemBank) :
+    s.startupLoad true = s.secondLoad true ∧ (s.startupLoad true).live = s.disk ∧
+    (s.startupLoad false).live = 0 ∧ s.secondLoad false = s := by
+  simp [startupLoad,secondLoad,directMerge,mergeByte]
+
+theorem unflushed_lost (s : SystemBank) (value : BitVec 8) :
+    (s.midPlay value).crashRestart = ⟨s.disk,s.disk⟩ := by
+  simp [crashRestart,startupLoad,directMerge,mergeByte,midPlay]
+
+theorem flushed_survives (s : SystemBank) (value : BitVec 8) :
+    (s.midPlay value).flush.crashRestart = ⟨value,value⟩ := by
+  simp [crashRestart,startupLoad,directMerge,mergeByte,flush,midPlay]
+
+theorem flushed_clear (s : SystemBank) (i : Fin 8) :
+    ((s.midPlay (s.live &&& ~~~(BitVec.twoPow 8 i.val))).flush.crashRestart.live).getLsbD i = false := by
+  rw [flushed_survives]
+  simp [BitVec.getLsbD_twoPow,i.isLt]
+
+end SystemBank
+
+/-- Scenario contents are separate from both copies of the system banks. -/
+def reloadScenarioSlot {α : Type} (current : SystemBank × α) (slot : α) : SystemBank × α :=
+  (current.1,slot)
+
+theorem reload_preserves {α : Type} (s : SystemBank) (current slot : α) :
+    (reloadScenarioSlot (s,current) slot).1 = s ∧
+    (reloadScenarioSlot (s,current) slot).1.flush.crashRestart = ⟨s.live,s.live⟩ := by
+  exact ⟨rfl,s.flushed_survives s.live⟩
+
+-- Unicorn checks the load orders. Steam observations support completed
+-- snapshots and old-slot retention on sampled histories. Their correspondence
+-- to native execution, title admission and external effects remains conditional.
 def gaps := #["titleAdmission","nativeReset","diskPersistence","reloadPrecedence",
   "opaqueOpcodeEffects","steamGrant","galleryMusicCompletion"]
 

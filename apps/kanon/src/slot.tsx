@@ -18,16 +18,21 @@ export function Slot({ locale }: { locale: keyof typeof LANG_KEY }) {
       setRetry(file)
       return
     }
+    const isDat = file.name.toLowerCase().endsWith('.dat')
+    if (isDat ? file.size > decoder.MAX_KANON_DAT_BYTES : file.size !== decoder.KANON_INFO_BYTES) {
+      set(m.ui_slot_error({}, opts))
+      return
+    }
     let bytes
     try {
-      bytes = new Uint8Array(await file.slice(0, 131072).arrayBuffer())
+      bytes = new Uint8Array(await file.arrayBuffer())
     } catch {
       set(m.ui_slot_read({}, opts))
       return
     }
     try {
       const { parseKanonDat, parseKanonInfo } = decoder
-      if (file.name.toLowerCase().endsWith('.dat')) {
+      if (isDat) {
         const { format, expanded } = parseKanonDat(bytes)
         set(format + localeSeparator(locale) + m.ui_slot_bytes({ bytes: expanded }, opts))
       } else {

@@ -3,11 +3,13 @@ function requireField(ok: boolean, field: string) {
   if (!ok) throw new Error(`Invalid Kanon save: ${field}`)
 }
 
+export const KANON_INFO_BYTES = 3628
+
 export function parseKanonInfo(bytes: Uint8Array) {
-  // Validate metadata lengths and fields only. Skip the leading 8-byte hash
-  // because its coverage has not been independently verified for Kanon info.
-  requireField(bytes.length === 3628, 'info size')
+  requireField(bytes.length === KANON_INFO_BYTES, 'info size')
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.length)
+  // Kanon 0x285D22 / 0x286235 excludes the size and language count from the hash.
+  requireField(view.getBigUint64(0, true) === xxh64(bytes.subarray(14)), 'info checksum')
   const u16 = (at: number) => view.getUint16(at, true)
   const decoder = new TextDecoder('utf-8', { fatal: true })
   function field(at: number, size: number) {
@@ -91,35 +93,51 @@ export function xxh64(bytes: Uint8Array): bigint {
   return hash ^ (hash >> 32n)
 }
 
+// Kanon 0x145D39 provisions 256 workers. At 0x14736F the dictionary
+// stops at entry 65,534, including the root and 256 literals.
+const maxBlocks = 256
+const maxCodes = 65534 - 257
+export const MAX_KANON_DAT_BYTES = 29 + maxBlocks * (8 + 2 * maxCodes)
+
 export function parseKanonDat(bytes: Uint8Array) {
-  // One literal, then at most one definition for each u16 code from 257.
-  const maxCodes = 1 + 65536 - 257
-  requireField(bytes.length >= 39 && bytes.length <= 37 + 2 * maxCodes, 'dat size')
+  requireField(bytes.length >= 39 && bytes.length <= MAX_KANON_DAT_BYTES, 'dat size')
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.length)
-  const u32 = (at: number) => view.getUint32(at, true)
+  const i32 = (at: number) => view.getInt32(at, true)
   const tag = (at: number, value: string) => [...value].every((c, i) => bytes[at + i] === c.charCodeAt(0))
   // Native Kanon 0x2868F7–0x2869F1 hashes the entire packed stream, including its LZW tag.
   const lzwOffset = 17
   requireField(tag(0, 'SAVEDATA\0') && tag(lzwOffset, 'LZW\0'), 'slot signature')
   requireField(view.getBigUint64(9, true) === xxh64(bytes.subarray(lzwOffset)), 'slot checksum')
-  const size = u32(21),
-    count = u32(29)
-  requireField(size === 360007 && u32(25) === 1 && u32(33) === size && bytes.length === 37 + 2 * count, 'single block')
-  // Metadata inspection needs only phrase lengths. This checks every reference
-  // and expansion bound without materializing the private payload.
-  const lengths = new Uint32Array(count + 256)
+  const total = i32(21)
+  const blocks = i32(25)
+  let cursor = 29 + blocks * 8
+  requireField(total > 0 && blocks >= 1 && blocks <= maxBlocks && cursor <= bytes.length, 'block table')
+  // Only phrase lengths are needed. Each block defines every nonliteral
+  // before reading it, so the same scratch space can be reused.
+  const lengths = new Uint16Array(maxCodes + 256)
   lengths.fill(1, 0, 256)
-  let expanded = 0,
-    previous = 0
-  for (let i = 0; i < count; i++) {
-    const code = view.getUint16(37 + 2 * i, true)
-    const next = 256 + i
-    requireField(code !== 256 && code <= next, 'LZW code')
-    if (i > 0) lengths[next] = previous + 1
-    previous = lengths[code]!
-    expanded += previous
-    requireField(expanded <= size, 'expansion limit')
+  let count = 0
+  let expanded = 0
+  for (let block = 0; block < blocks; block++) {
+    const codes = i32(29 + block * 8)
+    const size = i32(33 + block * 8)
+    requireField(codes >= 1 && codes <= maxCodes && size > 0, 'block dimensions')
+    requireField(cursor + 2 * codes <= bytes.length, 'block length')
+    let previous = 0
+    let produced = 0
+    for (let i = 0; i < codes; i++, cursor += 2) {
+      const code = view.getUint16(cursor, true)
+      const next = 256 + i
+      requireField(code !== 256 && code <= next, 'LZW code')
+      if (i > 0) lengths[next] = previous + 1
+      previous = lengths[code]!
+      produced += previous
+      requireField(produced <= size, 'expansion limit')
+    }
+    requireField(produced === size, 'block expansion length')
+    count += codes
+    expanded += produced
   }
-  requireField(expanded === size, 'expansion length')
+  requireField(cursor === bytes.length && expanded === total, 'slot length')
   return { format: 'Kanon.dat/LZW' as const, count, expanded }
 }

@@ -17,6 +17,18 @@ def airStage (s : Store) : Nat :=
 def airChapterCount (s : Store) (override : UInt32) : Nat :=
   if override = 1 then 4 else airStage s + 1
 
+def airGalleryPages (s : Store) (override : UInt32) : Nat :=
+  if s.read 12079 != 0 || override == 1 then 4 else 3
+
+theorem air_gallery_four_iff (s : Store) (override : UInt32) :
+    airGalleryPages s override = 4 ↔ s.read 12079 ≠ 0 ∨ override = 1 := by
+  by_cases h : s.read 12079 = 0 <;> simp [airGalleryPages,h]
+
+theorem air_gallery_ignores_chapters (s : Store) (override : UInt32) (k : Slot) (v : Int)
+    (h : 12079 ≠ k) :
+    airGalleryPages (s.write k v) override = airGalleryPages s override := by
+  simp [airGalleryPages,Store.read_write,h]
+
 -- No consistency premise on earlier flags, even when both later flags are set.
 theorem air_later_priority (s : Store) (override : UInt32) :
     (s.read 12077 = 1 → airStage s = 3 ∧ airChapterCount s override = 4) ∧

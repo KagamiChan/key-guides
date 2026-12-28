@@ -166,7 +166,20 @@ selects the type 0 alias or 1142 if the alias is zero. 79330 resolves
 type 2 for that ID. Controlled aliases redirected the write to 1162
 or suppressed it on invalid lookup. Both gate paths reset 30022 at
 1F60CA, including failed lookups. Skipping the routine also skips the
-reset. The scene's live alias remains unobserved.
+reset. The pinned AIR `PARAM.PAK` reverse vector at base 1001 stores
+141 for 1142. The loader adds one at 1F07C–1F0B3, giving type 2 value
+142 and bit 141 if the limit permits. Type 0 starts at zero. None of
+the nine image directories declares type 0, and only EVENTCG covers
+1142 (types 3, 4, 11, 1). The enumerated writers leave the alias zero.
+
+Across 155,021 AIR story records the only six matches for the 30022
+word occur in text. No auxiliary entry contains the word. The sole
+script transfer to `seen420` is at `seen400+269114`, followed by 8,504
+fallthrough steps from scene entry to `seen420+355608`. All five
+explicit native writes of 30022 clear it, but indexed writes at 104A70
+and a bank restore at 1052BA can reach word 21 at SystemData+3D0A.
+Neither the gate nor the alias was sampled at state 102. A script fetch
+does not establish a zero gate or exclude indirect table changes.
 
 All five have native uses. A fetch does not imply completion of the task.
 The AIR entry methods return early when `i32[158FF80] > 0` or
@@ -306,11 +319,81 @@ the result, and a script can still explicitly clear a flag.
     tag) + `config\0` + u64le XXH64 (seed 0) + payload. Removing one payload
     byte still reached the success branch with an empty span and zero hash,
     so callers must enforce bounds independently.
-* **Deferred live observation**: Full GUI save-lifecycle observation (when
-  the running game flushes on new game, manual save, old-slot load, chapter
-  restart, title return, clean exit and forced termination) requires an
-  isolated Windows Sandbox / clean profile without touching real saves or
-  Steam Cloud, and is deferred until that environment is enabled.
+
+## Phase C Steam observations
+
+These runs used the installed Steam builds with Cloud disabled. File
+mtimes, directory notifications, 250 ms polling and SHA-256 snapshots
+locate visible writes relative to game events. A flush here means an
+observed file update. The measurements cannot establish physical disk
+durability, atomic multi-file commits or the instant of an in-memory write.
+
+| Event | Observed files and restart results |
+| --- | --- |
+| Empty local directory (K01, A1) | No files at the first title. Clean exit produced only an all-zero `config.dat` (Kanon 193 B, AIR 186 B), without a valid record. Kanon retained a Steam index and required declining a read retry. |
+| Gameplay and options (K02–K03, A1) | No initial system file at the Jan 7 or July 17 menu. Kanon's Jan 7 system digest persisted to Jan 11 despite further play. Kanon option edits changed only config. |
+| First manual save (K02, A1) | Slot DAT, thumbnail, slot INFO, system DAT, system INFO, then config. First-to-last mtimes spanned 67.85 ms in Kanon and 69.57 ms in AIR. AIR's system digest survived `taskkill /F` at confirmation and cold launch. |
+| Later manual and quick saves (K03, A3) | The same first five writes occurred in order. Quick slot 201 reached system INFO in 36.86–51.85 ms. No matching config rewrite was recorded in those bursts. |
+| Kanon endings (K03) | An earlier ending updated collections by the completion prompt without a clear flag. Mai credits still showed the pre-ending disk state. Before title settled, 12002 became 1, CG count rose from 16 to 39 and music bits 0–21 included 20. System and config hashes and mtimes survived forced termination and cold launch. |
+| DREAM completion (A3, seeded) | The July 19 second choice at `seen190+183028` and July 23/26 quick saves left 12019 set on disk. The July 26 digest persisted through credits and epilogue. By the completion prompt before title, body byte 10 changed from 0x04 to 0x99, clearing mask 0x04. 12073–12075 and 12085 were set. The new system digest survived title, forced termination and cold launch. |
+
+### Older scenario loads
+
+| Run | Reload and subsequent restart |
+| --- | --- |
+| K04 | Loading Jan 7 slot 1 after Mai, advancing one menu, returning to title, exiting and relaunching preserved the system hash and mtime, including 12002, 39 CG bits and 22 music bits. Config was rewritten with identical bytes on exit. Disk evidence alone cannot distinguish live preservation from OR. |
+| A3 | Reloading pre-clear slot 2 and changing a July 18 answer retained the post-clear digest. Title return rewrote the file with identical varS1, CG (19) and music (18) banks. 12019 stayed zero through clean exit and another cold launch. A pure OR with the previous system snapshot would have revived it. |
+
+AIR's July 17 slot 1 and slot 2 scenario DATs were byte-identical
+despite the second run starting with 12019, 12073–12075, CG 141 and
+music 25 added to A1. The differing bank values were absent from that
+scenario comparison. The latter two bits were retention controls and
+provide no EndRoll995 evidence. Arbitrary conflicting slot contents and
+the native mechanism for clearing stale bits remain open.
+
+### AIR cold admission (A2)
+
+Only the first row was natural. Each other input changed just the listed
+varS1 bits and system checksum from A1 while the game was closed.
+Entries are visible story choices in order. Pages count gallery categories.
+
+| Set registers | Stories | Pages |
+| --- | --- | ---: |
+| None | DREAM | 3 |
+| 12073, 12074, 12075 | DREAM, SUMMER | 3 |
+| 12076 | DREAM, SUMMER, AIR | 3 |
+| 12076, 12079 | DREAM, SUMMER, AIR | 4 |
+| 12077 | DREAM, SUMMER, AIR, First Sky | 3 |
+
+The 12076 pair isolates the effect of 12079. These inputs test admission
+without establishing natural attainment. K05, natural Kano, Minagi and
+SUMMER clears, normal versus skipped EndRoll995, interrupted writes and
+account-side Steam grants were outside the runs.
+
+### File format checks
+
+* All 36 final-name INFO observations (21 Kanon, 15 AIR, including
+  rewrites) matched u64le at +0 = XXH64(seed 0, bytes [14,3628)).
+  Kanon 285D22/286235 records the payload offset and hashes the tail.
+  Readers 283DDD/2848CD skip the checksum, size and language count.
+  Validate the uncovered u32le 3600 at +8 and u16le 3 at +12 separately.
+  The timestamp is covered.
+* Eleven scenario captures by slot and digest (seven Kanon, four AIR)
+  each had one LZW block, expanding to 4,706–416,833 bytes across both
+  games. Kanon 17F820 serializes the current record, then 2028D0 and
+  201BD0 append variable histories before registered writers run.
+  Decoder 145380 supports multiple blocks. After `LZW\0` at +17 come
+  positive i32le total bytes and block count, then all pairs of code
+  count and expanded size at +29, followed by the u16le code streams.
+  The inspector bounds blocks at 256 (145D39) and codes per block at
+  1–65,277 (147357–147376). It resets dictionary references per block,
+  checks each expansion, their total and the exact packed length.
+  Structural acceptance establishes neither progress nor game identity.
+* First manual system files measured 18,434 B in Kanon and 19,645 B in
+  AIR. The nonzero A2 cases later measured 19,669 B. The decoded bank
+  offsets above held despite the larger dynamic sections. No voice file
+  appeared. Valid config samples carried 22 bytes outside the checked
+  span matching u32le 2, NUL-terminated `task::CGGallery`, u16le 65535.
 
 ## Scope of opcode reduction
 
@@ -397,8 +480,12 @@ Other effects also rule out unconditional inertness.
   preserves/checks AIR `12079`. Journey checks assume native title
   admission and modeled carry or reset.
 * `Persistence.lean` checks copy and clear sites and proves bytewise OR
-  preserves live bits. After clearing a bit, its merged value equals
-  the incoming bit. Corresponding byte positions are assumed.
+  preserves live bits. The pointwise system model distinguishes direct
+  merge from the two reset orders. Assuming completed snapshot replacement,
+  readable disk and separate scenario state, restart discards unflushed
+  writes, preserves flushed sets and clears, and old-slot reload frames
+  both system copies. `Unlock.airGalleryPages` depends only on 12079 and
+  the exact override. Native correspondence remains external to Lean.
 * `Gallery.lean` cross-checks `data/evidence/{AIR,Kanon}/gallery.json`
   `taskCalls` against `taskInventory`, checks all 13 replay span covers,
   validates decoded system-bank bounds/offsets, runs all four request

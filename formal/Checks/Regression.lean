@@ -294,6 +294,12 @@ private def nativeSlices : Except String Unit := do
     (Unlock.airChapterCount summer 1 == 4 && Unlock.airStage summer == 2)
     [Unlock.airChapterCount summer 2 == 4]
   let dream := ((({} : Store).write 12073 1).write 12074 1).write 12075 1
+  let pages := fun (f : Store → UInt32 → Nat) =>
+    f {} 0 == 3 && f dream 0 == 3 && f summer 0 == 3 && f (summer.write 12079 1) 0 == 4 &&
+    f bird 0 == 3 && f {} 1 == 4 && f {} 2 == 3
+  expect "AIR gallery gate independent of chapter clears" (pages Unlock.airGalleryPages)
+    [pages (fun _ o => if o == 1 then 4 else 3),
+     pages (fun s o => if s.read 12077 != 0 then 4 else Unlock.airGalleryPages s o)]
   let choose := fun s scene => Unlock.airChoice s 0 1 1 scene 0
   expect "SUMMER prefix and scene" (choose dream "seen700")
     [choose (dream.write 12074 0) "seen700",choose dream "seen170",
@@ -308,6 +314,21 @@ private def nativeSlices : Except String Unit := do
     [matchesProbe (fun _ incoming => incoming)]
 
 private def persistence : Except String Unit := do
+  let bank : Persistence.SystemBank := ⟨2,1⟩
+  expect "clear order on failed system read"
+    ((bank.startupLoad false).live == 0 && bank.secondLoad false == bank)
+    [bank.startupLoad false == bank.secondLoad false,bank.directMerge == bank.startupLoad true]
+  let pending := (bank.startupLoad true).midPlay 2
+  let cold := pending.flush.crashRestart
+  expect "crash before and after snapshot"
+    (pending.crashRestart.live == 1 && cold.live == 2 && cold.disk == 2)
+    [pending.crashRestart.live == 2,pending.directMerge.flush.crashRestart == cold]
+  let reload := fun (f : Persistence.SystemBank × BitVec 8 → BitVec 8 → Persistence.SystemBank × BitVec 8) =>
+    let loaded := f (cold,0) 1
+    loaded == (cold,1) && loaded.1.flush.crashRestart == cold
+  expect "old slot cannot erase a new unlock or revive a clear" (reload Persistence.reloadScenarioSlot)
+    [reload (fun p old => (p.1.midPlay old,old)),
+     reload (fun p old => (p.1.midPlay (Persistence.mergeByte p.1.live old),old))]
   let w : Row := ⟨⟨"s",20⟩,.set 12002 (.lit 1),30⟩
   let endLoc := Loc.mk "s" 44
   let exit : Row := ⟨endLoc,.returnmenu,52⟩
