@@ -57,7 +57,9 @@ def verify (strict : Bool) (game : String) : IO (Compiled × Replay.Seen × Grap
   let audit ← IO.ofExcept (Json.parse (← IO.FS.readFile s!"../data/evidence/{game}/persistence.json"))
   IO.ofExcept (Persistence.verify air vm audit rows g)
   let (exits,markers,absent) ← IO.ofExcept (Terminals.verify air vm nodes audit rows g)
-  timed "conditional title journeys" fun _ => IO.ofExcept (Unlock.checkJourneys p g air)
+  timed "conditional title journeys" fun _ => do
+    IO.ofExcept (Unlock.MultiRun.check air g)
+    IO.ofExcept (Unlock.checkJourneys p g air)
   IO.println s!"{(← IO.ofExcept (vm.getObjVal? "markers" >>= Json.getArr?)).size} all-path markers, {(Persistence.clears air).length} clear exits"
   if strict then
     unless absent == (if air then #["seen233+31358"] else #[]) do

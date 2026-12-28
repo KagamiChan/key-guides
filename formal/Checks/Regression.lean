@@ -436,7 +436,33 @@ private def eventIdentity : Except String Unit := do
     [Sibling.matchesEvidence w [(10,50)] [] 3 (some 12)
       (Lean.toJson {shared with tier := "messagePrefix"})]
 
+open Unlock.MultiRun in
+private def journeys : Except String Unit := do
+  let start : Persistence.Journal Episode := {}
+  let finish := fun b => Persistence.Action.finish (Episode.mk "seen241+415282" b)
+  for b in [false,true] do
+    let old := ({} : Store).write 12019 (!b).toNat
+    let prior := start.run [finish (!b),.flush,.crashRestart,finish b]
+    let after := fun xs => flags true (prior.run xs).live 12019
+    let saved := after [.flush,.crashRestart,.reloadScenarioSlot old,.query]
+    let lost := after [.crashRestart,.reloadScenarioSlot old]
+    expect "Latest DREAM" (saved == b.toNat && lost == (!b).toNat)
+      [saved == (!b).toNat,lost == b.toNat]
+  let summer := start.run [.finish ⟨"seen703+119682",false⟩]
+  let lost := (summer.step .crashRestart).live
+  let kept := (summer.run [.flush,.crashRestart,.reloadScenarioSlot {}]).live
+  expect "Completed snapshot" (Unlock.airGalleryPages (title kept) 0 == 4 && flags true kept 12076 == 1)
+    [flags true lost 12076 == 1,Unlock.airGalleryPages (title lost) 0 == 4]
+  let chapter := ({} : Store).write 12076 1
+  let gallery := ({} : Store).write 12079 1
+  expect "Independent gallery" (Unlock.airGalleryPages gallery 0 == 4)
+    [Unlock.airGalleryPages chapter 0 == 4,Unlock.airChapterCount gallery 0 == 3]
+  let mixed := Recovery.quantify [true,false] id
+  expect "Compatible histories" (mixed == .possible)
+    [mixed == .guaranteed,mixed == .impossible,Recovery.quantify [] id == .guaranteed]
+
 def run : Except String Unit := do
+  journeys
   eventIdentity
   propositionStrength
   let span : Sibling.Contrast := ⟨[],0,10,30,50,[10,20,30],[30]⟩

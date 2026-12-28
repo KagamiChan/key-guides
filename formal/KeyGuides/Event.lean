@@ -243,6 +243,19 @@ consumes every automatic observation, including selection dispatch. -/
 def answer (g : Goal) (m : Memory) (a : Required.Pick) :=
   consume g (consume g m (.beforeMenu a.1)) (.answered a.1 a.2)
 
+/-- The compact progress counter in the published monitor. A past hit is
+kept separately, even if a later answer disables future matches. -/
+def progressCode (g : Goal) (m : Memory) : Int :=
+  if m.excluded || m.chosen == some false then -1
+  else if m.chosen == some true then g.pattern.prior.length + 1 else m.progress
+
+theorem excluded_answer (g : Goal) (m : Memory) (a : Required.Pick)
+    (h : g.pattern.exclude = some a) :
+    progressCode g (answer g m a) = -1 ∧
+    ∀ site, predict g (answer g m a) site = predict g m a.1 := by
+  cases a
+  simp [progressCode,answer,consume,h,predict,ready]
+
 def shadow (m : Memory) := {m with hit := false}
 
 def boundary (p : Compiled) (s : State) : Option String := do

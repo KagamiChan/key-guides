@@ -6,6 +6,13 @@ import type { GuideRef } from './references.ts'
 import type { Cause, SkipCause } from './skip-causes.ts'
 import type { LangKey } from './language.ts'
 
+// Each compatible history may have a different successful continuation.
+export function quantify<T>(states: readonly T[], feasible: (state: T) => boolean) {
+  if (!states.length) return 'invalid'
+  const count = states.filter(feasible).length
+  return count === states.length ? 'guaranteed' : count ? 'possible' : 'impossible'
+}
+
 const operators = {
   zh: { not: '不满足', all: '且', any: '或' },
   en: { not: 'Not ', all: ' and ', any: ' or ' },

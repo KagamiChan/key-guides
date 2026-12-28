@@ -6,6 +6,7 @@ import {
   replay,
   forward,
   eventMonitor,
+  quantify,
   suffixPlan,
   recovery,
   endingStep,
@@ -238,6 +239,8 @@ type Run = {
   scope?: RunScope
   sites?: string[]
   partial?: boolean
+  feasibility?: ReturnType<typeof quantify>
+  hitScope?: ReturnType<typeof quantify>
   eventHit?: boolean
   eventPath?: PickStep[]
   unreachable?: boolean
@@ -257,30 +260,31 @@ function planEvent(
   const linked = history.kind === 'confirmed' ? history.linked : undefined
   let initial = monitor.start(linked?.root ?? history.root)
   if (linked) initial = monitor.transfer(monitor.follow(initial, linked.picks))!
-  const candidates =
-    history.kind === 'inferred' ? monitor.positions([monitor.follow(initial, history.prior)], history.join!) : [initial]
-  // Keep distinct derivatives even when earlier answers converge in the
-  // exit graph. Drop incompatible inferred prefixes before giving advice.
-  const states = candidates.flatMap((s) => {
-    for (const [site, j] of history.picks) {
-      if (p.graph.rows[s.row].site !== site) return []
-      s = monitor.answer(s, j)
-    }
-    return rows.includes(s.row) ? [s] : []
-  })
-  const pending = states.filter((s) => !s.hit && monitor.plan(s))
-  const reached = states.filter((s) => s.hit).length
-  const eventHit = reached === states.length
-  const partial = (reached > 0 && !eventHit) || (pending.length > 0 && pending.length !== states.length)
-  const eventPath = history.kind === 'confirmed' && pending.length ? monitor.plan(pending[0]) : undefined
+  const inferred = history.kind === 'inferred' ? history : undefined
+  const states = monitor.compatible(monitor.follow(initial, inferred?.prior ?? []), inferred?.join, history.picks, rows)
+  const hitScope = quantify(states, (s) => s.hit)
+  const feasibility = quantify(states, (s) => !!monitor.plan(s))
+  const eventHit = hitScope === 'guaranteed'
+  const eventPath = history.kind === 'confirmed' && hitScope === 'impossible' ? monitor.plan(states[0]) : undefined
   const menu = p.graph.rows[rows[0]]
-  if (pending.length && !reached && rows.every((i) => p.graph.rows[i].site === menu.site)) {
+  if (
+    feasibility !== 'impossible' &&
+    hitScope === 'impossible' &&
+    rows.every((i) => p.graph.rows[i].site === menu.site)
+  ) {
     menu.children.forEach((_, j) => {
-      const kept = pending.filter((s) => monitor.plan(monitor.answer(s, j))).length
-      status.set(menu.site + ':' + j, !kept ? 'trap' : kept === states.length ? 'viable' : 'risk')
+      const kept = quantify(states, (s) => !!monitor.plan(monitor.answer(s, j)))
+      status.set(menu.site + ':' + j, kept === 'impossible' ? 'trap' : kept === 'guaranteed' ? 'viable' : 'risk')
     })
   }
-  return { eventHit, eventPath, partial, unreachable: !pending.length && !reached }
+  return {
+    eventHit,
+    eventPath,
+    hitScope,
+    feasibility,
+    partial: feasibility === 'possible',
+    unreachable: feasibility === 'impossible',
+  } as const
 }
 
 export function planRun(p: PlannerArtifact, history: History, goal: string): Run {
@@ -368,6 +372,7 @@ export function planRun(p: PlannerArtifact, history: History, goal: string): Run
   const event = active && p.events.find((e) => e.id === goal)
   if (event) {
     const result = planEvent(p, event, history, rows, status)
+    if (result.feasibility === 'invalid') return { ...empty, invalid: true }
     if (result.unreachable && history.kind === 'confirmed') scope.recovery = recovery(p, goal, history)
     return {
       ...empty,
@@ -379,17 +384,18 @@ export function planRun(p: PlannerArtifact, history: History, goal: string): Run
       ...result,
     }
   }
-  const viable = active ? rows.filter((i) => guidance.nodes[i].reachable.exits.includes(goal)) : []
-  const unreachable = active && !viable.length
+  const feasible = (i: number) => guidance.nodes[i].reachable.exits.includes(goal)
+  const feasibility = active ? quantify(rows, feasible) : undefined
+  const unreachable = feasibility === 'impossible'
   if (unreachable && history.kind === 'confirmed') scope.recovery = recovery(p, goal, history)
-  const plan = history.kind === 'confirmed' && viable.length ? suffixPlan(p, root, rows[0], goal) : undefined
-  if (sites.length === 1 && viable.length) {
+  const plan =
+    history.kind === 'confirmed' && feasibility === 'guaranteed' ? suffixPlan(p, root, rows[0], goal) : undefined
+  if (sites.length === 1 && active && !unreachable) {
     graph.rows[rows[0]].children.forEach((_, i) => {
-      const losses = viable.filter((row) => guidance.nodes[row].choices[i].excludes.includes(goal)).length
+      const kept = quantify(rows, (row) => feasible(graph.rows[row].children[i]))
       const id = current.site + ':' + i
-      if (losses) status.set(id, losses === viable.length ? 'trap' : 'risk')
+      if (kept !== 'guaranteed') status.set(id, kept === 'impossible' ? 'trap' : 'risk')
       else if (plan?.witness[0]?.[1] === i) status.set(id, endingStep(p, rows[0], goal, i, plan.required))
-      else if (viable.length < rows.length) status.set(id, 'risk')
       else status.set(id, 'viable')
     })
   }
@@ -397,7 +403,8 @@ export function planRun(p: PlannerArtifact, history: History, goal: string): Run
     ...empty,
     scope,
     sites,
-    partial: viable.length > 0 && viable.length < rows.length,
+    feasibility,
+    partial: feasibility === 'possible',
     unreachable,
     plan,
     sample,

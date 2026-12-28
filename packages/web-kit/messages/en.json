@@ -148,6 +148,7 @@
   "ui_event_visit": "Earlier menu",
   "ui_event_empty": "None of these events",
   "ui_event_hit": "Event branch reached on this path",
+  "ui_event_hit_some": "Some matching histories have already reached this event",
   "ui_event_zero": "All four choices must match for this scene to appear",
   "ui_event_picks": "Required earlier choices",
   "ui_event_related": "Related events",

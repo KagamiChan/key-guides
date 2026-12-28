@@ -113,6 +113,15 @@ test('a same-site diamond stays ambiguous until earlier picks are checked, confi
   await act(async () => root.unmount())
 })
 
+test('converged exit rows do not turn a possible event hit into a confirmed one', () => {
+  const history = { kind: 'inferred' as const, join: 'seen285+273502', root: 0, prior: [], picks: [] }
+  const run = planRun(planner, history, 'event:seen285+225046:1')
+  expect(run.scope!.rows).toHaveLength(1)
+  expect(run).toMatchObject({ feasibility: 'possible', hitScope: 'possible', eventHit: false, partial: true })
+  expect(run.eventPath).toBeUndefined()
+  expect(run.scope!.recovery).toBeUndefined()
+})
+
 test('the AIR and Kanon counterexamples reject unsafe picks and false impossibility', () => {
   const k = compile(kanon)
   for (const [p, join, goal] of [
@@ -125,7 +134,7 @@ test('the AIR and Kanon counterexamples reject unsafe picks and false impossibil
     expect(run.unreachable).toBe(false)
     expect(run.plan).toBeUndefined()
     if (!join.startsWith('seen090')) expect(run.status.get(join + ':0')).toBe('risk')
-    else expect(run.partial).toBe(true)
+    else expect(run).toMatchObject({ partial: true, feasibility: 'possible' })
   }
   const guide = (root?: number) =>
     createGuide(

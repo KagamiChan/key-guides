@@ -147,6 +147,7 @@
   "ui_event_visit": "先に通る選択画面",
   "ui_event_empty": "該当するイベントなし",
   "ui_event_hit": "記録上、このイベントの分岐に到達しました",
+  "ui_event_hit_some": "一致する履歴の一部では、すでにこのイベントの分岐に到達しています",
   "ui_event_zero": "この場面を見るには、次の4つをすべて選ぶ必要があります",
   "ui_event_picks": "事前に必要な選択",
   "ui_event_related": "関連イベント",

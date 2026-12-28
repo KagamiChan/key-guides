@@ -283,4 +283,27 @@ theorem event_reload_sound {p g dest entry initial kept suffix fuel link}
   | none => simp [e] at ok
   | some cert => simp [e] at ok; exact ok ▸ cert.property
 
+inductive Feasibility where
+  | invalid | impossible | possible | guaranteed
+  deriving DecidableEq, Repr
+
+/-- A continuation may differ per compatible history. -/
+def quantify {α : Type} (xs : List α) (ok : α → Bool) : Feasibility :=
+  if xs.isEmpty then .invalid else if xs.all ok then .guaranteed
+  else if xs.any ok then .possible else .impossible
+
+theorem quantify_iff {α : Type} (xs : List α) (ok : α → Bool) :
+    (quantify xs ok = .guaranteed ↔ xs ≠ [] ∧ ∀ x ∈ xs, ok x = true) ∧
+    (quantify xs ok = .possible ↔ (∃ x ∈ xs, ok x = true) ∧ ∃ x ∈ xs, ok x = false) ∧
+    (quantify xs ok = .impossible ↔ xs ≠ [] ∧ ∀ x ∈ xs, ok x = false) := by
+  by_cases h : xs = []
+  · simp [h,quantify]
+  have no : (∃ x ∈ xs, ok x = false) ↔ xs.all ok = false := by simp
+  have none : (∀ x ∈ xs, ok x = false) ↔ xs.any ok = false := by simp
+  have both : xs.all ok = true → xs.any ok = true := by
+    obtain ⟨x,hx⟩ := List.exists_mem_of_ne_nil xs h
+    exact fun a => List.any_eq_true.mpr ⟨x,hx,List.all_eq_true.mp a x hx⟩
+  simp only [quantify,List.isEmpty_iff,h,if_false,no,none,← List.all_eq_true,← List.any_eq_true]
+  cases a : xs.all ok <;> cases b : xs.any ok <;> simp_all
+
 end KeyGuides.Recovery

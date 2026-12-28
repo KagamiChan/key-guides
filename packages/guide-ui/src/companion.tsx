@@ -298,7 +298,11 @@ export function CompanionPanel({
                 {event && (
                   <div className="space-y-1">
                     <p>
-                      {run.eventHit ? m.ui_event_hit({}, opts) : m.ui_event({}, opts)}
+                      {run.eventHit
+                        ? m.ui_event_hit({}, opts)
+                        : run.hitScope === 'possible'
+                          ? m.ui_event_hit_some({}, opts)
+                          : m.ui_event({}, opts)}
                       {g.sep}
                       {reference(event.id)}
                     </p>

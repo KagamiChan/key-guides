@@ -291,4 +291,124 @@ theorem restart_trace_preserves {p g air table k admit project s xs t}
     rw [episode_read ok slot root episode exit,projection,ih]
     simp [applyWrites]
 
+namespace MultiRun
+
+/-- Conditional on admitted episodes, reset preserving system flags, and
+the certified DREAM record. Other exits ignore the heard parameter. -/
+structure Episode where
+  exit : String
+  heard : Bool := false
+
+def dream (e : Episode) : Option Bool :=
+  if Air.validLink e.exit "seen163" then some e.heard else none
+
+def sets (air : Bool) (k : Slot) (e : Episode) :=
+  applyWrites k 0 (expectedWrites air e.exit) == 1
+
+def flags (air : Bool) : List Episode → Slot → Int
+  | [], _ => 0
+  | e::es, k =>
+    if air && k == 12019 then
+      match dream e with
+      | some b => b.toNat
+      | none => flags air es k
+    else if sets air k e then 1 else flags air es k
+
+theorem latest (es : List Episode) :
+    flags true es 12019 = ((es.findSome? dream).getD false).toNat := by
+  induction es with
+  | nil => rfl
+  | cons e es ih => cases h : dream e <;> simp [flags,List.findSome?,h,ih]
+
+theorem clear_value (air : Bool) (es : List Episode) (k : Slot) (h : k ≠ 12019) :
+    flags air es k = if es.any (sets air k) then 1 else 0 := by
+  induction es with
+  | nil => rfl
+  | cons e es ih => cases a : sets air k e <;> simp [flags,h,ih,a]
+
+theorem latest_restart (xs : List (Persistence.Action Episode)) (old : Store) :
+    let s := ({} : Journal Episode).run xs
+    flags true (s.run [.crashRestart,.reloadScenarioSlot old,.query]).live 12019 =
+      ((s.disk.findSome? dream).getD false).toNat :=
+  latest _
+
+theorem clear_writes (air : Bool) (es : List Episode) (k : Slot) (h : k ≠ 12019)
+    (checked : ∀ e ∈ es, ∀ old ∈ [0,1], applyWrites k old (expectedWrites air e.exit) =
+      if sets air k e then 1 else old) :
+    flags air es k = applyWrites k 0 (es.reverse.flatMap (fun e => expectedWrites air e.exit)) := by
+  induction es with
+  | nil => rfl
+  | cons e es ih =>
+    have mem : flags air es k ∈ [0,1] := by rw [clear_value _ _ _ h]; split <;> simp
+    have eq := checked e (by simp) _ mem
+    have step := ih (fun a ha => checked a (by simp [ha]))
+    rw [List.reverse_cons,List.flatMap_append]
+    simp only [List.flatMap_cons,List.flatMap_nil,List.append_nil,applyWrites,List.foldl_append]
+    unfold applyWrites at step eq
+    rw [← step,eq]
+    simp [flags,h]
+
+/-- Instantiate with either surviving journal. The VM witness supplies
+title admission for each retained episode. The reset must preserve the
+clear slot, and the checked exit table must preserve or set it. -/
+theorem admitted_clear {p g air table k project t} (es : List Episode)
+    (ok : closed p g air table = true) (slot : tracked air k = true) (h : k ≠ 12019)
+    (reset : ∀ s : Store, (project s : Store).read k = s.read k)
+    (run : Restarts p g (admission p g air) project {} (es.map Episode.exit) t)
+    (checked : ∀ e ∈ es, ∀ old ∈ [0,1], applyWrites k old (expectedWrites air e.exit) =
+      if sets air k e then 1 else old) :
+    t.read k = flags air es k := by
+  rw [restart_trace_preserves ok slot reset run,clear_writes air es k h checked]
+  have zero : ({} : Store).read k = 0 := by simp [Store.read]
+  simp [zero,← List.map_reverse,List.flatMap_map,Function.comp_def]
+
+theorem flushed_monotone (air : Bool) (xs ys : List (Persistence.Action Episode)) (k : Slot) (h : k ≠ 12019)
+    (done : flags air (({} : Journal Episode).run xs).disk k = 1) :
+    flags air (({} : Journal Episode).run (xs ++ ys)).disk k = 1 := by
+  have ok := (Journal.durable ({} : Journal Episode) xs (List.suffix_refl _)).2
+  obtain ⟨pre,eq⟩ := (Journal.durable _ ys ok).1
+  rw [clear_value _ _ _ h] at done ⊢
+  rw [show ({} : Journal Episode).run (xs ++ ys) = (({} : Journal Episode).run xs).run ys
+    by simp [Journal.run],← eq,List.any_append]
+  split at done <;> simp_all
+
+/-- Only the six inputs to the decoded AIR queries are projected. -/
+def title (es : List Episode) : Store :=
+  [12073,12074,12075,12076,12077,12079].foldl
+    (fun s k => s.write k (flags true es k)) {}
+
+theorem queries (es : List Episode) (counter : UInt32) :
+    let has := fun k => es.any (sets true k)
+    airChapterCount (title es) counter =
+      (if counter = 1 ∨ has 12077 then 4 else if has 12076 then 3
+       else if has 12073 && has 12074 && has 12075 then 2 else 1) ∧
+    (airGalleryPages (title es) counter = 4 ↔ has 12079 ∨ counter = 1) := by
+  dsimp only
+  rw [air_gallery_four_iff]
+  simp only [airChapterCount,airStage,title,List.foldl_cons,List.foldl_nil,Store.read_write]
+  simp (config := {decide := true}) only [ite_true, ite_false, clear_value _ _ 12073 (by decide),
+    clear_value _ _ 12074 (by decide), clear_value _ _ 12075 (by decide),
+    clear_value _ _ 12076 (by decide), clear_value _ _ 12077 (by decide),
+    clear_value _ _ 12079 (by decide)]
+  generalize es.any (sets true 12073) = a
+  generalize es.any (sets true 12074) = b
+  generalize es.any (sets true 12075) = c
+  generalize es.any (sets true 12076) = d
+  generalize es.any (sets true 12077) = e
+  generalize es.any (sets true 12079) = f
+  simp <;> (repeat' split) <;> simp_all
+
+/-- Check the set-or-preserve abstraction against every certified terminal,
+including the transient zero in AIR's 12077 sequence. -/
+def check (air : Bool) (g : Graph) : Except String Unit := do
+  for r in g.rows do
+    if r.children.isEmpty then
+      for k in (if air then [12073,12074,12075,12076,12077,12079] else [12001,12002]) do
+        for old in [0,1] do
+          unless tracked air k && applyWrites k old (expectedWrites air r.site) ==
+              (if sets air k ⟨r.site,false⟩ then 1 else old) do
+            throw s!"Non-monotone exit {r.site}/{k}"
+
+end MultiRun
+
 end KeyGuides.Unlock

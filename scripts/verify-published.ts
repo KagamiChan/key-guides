@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process'
 import { readdirSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { digest, parseJson } from '../packages/compiler/src/certificate.ts'
+import { planRun } from '../packages/guide-ui/src/progress.ts'
 import { eventMonitor, plannerArtifact, publicationManifest, recovery, replay, type PickStep } from '@key-guides/core'
 
 const dirs = ['air', 'kanon'].map((app) => {
@@ -57,7 +58,34 @@ const repaired = [...kept, ...save.suffix]
 const handoff = replay(air.graph, 0, repaired.slice(0, 55), air.handoff)
 if (handoff.row !== dream.row || replay(air.graph, dream.nextRoot, repaired.slice(55)).row !== 119)
   throw Error('Wrong event repair boundary')
-execFileSync('lake', ['exe', 'key-guides-published', ...dirs, JSON.stringify([kept, save.suffix])], {
+function trace(path: PickStep[], hit: boolean) {
+  let state = monitor.start(0)
+  const encode = () => [state.row, state.progress, state.visited, state.linked, state.hit]
+  const states = [encode()]
+  for (const [site, j] of path) {
+    state = monitor.follow(state, [[site, j]])
+    states.push(encode())
+    const linked = monitor.transfer(state)
+    if (linked) {
+      state = linked
+      states.push(encode())
+    }
+  }
+  if (state.hit !== hit || (!hit && monitor.plan(state))) throw Error('Incorrect event verdict')
+  return states
+}
+const join = 'seen090+267412'
+const midway = planRun(kanon, { kind: 'inferred', root: 0, join, prior: [], picks: [] }, 'seen412+300626')
+const rows = midway.scope!.rows.toSorted((a, b) => a - b)
+const traces = {
+  repair: [kept, save.suffix],
+  hit: trace(repaired, true),
+  miss: trace([...repaired.slice(0, -1), goal.exclude!], false),
+  rows,
+  feasibility: midway.feasibility,
+  statuses: kanon.graph.rows[rows[0]].children.map((_, i) => midway.status.get(join + ':' + i)),
+}
+execFileSync('lake', ['exe', 'key-guides-published', ...dirs, JSON.stringify(traces)], {
   cwd: 'formal',
   stdio: 'inherit',
 })

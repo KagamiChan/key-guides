@@ -258,6 +258,8 @@ test('event publication rejects late requirements, exclusions, substituted arms 
     })
   expect(event('straw-prank', { visit: 'seen230+145892' })).toThrow(/visit/)
   expect(event('dishwater', { exclude: null })).toThrow(/exclude/)
+  const trigger = source.events.cupboard.trigger as { pass: boolean }
+  expect(event('cupboard', { trigger: { ...trigger, pass: !trigger.pass } })).toThrow(/Unproved event/)
   expect(event('cupboard', { trigger: source.events.fridge.trigger })).toThrow(/Unproved event/)
   expect(event('cupboard', { scope: { kind: 'episode', entry: 'seen163' } })).toThrow(/Unproved event/)
   expect(event('undeclared', source.events['alley-rematch'])).toThrow(/Event inventory/)

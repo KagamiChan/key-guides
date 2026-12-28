@@ -51,9 +51,9 @@ export function eventMonitor(graph: PlannerGraph, goal: EventGoal, link?: Handof
   function start(root: number): EventPosition {
     const r = graph.roots[root]
     if (!origins.includes(root)) throw Error('Unproved event start')
-    return { row: r.row, progress: 0, visited: false, linked: false, hit: false }
+    return arrive({ row: r.row, progress: 0, visited: false, linked: false, hit: false })
   }
-  function arrive(s: EventPosition) {
+  function arrive(s: EventPosition): EventPosition {
     if (
       s.linked === linked &&
       s.progress === steps.length &&
@@ -127,5 +127,16 @@ export function eventMonitor(graph: PlannerGraph, goal: EventGoal, link?: Handof
     paths.set(id, path)
     return path
   }
-  return { origins, start, answer, transfer, follow, positions, plan }
+  function compatible(initial: EventPosition, join: string | undefined, picks: PickStep[], rows: number[]) {
+    const candidates = join === undefined ? [initial] : positions([initial], join)
+    return candidates.flatMap((s) => {
+      for (const [site, j] of picks) {
+        const current = graph.rows[s.row]
+        if (current.site !== site || current.children[j] === undefined) return []
+        s = answer(s, j)
+      }
+      return rows.includes(s.row) ? [s] : []
+    })
+  }
+  return { origins, start, answer, transfer, follow, positions, compatible, plan }
 }

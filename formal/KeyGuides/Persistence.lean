@@ -274,4 +274,46 @@ def verify (air : Bool) (vm audit : Json) (rows : Array Row) (g : Graph) :
         r.loc.pc < exit.loc.pc && r.op == .set k (.lit 1)) | throw "Missing clear write"
     unless clearWrite rows exit.loc write k do throw s!"Bypassable clear at {id}"
 
+/-- Newest first. Completed snapshots, successful clear-before-load startup
+and independent scenario slots are assumptions of this model. -/
+inductive Action (α : Type) where
+  | finish (episode : α)
+  | flush
+  | crashRestart
+  | reloadScenarioSlot (old : Store)
+  | query
+
+structure Journal (α : Type) where
+  live : List α := []
+  disk : List α := []
+  scenario : Store := {}
+
+namespace Journal
+variable {α : Type}
+
+def step (s : Journal α) : Action α → Journal α
+  | .finish e => {s with live := e :: s.live, scenario := {}}
+  | .flush => {s with disk := s.live}
+  | .crashRestart => ⟨s.disk,s.disk,{}⟩
+  | .reloadScenarioSlot old => {s with scenario := old}
+  | .query => s
+
+def run (s : Journal α) (xs : List (Action α)) := xs.foldl step s
+
+theorem durable (s : Journal α) (xs : List (Action α)) (h : s.disk <:+ s.live) :
+    s.disk <:+ (s.run xs).disk ∧ (s.run xs).disk <:+ (s.run xs).live := by
+  induction xs generalizing s with
+  | nil => exact ⟨List.suffix_refl _,h⟩
+  | cons a xs ih =>
+    have move : s.disk <:+ (s.step a).disk ∧ (s.step a).disk <:+ (s.step a).live := by
+      cases a with
+      | finish e => exact ⟨List.suffix_refl _,h.trans (List.suffix_cons _ _)⟩
+      | flush => exact ⟨h,List.suffix_refl _⟩
+      | crashRestart => exact ⟨List.suffix_refl _,List.suffix_refl _⟩
+      | _ => exact ⟨List.suffix_refl _,h⟩
+    obtain ⟨d,l⟩ := ih _ move.2
+    exact ⟨move.1.trans d,l⟩
+
+end Journal
+
 end KeyGuides.Persistence

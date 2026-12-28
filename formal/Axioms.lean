@@ -46,7 +46,12 @@ run_cmd do
     ``KeyGuides.Sibling.before_overlap, ``KeyGuides.Sibling.exact_anchor,
     ``KeyGuides.Sibling.message_prefix_sound,
     ``KeyGuides.Sibling.sibling_message_span, ``KeyGuides.Sibling.difference_sound,
-    ``Checks.reject_stutter]
+    ``KeyGuides.Persistence.Journal.durable, ``KeyGuides.Unlock.MultiRun.latest,
+    ``KeyGuides.Unlock.MultiRun.latest_restart, ``KeyGuides.Unlock.MultiRun.clear_value,
+    ``KeyGuides.Unlock.MultiRun.clear_writes, ``KeyGuides.Unlock.MultiRun.flushed_monotone,
+    ``KeyGuides.Unlock.MultiRun.admitted_clear, ``KeyGuides.Unlock.MultiRun.queries,
+    ``KeyGuides.Event.excluded_answer,
+    ``KeyGuides.Recovery.quantify_iff, ``Checks.reject_stutter]
   let mut state : CollectAxioms.State := {}
   let mut count := 0
   for (name,info) in env.constants.toList do

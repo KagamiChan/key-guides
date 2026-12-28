@@ -13,6 +13,7 @@ import {
   saveGuidance,
   saveEligible,
   pathNodes,
+  quantify,
   type Lang,
   type GuideNode,
   type PlannerArtifact,
@@ -372,7 +373,8 @@ function byHistory(
   if (!groups.length) return []
   if (
     groups.length === 1 &&
-    (g.scope?.past?.has(menu) || (g.scope?.rows.length === 1 && g.scope.rows[0] === applicable[0]))
+    (g.scope?.past?.has(menu) ||
+      (g.scope && quantify(g.scope.rows, (row) => applicable.includes(row)) === 'guaranteed'))
   )
     return render(applicable[0])
 

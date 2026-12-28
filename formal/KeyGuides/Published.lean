@@ -526,14 +526,63 @@ def airControls (manifest : Json) (sections : Array Json)
   let bad := (field manifest "entry").setObjVal! "section" (.str "summer")
   if (accepts (manifest.setObjVal! "entry" bad) sections).isOk then throw "Accepted wrong handoff chapter"
 
+/-- Compare the complete production derivative after each answer and link.
+Use the independently checked graph and the original event candidate. -/
+def eventTrace (g : Graph) (goal : Event.Goal) (picks : List Required.Pick) :
+    Except String Json := do
+  let encode := fun i (m : Event.Memory) => Json.arr #[toJson i,toJson (Event.progressCode goal m),
+    toJson (goal.pattern.before && m.visited),toJson m.linked,toJson (Event.predict goal m g.rows[i]!.site)]
+  let mut i := g.roots[0]!.row
+  let mut m : Event.Memory := {}
+  let mut states := #[encode i m]
+  for a in picks do
+    let row := g.rows[i]!
+    unless row.site == a.1 do throw "Wrong trace menu"
+    let some child := row.children[a.2]? | throw "Wrong trace pick"
+    m := Event.answer goal m a
+    i := child
+    states := states.push (encode i m)
+    if Air.validLink g.rows[i]!.site "seen163" then
+      let some root := g.roots.find? (fun r => r.scene == "seen163" &&
+        r.history == (g.heard.contains i).toNat) | throw "Missing trace link"
+      i := root.row
+      m := {m with linked := true}
+      states := states.push (encode i m)
+  return .arr states
+
+def joinControls (g : Graph) (traces : Json) : Except String Unit := do
+  let rows := g.rows
+  let levels := Required.levels rows.size (fun i => rows[i]!.children) #[g.roots[0]!.row] rows.size
+  let origins := (Array.range rows.size).filter fun i => levels[i]! > 0 && rows[i]!.site == "seen090+267412"
+  let ranks ← Guidance.distances rows (Required.parents rows) (Commit.target rows "seen412+300626")
+  let live := fun i => ranks[i]! > 0
+  let classify := fun xs => Recovery.quantify xs (fun i => decide (live i))
+  let result := classify origins.toList
+  let statuses := rows[origins[0]!]!.children.mapIdx fun j _ =>
+    match classify (origins.toList.map fun i => rows[i]!.children[j]!) with
+    | .guaranteed => "viable"
+    | .possible => "risk"
+    | _ => "trap"
+  let accepts := fun t => field t "rows" == toJson origins && field t "statuses" == toJson statuses &&
+    field t "feasibility" == .str (match result with
+      | .possible => "possible" | .guaranteed => "guaranteed"
+      | .impossible => "impossible" | .invalid => "invalid")
+  unless result == .possible && accepts traces &&
+      !accepts (traces.setObjVal! "feasibility" (.str "guaranteed")) do throw "Invalid midway quantifier"
+
 def repairControls (p : Compiled) (seen : Replay.Seen) (g : Graph) (inventory planner repair : Json) :
     Except String Unit := do
-  let (kept,suffix) ← fromJson? (α := List Required.Pick × List Required.Pick) repair
+  let (kept,suffix) ← fromJson? (α := List Required.Pick × List Required.Pick) (field repair "repair")
   let candidates : Array Event.Candidate ← fromJson? inventory
   let some a := candidates.find? (·.site == "seen163+280266") | throw "Missing event repair"
   let some e := (← arr planner "events").find? (field · "id" == .str "event:seen163+280266:1")
     | throw "Missing published event"
   let goal : Event.Goal := ⟨a,.tested a.site true,true,← fromJson? (field e "frontier")⟩
+  let some excluded := a.exclude | throw "Missing exclusion"
+  let hit ← eventTrace g goal (kept ++ suffix)
+  let miss ← eventTrace g goal (kept ++ suffix.dropLast ++ [excluded])
+  unless hit == field repair "hit" && miss == field repair "miss" && hit != miss do
+    throw "Changed event transition"
   let entry := g.roots[0]!.entry
   let start := state ⟨entry,0⟩ [] {}
   let replay := fun xs => (Recovery.toHit p goal g.rows[119]!.site start
@@ -583,13 +632,23 @@ def run (game : String) (dir : System.FilePath) (repair : Json := .null) : IO Un
   let inflated := (field manifest "gallery").setObjVal! "referenced" (field (field facts "gallery") "tracks")
   if (acceptManifest (manifest.setObjVal! "gallery" inflated) sections).isOk then
     throw (IO.userError "Accepted system tracks as story references")
+  let trigger := field events[0]! "trigger"
+  let flipped := trigger.setObjVal! "pass" (toJson (!(← IO.ofExcept (field trigger "pass").getBool?)))
+  let changed := events.modify 0 (·.setObjVal! "trigger" flipped)
+  if (accept (planner.setObjVal! "events" (.arr changed)) sections).isOk then
+    throw (IO.userError "Accepted reversed event arm")
   if game == "Kanon" then
+    IO.ofExcept (joinControls g repair)
     IO.ofExcept (controls planner sections accept)
     let calendar ← IO.ofExcept (arr manifest "calendar")
     let bad := calendar.modify 0 (·.setObjVal! "day" (.str "01-06"))
     if (acceptManifest (manifest.setObjVal! "calendar" (.arr bad)) sections).isOk then
       throw (IO.userError "Accepted changed calendar day")
   else
+    let some i := events.findIdx? (field · "exclude" != .null) | throw (IO.userError "No event exclusion")
+    let dropped := events.modify i (·.setObjVal! "exclude" .null)
+    if (accept (planner.setObjVal! "events" (.arr dropped)) sections).isOk then
+      throw (IO.userError "Accepted dropped exclusion")
     IO.ofExcept (airControls manifest sections acceptManifest)
     IO.ofExcept (repairControls p seen g inventory planner repair)
   IO.println s!"{game}: checked {sections.size} sections, {paths.size} caller paths and {g.rows.size} rows"
