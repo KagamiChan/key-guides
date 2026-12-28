@@ -115,6 +115,8 @@ def verify (strict : Bool) (game : String) : IO (Compiled × Replay.Seen × Grap
   let paths ← IO.ofExcept (Display.derive g conditions starts)
   let audit ← timed "condition audit" fun _ =>
     IO.ofExcept (Display.audit p g seen air stages paths events rows)
+  let countStrength := fun k => (audit.filter (fun a => a.getObjValD "strength" == .str k)).size
+  IO.println s!"{countStrength "independentCausal"} independent, {countStrength "nonFlippable"} non-flippable, {countStrength "localEquivalence"} non-choice"
   unless Terminals.exact exits seen.exits.toList.toArray do throw (IO.userError "Missing exit")
   IO.println s!"{count} witnessed arms, {missing.size} excluded, {exits.size} exits, unreachable menus {absent}"
   let axes := if air then #[] else #[Kanon.nayuki, Kanon.mai]

@@ -105,17 +105,22 @@ const observation = z.strictObject({
   site: id,
   linked: z.boolean(),
   yesPass: z.boolean(),
-  basis: z.enum(['picked', 'carried', 'priorClear', 'phase', 'threshold', 'outcomes']),
-  pick: pick.nullable(),
   shown: z.boolean(),
   collapse: z.strictObject({ dimension: z.enum(['nextMenu', 'ending', 'checkpoint']), target: id }).nullable(),
   eventArms: z.array(z.boolean()),
   passCounters: z.array(index),
   failCounters: z.array(index),
 })
+const choiceObservation = observation.extend({ basis: z.enum(['picked', 'carried']), pick })
 export const conditionAudit = z.discriminatedUnion('strength', [
-  observation.extend({ strength: z.literal('localEquivalence'), witness: z.null() }),
   observation.extend({
+    basis: z.enum(['priorClear', 'phase', 'threshold', 'outcomes']),
+    pick: z.null(),
+    strength: z.literal('localEquivalence'),
+    witness: z.null(),
+  }),
+  choiceObservation.extend({ strength: z.literal('nonFlippable'), witness: z.null() }),
+  choiceObservation.extend({
     strength: z.literal('independentCausal'),
     witness: z.strictObject({
       history: index,

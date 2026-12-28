@@ -122,6 +122,9 @@ structure Seen where
   peak : Std.HashMap Nat (List Required.Pick) := {}
   calls : Std.HashMap (Nat × String × Int) (List Required.Pick) := {}
   examples : Std.HashMap String (Nat × List Required.Pick) := {}
+  -- Retain a representative when a new answer first reaches an arm.
+  -- The first visitor may have skipped the nominated menu entirely.
+  alternatives : Std.HashMap String (List (Nat × List Required.Pick)) := {}
   saves : Array (Store × Nat × List Required.Pick) := #[]
   picks : Array Required.Pick := #[]
   offsets : Std.HashMap String Nat := {}
@@ -173,8 +176,13 @@ def walk {rows origin} (idx : Index rows) (raw : RawRun rows origin) (g : Graph)
         let history := (start.regs.read 12001).toNat + 2 * (start.regs.read 12002).toNat
         if out.scoreSearch && run.now.regs.read 6002 == 5 then
           out := {out with peak := out.peak.insertIfNew history prior}
+        let samplePath := (if bird then 0 else history,prior)
+        let alternatives := if sample.somePick != prev.somePick then
+            out.alternatives.insert id (samplePath :: out.alternatives[id]?.getD [])
+          else out.alternatives
         out := {out with
-          examples := out.examples.insertIfNew id (if bird then 0 else history,prior)
+          alternatives
+          examples := out.examples.insertIfNew id samplePath
           arms := out.arms.insert id, samples := out.samples.insert id sample,
           historyArms := out.historyArms.insert (history,id)}
       walk idx (← raw.take f .advance) g i (← run.take .advance) seed path prior out fuel

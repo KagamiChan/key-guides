@@ -1,4 +1,4 @@
-import KeyGuides.Partitions
+import KeyGuides.Causality
 
 namespace KeyGuides.Display
 open Lean Condition
@@ -158,6 +158,13 @@ def audit (p : Compiled) (g : Graph) (seen : Replay.Seen) (air : Bool)
   for (linked,s) in stages do
     let pick := s.pick
     let causal := pick.bind fun a => witness p g seen air s.site s.yesPass a (source.size * 2)
+    let strength ← match pick,causal with
+      | none,_ => pure "localEquivalence"
+      | some _,some _ => pure "independentCausal"
+      | some (menu,_),none => do
+        unless (Separator.find p g seen air s.site menu s.yesPass).isSome do
+          throw s!"Undecided choice causality at {s.site} for {menu}"
+        pure "nonFlippable"
     let shown := paths.any fun path => path.via.any (·.1 == s.site)
     let shared := collapse g (dest.getD s.yes s.yes) (dest.getD s.no s.no)
     if shown && shared != .null then throw "Collapsed live question"
@@ -169,7 +176,7 @@ def audit (p : Compiled) (g : Graph) (seen : Replay.Seen) (air : Bool)
       if t.getObjValD "site" == .str s.site then some (t.getObjValD "pass") else none
     out := out.push <| Json.mkObj [("site",.str s.site),("linked",toJson linked),
       ("basis",s.basis.getObjValD "kind"),("pick",toJson pick),("yesPass",toJson s.yesPass),
-      ("strength",.str (if causal.isSome then "independentCausal" else "localEquivalence")),
+      ("strength",.str strength),
       ("witness",toJson causal),("shown",toJson shown),("collapse",shared),
       ("eventArms",.arr triggers),("passCounters",toJson (counters f.pass.writes)),
       ("failCounters",toJson (counters f.fail.writes))]

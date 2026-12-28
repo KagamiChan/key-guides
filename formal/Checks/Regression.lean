@@ -115,6 +115,20 @@ private def conditions : Except String Unit := do
     ⟨60,.test (.bin .ne (.read 1) (.lit 1)) ⟨0,6⟩⟩, ⟨70,.returnmenu⟩]],#["s"]⟩
   let verify := fun basis yes caller =>
     Condition.check p ⟨basis,{},(∅ : Std.HashMap String (List Cursor × Bool)).insert "s+60" (caller,yes),false,none,{}⟩ 0
+  -- Both arms exist, but only one passes through the intervening menu.
+  let coupled : Compiled := ⟨#[#[⟨10,.menu 7 2⟩,⟨20,.test (.read 7) ⟨0,3⟩⟩,
+    ⟨30,.menu 8 2⟩,⟨40,.test (.read 7) ⟨0,4⟩⟩,⟨50,.returnmenu⟩]],#["s"]⟩
+  let roots : Graph := ⟨#[],#[⟨"s",0,0,0⟩],#[],#[]⟩
+  let sep : Condition.Separator := ⟨"s+10","s+30",true⟩
+  let start := state ⟨0,0⟩ [] {}
+  let flip := fun later => Condition.counterfactual coupled "s+40" start true
+    ⟨0,[],("s+10",1),0,later⟩ 6
+  expect "coupled suffix" (sep.check coupled roots true "s+40")
+    [flip [],flip [("s+30",0)],sep.check coupled roots true "s+20"]
+  -- With the first answer fixed, changing the second cannot flip s+40.
+  expect "same arm" (Condition.counterfactual p "s+60" start false
+    ⟨0,[("s+10",1)],("s+30",0),1,[]⟩ 8)
+    [Condition.counterfactual coupled "s+40" start true ⟨0,[("s+10",1)],("s+30",0),1,[]⟩ 8]
   let picked := Condition.Basis.picked "s+30" 0
   expect "scoped polarity, caller and skipped menu" (verify picked false [] && verify (.not picked) true [])
     [verify picked true [],verify picked false [⟨0,1⟩],verify (.picked "s+30" 1) true []]

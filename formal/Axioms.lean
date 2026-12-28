@@ -24,6 +24,7 @@ run_cmd do
     ``KeyGuides.Episode.vm_exact, ``KeyGuides.Episode.vm_prefix,
     ``KeyGuides.Kanon.joins_sound, ``KeyGuides.Condition.counter_history,
     ``KeyGuides.Condition.counter_arm, ``KeyGuides.Condition.basis_iff_arm,
+    ``KeyGuides.Condition.Separator.no_flip,
     ``KeyGuides.Condition.independent_causal, ``KeyGuides.Monitor.Table.member,
     ``KeyGuides.Display.collapse_sound, ``KeyGuides.SkipCauses.entrance_sufficient,
     ``KeyGuides.SkipCauses.entrance_not_sufficient, ``KeyGuides.SkipCauses.necessary, ``KeyGuides.SkipCauses.entrance,
