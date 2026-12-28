@@ -17,9 +17,14 @@ structure Spec (α : Type) where
   second : α → Bool
   requirement : α → List Cursor → String → Bool → Formula := fun _ _ _ _ => .lit true
   provenance : α → Formula := fun _ => .lit true
+  inspect : α → Cursor → List Formula := fun _ _ => []
   boundary : α → String → Bool → Bool := fun _ _ _ => true
 
 variable {α : Type}
+
+def Inspected (q : Spec α) (c : Cursor) (m : α) (s : Store) :=
+  ∀ f ∈ q.inspect m c, f.eval s = true
+
 abbrev Point (α : Type) := Cursor × List Cursor × α
 
 def respects (q : Spec α) (m : α) (ks : List Cursor) (s : Store) : List Event → Prop
@@ -37,17 +42,19 @@ inductive Safe (p : Compiled) (q : Spec α) : Point α → Store → Prop where
       (saved : site p c line = "seen241+415282" → (q.provenance m).eval s = true)
       (bird : ∀ entry, site p c line = "seen241+415282" →
         p.scenes.findIdx? (· == "seen163") = some entry →
-        Safe p q (⟨entry,0⟩,[],linked q m entry) (Replay.project s)) :
-      Safe p q (c,[],m) s
+        Safe p q (⟨entry,0⟩,[],linked q m entry) (Replay.project s))
+      (checks : Inspected q c m s) : Safe p q (c,[],m) s
   | menu {c m s line k n} (f : p.program.fetch c = some ⟨line,.menu k n⟩)
       (atMenu : q.boundary m (site p c line) false = true)
       (all : ∀ j, j < n →
         Safe p q (next c,[],[Event.beforeMenu (site p c line),.answered (site p c line) j].foldl
-          q.update m) (s.write k j)) : Safe p q (c,[],m) s
+          q.update m) (s.write k j))
+      (checks : Inspected q c m s) : Safe p q (c,[],m) s
   | auto {c ks m s d rest t es}
       (move : step p (state c ks s) .advance = some (state d rest t,es))
       (ok : respects q m ks s es)
-      (tail : Safe p q (d,rest,es.foldl q.update m) t) : Safe p q (c,ks,m) s
+      (tail : Safe p q (d,rest,es.foldl q.update m) t)
+      (checks : Inspected q c m s) : Safe p q (c,ks,m) s
 
 variable {p : Compiled} {q : Spec α}
 
@@ -97,17 +104,26 @@ theorem Live.at_exit {c ks r m line}
     subst_vars
     exact ⟨accept,saved⟩
 
+theorem Live.inspected {c ks r m} (live : Live p q (state c ks r) m) :
+    Inspected q c m r := by
+  have safe := live c rfl
+  change Safe p q (c,ks,m) r at safe
+  cases safe <;> assumption
+
 abbrev Result (p : Compiled) (q : Spec α) (k : Point α) := Formula.Cert (Safe p q k)
 variable [DecidableEq α] [Hashable α]
 
 abbrev Memo (p : Compiled) (q : Spec α) := Formula.Memo (Point α) (Safe p q)
 
+private abbrev Pending (p : Compiled) (q : Spec α) (k : Point α) :=
+  Formula.Cert fun s => Inspected q k.1 k.2.2 s → Safe p q k s
+
 private def calculate (recall : ∀ k, StateM (Memo p q) (Result p q k))
-    (key : Point α) : StateM (Memo p q) (Result p q key) := do
+    (key : Point α) : StateM (Memo p q) (Pending p q key) := do
   let (c,ks,m) := key
   let follow (frames : List Cursor) (d : Cursor) (rest : List Cursor)
       (move : ∀ s, step p (state c frames s) .advance = some (state d rest s,[])) :
-      StateM (Memo p q) (Result p q (c,frames,m)) := do
+      StateM (Memo p q) (Pending p q (c,frames,m)) := do
     let r ← recall (d,rest,m)
     return ⟨r.val,fun s ok => .auto (move s) trivial (r.property s ok)⟩
   match h : p.program.fetch c with
@@ -179,8 +195,28 @@ private def calculate (recall : ∀ k, StateM (Memo p q) (Result p q k))
     | .ret =>
       match ks with
       | [] => return Formula.reject
-      | d :: rest => follow (d :: rest) d rest (by simp [step,transition,events,state,h,execute])
+      | d :: rest =>
+        let r ← recall (d,rest,q.update m (.returned c.scene))
+        return ⟨r.val,fun s ok => .auto (es := [.returned c.scene])
+          (by simp [step,transition,events,state,h,execute]) trivial (r.property s ok)⟩
     | .stop => return Formula.reject
+
+private def inspect (key : Point α) (r : Pending p q key) :
+    StateM (Memo p q) (Result p q key) := do
+  let rec loop (fs : List Formula) : StateM (Memo p q)
+      (Formula.Cert fun s => r.val.eval s = true ∧ ∀ f ∈ fs, f.eval s = true) := do
+    match fs with
+    | [] => return ⟨r.val,by simp⟩
+    | f :: tail =>
+      let a ← loop tail
+      let b ← Formula.liftF (Formula.guardedJoin f a.val)
+      return ⟨b.val,by
+        intro s ok
+        rw [b.property,Bool.and_eq_true] at ok
+        obtain ⟨pass,rest⟩ := a.property s ok.2
+        exact ⟨pass,by simp only [List.forall_mem_cons]; exact ⟨ok.1,rest⟩⟩⟩
+  let a ← loop (q.inspect key.2.2 key.1)
+  return ⟨a.val,fun s ok => (a.property s ok).elim (r.property s)⟩
 
 /-- Pending recurrences and exhaustion contribute false, never a proof. -/
 private def solve (key : Point α) : Nat → StateM (Memo p q) (Result p q key)
@@ -188,7 +224,8 @@ private def solve (key : Point α) : Nat → StateM (Memo p q) (Result p q key)
   | fuel+1 => do
     if let some r := (← get).states.get? key then return r
     modify fun m => {m with states := m.states.insert key Formula.reject}
-    let r ← calculate (fun k => solve k fuel) key
+    if (q.inspect key.2.2 key.1).head? == some (.lit false) then return Formula.reject
+    let r ← inspect key (← calculate (fun k => solve k fuel) key)
     modify fun m => {m with states := m.states.insert key r}
     return r
 

@@ -1,3 +1,4 @@
+import KeyGuides.Score
 import KeyGuides.Event
 import KeyGuides.Gallery
 import KeyGuides.Unlock
@@ -75,6 +76,9 @@ def verify (strict : Bool) (game : String) : IO (Compiled × Replay.Seen × Grap
     | _ => none
   let seen ← timed "replay" fun _ => IO.ofExcept (Replay.cover p g rows missing count)
   let evidence ← IO.ofExcept (Json.parse (← IO.FS.readFile s!"../data/evidence/{game}/gallery.json"))
+  unless air do
+    let table ← timed "score conservation" fun _ => IO.ofExcept (Kanon.Score.verify p g rows seen)
+    IO.println s!"seen500 caller inputs {table}"
   let (gallery,cmds) ← timed "gallery and task states" fun _ => IO.ofExcept (Gallery.check air vm audit evidence seen)
   IO.println gallery.compress
   let inventory ← IO.ofExcept (Json.parse (← IO.FS.readFile s!"../data/evidence/{game}/events.json"))

@@ -299,6 +299,9 @@ inductive Interval (p : Compiled) : State → List Slot → String → Store →
   | control {s t w id r} (move : step p s .advance = some (t,[]))
       (same : s.regs = t.regs) (tail : Interval p t w id r) :
       Interval p s w id r
+  | returned {c ks s d line w id r} (f : p.program.fetch c = some ⟨line,.ret⟩)
+      (tail : Interval p (state d ks s) w id r) :
+      Interval p (state c (d :: ks) s) w id r
   | write {c ks s line k e w id r}
       (f : p.program.fetch c = some ⟨line,.set k e⟩)
       (tail : Interval p (state (next c) ks (s.write k (e.eval s))) w id r) :
@@ -308,6 +311,7 @@ theorem fresh_until_read {s w id r k} (path : Interval p s w id r) (clean : k �
     r.read k = s.regs.read k := by
   induction path with
   | stop => rfl
+  | returned _ _ ih => exact ih clean
   | control _ same _ ih => rw [same]; exact ih clean
   | write _ _ ih =>
     simp at clean
@@ -338,7 +342,11 @@ def first (p : Compiled) (c : Cursor) (ks : List Cursor) : Nat → Option (Arriv
       | .ret =>
         match ks with
         | [] => none
-        | d :: rest => follow (d :: rest) d rest (by simp [step,transition,events,state,h,execute])
+        | d :: rest =>
+          let a ← first p d rest fuel
+          return ⟨a.id,a.writes,fun s => by
+            obtain ⟨t,path⟩ := a.sound s
+            exact ⟨t,.returned h path⟩⟩
       | .set k e =>
         let a ← first p (next c) ks fuel
         return ⟨a.id,k :: a.writes,fun s => by
