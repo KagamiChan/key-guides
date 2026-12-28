@@ -264,6 +264,112 @@ def admission_evidence(game, image, pak):
                 resource=u32(0x317CE3), first=names[0])
 
 
+def retry_stores(air, image):
+    # Locate EAX copies between VM fields, including stack reloads and
+    # the task5 epilogue. Match the clear on either side of the copy.
+    # Story handler blocks, shared tails, and Kanon task entries only.
+    ranges = ([
+        (0x18ED3A, 0x18EDAE), (0x18F3B0, 0x18F7D4), (0x1902E2, 0x190A41),
+        (0x1924C5, 0x193555), (0x19430C, 0x194F52), (0x195914, 0x1966F0),
+        (0x196DD0, 0x197240), (0x1979DB, 0x197B2D),
+    ] if air else [
+        (0x18B146, 0x18B1BA), (0x18B760, 0x18BB81), (0x18C6BF, 0x18CDF2),
+        (0x18D5DB, 0x18D5ED), (0x18E86E, 0x18F940), (0x1906CC, 0x1915A6),
+        (0x191C2E, 0x1929C4), (0x19308F, 0x1934F0), (0x193C6F, 0x193DB4),
+        (0x355900, 0x35E000),
+    ])
+    zeros = ([(0x18CE8B, "33 f6"), (0x18F4CC, "45 33 e4")] if air else
+             [(site, "33 f6") for site in (0x18938B, 0x18B87C, 0x3572BD)])
+    for site, opcode in zeros:
+        if not image.startswith(bytes.fromhex(opcode), site):
+            raise ValueError(f"Missing zero source at {site:#x}")
+    sites = []
+    for start, end in ranges:
+        for match in re.finditer(rb"(?:\x41)?\x89([\x41-\x43\x45-\x47])\x24", image[start:end]):
+            site = start + match.start()
+            base = match[1][0]
+            rex = match[0][:-3]
+            load = rex + bytes([0x8B, base, 0x20])
+            before = image[site-16:site]
+            if base == 0x43 and before.endswith(bytes.fromhex("488b4424708b4020488b5c2470")):
+                load = before[-13:]
+            elif base == 0x42 and before.endswith(bytes.fromhex("8b4220488b5c2448488b6c2450")):
+                load = before[-13:]
+            if not before.endswith(load):
+                continue
+            after = image[start + match.end():start + match.end() + 24]
+            if site == 0x18BA98:  # Reload the VM into RAX.
+                if not after.startswith(bytes.fromhex("488b442470")):
+                    raise ValueError("Missing VM reload")
+                after, base = after[5:], 0x40
+            if site == 0x35730B:  # Two intervening ESI stores.
+                if after[:2] != b"\x89\x35" or after[6:8] != b"\x89\x35":
+                    raise ValueError("Unexpected task3 stores")
+                after = after[12:]
+            # Zero sources: immediate, SIL (both primary handlers and
+            # Kanon secondary/tasks), R12B (AIR secondary).
+            reg = 4 if air and site >= 0x18F3B0 else 6
+            clears = (rex + bytes([0xC6, base + 64]) + b"\x20\x01\0\0\0",
+                      bytes([0x40 + len(rex) + (4 if reg == 4 else 0),
+                             0x88, base + 64 + 8 * reg]) + b"\x20\x01\0\0")
+            if not (before[:-len(load)].endswith(clears) or after.startswith(clears)):
+                raise ValueError(f"Missing retry clear at {site:#x}")
+            sites.append(site)
+    return sites
+
+
+def retry_report(game, image, counts, operands):
+    air = game == "AIR"
+    sites = retry_stores(air, image)
+    reader = 0x1B24C0 if air else 0x1ABD60
+    for call in ((0x18F55C, 0x1979E5) if air else (0x18B90A, 0x193C79)):
+        check_call(image, call, reader)
+    if image[reader+50:reader+53] != b"\x0f\xbe\x10":
+        raise ValueError("Expected signed first byte")
+    start, selector, counter = ((0x18ED3A, 0x50EA64, 0x158FF88) if air else
+                                (0x18B146, 0x50BD88, 0x14D6ED8))
+
+    def rip(offset, size, disp):
+        return start + offset + size + unpack_from("<i", image, start + offset + disp)[0]
+
+    if (rip(16, 7, 2) != selector or rip(42, 6, 2) != counter
+            or rip(106, 6, 2) != counter or rip(25, 6, 2) != rip(72, 10, 2)
+            or image[start+78:start+82] != bytes.fromhex("02 00 00 00")
+            or image[start+104:start+106] != b"\xff\xc8"
+            or image[start+112:start+116] != bytes.fromhex("85 c0 7e c0")):
+        raise ValueError("Unexpected counter guard or mode write")
+    compare = 0x18F56B if air else 0x18B919
+    reset = 0x197AB2 if air else 0x193D39
+    if (image[compare:compare+3] != bytes([0x83, 0xFF, 9 if air else 8])
+            or image[reset:reset+4] != bytes.fromhex("83 ff 01 7c")):
+        raise ValueError("Unexpected signed operand guards")
+    for call, target in ([(0x18F573, 0x61100), (0x18F57C, 0x962C0), (0x18F6C2, 0x962C0),
+                         (0x18F6D1, 0x1F3E40), (0x18F720, 0x1F3E40), (0x197B67, 0x15F050)]
+                        if air else
+                        [(0x18B921, 0x5E9F0), (0x18B92A, 0x93BD0), (0x18BA6B, 0x93BD0),
+                         (0x18BA7A, 0x1EC950), (0x18BACA, 0x1EC950), (0x193DEE, 0x15B790)]):
+        check_call(image, call, target)
+    if not air:
+        # Alternate entry paths converge on some of the same stores.
+        for call in (0x355BBF, 0x357219, 0x3574C8, 0x358253, 0x359221, 0x3592A6,
+                     0x35A0E9, 0x35A1E9, 0x35BB14, 0x35BC1F, 0x35A8EF, 0x35C9E9, 0x35DC1E):
+            check_call(image, call, 0xC42A0)
+        for call in (0x355A7C, 0x35A7AC, 0x35C87C):
+            check_call(image, call, 0xC35B0)
+        for call in (0x3572EF, 0x357383, 0x357417):
+            check_call(image, call, 0x3D550)
+        for call in (0x357453, 0x35A15B, 0x35BB86):
+            check_call(image, call, 0x92EF0)
+    codes = {0x18, 0x24, 0x29, 0x2B, 0x2D, 0x2E, 0x34, 0x35, 0x37,
+             0x3A, 0x48, 0x4A, 0x6B, 0x6D, 0x71, 0x77, 0x7C}
+    records = {op: n for op, n in counts.items() if int(op, 16) & 255 in codes}
+    # Lean 4.16 Json.compress emits object keys in descending order.
+    return dict(total=sum(records.values()) - records["0x134"], stores=sites,
+                records=dict(sorted(records.items(), reverse=True)),
+                operands={hex(op): sorted(operands[op].items(), reverse=True)
+                          for op in (0x37, 0x137, 0x134)})
+
+
 def audit(game, exe, pak):
     digest, index, primary, secondary, reader, setter = PROFILES[game]
     vm = json.loads((ROOT / "data/source" / game / "vm.json").read_bytes())
@@ -281,6 +387,7 @@ def audit(game, exe, pak):
         return unpack_from("<I", image, table + key * 4)[0]
 
     counts = Counter()
+    operands = {op: Counter() for op in (0x134, 0x37, 0x137)}
     indexed = []
     pairs = 0
     markers = []
@@ -291,6 +398,9 @@ def audit(game, exe, pak):
     for scene, chunk in scenes(pak):
         previous = None
         for pc, (op, raw, after) in decode(chunk).items():
+            if op in operands:
+                offset = 4 + 2 * (op >> 8 & 3).bit_count()
+                operands[op][unpack_from("<b", raw, offset)[0]] += 1
             if op == 0x10B:
                 # Skip the optional header word. Preserve all signed operands in order.
                 indexed.append(list(unpack_from("<" + ("3h" if game == "AIR" else "5h"), raw, 6)))
@@ -371,7 +481,7 @@ def audit(game, exe, pak):
     for call in calls:
         print(f"{call['scene']}+{call['pc']} {call['task']} args={call['args']}",
               "model witness" if call in reached else "no model witness")
-    return opaque_report(game, image, auxiliary, counts, indexed, pairs), {
+    return retry_report(game, image, counts, operands), opaque_report(game, image, auxiliary, counts, indexed, pairs), {
         "game": game, "build": vm["build"], "exeSha256": digest, "archiveSha256": vm["sha256"],
         "rvas": {
             "opcode89": special_handler, "selectors": [0x312D2E, 0x323250] if special_handler else [],
@@ -390,19 +500,20 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("binaries", type=Path, help="Directory with AIR..exe and Kanon..exe")
     parser.add_argument("--common", type=Path, default=Path("D:/SteamLibrary/steamapps/common"))
-    parser.add_argument("--write", action="store_true", help="Regenerate admission.json, callbacks.json, native.json and opaque.json for both games")
+    parser.add_argument("--write", action="store_true", help="Regenerate admission.json, callbacks.json, native.json, opaque.json and retry.json for both games")
     args = parser.parse_args()
     print("Automated static binary and story checks with symbolic model witnesses.")
     print("One-off Unicorn probes in docs/native-runtime.md are not run here.")
     reports = [audit(name, (args.binaries / f"{name}..exe").read_bytes(),
                      (args.common / name / "files/SCRIPT.PAK").read_bytes()) for name in PROFILES]
-    for opaque, report, callbacks, admission in reports:
+    for retry, opaque, report, callbacks, admission in reports:
         # Lean Json.compress emits object keys in descending order.
         files = {
             "admission.json": json.dumps(dict(sorted(admission.items(), reverse=True)), separators=(",", ":")),
             "native.json": json.dumps(report, indent=2),
             "opaque.json": json.dumps(opaque, sort_keys=True, separators=(",", ":")),
             "callbacks.json": json.dumps(callbacks, separators=(",", ":")),
+            "retry.json": json.dumps(retry, separators=(",", ":")),
         }
         for filename, content in files.items():
             path = EVIDENCE / report["game"] / filename
