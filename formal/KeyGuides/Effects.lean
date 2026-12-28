@@ -62,19 +62,24 @@ inductive At (p : Compiled) (g : Graph) : Point → Prop where
   | step {x y ins} (prior : At p g x) (f : p.program.fetch x.pc = some ins)
       (move : y ∈ nextPoints x ins.op) : At p g y
 
+theorem successor {p : Program} {c ks ins s a d rest t}
+    (f : p.fetch c = some ins)
+    (step : transition p (state c ks s) a = some (state d rest t)) (w : Writes) :
+    Point.mk d rest (record w ins.op) ∈ nextPoints ⟨c,ks,w⟩ ins.op := by
+  obtain ⟨line,op⟩ := ins
+  simp only [transition,state,f,Option.bind_eq_bind,Option.bind] at step
+  cases op <;> cases a <;> simp [execute,guard] at step
+  all_goals try split at step
+  all_goals try cases ks
+  all_goals simp_all [execute,guard,nextPoints,failure,record]
+
 /-- Both TEST successors are allowed, even unreachable ones. -/
 theorem covers_step {p : Compiled} {g x ins s a d ks t}
     (h : At p g x) (f : p.program.fetch x.pc = some ins)
     (step : transition p.program (state x.pc x.stack s) a = some (state d ks t)) :
     At p g ⟨d,ks,record x.writes ins.op⟩ := by
   apply At.step h f
-  obtain ⟨pc,stack,w⟩ := x
-  obtain ⟨line,op⟩ := ins
-  simp only [transition,state,f,Option.bind_eq_bind,Option.bind] at step
-  cases op <;> cases a <;> simp [execute,guard] at step
-  all_goals try split at step
-  all_goals try cases stack
-  all_goals simp_all [execute,guard,nextPoints,failure,record]
+  exact successor f step _
 
 abbrev Table := Std.HashSet Point
 
@@ -87,6 +92,18 @@ def closed (p : Compiled) (g : Graph) (air : Bool) (table : Table) :=
       (literalOnly air ins.op &&
         (ins.op != .returnmenu || x.writes == expectedWrites air (site p x.pc ins.line)))
 
+theorem at_mem {p g air table x}
+    (ok : closed p g air table = true) (path : At p g x) : table.contains x = true := by
+  obtain ⟨starts,all⟩ := Bool.and_eq_true_iff.mp ok
+  have rule {y : Point} (hy : table.contains y = true) :=
+    List.all_eq_true.mp all y (by simpa using hy)
+  induction path with
+  | root h => exact List.all_eq_true.mp starts _ h
+  | step _ f move ih =>
+    have h := rule ih
+    rw [f] at h
+    exact List.all_eq_true.mp (Bool.and_eq_true_iff.mp h).1 _ move
+
 theorem at_rule {p g air table x ins}
     (ok : closed p g air table = true) (path : At p g x)
     (fetch : p.program.fetch x.pc = some ins) :
@@ -95,14 +112,7 @@ theorem at_rule {p g air table x ins}
   obtain ⟨starts,all⟩ := Bool.and_eq_true_iff.mp ok
   have rule {y : Point} (hy : table.contains y = true) :=
     List.all_eq_true.mp all y (by simpa using hy)
-  have mem : table.contains x = true := by
-    clear fetch
-    induction path with
-    | root h => exact List.all_eq_true.mp starts _ h
-    | step _ f move ih =>
-      have h := rule ih
-      rw [f] at h
-      exact List.all_eq_true.mp (Bool.and_eq_true_iff.mp h).1 _ move
+  have mem := at_mem ok path
   have h := rule mem
   simp only [fetch,Bool.and_eq_true] at h
   refine ⟨h.2.1,fun term => ?_⟩
@@ -163,7 +173,7 @@ theorem episode_read {p g air table k start s c t line}
   have eq : xs = _ := (at_rule ok h exit).2 rfl
   exact eq ▸ read
 
-def inventory (p : Compiled) (g : Graph) (air : Bool) : Bool := Id.run do
+def explore (p : Compiled) (g : Graph) : Table := Id.run do
   let mut table : Table := {}
   let mut pending := initialPoints g
   for _ in [:p.program.foldl (fun n xs => n + xs.size) 0 + 1] do
@@ -172,10 +182,13 @@ def inventory (p : Compiled) (g : Graph) (air : Bool) : Bool := Id.run do
     for x in pending do
       if table.contains x then continue
       table := table.insert x
-      let some ins := p.program.fetch x.pc | return false
+      let some ins := p.program.fetch x.pc | return table
       work := nextPoints x ins.op ++ work
     pending := work
-  return closed p g air table
+  return table
+
+def inventory (p : Compiled) (g : Graph) (air : Bool) : Bool :=
+  closed p g air (explore p g)
 
 inductive Silent (p : Program) : Cursor → Cursor → Prop where
   | refl {c} : Silent p c c

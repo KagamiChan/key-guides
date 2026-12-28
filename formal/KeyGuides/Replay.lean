@@ -16,6 +16,21 @@ def Run.take (r : Run p start) (a : Action) : Except String (Run p start) :=
   | none => .error "Rejected VM action"
   | some t => .ok ⟨t,.step r.reached h⟩
 
+/-- Candidate prefixes are replayed from the admitted root. A missing
+candidate cannot discharge a negative claim. -/
+def search {start : State} (test : State → Bool) (run : Replay.Run p start)
+    (picks : List Required.Pick) : Nat → Option {r : Replay.Run p start // test r.now = true}
+  | 0 => none
+  | fuel+1 => do
+    if ok : test run.now = true then return ⟨run,ok⟩
+    let c ← run.now.cursor
+    let ins ← p.program.fetch c
+    match ins.op with
+    | .menu .. =>
+      let (_,j) :: rest := picks | none
+      search test (← (run.take (.choose j)).toOption) rest fuel
+    | _ => search test (← (run.take .advance).toOption) picks fuel
+
 def Run.label (r : Run p start) : Option String := do
   let c ← r.now.cursor
   let ⟨line,.test e _⟩ ← p.program.fetch c | none

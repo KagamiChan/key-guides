@@ -1,3 +1,4 @@
+import KeyGuides.AirCompletion
 import KeyGuides.Score
 import KeyGuides.Event
 import KeyGuides.Effects
@@ -509,6 +510,26 @@ private def eventIdentity : Except String Unit := do
     [Sibling.matchesEvidence w [(10,50)] [] 3 (some 12)
       (Lean.toJson {shared with tier := "messagePrefix"})]
 
+open AirCompletion AirFrame in
+private def completion : Except String Unit := do
+  let allDream := [misuzu,kano,minagi]
+  let dream := ([12073,12074,12075,12015,12021,12041] : List Nat).foldl
+    (fun (s : Store) k => s.write k 1) {}
+  let summerClear := dream.write 12076 1
+  let enterSummer := fun s => Unlock.airChoice s 0 1 1 "seen700" 0
+  let enterAir := fun s => Unlock.airChoice s 0 2 3 "seen163" 0
+  let enterSky := fun s => Unlock.airChoice s 0 3 2 "seen800" 0
+  expect "Ordinary chapter prerequisites"
+    (enterSummer dream && enterAir summerClear && enterSky (summerClear.write 12077 1))
+    [enterSummer (dream.write 12075 0),enterAir dream,enterSky summerClear]
+  expect "Completion through First Sky" (strategy allDream [summer,bird,sky])
+    [strategy allDream [bird,sky],strategy allDream [summer,bird],strategy goals []]
+  let late := legal goals 0 misuzu
+  expect "Replacement preserves AIR and gallery" (late goals)
+    [late (allDream ++ [summer]),late allDream]
+  let save := fun src => edge 18 19 ⟨414554,.set 12019 (.read src)⟩
+  expect "Replacement copies the new history" (save 19) [save 12019,save 18]
+
 open Unlock.MultiRun in
 private def journeys : Except String Unit := do
   let start : Persistence.Journal Episode := {}
@@ -556,6 +577,7 @@ private def scoreConservation : Except String Unit := do
 
 def run : Except String Unit := do
   scoreConservation
+  completion
   journeys
   eventIdentity
   propositionStrength

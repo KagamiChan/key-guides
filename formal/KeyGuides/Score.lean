@@ -139,27 +139,12 @@ theorem history_of_reachable {t : State}
     obtain ⟨_,prior⟩ := ih
     exact ⟨_,.move (a := a) (es := events p s a) prior (by simp [step,move])⟩
 
-/-- Candidate prefixes are replayed from the admitted root. A missing
-candidate cannot discharge a negative claim. -/
-def search {start : State} (test : State → Bool) (run : Replay.Run p start)
-    (picks : List Required.Pick) : Nat → Option {r : Replay.Run p start // test r.now = true}
-  | 0 => none
-  | fuel+1 => do
-    if ok : test run.now = true then return ⟨run,ok⟩
-    let c ← run.now.cursor
-    let ins ← p.program.fetch c
-    match ins.op with
-    | .menu .. =>
-      let (_,j) :: rest := picks | none
-      search test (← (run.take (.choose j)).toOption) rest fuel
-    | _ => search test (← (run.take .advance).toOption) picks fuel
-
 def atCaller (p : Compiled) (routine : Nat) (id : String) (v : Int) (t : State) :=
   t.cursor.any (fun c => phase p routine c == .caller id) && t.regs.read 6003 == v
 
 def witness (p : Compiled) (entry h : Nat) (test : State → Bool)
     (prior : List Required.Pick) :=
-  search (p := p) (start := Start entry h) test ⟨_,.refl⟩ prior.reverse
+  Replay.search (p := p) (start := Start entry h) test ⟨_,.refl⟩ prior.reverse
     (2 * p.program.foldl (fun n code => n + code.size) 0)
 
 def peak (p : Compiled) (q : Policy) (final : Bool) (t : State) :=

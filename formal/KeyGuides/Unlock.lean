@@ -160,7 +160,7 @@ theorem handoff_write {source saved entry heard} (ok : linked source saved entry
 
 -- Keep the SUMMER gallery flag separately from the five chapter clears
 -- and DREAM record. This models a restart, not a native bank reload.
-private def carry (s : Store) : Store :=
+def carry (s : Store) : Store :=
   Air.clears.foldl (fun t (k,_) => t.write k (s.read k)) ((Replay.project s).write 12079 (s.read 12079))
 
 /-- Decoded title flags and a conditional DREAM handoff. The original
