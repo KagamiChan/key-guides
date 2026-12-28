@@ -1,4 +1,5 @@
 import KeyGuides.ExitOperands
+import KeyGuides.Reset
 import KeyGuides.RetryProgress
 import KeyGuides.AirCompletion
 import KeyGuides.Score
@@ -69,6 +70,8 @@ def verify (strict : Bool) (game : String) : IO (Compiled × Replay.Seen × Grap
     let raw ← IO.FS.readFile s!"../data/evidence/{game}/exits.json"
     let inventory : ExitOperands.Inventory ← IO.ofExcept (Json.parse raw >>= fromJson?)
     let _ ← IO.ofExcept (ExitOperands.verify air vm raw inventory)
+    let reset ← IO.FS.readFile s!"../data/evidence/{game}/reset.json"
+    let _ ← IO.ofExcept (Reset.verify air rows reset (Reset.inventory air))
     let retry ← IO.FS.readFile s!"../data/evidence/{game}/retry.json"
     let _ ← IO.ofExcept (Persistence.Retry.verify air vm retry (Persistence.Retry.inventory air))
     let audit ← IO.ofExcept (Json.parse (← IO.FS.readFile s!"../data/evidence/{game}/opaque.json"))
