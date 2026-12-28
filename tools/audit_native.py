@@ -370,6 +370,38 @@ def retry_report(game, image, counts, operands):
                           for op in (0x37, 0x137, 0x134)})
 
 
+def exit_report(game, image, handler, sites, vm):
+    load, consume, setter = ((0x182F8A, 0x18B630, 0x15E810) if game == "AIR"
+                             else (0x17F51A, 0x187A70, 0x15AF50))
+    # MOVSX for the first optional word, MOVZX for the second and two dword stores.
+    if (image[load-25:load] != bytes.fromhex("0fbf01 4883c102 48898b30010000 89432c 32c0 41f6c002 741a")
+            or image[load:load+24] != bytes.fromhex("0fb701 4883c102 48898b30010000 894344 894340 c6434801")):
+        raise ValueError(f"{game}: unexpected EXIT header")
+    gate, wrapper, cleanup = ((0x201606, 0x18F455, 0x1FE892) if game == "AIR"
+                              else (0x1FA006, 0x18B805, 0x1F7252))
+    if (image[gate:gate+12] != bytes.fromhex("81e100c00000 81f900800000")
+            or image[wrapper:wrapper+10] != bytes.fromhex("894324 c6832001000000")):
+        raise ValueError(f"{game}: unexpected EXIT group or wrapper retry")
+    check_call(image, cleanup, consume)
+    # Main VM mode range, alternate object call and common stop stores.
+    retry = handler + 29 + unpack_from("<i", image, handler + 25)[0]
+    if (image[handler+18:handler+25] != bytes.fromhex("ffc8 83f804 0f86")
+            or image[retry+30:retry+38] != bytes.fromhex("418b4520 41894524")
+            or image[handler+53:handler+71] != bytes.fromhex("41c6852001000000 41c6852201000000 b001")
+            or image[consume+0x87:consume+0x95] != bytes.fromhex("8bc1 81e1ff3f0000 c1f80e 83e003")):
+        raise ValueError(f"{game}: unexpected EXIT branches")
+    check_call(image, handler + 48, 0x312B60 if game == "AIR" else 0x30CC70)
+    check_call(image, consume + 0xB7, setter)
+    rows = [[r["scene"], r["pc"], 793, r["word"], r["pc"] + 8] for r in sites]
+    nodes = json.loads((ROOT / "data/source" / game / "graph.json").read_bytes())["nodes"]
+    if (rows != [r for r in vm["program"] if r[2] == 793]
+            or {f"{s}+{pc}": w for s, pc, _, w, _ in rows} !=
+            {k: v["exitId"] for k, v in nodes.items() if v["kind"] == "exit"}):
+        raise ValueError(f"{game}: EXIT inventory mismatch")
+    return dict(sites=sites, setter=setter, retry=retry, modeLimit=image[handler+22],
+                load=load, handler=handler, consume=consume)
+
+
 def reset_report(game, image, varnum, spans):
     air = game == "AIR"
     clear = 0x1040B0 if air else 0x102280
@@ -545,6 +577,7 @@ def audit(game, exe, folder):
     operands = {op: Counter() for op in (0x134, 0x37, 0x137)}
     indexed = []
     pairs = 0
+    exits = []
     markers = []
     auxiliary = {k: v for k, v in archive_entries(pak) if k in ("_task", "_varnum")}
     tasks = auxiliary["_task"].split(b"\0")
@@ -556,6 +589,10 @@ def audit(game, exe, folder):
     for scene, chunk in scenes(pak):
         previous = None
         for pc, (op, raw, after) in decode(chunk).items():
+            if op == 0x319:
+                if len(raw) != 8:
+                    raise ValueError(f"{game}: unexpected EXIT width")
+                exits.append(dict(word=unpack_from("<H", raw, 6)[0], scene=scene, pc=pc))
             if scene in windows and windows[scene][0] <= pc <= windows[scene][1]:
                 spans[scene].append(reset_record(pc, op, raw, after))
             if game == "AIR" and op in (1, 0x101, 0x103, 0x104):
@@ -602,6 +639,7 @@ def audit(game, exe, folder):
             or image[handler + 21] != 0xE8
             or handler + 26 + unpack_from("<i", image, handler + 22)[0] != setter):
         raise ValueError(f"{game}: unexpected trophy call sequence")
+    exit_evidence = exit_report(game, image, target(primary, image[index + 0x19 + 1]), exits, vm)
     special_handler = check_air(image) if game == "AIR" else None
     requests = ((0x6E9FA, 13), (0x83E3A, 14)) if game == "AIR" else ((0x6C1BC, 12), (0x81282, 13))
     for label, (site, award) in zip(("GALLERY", "MUSIC"), requests):
@@ -656,24 +694,27 @@ def audit(game, exe, folder):
         "taskCalls": calls,
         "systemDataOffsets": {"varS1": 8, "cg": cg, "music": music},
         "callbackGuardIds": sorted(guards),
-    }, collections_report(game, image, folder, gallery, target), callbacks, admission_evidence(game, image, pak), reset_report(game, image, auxiliary["_varnum"], spans)
+    }, collections_report(game, image, folder, gallery, target), callbacks, admission_evidence(game, image, pak), reset_report(game, image, auxiliary["_varnum"], spans), exit_evidence
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("binaries", type=Path, help="Directory with AIR..exe and Kanon..exe")
     parser.add_argument("--common", type=Path, default=Path("D:/SteamLibrary/steamapps/common"))
-    parser.add_argument("--write", action="store_true", help="Regenerate admission.json, callbacks.json, collections.json, native.json, opaque.json, reset.json and retry.json for both games")
+    parser.add_argument("--write", action="store_true", help=(
+        "Regenerate admission.json, callbacks.json, collections.json, exits.json, native.json, "
+        "opaque.json, reset.json and retry.json for both games"))
     args = parser.parse_args()
     print("Automated static binary and story checks with symbolic model witnesses.")
     print("One-off Unicorn probes in docs/native-runtime.md are not run here.")
     reports = [audit(name, (args.binaries / f"{name}..exe").read_bytes(),
                      args.common / name / "files") for name in PROFILES]
-    for retry, opaque, report, collections, callbacks, admission, reset in reports:
+    for retry, opaque, report, collections, callbacks, admission, reset, exits in reports:
         # Lean Json.compress emits object keys in descending order.
         files = {
             "admission.json": json.dumps(dict(sorted(admission.items(), reverse=True)), separators=(",", ":")),
             "collections.json": json.dumps(collections, separators=(",", ":")),
+            "exits.json": json.dumps(exits, separators=(",", ":")),
             "native.json": json.dumps(report, indent=2),
             "opaque.json": json.dumps(opaque, sort_keys=True, separators=(",", ":")),
             "callbacks.json": json.dumps(callbacks, separators=(",", ":")),

@@ -6,7 +6,8 @@ the two local executables, pinned story and PARAM archives, and resource
 directories. It checks hashes, skipped record counts, signed trophy operands
 and direct argument transfers.
 Pass `--write` to refresh `admission.json`, `callbacks.json`, `collections.json`,
-`native.json`, `opaque.json`, `reset.json` and `retry.json` together after both games pass.
+`exits.json`, `native.json`, `opaque.json`, `reset.json` and `retry.json`
+together after both games pass.
 The `opaque.json` report keeps
 the skipped histogram, signed indexed operands, adjacency count and selected
 x64 operands without script text. CI checks its digest without local game files.
@@ -84,6 +85,82 @@ selected 13 at 123/123 on four. Kanon selected 12 at 141/141. Complete
 music lists selected 14 at 28/28 and 13 at 22/22. At full page count,
 clearing one required bit at a time gave exactly one missing and no
 request in all 314 trials (123 + 141 CG variants and 28 + 22 tracks).
+
+## EXIT headers and continuations
+
+The 26 retained 0x319 records are eight bytes each. At 182F71 / 17F501
+the parser sign-extends the first optional word (+4) to VM+2C. At
+182F8A / 17F51A it **zero-extends** the second (+6) to VM+44 and VM+40,
+sets +48 and +49, and sets +4A because flag bit 2 is clear. The cursor
+is already at the end. There is no signed argument reader call here.
+The low byte alone also covers 0x19 and 0x119 without that second word.
+
+| u16 | Read group | Index | AIR | Kanon |
+| --- | --- | --- | --- | --- |
+| 32768 | 2 | 0 | 9 | 7 |
+| 32769 | 2 | 1 | 4 | 3 |
+| 32770 | 2 | 2 | 2 | 1 |
+
+AIR seen241+354840 uses 32769. AIR seen241+415282 and Kanon
+seen236+346060 use 32770. The scene and word are cached on change at
+20157B–201593 / 1F9F7B–1F9F93. The +44 copy can also be returned with
+the scene at 20D336 / 205F66. No title dispatcher receives this word
+as a direct argument in the inspected paths.
+
+### Main loop
+
+The VM is at owner+E68. For a stable sample of mode 158FF80 / 14D6ED0
+in 1–5, there are three ways to retain the current PC. All clear VM+120
+on their retry edge. The loop can reassert +120/+121 at 201688 / 1FA088.
+
+1. At 201599 / 1F9F99, with +48 and +4A set, a nonzero dword at
+   158FF90 / 14D6EE0 forces the group test. Otherwise it requires both
+   an unread bit and zero register 26019. The negative and 0xC000 cases
+   cannot match these words. All pass the masked 0x8000 comparison at
+   20160C / 1FA00C. If the group switch at 16F33AD / 163961D is zero,
+   2016A0 / 1FA0A0 rewinds, writes owner fields +F1B0/+F1C4 or
+   +F0C0/+F0D4 to 2/1 and leaves the loop.
+2. Otherwise the wrapper at 18F41F / 18B7CF checks main VM, opcode
+   0x19, mode and register 26019. Zero selects mode 2 and rewinds at
+   18F455 / 18B805.
+3. With nonzero 26019 the primary handler calls 1E06E0 / 1D9BA0 with
+   EDX=1 and R8D=0, writes mode 2 and rewinds at 18ED90 / 18B19C.
+
+Outside modes 1–5 the main VM passes both gates. The primary map at
+18CEB9 / 1893B9 indexes opcode+1, yielding slot 24 and handler
+18EDFC / 18B208. The unsigned test of mode minus one against four
+fails. Only the separate VM at 1584200 / 14CB218 calls 312B60 /
+30CC70 (including child vtable +108). The common stop at 18EE31 /
+18B23D clears +120 and +122 and returns AL=1. The wrapper skips the
+game-specific and secondary handlers. The loop tests +120 and +122
+at 201691 and 20134D / 1FA091 and 1F9D4D. There is no operand-based
+scene, title mode, fade, staff roll, prompt or system-save selection
+in this dispatch. A separate lookahead at 2D32EE / 2CDC2E stops on
+the opcode before calling the primary handler.
+
+### Read state and proof boundary
+
+At 1FE7D5 / 1F7195 the stopped path can reach 1FE892 / 1F7252.
+Nonzero owner bytes +F16D or +A599 / +F07D or +A4F9 bypass the call.
+18B630 / 187A70 checks main identity, handles a separate pending field,
+then tests +48 and reads +40. With a table, a nonnegative word and
+group base, and an index below the group count, it sets bit
+`base[(word >> 14) & 3] + (word & 0x3fff)` through 15E810 / 15AF50.
+It clears +48 even on failed lookup. The read at 15B4E0 / 157C20
+defaults to true on invalid lookup. The countdown tail at 1F3AC3 /
+1EC5C3 also recognizes masked group 2. Thus the indices can affect
+read state and retry paths. Neither a write on every visit nor a
+successful disk flush follows.
+
+`ExitOperands.verify` checks canonical `exits.json` against every retained
+EXIT row and its extent. `inventory` proves the histogram, coordinate
+uniqueness and key sites. `effects` and `paths` cover the header, conditional bit target
+and poll branches. `title` applies `Terminals.title_bound` to a completed
+main stop with an empty stack, preserving the projected store. A retry
+does not advance this model. Native scheduling, indirect calls, eventual
+title display and persistence remain external. The audit checks selected
+instruction sequences and the archive against both VM and graph. CI
+uses the pinned reports without the executables or archives.
 
 ## Title selection
 
@@ -656,8 +733,10 @@ transfers and task effects). Getter callbacks still read mutable state.
 
 The two `callbacks.json` extracts record decimal RVAs, raw TESTs, physical
 predecessors, signed 0x134 operands and local music requests. Run the audit
-above to compare all seven files per game byte for byte or add `--write`
-to regenerate them.
+above to compare all eight files per game byte for byte or add `--write`
+to regenerate `admission.json`, `callbacks.json`, `collections.json`,
+`exits.json`, `native.json`, `opaque.json`, `reset.json` and `retry.json`
+after both games pass.
 The pinned executables and archives are only needed for extraction. The
 CI verifier pins both files and checks the source rows, relocated false
 edges and quiet destinations separately. A TEST passes by falling through.
@@ -957,7 +1036,10 @@ No fairness or eventual release is inferred from the archive.
   `refresh`, `loop_vs_refresh` and `shared_setter` cover the copied child projection even
   for arbitrary finite child bodies. The model assumes the observed
   control transfers, nonaliasing and effect bounds. It does not prove
-  x64 refinement, callback stability or progress. A07–A13 remain open.
+  x64 refinement, callback stability or progress. See the separate
+  [EXIT analysis](#exit-headers-and-continuations) for A07 and
+  [direct collection acquisition](#direct-collection-acquisition) for A08;
+  A09–A13 remain open.
 
 `Persistence.gaps` retains `titleAdmission`, `nativeReset`,
 `diskPersistence`, `reloadPrecedence`, `opaqueOpcodeEffects`, `steamGrant`
