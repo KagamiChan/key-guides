@@ -1,4 +1,4 @@
-import KeyGuides.Monitor
+import KeyGuides.Partitions
 import KeyGuides.Sibling
 import KeyGuides.Goals
 import KeyGuides.Preconditions
@@ -424,6 +424,17 @@ def frontier (p : Compiled) (start : Cursor) : List String := Id.run do
     | .stop => continue
   return out.eraseDups
 
+def quietCondition (a : Candidate) : Option Condition.Basis := do
+  let [x,y,z] := a.prior | none
+  guard (a.site == "seen140+302966" && a.polarity && !a.before && a.exclude.isNone)
+  let pick := fun (p : Required.Pick) => Condition.Basis.picked p.1 p.2
+  return .all (pick x) (.all (pick y) (.all (pick z) (pick a.pick)))
+
+def quietChecks (p : Compiled) (graph : Graph) (a : Candidate) : Bool := Id.run do
+  let some basis := quietCondition a | return false
+  return [(a.site,true),("seen140+308516",false),("seen140+316142",false)].all fun (id,pass) =>
+    Condition.certify p graph false id false ⟨basis,pass⟩
+
 def derive (p : Compiled) (graph : Graph) (air : Bool) (seen : Replay.Seen) (windows : Array Sibling.Window)
     (rows : Array Row) (cmds : List Gallery.Command) (bindings input : Json) : Except String (Array Json) := do
   let candidates : Array Candidate ← fromJson? input
@@ -446,6 +457,8 @@ def derive (p : Compiled) (graph : Graph) (air : Bool) (seen : Replay.Seen) (win
       unless a.polarity && a.gap.isNone && Sibling.distinct w proof a.messages a.first do
         throw s!"Invalid sibling evidence {a.id}"
       Sibling.check rows air a.site a.prior a.pick proof
+    let quiet := a.id == "quiet-prank-week"
+    if quiet && (air || !quietChecks p graph a) then throw "Invalid zero-count condition"
     let door := a.id == "bathroom-door"
     let ayu := a.id == "ayu-unpacking"
     if door || ayu || a.id == "outside-council" then
@@ -490,9 +503,10 @@ def derive (p : Compiled) (graph : Graph) (air : Bool) (seen : Replay.Seen) (win
     let trigger := Json.mkObj [("kind",.str "arm"),("site",.str a.site),("pass",toJson a.polarity)]
     unless (← event.getObjVal? "scope") == scope && (← event.getObjVal? "trigger") == trigger do
       throw s!"Unproved event binding {a.id}"
-    out := out.push <| Json.mkObj [("id",.str a.id),("requiredBits",toJson bits),("scope",scope),("trigger",trigger),
+    let detail := if quiet then [("condition",Json.str "zeroContributions")] else []
+    out := out.push <| Json.mkObj (detail ++ [("id",.str a.id),("requiredBits",toJson bits),("scope",scope),("trigger",trigger),
       ("prior",toJson a.prior),("pick",toJson a.pick),("exclude",toJson a.exclude),
-      ("visit",toJson (if a.before then a.visit else none)),("frontier",toJson g.frontier)]
+      ("visit",toJson (if a.before then a.visit else none)),("frontier",toJson g.frontier)])
   unless ids.size == (if air then 43 else 41) && (← requested.getObj?).size == out.size do
     throw "Incomplete event inventory"
   return out

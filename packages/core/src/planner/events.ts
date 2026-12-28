@@ -11,6 +11,7 @@ export const eventGoal = z.strictObject({
     z.strictObject({ kind: z.literal('linked'), entry: id, from: id }),
   ]),
   trigger: z.strictObject({ kind: z.literal('arm'), site: id, pass: z.boolean() }),
+  condition: z.literal('zeroContributions').optional(),
   prior: z.array(pick),
   pick,
   exclude: pick.nullable(),

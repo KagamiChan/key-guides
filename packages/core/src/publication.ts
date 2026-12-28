@@ -102,6 +102,7 @@ export function pathNodes({ pick, via, target }: z.infer<typeof displayPath>) {
 }
 export const plannerArtifact = z.strictObject({
   paths: z.array(displayPath),
+  compounds: z.array(conditionPartition),
   graph: plannerGraph,
   events: z.array(eventGoal),
   guidance,

@@ -106,6 +106,31 @@ private def conditions : Except String Unit := do
   expect "short circuit" (Condition.complete steps ["x","y"])
     [Condition.complete steps ["x"],Condition.complete steps.tail ["x"],Condition.complete steps.reverse ["x","y"]]
 
+private def mechanisms : Except String Unit := do
+  let p : Compiled := ⟨#[#[⟨1,.set 6002 (.bin .add (.read 6002) (.lit 2))⟩,
+    ⟨2,.test (.bin .le (.read 6002) (.lit 2)) ⟨0,2⟩⟩,⟨3,.returnmenu⟩]],#["s"]⟩
+  let inv := ({} : Std.HashMap String Formula).insert "s+2" (Kanon.bounded 6002 5)
+  let verify := fun writes => Monitor.check p (Condition.counterSpec {} 6002 writes inv) 0
+  expect "missing contribution" (verify (({} : Condition.Contributions).insert (.wrote "s+1") (.add 2))) [verify {}]
+  let capped := fun n => (Kanon.bounded 6003 6).eval (({} : Store).write 6003 n)
+  expect "award saturation" (capped (Kanon.Change.apply 6 .award)) [capped 7]
+  let early := (({} : Store).write 7 1).write 6006 1
+  let late := early.write 6006 0
+  expect "scratch phases" ((Kanon.scratch false).eval early && (Kanon.scratch true).eval late)
+    [(Kanon.scratch true).eval early,(Kanon.scratch false).eval late]
+  let some basis := Condition.residual true 66 | throw "Missing AIR formula"
+  let air : Compiled := ⟨#[#[⟨276816,.set 66 (.lit 1)⟩,
+    ⟨300000,.test (.bin .ne (.read 66) (.lit 1)) ⟨0,2⟩⟩,⟨300010,.returnmenu⟩]],#["seen241"]⟩
+  let accepts := fun b => Condition.check air ⟨b,{},
+    ({} : Std.HashMap String (List Cursor × Bool)).insert "seen241+300000" ([],false),false,none,{}⟩ 0
+  expect "AIR write provenance" (accepts basis)
+    [accepts (.any (.written "seen241+276570") (.written "seen241+276610"))]
+  let quiet : Event.Candidate := ⟨"quiet-prank-week","seen140+302966",true,
+    [("a",0),("b",0),("c",0)],("d",0),none,none,false,none,0,none⟩
+  let valid := fun a => (Event.quietCondition a).isSome
+  expect "quiet counter trigger" (valid quiet)
+    [valid {quiet with polarity := false},valid {quiet with site := "seen140+308516"},valid {quiet with prior := quiet.prior.tail}]
+
 private def scopedGuidance : Except String Unit := do
   let one := ({} : Store).write 29 1
   expect "four-input scratch epoch" ((Kanon.scratch false).eval one)
@@ -387,6 +412,7 @@ def run : Except String Unit := do
   persistence
   stepRecovery
   events
+  mechanisms
   scopedGuidance
   dispatch
   plans

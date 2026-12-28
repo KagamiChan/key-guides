@@ -3,6 +3,44 @@ import KeyGuides.Monitor
 namespace KeyGuides.Condition
 open Reduction Observation
 
+abbrev Contributions := Std.HashMap Event Kanon.Change
+
+def contribute (writes : Contributions) (v : Int) (e : Event) : Int :=
+  (writes[e]?.map (Kanon.Change.apply v)).getD v
+
+def counterSpec (initial : Store) (k : Slot) (writes : Contributions)
+    (tests : Std.HashMap String Formula) : Monitor.Spec Int where
+  initial := initial
+  start := 0
+  update := contribute writes
+  again := fun _ => false
+  second := fun _ => false
+  requirement := fun v _ id _ => match tests[id]? with
+    | none => .lit true
+    | some inv => .fork (hash (v,inv)) none inv
+        (Kanon.assertion (.bin .eq (.read k) (.lit v)))
+
+theorem counter_history {p : Compiled} {initial k writes tests entry c ks r xs line e dst inv}
+    (ok : Monitor.check p (counterSpec initial k writes tests) entry = true)
+    (path : History p (state ⟨entry,0⟩ [] initial) (state c ks r) xs)
+    (fetch : p.program.fetch c = some ⟨line,.test e dst⟩)
+    (bound : tests[site p c line]? = some inv) :
+    inv.eval r = true ∧ r.read k = xs.foldl (contribute writes) 0 := by
+  have h := (Monitor.prefix_safe ok (path.project (contribute writes) 0)).at_test fetch
+  simpa [counterSpec,bound,Formula.eval,Formula.combine,Kanon.assertion,Expr.eval,truth] using h
+
+theorem counter_arm {p : Compiled} {initial k writes tests entry c ks r xs line op n dst inv}
+    (ok : Monitor.check p (counterSpec initial k writes tests) entry = true)
+    (path : History p (state ⟨entry,0⟩ [] initial) (state c ks r) xs)
+    (fetch : p.program.fetch c = some ⟨line,.test (.bin op (.read k) (.lit n)) dst⟩)
+    (bound : tests[site p c line]? = some inv) :
+    let v := xs.foldl (contribute writes) 0
+    let pass := Expr.eval r (.bin op (.lit v) (.lit n)) != 0
+    transition p.program (state c ks r) .advance =
+      some (state (if pass then next c else dst) ks r) := by
+  have eq := (counter_history ok path fetch bound).2
+  cases op <;> simp [transition,state,fetch,execute,Expr.eval,eq] <;> split <;> rfl
+
 inductive Phase where
   | returnVisit | secondSearch
   deriving DecidableEq, Hashable
@@ -255,8 +293,15 @@ theorem short_circuit_first {c} (f : Fork p c) (s : Store) :
   · obtain ⟨r,path⟩ := f.pass.sound s
     exact ⟨_,_,r,by simp [step,transition,events,state,f.fetch,h,execute] <;> simp_all [bne_iff_ne],path⟩
 
-/-- The basis is deliberately small. Writer observations stay in proof
-diagnostics when there is no compact question in terms of player choices. -/
+open Lean in
+def expression : Basis → Except String Json
+  | .written id => pure <| Json.mkObj [("kind",.str "written"),("site",.str id)]
+  | .picked id j => pure <| Json.mkObj [("kind",.str "picked"),("menu",.str id),("index",toJson j)]
+  | .observed id pass => pure <| Json.mkObj [("kind",.str "observed"),("site",.str id),("pass",toJson pass)]
+  | .not b => do return Json.mkObj [("kind",.str "not"),("child",← expression b)]
+  | .any x y => do return Json.mkObj [("kind",.str "any"),("left",← expression x),("right",← expression y)]
+  | _ => throw "Unsupported outcome expression"
+
 def residual (air : Bool) (k : Slot) : Option Basis :=
   if air then match k with
     | 75 => some (.written "seen220+25996")

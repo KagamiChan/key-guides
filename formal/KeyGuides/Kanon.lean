@@ -95,6 +95,12 @@ theorem scratch_epoch (s : Store) (later : Bool) :
       s.read 6006 = (if later then s.read 6004 else (sum inputs).eval s) := by
   cases later <;> simp [scratch,assertion,Formula.eval,Formula.combine,Expr.eval,truth,bounds]
 
+theorem quiet_flags (s : Store) (ok : (scratch false).eval s = true) :
+    s.read 6006 ≤ 0 ↔ ∀ k ∈ inputs, s.read k ≠ 1 := by
+  have eq := ((scratch_epoch s false).mp ok).2
+  simp [inputs,sum,Expr.eval,truth] at eq ⊢
+  omega
+
 /-- Certify the saturating cascade with an arbitrary caller and arbitrary
 unrelated registers. Every recursive edge spends one automatic step. -/
 inductive Returns (p : Compiled) (dest : Cursor) (ks : List Cursor) (value : Int) : State → Prop where
@@ -150,6 +156,40 @@ def measurements (p : Compiled) (source : Array Row) (scores : Array Int) :
     | some checkAt => checkAt i
     | none => .lit true
 
+inductive Change where
+  | add (delta : Int)
+  | reset (value : Int)
+  | award
+  deriving DecidableEq
+
+def Change.apply (v : Int) : Change → Int
+  | .add d => v + d
+  | .reset n => n
+  | .award => min (v + 1) 6
+
+theorem award_bound {v : Int} (h : 0 ≤ v) :
+    0 ≤ Change.apply v .award ∧ Change.apply v .award ≤ 6 ∧
+    (Change.apply v .award = 6 ↔ 5 ≤ v) := by simp [Change.apply]; omega
+
+abbrev Ledger := Std.HashMap String Change
+
+/-- The cascade awards one point on the selected write, independently of
+the literal stored there. A saturated call makes no write. -/
+def ledger (source : Array Row) (slot : Slot) : Except String Ledger := do
+  let mut out : Ledger := {}
+  for row in source do
+    let .set k e := row.op | continue
+    if k != slot then continue
+    let change ← match k,e with
+      | 6003,.lit _ => pure Change.award
+      | 6006,.lit n => pure (.reset n)
+      | _,.bin .add (.read r) (.lit n) =>
+        unless r == k do throw "Foreign counter input"
+        pure (.add n)
+      | _,_ => throw "Unexpected counter write"
+    out := out.insert row.loc.key change
+  return out
+
 def counterTests (source : Array Row) (slot : Nat) : Std.HashMap String Formula :=
   source.foldl (fun m row => match row.op with
     | .test (.bin _ (.read k) _) _ =>
@@ -157,6 +197,54 @@ def counterTests (source : Array Row) (slot : Nat) : Std.HashMap String Formula 
         (if k == 6006 then scratch (row.loc.scene == "seen198")
          else bounded k (if k == 6002 then 5 else 6))
     | _ => m) {}
+
+/-- Control reconvergence does not imply identical messages or registers.
+Only automatic instructions are allowed before the join. -/
+inductive Rejoins (p : Program) (dest : Cursor) (base : List Cursor) : State → Prop where
+  | done {s} : Rejoins p dest base (state dest base s)
+  | more {s t} (step : transition p s .advance = some t)
+      (tail : Rejoins p dest base t) : Rejoins p dest base s
+
+def joins (p : Program) (dest c : Cursor) (ks : List Cursor) : Nat → Bool
+  | 0 => false
+  | n+1 =>
+    if c == dest && ks.isEmpty then true else
+    match p.fetch c with
+    | some ⟨_,.jump d⟩ => joins p dest d ks n
+    | some ⟨_,.set ..⟩ => joins p dest (next c) ks n
+    | some ⟨_,.test _ d⟩ => joins p dest (next c) ks n && joins p dest d ks n
+    | some ⟨_,.call d⟩ => joins p dest d (next c :: ks) n
+    | some ⟨_,.ret⟩ => match ks with
+      | d :: rest => joins p dest d rest n
+      | [] => false
+    | _ => false
+
+theorem joins_sound {p dest c ks n} (ok : joins p dest c ks n = true) (base : List Cursor) (s : Store) :
+    Rejoins p dest base (state c (ks ++ base) s) := by
+  induction n generalizing c ks s with
+  | zero => contradiction
+  | succ n ih =>
+    simp only [joins] at ok
+    split at ok
+    · rename_i h
+      simp at h
+      rw [h.1,h.2]
+      exact .done
+    split at ok <;> try contradiction
+    · rename_i f
+      exact .more (by simp [transition,state,f,execute]) (ih ok s)
+    · rename_i k e f
+      exact .more (by simp [transition,state,f,execute]) (ih ok (s.write k (e.eval s)))
+    · rename_i e d f
+      obtain ⟨a,b⟩ := Bool.and_eq_true _ _ |>.mp ok
+      by_cases h : e.eval s ≠ 0
+      · exact .more (by simp [transition,state,f,execute,h]) (ih a s)
+      · exact .more (by simp [transition,state,f,execute,h]) (ih b s)
+    · rename_i f
+      exact .more (by simp [transition,state,f,execute]) (ih ok s)
+    · rename_i f
+      split at ok <;> try contradiction
+      exact .more (by simp [transition,state,f,execute]) (ih ok s)
 
 def validate (p : Compiled) (allowed : Reduction.Post) (scores : Array Int)
     (rows : Reduction.Rows) (entry root h : Nat) (missing : Std.HashSet String) :=

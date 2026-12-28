@@ -26,6 +26,7 @@ const dirs = ['air', 'kanon'].map((app) => {
 const air = plannerArtifact.parse(parseJson(readFileSync(resolve(dirs[0], 'planner.json'), 'utf8')))
 const kanon = plannerArtifact.parse(parseJson(readFileSync(resolve(dirs[1], 'planner.json'), 'utf8')))
 for (const [id, boundary] of [
+  ['event:seen140+302966:1', 'seen140+324570'],
   ['event:seen166+129488:0', 'seen166+129518'],
   ['event:seen090+224632:1', 'seen090+238408'],
   ['event:seen198+220860:1', undefined],

@@ -31,7 +31,32 @@ def certify (p : Compiled) (g : Graph) (air : Bool) (id : String) (linkedScope :
   else g.roots.all fun root =>
     check p ⟨claim.basis,Kanon.initial root.history,tests,linkedScope,none,{}⟩ root.entry
 
-def histories (p : Compiled) (g : Graph) (air : Bool) (source : Array Row) : Except String Unit := do
+/-- Attribute direct gains to the indexed answer, including converging
+answers. Keep conditional gains at their actual write. The graph proposes
+the attribution; counter_history checks it against the VM on every path. -/
+def contributions (nodes : Json) (seen : Replay.Seen) (k : Slot) (writes : Kanon.Ledger) :
+    Except String Contributions := do
+  let mut out : Contributions := {}
+  let mut remaining := writes
+  if k == 6002 then
+    for (menu,j) in seen.picks do
+      let options ← (← nodes.getObjVal? menu).getObjVal? "options" >>= Json.getArr?
+      let some option := options[j]? | throw "Missing counter answer"
+      let mut id ← option.getObjVal? "target" >>= Json.getStr?
+      for _ in [:2] do
+        if let some (.add d) := writes[id]? then
+          if d > 0 then
+            out := out.insert (.answered menu j) (.add d)
+            remaining := remaining.erase id
+          break
+        let node ← nodes.getObjVal? id
+        if node.getObjValD "kind" != .str "set" then break
+        id ← node.getObjVal? "target" >>= Json.getStr?
+    unless out.size == 18 do throw s!"Unexpected direct contributions {out.size}"
+  for (id,change) in remaining.toList do out := out.insert (.wrote id) change
+  return out
+
+def histories (p : Compiled) (g : Graph) (air : Bool) (source : Array Row) (nodes : Json) (seen : Replay.Seen) : Except String Unit := do
   if air then
     let root := g.roots[0]!
     for (menu,base) in Air.savedPicks do
@@ -45,8 +70,9 @@ def histories (p : Compiled) (g : Graph) (air : Bool) (source : Array Row) : Exc
       let inv := Kanon.counterTests source k
       unless inv.size == (if k == 6002 then 12 else if k == 6003 then 6 else 15) do
         throw s!"Missing counter tests {k}"
+      let writes ← contributions nodes seen k (← Kanon.ledger source k)
       for r in g.roots do
-        unless check p ⟨.threshold k 0,Kanon.initial r.history,{},false,none,inv⟩ r.entry do
+        unless Monitor.check p (counterSpec (Kanon.initial r.history) k writes inv) r.entry do
           throw s!"Invalid counter {k}/{r.history}"
 
 def question : Basis → Except String Json
@@ -124,9 +150,28 @@ def phaseArm (stages : Array (Bool × Stage)) (g : Graph) (a : Required.Pick)
     cursor := s.no
   return none
 
+def impact (p : Compiled) (c : Cursor) (id : String) (k : Slot) : Except String Json := do
+  let some ⟨_,.test _ dst⟩ := p.program.fetch c | throw "Missing counter arm"
+  let some code := p.program[c.scene]? | throw "Missing counter scene"
+  let join ← if k == 6002 then do
+      let some ⟨_,.jump d⟩ := p.program.fetch (next c) | throw "Missing cycle bypass"
+      pure d
+    else do
+      let some pc := code.findIdx? (fun i => if k == 6003 then i.op == .ret else
+        i.line == (if id == "seen140+302966" then 308516 else if id == "seen140+308516" then 314210 else 324570))
+        | throw "Missing counter join"
+      pure (Cursor.mk c.scene pc)
+  unless Kanon.joins p.program join (next c) [] 32 && Kanon.joins p.program join dst [] 32 do
+    throw s!"Counter arms do not rejoin before input {id}"
+  let some ins := p.program.fetch join | throw "Missing join"
+  let effect := if k == 6002 then "consume" else if k == 6003 then "award"
+    else if id == "seen140+302966" then "trigger" else if id == "seen140+308516" then "contrast" else "branch"
+  return Json.mkObj [("site",.str id),("register",toJson k),("effect",.str effect),
+    ("join",.str (site p join ins.line))]
+
 def derive (p : Compiled) (g : Graph) (air : Bool) (source : Array Row) (seen : Replay.Seen)
-    (nodes : Json) : Except String (Array Json × Array Json × Array String × List PhaseArm × List Split) := do
-  histories p g air source
+    (nodes : Json) : Except String (Array Json × Array Json × Array Json × List PhaseArm × List Split) := do
+  histories p g air source nodes seen
   let mut stages := #[]
   let mut residuals := 0
   let mut starts := #[]
@@ -163,12 +208,12 @@ def derive (p : Compiled) (g : Graph) (air : Bool) (source : Array Row) (seen : 
           let polarity := id == "seen241+276540"
           unless certify p g air id a.linked ⟨term,polarity⟩ do throw s!"Invalid residual {id}"
           let some f := fork p c source.size | throw s!"Missing outcomes {id}"
-          stages := stages.push (a.linked,⟨id,Json.mkObj [("kind",.str "outcomes")],
+          stages := stages.push (a.linked,⟨id,Json.mkObj [("kind",.str "outcomes"),("expression",← expression term)],
             polarity,f.target polarity,f.target (!polarity)⟩)
           residuals := residuals + 1
           continue
         unless !air && [6002,6003,6006].contains r do throw s!"Unproved basis {id}"
-        counters := counters.push id
+        counters := counters.push (← impact p c id r)
         continue
       let basis ← question claim.basis
       let some f := fork p c source.size | throw s!"No first outcome for {id}"

@@ -77,6 +77,7 @@ export function project({ config, facts, nodes: physical, menus, handoff, trophi
   const planner = plannerArtifact.parse({
     graph,
     paths: facts.paths,
+    compounds: facts.conditions.filter((p) => p.steps.some((s) => s.basis.kind === 'outcomes')),
     events: config.events.map((e) => e.goal),
     guidance,
     handoff,

@@ -102,6 +102,6 @@ def verify (strict : Bool) (game : String) : IO (Compiled × Replay.Seen × Grap
   return (p,seen,g,paths,Json.mkObj [("build",build),("gallery",gallery),("events",.arr events),("plannerGraph",toJson g),("guidance",guide),
     ("gaps",toJson Persistence.gaps),("handoff",handoff),("historyAxes",.arr historyAxes),("conditions",.arr conditions),
     ("paths",toJson paths),("phaseArms",toJson arms),("splits",toJson splits),
-    ("afterAnswers",.arr starts),("counterTests",toJson counters),
+    ("afterAnswers",.arr starts),("counterTests",.arr counters),
     ("missingGuardArms",toJson missing),("terminals",markers),
     ("skipCauses",.arr skips),("unreachable",toJson absent)])

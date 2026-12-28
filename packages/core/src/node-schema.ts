@@ -4,6 +4,28 @@ import { referenceToken, guideRef, id, index, segments } from './references.ts'
 import { pick } from './planner/replay.ts'
 import { skipCause } from './skip-causes.ts'
 
+export const outcomeExpression = z.discriminatedUnion('kind', [
+  z.strictObject({ kind: z.literal('written'), site: id }),
+  z.strictObject({ kind: z.literal('observed'), site: id, pass: z.boolean() }),
+  z.strictObject({ kind: z.literal('picked'), menu: id, index }),
+  z.strictObject({
+    kind: z.literal('not'),
+    get child(): typeof outcomeExpression {
+      return outcomeExpression
+    },
+  }),
+  z.strictObject({
+    kind: z.literal('any'),
+    get left(): typeof outcomeExpression {
+      return outcomeExpression
+    },
+    get right(): typeof outcomeExpression {
+      return outcomeExpression
+    },
+  }),
+])
+export type OutcomeExpression = z.infer<typeof outcomeExpression>
+
 export const conditionPartition = z.strictObject({
   scope: z.discriminatedUnion('kind', [
     z.strictObject({ kind: z.literal('episode'), entry: id }),
@@ -15,7 +37,7 @@ export const conditionPartition = z.strictObject({
         site: id,
         basis: z.discriminatedUnion('kind', [
           z.strictObject({ kind: z.enum(['picked', 'carried']), menu: id, index }),
-          z.strictObject({ kind: z.literal('outcomes') }),
+          z.strictObject({ kind: z.literal('outcomes'), expression: outcomeExpression }),
           z.strictObject({ kind: z.literal('threshold'), minimum: index }),
           z.strictObject({ kind: z.literal('priorClear'), axis: id }),
           z.strictObject({ kind: z.literal('phase'), phase: z.enum(['returnVisit', 'secondSearch']) }),

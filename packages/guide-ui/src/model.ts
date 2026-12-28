@@ -535,7 +535,12 @@ function details(g: Guide, n: GuideNode, d: Detail, examples: Example[]): Line[]
       const event = p?.events.find((e) => e.id === n.id)
       if (!event) return []
       const option = ([site, index]: [string, number]) => site + ':' + index
-      const lines: Line[] = [[m.ui_event_picks({}, opts) + sep, ...links([...event.prior, event.pick].map(option))]]
+      const lines: Line[] = [
+        [
+          (event.condition ? m.ui_event_zero : m.ui_event_picks)({}, opts) + sep,
+          ...links([...event.prior, event.pick].map(option)),
+        ],
+      ]
       const required = entryRequirements(p!, event.id)
       if (required.length) lines.unshift([m.ui_needs_clear({}, opts) + sep, ...links(required.map((a) => a.exit))])
       if (event.scope.kind === 'linked') lines.unshift([m.ui_event_link({}, opts) + ' ', link(event.scope.from)])

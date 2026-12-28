@@ -17,7 +17,10 @@ run_cmd do
         unless modules.contains mod do throwError "Missing audited module {mod}"
   let allowed := #[``propext,``Classical.choice,``Quot.sound]
   -- Require these slice proofs to remain theorem roots in the module audit.
-  let mut required := [``KeyGuides.Unlock.air_later_priority, ``KeyGuides.Unlock.first_sky_iff,
+  let mut required := [``KeyGuides.Kanon.award_bound, ``KeyGuides.Kanon.quiet_flags,
+    ``KeyGuides.Kanon.joins_sound, ``KeyGuides.Condition.counter_history,
+    ``KeyGuides.Condition.counter_arm,
+    ``KeyGuides.Unlock.air_later_priority, ``KeyGuides.Unlock.first_sky_iff,
     ``KeyGuides.Unlock.air_ignores_12083, ``KeyGuides.Persistence.merge_preserves,
     ``KeyGuides.Persistence.merge_after_clear_iff,
     ``KeyGuides.Persistence.SystemBank.load_orders, ``KeyGuides.Persistence.SystemBank.unflushed_lost,

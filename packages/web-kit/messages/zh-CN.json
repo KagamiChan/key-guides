@@ -147,6 +147,7 @@
   "ui_event_visit": "此前经过的菜单",
   "ui_event_empty": "以上事件均不可达",
   "ui_event_hit": "按记录已到达该事件分支",
+  "ui_event_zero": "以下四项都选对，才会出现这段剧情",
   "ui_event_picks": "此前必选项",
   "ui_event_related": "相关事件",
   "ui_forced": "此处必选",

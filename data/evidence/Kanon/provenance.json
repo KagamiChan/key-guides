@@ -17,7 +17,7 @@
     "verified": {
       "kind": "archive",
       "locator": "formal/certified-facts.json#Kanon",
-      "sha256": "a3f038bb87b124b0ad14e18c36e18581ddd457841edb33bc0a4e86815370855c"
+      "sha256": "13ab795007edf98509d11c2431c8cdfdebd7edca2f2ed2460e22b0f8cc5e983c"
     },
     "ending-review": {
       "kind": "editorial",

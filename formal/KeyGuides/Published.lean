@@ -51,6 +51,11 @@ def checkPlanner (g : Graph) (paths : Array Display.Path) (facts planner : Json)
     throw "Changed graph, root, score or display domain"
   for k in ["historyAxes","handoff","guidance"] do
     unless field planner k == field facts k do throw s!"Changed published {k}"
+  let mut compounds := #[]
+  for part in ← arr facts "conditions" do
+    if (← arr part "steps").any (fun s => field (field s "basis") "kind" == .str "outcomes") then
+      compounds := compounds.push part
+  unless field planner "compounds" == .arr compounds do throw "Changed outcome formula or scope"
   let events ← (← arr facts "events").mapM fun e => do
     return e.setObjVal! "id" (.str (← eventId e))
   unless field planner "events" == .arr events do throw "Changed event monitor"
@@ -197,9 +202,32 @@ def calendarDay (date : Json) : Except String String := do
   let month ← if field date "month" == .null then pure "unknown" else pad <$> (field date "month").getNat?
   return month ++ "-" ++ pad (← (field date "day").getNat?)
 
-def check (g : Graph) (paths : Array Display.Path) (facts guide menus manifest planner inventory : Json)
+/-- Both pinned catalogs consist exactly of native requests. This says
+nothing about a Steam grant. Check the complete key set, including zero. -/
+def checkRequests (native facts manifest : Json) : Except String Unit := do
+  let build := field facts "build"
+  let t := field native "trophies"
+  let ends ← arr facts "terminals"
+  let story := (ends.filterMap fun e => (field e "markerOnAllPaths").getNat?.toOption).toList.mergeSort
+  let n := story.length
+  unless field native "game" == field build "game" && field native "build" == field build "build" &&
+      field native "archiveSha256" == field build "sha256" && field t "format" == .str "ACHIEVEMENT_%03d" &&
+      field t "story" == toJson story && field t "completion" == toJson 0 &&
+      field t "gallery" == toJson (n+1) && field t "music" == toJson (n+2) do
+    throw "Native request inventory"
+  let mut pending := (0 :: story ++ [n+1,n+2]).map fun i =>
+    "ACHIEVEMENT_" ++ (String.mk (List.replicate (3 - (toString i).length) '0')) ++ toString i
+  for a in ← arr manifest "achievements" do
+    let key ← str a "apiKey"
+    unless pending.contains key && field a "status" == .str "native_request_checked" do
+      throw "Changed native request"
+    pending := pending.erase key
+  unless pending.isEmpty do throw "Missing native request"
+
+def check (g : Graph) (paths : Array Display.Path) (facts guide menus manifest planner inventory native : Json)
     (sections : Array Json) : Except String Unit := do
   checkPlanner g paths facts planner
+  checkRequests native facts manifest
   let game ← str guide "game"
   let air := game == "AIR"
   let axes ← arr facts "historyAxes"
@@ -210,8 +238,7 @@ def check (g : Graph) (paths : Array Display.Path) (facts guide menus manifest p
       field manifest "exits" == .arr (ends.map (field · "site")) &&
       field manifest "gallery" == field facts "gallery" &&
       field manifest "markedExits" == toJson (ends.filter (field · "markerOnAllPaths" != .null)).size &&
-      ids bindings == ids (← arr manifest "sections") && ids sections == ids bindings &&
-      (← arr manifest "achievements").all (fun a => field a "status" == .str "unverified") do
+      ids bindings == ids (← arr manifest "sections") && ids sections == ids bindings do
     throw "Manifest inventory"
   let routes ← arr manifest "routes"
   let declared ← (field guide "routes").getObj?
@@ -426,7 +453,7 @@ def controls (planner : Json) (sections : Array Json)
   let reject := fun (name : String) p ss => do
     if (accepts p ss).isOk then throw s!"Accepted mutated {name}"
   let events ← arr planner "events"
-  for id in ["event:seen166+129488:0","event:seen090+224632:1","event:seen198+220860:1"] do
+  for id in ["event:seen140+302966:1","event:seen166+129488:0","event:seen090+224632:1","event:seen198+220860:1"] do
     let some i := events.findIdx? (field · "id" == .str id) | throw "Missing event"
     let bad := events.modify i (·.setObjVal! "frontier" (.arr #[]))
     reject "event boundary" (planner.setObjVal! "events" (.arr bad)) sections
@@ -523,9 +550,20 @@ def run (game : String) (dir : System.FilePath) (repair : Json := .null) : IO Un
   let sections ← (← IO.ofExcept (arr guide "sections")).mapM fun s => do
     readJson (dir / "sections") (← IO.ofExcept (str s "id"))
   let (p,seen,g,paths,facts) ← verify true game
-  let accept := fun p ss => check g paths facts guide menus manifest p inventory ss
+  let native ← readJson ("../data/evidence" / game : System.FilePath) "native"
+  let accept := fun p ss => check g paths facts guide menus manifest p inventory native ss
   IO.ofExcept (accept planner sections)
-  let acceptManifest := fun m => check g paths facts guide menus m planner inventory
+  let compounds ← IO.ofExcept (arr planner "compounds")
+  let first ← IO.ofExcept (arr compounds[0]! "steps")
+  let bad := first.modify 0 (·.setObjVal! "basis" (Json.mkObj [("kind",.str "outcomes")]))
+  let lost := compounds.modify 0 (·.setObjVal! "steps" (.arr bad))
+  if (accept (planner.setObjVal! "compounds" (.arr lost)) sections).isOk then
+    throw (IO.userError "Accepted missing expression")
+  let acceptManifest := fun m => check g paths facts guide menus m planner inventory native
+  let requests ← IO.ofExcept (arr manifest "achievements")
+  let wrong := requests.modify 0 (·.setObjVal! "status" (.str "unverified"))
+  if (acceptManifest (manifest.setObjVal! "achievements" (.arr wrong)) sections).isOk then
+    throw (IO.userError "Accepted changed request status")
   let inflated := (field manifest "gallery").setObjVal! "referenced" (field (field facts "gallery") "tracks")
   if (acceptManifest (manifest.setObjVal! "gallery" inflated) sections).isOk then
     throw (IO.userError "Accepted system tracks as story references")

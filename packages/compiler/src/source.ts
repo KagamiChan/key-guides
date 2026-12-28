@@ -11,6 +11,7 @@ import {
   displayPath,
   pick,
   conditionPartition,
+  type OutcomeExpression,
   guidance,
   hash,
   historyAxis,
@@ -55,7 +56,14 @@ const factsSchema = z.strictObject({
   afterAnswers: z.array(z.strictObject({ menu: id, index, at: id })),
   phaseArms: z.array(z.strictObject({ pick, stage: id, search: z.boolean(), later: z.boolean(), firstMenu: id })),
   splits: z.array(decision.extend({ pick })),
-  counterTests: z.array(id),
+  counterTests: z.array(
+    z.strictObject({
+      site: id,
+      register: z.union([z.literal(6002), z.literal(6003), z.literal(6006)]),
+      effect: z.enum(['consume', 'award', 'trigger', 'contrast', 'branch']),
+      join: id,
+    }),
+  ),
   handoff: handoffSchema.nullable(),
 })
 export type Facts = z.infer<typeof factsSchema>
@@ -84,6 +92,7 @@ const graphSchema = z.object({
       kind: id,
       scene: id,
       offset: index,
+      register: index.optional(),
       predicate: predicate.optional(),
       yes: id.optional(),
       no: id.optional(),
@@ -333,9 +342,39 @@ function verifyConditions(facts: Facts, nodes: GraphInput['nodes'], entries: Gra
       (k) => nodes[k].kind === 'gate' && !missing.has(k + ':True') && !missing.has(k + ':False'),
     ),
   )
-  for (const id of facts.counterTests)
-    if (!twoWay.delete(id) || ![6002, 6003, 6006].includes(nodes[id].predicate!.left.register))
+  for (const { site, register, effect } of facts.counterTests) {
+    if (
+      !twoWay.delete(site) ||
+      register !== nodes[site].predicate!.left.register ||
+      (register === 6002) !== (effect === 'consume') ||
+      (register === 6003) !== (effect === 'award')
+    )
       throw Error('Invalid counter test')
+    if (
+      effect === 'trigger' &&
+      !facts.events.some(
+        (e) => e.trigger.site === site && e.trigger.pass && e.condition === 'zeroContributions' && e.prior.length === 3,
+      )
+    )
+      throw Error('Missing zero-count event')
+  }
+  for (const event of facts.events)
+    if (event.condition && !facts.counterTests.some((t) => t.effect === 'trigger' && t.site === event.trigger.site))
+      throw Error('Unexpected zero-count condition')
+  function verifyExpression(e: OutcomeExpression, register: number): boolean {
+    switch (e.kind) {
+      case 'written':
+        return nodes[e.site]?.kind === 'set' && nodes[e.site].register === register
+      case 'observed':
+        return nodes[e.site]?.kind === 'gate' && !missing.has(e.site + (e.pass ? ':True' : ':False'))
+      case 'picked':
+        return !!nodes[e.menu]?.options?.[e.index]
+      case 'not':
+        return verifyExpression(e.child, register)
+      case 'any':
+        return verifyExpression(e.left, register) && verifyExpression(e.right, register)
+    }
+  }
   for (const { scope, steps, outcomes } of facts.conditions) {
     if (
       !entries.some(
@@ -349,6 +388,8 @@ function verifyConditions(facts: Facts, nodes: GraphInput['nodes'], entries: Gra
       const forced = missing.delete(site + (yesPass ? ':False' : ':True')) && basis.kind === 'picked'
       if ((!twoWay.delete(site) && !forced) || !pending.delete(site)) throw Error('Unexpected condition ' + site)
       const gate = nodes[site]
+      if (basis.kind === 'outcomes' && !verifyExpression(basis.expression, gate.predicate!.left.register))
+        throw Error('Invalid outcome expression ' + site)
       if (first(yesPass ? gate.yes : gate.no) !== yes || first(yesPass ? gate.no : gate.yes) !== no)
         throw Error('Invalid condition polarity or target ' + site)
       if (
