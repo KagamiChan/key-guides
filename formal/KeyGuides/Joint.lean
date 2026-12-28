@@ -595,40 +595,84 @@ private def rank (a : Event.Candidate) : Nat :=
   (if ["seen163","seen203","seen233"].contains scene then 1000 else 0) * 1000000 +
     ((scene.drop 4).toNat?).getD 0 * 1000000 + ((parts[1]?.getD "").toNat?).getD 0
 
+def trigger (a : Event.Candidate) : Obs := .tested a.site a.polarity
+
+structure Inventory where
+  events : Array Event.Candidate
+  index : Std.HashMap Obs Nat
+  defaults : Nat
+  width : events.size ≤ 64
+  ranked : ∀ i : Fin events.size, index[trigger events[i]]? = some i.val
+
+def Inventory.watch (inv : Inventory) (i : Fin inv.events.size) : Watch :=
+  let a := inv.events[i]
+  ⟨i,inv.defaults,a.site,a.polarity,fun e =>
+    match e with
+    | .chapterLink .. => a.site == "seen190+183140"
+    | _ => (inv.index[e]?).any (· > i.val),
+    if a.before then a.visit else none⟩
+
+/-- Every occurrence of the lower-ranked trigger precedes every occurrence
+of the higher-ranked one, even if a physical test repeats. -/
+def Strict (a b : Watch) :=
+  a.trigger ≠ b.trigger ∧ ∀ es, Ordered a es →
+    ∀ pre post, es = pre ++ a.trigger :: post → b.trigger ∉ pre
+
+theorem strict_order (inv : Inventory) (i j : Fin inv.events.size) (lt : i < j) :
+    Strict (inv.watch i) (inv.watch j) := by
+  have rank (u : Fin inv.events.size) :
+      inv.index[(inv.watch u).trigger]? = some u.val := inv.ranked u
+  constructor
+  · intro eq
+    have h := rank i
+    rw [eq,rank j] at h
+    exact (Nat.ne_of_lt lt) (Option.some.inj h.symm)
+  · intro es ordered pre post eq mem
+    have bad := (ordered pre post eq).1 _ mem
+    change (inv.index[(inv.watch j).trigger]?).any (· > i.val) = false at bad
+    rw [rank j] at bad
+    simp [show i.val < j.val from lt] at bad
+
+private def inventory (events : Array Event.Candidate) : Except String Inventory := do
+  if hw : events.size ≤ 64 then
+    let mut defaults := 0
+    let mut index : Std.HashMap Obs Nat := {}
+    for h : i in [:events.size] do
+      let a := events[i]
+      if defaultOn a then defaults := defaults ||| 2 ^ i
+      if index.contains (trigger a) then throw s!"Duplicate joint trigger {a.site}/{a.polarity}"
+      if a.before && a.visit.isNone then throw s!"Missing prerequisite visit {a.id}"
+      index := index.insert (trigger a) i
+    if hr : ∀ i : Fin events.size, index[trigger events[i]]? = some i.val then
+      return ⟨events,index,defaults,hw,hr⟩
+    else throw "Invalid trigger ranks"
+  else throw "Joint event inventory exceeds 64 bits"
+
 def certify (p : Compiled) (g : Graph) (air : Bool) (input : Lean.Json) :
-    Except String (Array Event.Candidate × List String × Array (Root × Data)) := do
+    Except String (Inventory × List String × Array (Root × Data)) := do
   let raw : Array Event.Candidate ← Lean.fromJson? input
-  let events := raw.qsort fun a b => compare (rank a) (rank b) == .lt
+  let inv ← inventory (raw.qsort fun a b => compare (rank a) (rank b) == .lt)
+  let events := inv.events
   let compiled := compileRules g events
   let rules : Rules := fun pick => compiled.getD pick default
   let rows := derive g rules
   let table := fun i => rows.getD i []
   unless checked g rules table do throw "Inconsistent joint event table"
-  let mut defaults := 0
-  let mut index : Std.HashMap Obs Nat := {}
-  for h : i in [:events.size] do
-    let a := events[i]
-    if defaultOn a then defaults := defaults ||| 2 ^ i
-    index := index.insert (.tested a.site a.polarity) i
   let mut result := #[]
   for r in g.roots do
     -- Both bird roots enter through the actual save in row_exact.
     if r.scene == "seen163" then continue
     let initial := if air then {} else Kanon.initial r.history
     unless rootCheck p g air r initial do throw "Joint event root"
-    for h : i in [:events.size] do
+    for i in List.finRange events.size do
       let a := events[i]
-      let w : Watch := ⟨i,defaults,a.site,a.polarity,fun e =>
-        match e with
-        | .chapterLink .. => a.site == "seen190+183140"
-        | _ => (index[e]?).any (· > i),
-        if a.before then a.visit else none⟩
+      let w := inv.watch i
       unless !w.later (.enter r.entry) && Monitor.check p (spec rules w initial) r.entry do
         throw s!"Joint event mismatch {r.scene}/{r.history} {a.id}"
-    result := result.push (r,family (table r.row) defaults)
+    result := result.push (r,family (table r.row) inv.defaults)
   let linked := if air then
       ((table g.roots[3]!.row ++ table g.roots[4]!.row).map Bucket.dest).eraseDups
     else []
-  return (events,linked,result)
+  return (inv,linked,result)
 
 end KeyGuides.Joint
