@@ -314,6 +314,26 @@ def exitsWithout (p : Program) (target : Cursor) (s : State) : List Action → B
   | a :: rest => s.cursor != some target &&
       (transition p s a).any fun t => exitsWithout p target t rest
 
+theorem destination_reachable {p c fuel target name}
+    (ok : destination p c fuel = some (target,name)) (ks : List Cursor) (s : Store) :
+    ∃ s', Reachable p.program (state c ks s) (state target ks s') := by
+  suffices ∀ start, Reachable p.program start (state c ks s) →
+      ∃ s', Reachable p.program start (state target ks s') from this _ .refl
+  induction fuel generalizing c s with
+  | zero => simp [destination] at ok
+  | succ n ih =>
+    intro start path
+    cases f : p.program.fetch c <;> simp [destination,f] at ok
+    rename_i ins
+    obtain ⟨line,op⟩ := ins
+    cases op <;> simp at ok
+    case set r e =>
+      exact ih ok (s.write r (e.eval s)) start
+        (.step (a := .advance) path (by simp [transition,state,f,execute]))
+    case jump =>
+      exact ih ok s start (.step (a := .advance) path (by simp [transition,state,f,execute]))
+    all_goals exact ⟨s,ok.1 ▸ path⟩
+
 private theorem forced {p c fuel target name}
     (ok : destination p c fuel = some (target,name))
     (ks : List Cursor) (s : Store) (actions : List Action) :

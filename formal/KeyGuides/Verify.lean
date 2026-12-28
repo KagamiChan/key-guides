@@ -110,6 +110,9 @@ def verify (strict : Bool) (game : String) : IO (Compiled × Replay.Seen × Grap
     let picks ← IO.ofExcept (SkipCauses.choices g menus)
     let gates ← IO.ofExcept (SkipCauses.gates p g rows missing (if air then 6001 else 6004) stages picks)
     let refined := (picks.filter (!·.enough)).size
+    if strict then
+      unless (gates.size,refined) == (if air then (62,23) else (3,88)) do
+        throw (IO.userError s!"Unexpected {game} entrance counts: {gates.size} gates, {refined} refined")
     IO.println s!"{gates.size} sufficient gate cuts, {picks.size} scoped menu cuts ({refined} refined to exact predicates)"
     pure (gates ++ picks.map toJson)
   IO.println s!"{conditions.size} partitions, {counters.size} internal two-way counter tests"
