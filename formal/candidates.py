@@ -33,6 +33,11 @@ def check_source(game, build, vm, flow, menus):
     if sha256(raw.strip()).hexdigest() != pins[game]:
         raise ValueError("Assignment extraction differs from pinned archives")
     callbacks = Path(__file__).resolve().parents[1] / "data" / "evidence" / game / "callbacks.json"
+    exits = callbacks.with_name("exits.json").read_bytes().replace(b"\r\n", b"\n")
+    exit_pins = {"AIR": "907b3ade3303a74e045c79b42b6b38b2afab72798a9575c79a25308c1169eb3e",
+                 "Kanon": "964c781b8a953595a40562e9bcaf984cc25e52f5b9e99abd516da6fc904ac6df"}
+    if sha256(exits).hexdigest() != exit_pins[game]:
+        raise ValueError("EXIT evidence differs from pinned binaries and archives")
     admission = callbacks.with_name("admission.json").read_bytes().replace(b"\r\n", b"\n")
     admission_pins = {"AIR": "c1594579c3aeb7e072ed50e9c0695cb62c3fe84d63842ff97b9466481c2920f5",
                       "Kanon": "7315bb2c1ca317a324975f4a7890f7d8cd4b2302e16a93ae039c4cd3bff6a975"}
