@@ -32,6 +32,11 @@ def check_source(game, build, vm, flow, menus):
             "Kanon": "571f89be0afcc74f1c95aa2ec1a2087a5a0118015e58f037b46b28ca9dcc77ad"}
     if sha256(raw.strip()).hexdigest() != pins[game]:
         raise ValueError("Assignment extraction differs from pinned archives")
+    callbacks = Path(__file__).resolve().parents[1] / "data" / "evidence" / game / "callbacks.json"
+    callback_pins = {"AIR": "d4045b17386e8f105fc73425177369aedc9859e4bddc9fe5eab9a9199dceee32",
+                     "Kanon": "6cf4bde025a3755fbaf451532ce6d31028f25244ac12114fec2be6d418c6a924"}
+    if sha256(callbacks.read_bytes().strip()).hexdigest() != callback_pins[game]:
+        raise ValueError("Callback inventory differs from pinned binaries and archives")
     counts = Counter()
     for _, op, _, offsets in json.loads(raw):
         counts[hex(op)] += len(offsets)

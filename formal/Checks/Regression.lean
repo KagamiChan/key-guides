@@ -1,7 +1,7 @@
 import KeyGuides.AirCompletion
 import KeyGuides.Score
 import KeyGuides.JointReport
-import KeyGuides.Effects
+import KeyGuides.Callbacks
 import KeyGuides.Recovery
 import KeyGuides.Unlock
 import KeyGuides.SkipCauses
@@ -395,6 +395,43 @@ private def nativeSlices : Except String Unit := do
   let matchesProbe := fun (merge : BitVec 8 → BitVec 8 → BitVec 8) => merge 85 170 == 255
   expect "decoded bitmap OR" (matchesProbe Persistence.mergeByte)
     [matchesProbe (fun _ incoming => incoming)]
+
+private def callbackChecks : Except String Unit := do
+  for air in [true,false] do
+    let sites := Persistence.callbacks air
+    let mut rows : Array Row := #[]
+    for x in sites do
+      let dest := Loc.mk x.scene x.joinPC
+      rows := rows.push x.row
+      for pc in [x.pc+24,x.target] do
+        rows := rows.push ⟨⟨x.scene,pc⟩,.jump dest,pc+4⟩
+      unless sites.any (·.row.loc == dest) do
+        rows := rows.push ⟨dest,.stop,x.joinPC+4⟩
+    let p ← compile rows
+    let raw := Callbacks.evidence air
+    let accepts := fun rs code j => (Callbacks.verify air rs code #[] j).isOk
+    let some x := sites.head? | throw "No callback fixture"
+    let wrong := fun cmp pc => rows.setIfInBounds 0 {x.row with
+      op := .test (.bin cmp (.read x.slot) (.lit 0)) ⟨x.scene,pc⟩}
+    let cmp := wrong .eq x.target
+    -- Both destinations still join. Only the raw or relocated edge differs.
+    let edge := wrong .ne (x.pc+24)
+    expect "callback source and compiled edges" (accepts rows p raw)
+      [accepts cmp p raw, accepts rows (← compile cmp) raw,
+       accepts edge p raw, accepts rows (← compile edge) raw,
+       accepts (rows.eraseIdxIfInBounds 0) p raw,
+       accepts rows (← compile (rows.eraseIdxIfInBounds 0)) raw]
+    let dropFirst := fun key => do
+      let entries ← (raw.getObjValD key).getArr?
+      return accepts rows p (raw.setObjVal! key (.arr (entries.extract 1 entries.size)))
+    expect "callback record and writer inventories" (accepts rows p raw)
+      [← dropFirst "preceding",← dropFirst "tests",← dropFirst "operands134",
+       ← dropFirst "stores",← dropFirst "calls",← dropFirst "reads",
+       accepts rows p (raw.setObjVal! "forced" (.bool true))]
+    unless air do
+      expect "audio activation and request" (accepts rows p raw)
+        [← dropFirst "audioStores",← dropFirst "tracks",← dropFirst "audioLayout",
+         accepts rows p (raw.setObjValAs! "stores" ((Callbacks.stores false).erase 0x357515))]
 
 private def persistence : Except String Unit := do
   let bank : Persistence.SystemBank := ⟨2,1⟩
@@ -803,6 +840,7 @@ def run : Except String Unit := do
   galleryAndFrame
   nativeChecks
   nativeSlices
+  callbackChecks
   persistence
   stepRecovery
   events
