@@ -436,13 +436,41 @@ def ordinary (e : Expr) := (Opcode.reads e).all (· < 24000)
 theorem ordinary_reads {e k} (ok : ordinary e = true) (read : k ∈ Opcode.reads e) :
     k < 24000 := by simpa using List.all_eq_true.mp ok k read
 
-private def callbacks (air : Bool) : List (String × Slot × Nat) :=
+inductive Callback where
+  | air | mode | music160 | music166
+  deriving DecidableEq
+
+structure CallbackSite where
+  kind : Callback
+  pc : Nat
+  prior : Nat
+  joinPC : Nat
+  deriving DecidableEq
+
+def callbacks (air : Bool) : List CallbackSite :=
   if air then
     [(430682,430920),(430920,431170),(431170,431428),(431428,431678),(431678,431914),
      (431914,432178),(432178,432412),(432412,432654),(432654,483288)].map fun (pc,d) =>
-      (s!"seen501+{pc}",24003,d)
-  else [("seen110+22712",24007,36408),("seen110+36408",24007,49486),
-        ("seen160+154572",24006,165324),("seen166+264716",24006,275030)]
+      ⟨.air,pc,pc-20,d⟩
+  else [⟨.mode,22712,22496,36408⟩,⟨.mode,36408,36254,49486⟩,
+        ⟨.music160,154572,154404,165324⟩,⟨.music166,264716,264406,275030⟩]
+
+namespace CallbackSite
+
+def scene (x : CallbackSite) := match x.kind with
+  | .air => "seen501" | .mode => "seen110" | .music160 => "seen160" | .music166 => "seen166"
+
+def slot (x : CallbackSite) : Nat := match x.kind with
+  | .air => 24003 | .mode => 24007 | _ => 24006
+
+def target (x : CallbackSite) := x.pc + match x.kind with
+  | .air => 40 | .mode => 38 | _ => 46
+
+def row (x : CallbackSite) : Row :=
+  ⟨⟨x.scene,x.pc⟩,.test (.bin (if x.slot == 24006 then .eq else .ne)
+    (.read x.slot) (.lit 0)) ⟨x.scene,x.target⟩,x.pc+24⟩
+
+end CallbackSite
 
 def systemTests (p : Compiled) (air : Bool) (events : Array Lean.Json) : Bool := Id.run do
   let mut triggers : Triggers := {}
@@ -463,9 +491,12 @@ def systemTests (p : Compiled) (air : Bool) (events : Array Lean.Json) : Bool :=
         unless cmp == (if k == 24006 then Bin.eq else Bin.ne) do return false
         let some dest := callbackJoin p triggers c ins.line d | return false
         let some target := p.program.fetch dest | return false
-        let key := (site p c ins.line,k,target.line)
-        unless dest.scene == i && pending.contains key do return false
-        pending := pending.erase key
+        let some x := pending.find? (fun x => p.scenes[i]? == some x.scene && ins.line == x.pc)
+          | return false
+        let offset := (p.program[i].findIdx? (·.line ≥ x.target)).getD p.program[i].size
+        unless k == x.slot && d == ⟨i,offset⟩ && dest.scene == i && target.line == x.joinPC do
+          return false
+        pending := pending.erase x
       | _ => pure ()
   return pending.isEmpty
 

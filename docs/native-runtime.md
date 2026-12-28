@@ -4,7 +4,8 @@ Run `python -B tools/audit_native.py D:/random` with the Steam library at
 `D:/SteamLibrary/steamapps/common` or pass `--common PATH`. The tool reads
 the two local executables and the pinned story streams. It checks hashes,
 skipped record counts, signed trophy operands and the direct argument transfer.
-Pass `--write` to refresh `native.json` and `opaque.json`. The latter keeps
+Pass `--write` to refresh `callbacks.json`, `native.json` and `opaque.json`.
+The `opaque.json` report keeps
 the skipped histogram, signed indexed operands, adjacency count and selected
 x64 operands without script text. CI checks its digest without local game files.
 The child binary check in `opaque.json` covers only AIR `0x4A` (190140–19020C).
@@ -416,14 +417,91 @@ pruned assignments. The 184 / 72 planner IDs are disjoint from the
 10 / 11 known explicit setter IDs (104690 / 102860, including tail
 transfers and task effects). Getter callbacks still read mutable state.
 
-* Kanon 24007 reads BED6D8 at 2ED5FB. The 29 occurrences of 0x134
-  with −1 call 899E0 with zero, stored at 89A78. Moji269 also clears
-  it at 357515. At seen110+22496, 0x324 can call the helper and
-  immediately precedes TEST 24007 at +22712.
-* AIR 24003 calls 95240 via 2F3E15. It reads C03C18 at 9546E.
-  Paths from 0x324, 0x130 and 0x134 write that input via 8BF90 at
-  8C028. Neither dependency establishes a reachable guard change.
-  Kanon 24006 reads F3AFE8 and its writer inventory remains open.
+### Callback branch values
+
+The two `callbacks.json` extracts record decimal RVAs, raw TESTs, physical
+predecessors, signed 0x134 operands and local music requests. Run the audit
+above to compare all three files byte for byte or add `--write` to regenerate
+`callbacks.json`, `native.json` and `opaque.json` after both games pass.
+The pinned executables and archives are only needed for extraction. The
+CI verifier pins both files and checks the source rows, relocated false
+edges and quiet destinations separately. A TEST passes by falling through.
+The following results are conditional on reaching the site and on the
+indicated native inputs. The witnesses are local traces, not promises
+about scheduling, device availability or an uninterrupted playthrough.
+
+| Site | Pass condition | False destination | Quiet destination |
+| --- | --- | --- | --- |
+| AIR seen501+430682, 430920, 431170, 431428, 431678, 431914, 432178, 432412, 432654 | 95240 returns 1 | PC + 40 | next listed test, then 483288 |
+| Kanon seen110+22712, 36408 | BED6D8 nonzero | PC + 38 | 36408, 49486 |
+| Kanon seen160+154572 | F3AFE8 differs from 100001 | 154618 | 165324 |
+| Kanon seen166+264716 | F3AFE8 differs from 100001 | 264762 | 275030 |
+
+**Mode writers.** The `stores` arrays enumerate 33 / 50 direct mode stores
+to C03C18 / BED6D8. The `calls` arrays enumerate 38 / 43 direct calls to
+8BF90 / 899E0. These inventories include startup and reset (232DF, 33EE4,
+9630B / 22C4F, 33744, 93C1B), UI and input (e.g. 1BEF58 / 1B8828 set
+one, 1DC616 / 1D5957 set two, 1FD165 / 1F5B25 set three), and task
+handlers including Kanon's 3564A8–35FB69 group. The shared setter
+writes ESI at 8C028 / 89A78. A zero request clears the field. A change
+from zero to nonzero can be blocked by register 26013. The model takes
+the mode at the store gate after any notifications. Script paths include
+0x324, 0x130 and 0x134. The inventories cover the inspected static
+references and helper calls. They do not constitute a machine proof
+against arbitrary pointer aliasing.
+
+**AIR 24003.** 2F3E15 calls 95240 and zero-extends AL. Each physical
+predecessor is a 20-byte 0x137. The later tests can also be entered by
+skipping the intervening records. The getter has an early veto at 95267
+and an early success at 95364 (input edge bit 32 at 9535D with R10D
+zero and the intervening gates open). The remaining path can fail at
+954D8 before the mode read. At 9546E nonzero mode goes to 954CF, which
+succeeds exactly for zero R10D. Other checks can also take that edge.
+With zero mode and no such edge the 954B6–954C6 checks either reject
+or reload R10D at 954C8. `Gates` projects these path conditions. Even
+after a setter clear, an enabled early edge produces 1 and an idle
+sample without the edge, alternate success or reload produces 0.
+All nine tests therefore admit both arms under the modeled input gates.
+
+**Kanon 24007.** 2ED5FB returns the mode dword unchanged. The 0x324
+records at +22496 and +36254 physically precede the two tests. Their
+handler can clear through 18EAE0 or 18EB06 (EDX zero), or bypass the
+clear. A UI write of one at 1B8828 followed by the bypass passes.
+A completed clear with no later write forces failure. Moji269 clears
+at 357515. Each of the 29 signed −1 operands follows 193CB3 to 193CE0
+and clears. The three −3 operands instead branch at 193C83 to 193D27.
+These records occur outside seen110. Neither physical adjacency nor the
+first quiet join guarantees a fresh reset before the second sample.
+
+**Kanon 24006.** 2ED5E7 zeroes EAX, 2ED5E9 compares the dword at
+F3AFE8 to 0x186A1 and 2ED5F3 executes SETE AL. The script tests this
+Boolean for zero. Direct RIP-relative uses of F3AFE8 are reads. The
+music object at F3AF00 (e.g. LEA at 191EEB) has a current record at
++0 and a pending record at +148. The current ID is +E8 and the pending
+ID is +230. The three current-ID store instructions are:
+
+* 155663 clears a qword in the record initializer 155610. Construction
+  via 1556D0 and reset at 151DE6 / 151DF2 cover both records. The call
+  at 154772 after adoption clears only the pending record.
+* 1546C4 loads +230 and 1546CA copies it to +E8 on successful adoption.
+  The script 0x6B handler at 191C2E can dispatch via 191F92 → 98740 →
+  988C1 → A4DE0 → 152090, staging EBX at 152357 after resource lookup.
+  The alternate 988D0 path calls 152610 at 98A3D and stages at 15285A.
+* 154D88 stores zero from R15D during teardown and checks for a pending
+  replacement. Pending clears (152ACF, 152C5A, 154836, 154B65 and
+  1B9FDD) and UI/task requests do not directly replace the current ID.
+
+The immediate physical predecessors are 0x324 at +154404 / +264406.
+Walking local predecessors back to the first 0x16B on each path gives
+seen160+63450 (100001) or +131132 (100002), and seen166+219646
+(100001) or +253660 (100011). The jumps at +134002 / +264244 can
+skip the adjacent messages. The nearby seen160+147388 request lies
+on a path that jumps away at +150428. With successful adoption and
+no intervening change, 100001 forces the false edge and the other ID
+forces fallthrough at each site. A stopped player also falls through.
+A queued request alone leaves the result dependent on the prior ID.
+
+### Retry stores
 
 All identified direct retry stores copy current PC (+0x20) to next PC
 (+0x24) and clear +0x120. No alternate story target was found. The
@@ -546,6 +624,11 @@ Other effects also rule out unconditional inertness.
   predicates (AIR/Kanon gallery, AIR/Kanon music, 314 single-bit
   omissions), and checks the four local task write/callback exclusions
   in `Verify.lean`.
+* `Callbacks.lean` proves the sampled predicates, reset inventory, local
+  witnesses for both arms, VM expression evaluation and compatibility
+  with `Persistence.callback_join`. Native path conditions and audio
+  activation are external inputs. The checked PLift includes the runtime
+  evidence and VM comparison.
 * `Effects.lean` checks exit writes, real compiled register frames
   (AIR 178 operands + 6 reserved = 184 vs 10 setters; Kanon 72 vs 11),
   silent reconvergence for the 9 / 4 callback tests, retry-store
@@ -563,7 +646,7 @@ Other effects also rule out unconditional inertness.
   `refresh`, `loop_vs_refresh` and `shared_setter` cover the copied child projection even
   for arbitrary finite child bodies. The model assumes the observed
   control transfers, nonaliasing and effect bounds. It does not prove
-  x64 refinement, callback stability or progress. A03, A04 and A08–A13
+  x64 refinement, callback stability or progress. A04 and A08–A13
   remain open.
 
 `Persistence.gaps` retains `titleAdmission`, `nativeReset`,
