@@ -4,8 +4,8 @@ Run `python -B tools/audit_native.py D:/random` with the Steam library at
 `D:/SteamLibrary/steamapps/common` or pass `--common PATH`. The tool reads
 the two local executables and the pinned story streams. It checks hashes,
 skipped record counts, signed trophy operands and the direct argument transfer.
-Pass `--write` to refresh `callbacks.json`, `native.json`, `opaque.json`,
-`reset.json` and `retry.json`.
+Pass `--write` to refresh `admission.json`, `callbacks.json`, `native.json`,
+`opaque.json`, `reset.json` and `retry.json` together after both games pass.
 The `opaque.json` report keeps
 the skipped histogram, signed indexed operands, adjacency count and selected
 x64 operands without script text. CI checks its digest without local game files.
@@ -102,8 +102,37 @@ else if F(12073) and F(12074) and F(12075): count = 2
 else:                            count = 1
 ```
 
-3131F9–31363E iterates the prefix of DREAM (seen170), SUMMER (seen700),
-AIR (seen163), First Sky (seen800). Later flags take priority even on
+The five calls to 1041F0 at 312D46/6E/91/AD/C9 test EAX for zero.
+3131F9–31363E iterates from zero while the index is below +0xB828.
+On the ordinary object 1736110 (31E737, compared at 3132F3), 313334
+indexes the four pointers below. The language comparison at 313242
+changes coordinates, not the index.
+
+| Index | LEA | String RVA | Scene | Compiled roots |
+| --- | --- | --- | --- | --- |
+| 0 | 3132FC | 495978 | seen170 | 0 |
+| 1 | 31330A | 495988 | seen700 | 1 |
+| 2 | 313318 | 495980 | seen163 | 3 and 4 (DREAM histories) |
+| 3 | 313326 | 495990 | seen800 | 2 |
+
+The prefix alone does not guarantee dispatch. 3134F3–313579 requires
+a nonempty item name (+0x468), lookup via 24590, an in-range index
+relative to FA8BA4/FA8BA0 and a nonzero record byte (20-byte stride).
+The result goes to item +0x2A1. All four names exist in SCRIPT.PAK.
+313C8D–313F75 selects the ordinary handler, 238CF0 returns the item
+payload at +0x440, and the name at payload +0x28 goes through title
++0xB838 to 22420 at 314272 (26001). Successful resource initialization,
+input delivery and downstream execution remain external premises.
+
+The separate extras span at 31EC6E contains two 0x1D8-byte descriptors
+for CG Gallery (31EA46 → F43210) and Music (31EB30 → F6FCB0).
+322002–322059 dispatches by object and argument. No chapter or 12079
+gate was found on these rows. Inside Gallery, 6DA99 initializes +0xFEBC
+to three. 6DAB6 reads 12079 via 1041F0 and 6DABF compares 57D584 with
+one. Either a nonzero read or equality sets four at 6DAC8. Neither
+chapter selection nor 12073–12077 or 12083 enters that test.
+
+Later flags take priority even on
 inconsistent input. The three DREAM writes are in seen241, seen501 and
 seen610. SUMMER writes 12076 near its exit. First Sky is selectable with
 12077, before its own 12083 write. The separate stage calculation at
@@ -116,10 +145,36 @@ The builder at 3174D0 creates two pages. The spans at 3181CF and 3185C0
 contain five and two descriptors of stride 0x1C8. All seven are included
 and initially enabled (item +0x2A0/+0x2A1 = 00/01 at 235E25).
 
-| Page | Destinations in order |
-| --- | --- |
-| 0 | Start, Load, Options, Manual, Exit |
-| 1 | CG Gallery, Music |
+31663B installs the vtable. Slot 12 points to 319FA0, which calls
+3174D0 at 31A132 and 31A1F4. Page creation at 317CBA and 318397
+precedes spans of 0x8E8 and 0x390 bytes. 315448 sets inclusion to one.
+3159A6 tests it, 3159B5 builds the item via 3155E0 → 235720 and
+3159BD–3159C8 skips a negative item index (+0x428, assigned from the
+page count of items at 235771–2357BE). 315ACA advances by 0x1C8.
+22741D–22742D checks the hidden and enabled bytes.
+
+| Page | Descriptor offset from RBP | Target LEA | Object | Argument | Action |
+| --- | --- | --- | --- | --- | --- |
+| 0 | D80 | 317D10 | 14C7E10 | 0 | Start |
+| 0 | F48 | 317E08 | 10F8A20 | 1 | Load |
+| 0 | 1110 | 317EE8 | 164EFF0 | 0 | Options |
+| 0 | 12D8 | 317FC5 | 10E8E60 | 1 | Manual |
+| 0 | 14A0 | 3180A5 | 162CFB0 | 0 | Exit |
+| 1 | 9F0 | 3183B2 | EF4490 | 0 | CG Gallery |
+| 1 | BB8 | 318496 | F20080 | 0 | Music |
+
+23B400 accepts indices in [0,+0x388) and writes +0x38C. 23B4D9–23B570
+indexes the page vector at +0xC8 and checks the selection (+0x838).
+These offsets are relative to title +0xDF8. The selected payload copy
+at 31B7FE preserves the target at +0x2A8 and the argument at +8
+(item +0x6E8 and +0x448, populated at 315649 and 315656).
+31B93C singles out Start. 317CF5 requests resource 1 via CBC60.
+The first scene in the pinned archive is seen050. The call to 1F5B40
+at 31BC29 requires a successful name lookup at 31BC0F and a nonnegative
+ID. The resource table binding is an external premise. The other six
+targets take vtable +0x38 at 31BD44 with the arguments shown. The
++0x40 alternative at 31BD49 requires 0xCCCCCCCC in the argument slot.
+That sentinel is in the adjacent +0x44C field for these descriptors.
 
 Normal input requires the active page. Navigation controls switch pages.
 Debug, idle and ScenarioSelect (constructor 1D2B0) have no destination
@@ -538,8 +593,9 @@ transfers and task effects). Getter callbacks still read mutable state.
 
 The two `callbacks.json` extracts record decimal RVAs, raw TESTs, physical
 predecessors, signed 0x134 operands and local music requests. Run the audit
-above to compare all four files byte for byte or add `--write` to regenerate
-`callbacks.json`, `native.json`, `opaque.json` and `retry.json` after both games pass.
+above to compare all six files byte for byte or add `--write` to regenerate
+`admission.json`, `callbacks.json`, `native.json`, `opaque.json`,
+`reset.json` and `retry.json` after both games pass.
 The pinned executables and archives are only needed for extraction. The
 CI verifier pins both files and checks the source rows, relocated false
 edges and quiet destinations separately. A TEST passes by falling through.
@@ -776,6 +832,14 @@ No fairness or eventual release is inferred from the archive.
   These cases sample UI histories. The exhaustive check covers the
   event automata.
 
+* `Admission.lean` checks canonical LF-normalized `admission.json`,
+  descriptor operands, ordered roots, histories and compiled entry fetches.
+  `prefix_exact` exposes the resource check. `choice_eq` includes the
+  decoded-bit and DREAM handoff conditions for every override value.
+  `correspondence` relates ordinary page admission to `Unlock.checkAdmission`.
+  `independent` allows arbitrary flags and collection bits at fixed page.
+  These proofs model the inspected slices. They do not prove x64 branch
+  coverage, indirect callees, startup state, persistence or reset.
 * `Unlock.lean` proves AIR selector priority, launch/F11 counter cycle,
   ordinary prefix lower bound and the four-entry test on decoded flags.
   `Unlock.checkJourneys` applies `Witness.admitted` to every episode and
@@ -831,8 +895,7 @@ No fairness or eventual release is inferred from the archive.
   `refresh`, `loop_vs_refresh` and `shared_setter` cover the copied child projection even
   for arbitrary finite child bodies. The model assumes the observed
   control transfers, nonaliasing and effect bounds. It does not prove
-  x64 refinement, callback stability or progress. A08–A13
-  remain open (along with A05 and A07).
+  x64 refinement, callback stability or progress. A07–A13 remain open.
 
 `Persistence.gaps` retains `titleAdmission`, `nativeReset`,
 `diskPersistence`, `reloadPrecedence`, `opaqueOpcodeEffects`, `steamGrant`

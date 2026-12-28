@@ -8,6 +8,7 @@ import KeyGuides.Unlock
 import KeyGuides.SkipCauses
 import KeyGuides.Display
 import KeyGuides.Callbacks
+import KeyGuides.Admission
 import KeyGuides.Opaque
 import KeyGuides.Episode
 import KeyGuides.Erasure
@@ -76,6 +77,8 @@ def verify (strict : Bool) (game : String) : IO (Compiled × Replay.Seen × Grap
     let evidence ← IO.FS.readFile s!"../data/evidence/{game}/assignments.json"
     IO.println (← IO.ofExcept (Json.parse evidence >>= Erasure.verify air rows))
   let g ← timed "candidate graph" fun _ => candidateGraph game p
+  let title ← IO.FS.readFile s!"../data/evidence/{game}/admission.json"
+  let _ ← IO.ofExcept (Admission.verify air p g title)
   let closure ← IO.ofExcept (vm.getObjVal? "with_carry")
   let missing : Array String ← IO.ofExcept (closure.getObjVal? "missing_guard_arms" >>= fromJson?)
   IO.println s!"{game} {number}: {rows.size} instructions, {g.rows.size} planner rows"

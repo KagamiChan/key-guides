@@ -208,6 +208,62 @@ def opaque_report(game, image, auxiliary, counts, indexed, pairs):
                 reads=reads, clears=clears, child=child)
 
 
+def admission_evidence(game, image, pak):
+    def u32(pc):
+        return unpack_from("<I", image, pc)[0]
+
+    def rip(pc, length=7, displacement=3):
+        return pc + length + unpack_from("<i", image, pc + displacement)[0]
+
+    names = [name for name, _ in scenes(pak)]
+    if game == "AIR":
+        # .rdata has a 0x1200 RVA bias, versus 0xC00 for .text.
+        sites = [0x312D46, 0x312D6E, 0x312D91, 0x312DAD, 0x312DC9]
+        strings = [rip(pc) for pc in (0x3132FC, 0x31330A, 0x313318, 0x313326)]
+        starts = [image[rva - 0x600:rva - 0x600 + 8].removesuffix(b"\0").decode("ascii")
+                  for rva in strings]
+        if not set(starts) <= set(names):
+            raise ValueError("Unknown AIR start")
+        for pc, target in [(0x6DAB6, 0x1041F0), (0x313511, 0x24590),
+                           (0x313F75, 0x238CF0), (0x314272, 0x22420)]:
+            check_call(image, pc, target)
+        return dict(registers=[u32(pc - 11) for pc in sites], strings=strings, starts=starts,
+                    counts=[u32(pc + 1) for pc in (0x312D2E, 0x312DD2, 0x312D77, 0x312DD9)],
+                    field=u32(0x312DE1), overrides=[rip(0x312D53, 6, 2), rip(0x6DABF, 7, 2)],
+                    gallery=[u32(0x6DAB2), image[0x6DAC5], u32(0x6DA9F), u32(0x6DACE)],
+                    extras=[rip(0x31EA46), rip(0x31EB30)])
+
+    for pc, target in [(0x31A132, 0x3174D0), (0x317CBA, 0x224E90), (0x318397, 0x224E90),
+                       (0x3181CF, 0x3158F0), (0x3185C0, 0x3158F0), (0x31562C, 0x235720),
+                       (0x317CF5, 0xCBC60), (0x31BC0F, 0x23EB0), (0x31BC29, 0x1F5B40)]:
+        check_call(image, pc, target)
+    sites = [0x317DEF, 0x317ECF, 0x317FAC, 0x31808C, 0x318169, 0x31847D, 0x31855A]
+    for pc in sites:
+        check_call(image, pc, 0x315410)
+    # Kanon .rdata RVA bias is 0x1600. Vtable slot 12 is the title update.
+    table = rip(0x31663B)
+    update = unpack_from("<Q", image, table - 0xA00 + 12 * 8)[0] - 0x140000000
+    # EDX comes from +0x448 (payload +8), not the adjacent +0x44C sentinel.
+    if image[0x317511:0x317514] != bytes.fromhex("45 33 ed"):
+        raise ValueError("Unexpected title zero register")
+    args = []
+    for pc in (0x317D91, 0x317E6E, 0x317F4E, 0x31802B, 0x31810B, 0x31841F, 0x3184FC):
+        if image[pc:pc + 3] == bytes.fromhex("44 89 ad"):
+            args.append(0)
+        elif image[pc:pc + 2] == bytes.fromhex("c7 85"):
+            args.append(u32(pc + 6))
+        else:
+            raise ValueError(f"Unexpected descriptor argument at {pc:#x}")
+    return dict(args=args, title=[rip(0x2CFF13), table, update], spans=[u32(0x31817D), u32(0x31856E)],
+                stride=u32(0x315ACD), offsets=[u32(pc - 4) for pc in sites],
+                targets=[rip(pc) for pc in (0x317D10, 0x317E08, 0x317EE8, 0x317FC5,
+                                             0x3180A5, 0x3183B2, 0x318496)],
+                items=[image[0x31544A], image[0x235E2C], image[0x235E2D]],
+                page=[u32(0x23B40D), u32(0x23B41F), u32(0x23B4DC)],
+                dispatch=[rip(0x31B935), image[0x31BD46], image[0x31BD4B]],
+                resource=u32(0x317CE3), first=names[0])
+
+
 def retry_stores(air, image):
     # Locate EAX copies between VM fields, including stack reloads and
     # the task5 epilogue. Match the clear on either side of the copy.
@@ -530,21 +586,23 @@ def audit(game, exe, pak):
         "taskCalls": calls,
         "systemDataOffsets": {"varS1": 8, "cg": cg, "music": music},
         "callbackGuardIds": sorted(guards),
-    }, callbacks, reset_report(game, image, auxiliary["_varnum"], spans)
+    }, callbacks, admission_evidence(game, image, pak), reset_report(game, image, auxiliary["_varnum"], spans)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("binaries", type=Path, help="Directory with AIR..exe and Kanon..exe")
     parser.add_argument("--common", type=Path, default=Path("D:/SteamLibrary/steamapps/common"))
-    parser.add_argument("--write", action="store_true", help="Regenerate callbacks.json, native.json, opaque.json, reset.json and retry.json for both games")
+    parser.add_argument("--write", action="store_true", help="Regenerate admission.json, callbacks.json, native.json, opaque.json, reset.json and retry.json for both games")
     args = parser.parse_args()
     print("Automated static binary and story checks with symbolic model witnesses.")
     print("One-off Unicorn probes in docs/native-runtime.md are not run here.")
     reports = [audit(name, (args.binaries / f"{name}..exe").read_bytes(),
                      (args.common / name / "files/SCRIPT.PAK").read_bytes()) for name in PROFILES]
-    for retry, opaque, report, callbacks, reset in reports:
+    for retry, opaque, report, callbacks, admission, reset in reports:
+        # Lean Json.compress emits object keys in descending order.
         files = {
+            "admission.json": json.dumps(dict(sorted(admission.items(), reverse=True)), separators=(",", ":")),
             "native.json": json.dumps(report, indent=2),
             "opaque.json": json.dumps(opaque, sort_keys=True, separators=(",", ":")),
             "callbacks.json": json.dumps(callbacks, separators=(",", ":")),
