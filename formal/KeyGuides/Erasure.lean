@@ -116,6 +116,39 @@ theorem bisimulation {rows : Array Row} {p : Compiled} {ws : List Write} {d : Li
   · rw [SourceSim.step compiled hit]
     exact move eq _ _ _ _ _ _ good
 
+/-- A raw trace with a retained fetch at every action. -/
+inductive Trace (rows : Array Row) (ws : List Write) (v : Loc → Int) :
+    Machine Loc → List Action → Machine Loc → Prop where
+  | done (s) : Trace rows ws v s [] s
+  | step {l ks s r a u actions z} (hit : SourceSim.fetch rows l = some r)
+      (run : execute ⟨some l,ks,replay ws v l r.loc s⟩ r.fall r.op a = some u)
+      (rest : Trace rows ws v u actions z) :
+      Trace rows ws v ⟨some l,ks,s⟩ (a :: actions) z
+
+theorem trace_bisimulation {rows : Array Row} {p : Compiled} {ws : List Write} {d : List Slot}
+    (compiled : SourceSim.check rows p = true) (ok : check rows ws d = true)
+    {v : Loc → Int} {s z : Machine Loc} {actions : List Action}
+    (trace : Trace rows ws v s actions z) (t : State)
+    (h : observe d (SourceSim.lower (address rows p.scenes) s) = observe d t) :
+    (actions.foldlM (transition p.program) t).map (observe d) =
+      some (observe d (SourceSim.lower (address rows p.scenes) z)) := by
+  induction trace generalizing t with
+  | done => exact congrArg some h.symm
+  | @step l ks s r a u actions z hit run _ ih =>
+    obtain ⟨c,stack,regs⟩ := t
+    simp only [observe,SourceSim.lower,Prod.mk.injEq] at h
+    obtain ⟨rfl,rfl,eq⟩ := h
+    have step := (bisimulation compiled ok hit v ks s regs eq a).2.2
+    rw [run] at step
+    rw [List.foldlM_cons]
+    cases ht : transition p.program (SourceSim.lower (address rows p.scenes) ⟨some l,ks,regs⟩) a with
+    | none => simp [ht] at step
+    | some t' =>
+      rw [ht] at step
+      simp only [SourceSim.lower] at ht
+      rw [ht]
+      exact ih t' (Option.some.inj step)
+
 theorem exitFrame {rows : Array Row} {ws : List Write} {d : List Slot}
     (ok : check rows ws d = true) {s t : Store} (h : view d s = view d t)
     {k : Slot} (bank : Persistence.bank k = true) : s.read k = t.read k := by
@@ -142,26 +175,60 @@ theorem partition_exact {air : Bool} {d quiet native : List Slot}
   simp only [partition,Bool.and_eq_true,beq_iff_eq] at ok
   simp [ok.1,ok.2]
 
-/-- Zero-width markers put branch destinations before records at the same
-address. Reject targets strictly inside either kind of record and overlaps.
-SourceSim.check independently checks the first retained cursor and fallthrough. -/
-def aligned (rows : Array Row) (ws : List Write) : Bool := Id.run do
-  let mut spans : Array (String × Nat × Nat) := #[]
-  for r in rows do
-    spans := spans.push (r.loc.scene,r.loc.pc,r.after)
-    match r.op with
-    | .test _ t | .jump t | .call t => spans := spans.push (t.scene,t.pc,t.pc)
-    | _ => pure ()
-  for w in ws do
-    spans := spans.push (w.loc.scene,w.loc.pc,w.loc.pc + if w.code == 1 then 8 else 10)
-  let mut scene := ""
-  let mut last := 0
-  for (name,pc,stop) in spans.qsort (fun a b => a.1 < b.1 || (a.1 == b.1 &&
-      (a.2.1 < b.2.1 || (a.2.1 == b.2.1 && a.2.2 < b.2.2)))) do
-    if scene == name && pc < last then return false
-    scene := name
-    last := stop
-  return true
+structure Span where
+  loc : Loc
+  width : Nat
+
+/-- Zero-width markers put branch destinations before records at the same address. -/
+def spans (rows : Array Row) (ws : List Write) : List Span :=
+  rows.toList.flatMap (fun r =>
+    ⟨r.loc,r.after - r.loc.pc⟩ :: match r.op with
+    | .test _ t | .jump t | .call t => [⟨t,0⟩]
+    | _ => []) ++ ws.map (fun w => ⟨w.loc,if w.code == 1 then 8 else 10⟩)
+
+private def ordered (a b : Span) :=
+  a.loc.scene < b.loc.scene || (a.loc.scene == b.loc.scene &&
+    (a.loc.pc < b.loc.pc || (a.loc.pc == b.loc.pc && a.width ≤ b.width)))
+
+def Span.before (a b : Span) :=
+  a.loc.scene < b.loc.scene || (a.loc.scene == b.loc.scene && a.loc.pc + a.width ≤ b.loc.pc)
+
+private def scan : List Span → Bool
+  | a :: b :: rest => a.before b && scan (b :: rest)
+  | _ => true
+
+def aligned (rows : Array Row) (ws : List Write) : Bool :=
+  scan ((spans rows ws).mergeSort ordered)
+
+private theorem scan_sound (xs : List Span) (ok : scan xs = true) :
+    xs.Pairwise (fun a b => a.before b = true) := by
+  induction xs with
+  | nil => exact .nil
+  | cons a xs ih =>
+    cases xs with
+    | nil => simp
+    | cons b xs =>
+      simp only [scan,Bool.and_eq_true] at ok
+      have tail := ih ok.2
+      refine List.pairwise_cons.mpr ⟨?_,tail⟩
+      intro c hc
+      rcases List.mem_cons.mp hc with rfl | hc
+      · exact ok.1
+      have bc := (List.pairwise_cons.mp tail).1 c hc
+      have ab := ok.1
+      simp only [Span.before,Bool.or_eq_true,Bool.and_eq_true,decide_eq_true_eq,beq_iff_eq] at ab bc ⊢
+      rcases ab with ab | ⟨eq,ab⟩ <;> rcases bc with bc | ⟨eq',bc⟩
+      · exact .inl (String.lt_trans ab bc)
+      · exact .inl (eq' ▸ ab)
+      · exact .inl (eq.symm ▸ bc)
+      · exact .inr ⟨eq.trans eq',by omega⟩
+
+/-- Every pair of input records or target markers is separated, including
+distinct occurrences of the same record. -/
+theorem aligned_sound {rows : Array Row} {ws : List Write} (ok : aligned rows ws = true) :
+    (spans rows ws).Pairwise (fun a b => a.before b = true ∨ b.before a = true) := by
+  apply ((List.mergeSort_perm _ ordered).pairwise_iff (fun h => Or.symm h)).mp
+  exact (scan_sound _ ok).imp (fun h => Or.inl h)
 
 open Lean in
 def verify (air : Bool) (rows : Array Row) (j : Json) : Except String String := do
@@ -180,13 +247,22 @@ def verify (air : Bool) (rows : Array Row) (j : Json) : Except String String := 
     throw "Wrong erased opcode counts"
   let ws := (writes.qsort (fun a b => a.loc.scene < b.loc.scene ||
     (a.loc.scene == b.loc.scene && a.loc.pc < b.loc.pc))).toList
-  let d := (ws.map Write.dst).eraseDups
-  unless d.length == (if air then 17 else 16) && check rows ws d && aligned rows ws do
+  let d := (ws.map Write.dst).eraseDups.mergeSort
+  unless check rows ws d && aligned rows ws do
     throw "Unsafe assignment erasure"
+  for w in ws do
+    unless (SourceSim.fetch rows w.loc).isSome do
+      throw s!"No retained instruction after {w.loc.key}"
   let samples : List Write := if air then [⟨⟨"seen163",1284⟩,257,70⟩]
     else [⟨⟨"seen050",10690⟩,257,1⟩,⟨⟨"seen288",385726⟩,257,26019⟩]
   unless samples.all (ws.contains ·) do throw "Missing assignment witness"
-  let (native,quiet) := d.partition (nativeBoundary air)
+  let (quiet,native) : List Slot × List Slot := if air then
+    ([70,85,94,96,97,99,100,6002,6003],[101,8001,8002,30001,30002,30003,30009,30023])
+  else
+    ([1,4,26,28,37,39,60,61,71,6001],[26019,30001,30002,30003,30009,30023])
+  -- Kanon's inventory contains none of the AIR-only slots, so probe the guard directly.
+  if !air && [101,8001,8002].any (nativeBoundary air) then
+    throw "AIR native boundary applied to Kanon"
   unless partition air d quiet native do throw "Invalid native partition"
   return s!"{writes.size} erased assignments, {d.length} slots, no documented reader {quiet}, native review {native}"
 

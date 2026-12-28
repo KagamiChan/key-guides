@@ -701,6 +701,7 @@ private def erasure : Except String Unit := do
   expect "Assignment frame" (valid 8002 (.set 3 (.read 4)))
     [valid 8002 (.test (.read 8002) ⟨"s",0⟩),
      valid 8002 (.set 3 (.bin .add (.lit 1) (.read 8002))),
+     valid 8002 (.set 8002 (.lit 1)),valid 8002 (.menu 8002 2),
      valid 12001 .returnmenu,valid 12089 .returnmenu]
   let code := fun op => #[Row.mk ⟨"s",0⟩ op 10,⟨⟨"s",20⟩,.ret,30⟩]
   let rows := code (.call ⟨"s",10⟩)
@@ -708,9 +709,17 @@ private def erasure : Except String Unit := do
   let bad := {p with program := #[#[⟨0,.call ⟨0,2⟩⟩,⟨20,.ret⟩]]}
   expect "Erased span relocation" (Erasure.aligned rows [write] && SourceSim.check rows p)
     [Erasure.aligned (code (.jump ⟨"s",11⟩)) [write],
-     Erasure.aligned (code (.call ⟨"s",21⟩)) [write],SourceSim.check rows bad]
+     Erasure.aligned (code (.call ⟨"s",21⟩)) [write],
+     Erasure.aligned (code (.test (.lit 0) ⟨"s",19⟩)) [write],
+     Erasure.aligned rows [{write with loc := ⟨"s",11⟩}],
+     Erasure.aligned rows [write,write],SourceSim.check rows bad]
+  let short := fun pc => Erasure.aligned (code (.jump ⟨"s",pc⟩)) [{write with code := 1}]
+  expect "Short assignment extent" (short 18) [short 17]
   expect "Native reader" (Erasure.partition true [70,8002] [70] [8002])
     [Erasure.partition true [70,8002] [70,8002] []]
+  expect "Kanon native readers" (Erasure.partition false [8002,26019,30023] [8002] [26019,30023])
+    [Erasure.partition false [8002] [] [8002],Erasure.partition false [26019] [26019] [],
+     Erasure.partition false [30023] [30023] []]
 
 def run : Except String Unit := do
   erasure

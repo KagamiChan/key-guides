@@ -18,7 +18,8 @@ run_cmd do
   let allowed := #[``propext,``Classical.choice,``Quot.sound]
   -- Require these slice proofs to remain theorem roots in the module audit.
   let mut required := [``KeyGuides.Erasure.bisimulation, ``KeyGuides.Erasure.exitFrame,
-    ``KeyGuides.Erasure.partition_exact,
+    ``KeyGuides.Erasure.partition_exact, ``KeyGuides.Erasure.aligned_sound,
+    ``KeyGuides.Erasure.trace_bisimulation,
     ``KeyGuides.Kanon.Score.conservation, ``KeyGuides.Kanon.Score.settled,
     ``KeyGuides.Kanon.Score.boundary, ``KeyGuides.Kanon.Score.caller_return,
     ``KeyGuides.Kanon.Score.sharp, ``KeyGuides.Kanon.Score.caller_exact, ``KeyGuides.Kanon.Score.history_of_reachable,

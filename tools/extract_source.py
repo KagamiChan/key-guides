@@ -189,6 +189,7 @@ def main():
         data = (args.common / game / "files" / "SCRIPT.PAK").read_bytes()
         files = extract(game, data)
         evidence = SOURCE.parent / "evidence" / game / "assignments.json"
+        evidence.parent.mkdir(parents=True, exist_ok=True)
         evidence.write_bytes(assignment_evidence(files["vm"], data))
         folder = SOURCE / game
         folder.mkdir(parents=True, exist_ok=True)
