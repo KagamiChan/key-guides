@@ -151,8 +151,6 @@ theorem clear_write {rows exit r k c stack s xs last}
 def clears (air : Bool) :=
   if air then Air.clears else [Kanon.nayuki,Kanon.mai].map fun a => (a.register,a.exit)
 
-def noGrants (claims : Json) := claims == .arr #[]
-
 /-- One decoded varS1, CG or music byte in the pinned AIR and Kanon merge
 loops. The model assumes corresponding live and incoming byte positions. -/
 def mergeByte (live incoming : BitVec 8) := live ||| incoming
@@ -222,22 +220,21 @@ theorem reload_preserves {α : Type} (s : SystemBank) (current slot : α) :
     (reloadScenarioSlot (s,current) slot).1.flush.crashRestart = ⟨s.live,s.live⟩ := by
   exact ⟨rfl,s.flushed_survives s.live⟩
 
--- Unicorn checks the load orders. Steam observations support completed
--- snapshots and old-slot retention on sampled histories. Their correspondence
--- to native execution, title admission and external effects remains conditional.
-def gaps := #["titleAdmission","nativeReset","diskPersistence","reloadPrecedence",
-  "opaqueOpcodeEffects","steamGrant","galleryMusicCompletion"]
+-- External assumptions of the audited models, in certificate order.
+def gaps := #["nativeRefinement","diskPersistence","reloadPrecedence","steamGrant"]
 
 /-- Cross-check the independently scanned records against retained instructions.
 Auxiliary scripts have no story entries and are never promoted to roots. -/
 def verify (air : Bool) (vm audit : Json) (rows : Array Row) (g : Graph) :
     Except String Unit := do
+  unless (← audit.getObjVal? "gaps") == toJson gaps do
+    throw s!"Expected exactly these external boundaries: {gaps}"
+  unless (← audit.getObjVal? "grants") == .arr #[] do
+    throw "Steam requests cannot certify grants"
   unless (← audit.getObjVal? "sha256") == (← vm.getObjVal? "sha256") &&
       (← audit.getObjVal? "build") == (← vm.getObjVal? "build") &&
-      (← audit.getObjVal? "gaps") == toJson gaps &&
       (← audit.getObjVal? "incomingCallsOrTransfers") == .arr #[] &&
-      (← audit.getObjVal? "literalKeys") == .arr #[] &&
-      noGrants (← audit.getObjVal? "grants") do throw "Unsupported persistence or Steam claim"
+      (← audit.getObjVal? "literalKeys") == .arr #[] do throw "Unsupported persistence or Steam claim"
   let roots : List String ← fromJson? (← audit.getObjVal? "roots")
   unless decide (roots.Perm (g.roots.toList.map (·.scene)).eraseDups) do throw "Entry inventory"
   let mut copies := #[]

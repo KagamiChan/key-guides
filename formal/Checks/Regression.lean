@@ -1137,6 +1137,28 @@ private def callbackChecks : Except String Unit := do
         [← dropFirst "audioStores",← dropFirst "tracks",← dropFirst "audioLayout",
          replace "stores" (Lean.toJson ((Callbacks.stores false).erase 0x357515))]
 
+open Lean in
+private def persistenceBoundary : Except String Unit := do
+  -- Minimal Kanon inventory with both required clear writes and exits.
+  let code : Array Row := #[
+    ⟨⟨"seen401",340340⟩,.set 12001 (.lit 1),340446⟩,⟨⟨"seen401",340446⟩,.returnmenu,340452⟩,
+    ⟨⟨"seen288",385812⟩,.set 12002 (.lit 1),385918⟩,⟨⟨"seen288",385918⟩,.returnmenu,385924⟩]
+  let vm := Json.mkObj [("sha256",toJson "test"),("build",toJson 1)]
+  let audit := ["roots","incomingCallsOrTransfers","literalKeys","tests","copies","grants"].foldl
+    (fun j k => j.setObjVal! k (.arr #[])) vm
+  let audit := audit.setObjVal! "writes" (.arr #[
+    .arr #[toJson "seen401+340340",toJson 12001,toJson 1],
+    .arr #[toJson "seen288+385812",toJson 12002,toJson 1]])
+  let check := fun (j : Json) (tags : List String) =>
+    (Persistence.verify false vm (j.setObjVal! "gaps" (toJson tags)) code ⟨#[],#[],#[],#[]⟩).isOk
+  let required := ["nativeRefinement","diskPersistence","reloadPrecedence","steamGrant"]
+  let extra := ["titleAdmission","nativeReset","opaqueOpcodeEffects","galleryMusicCompletion","unknown"]
+  expect "external persistence boundaries" (check audit required)
+    (extra.map (fun tag => check audit (required ++ [tag])) ++
+     required.map (fun tag => check audit (required.erase tag)) ++
+     [check audit required.reverse,check audit ("steamGrant" :: required),
+      check (audit.setObjVal! "grants" (.arr #[toJson (1,"ACHIEVEMENT_001")])) required])
+
 private def persistence : Except String Unit := do
   let bank : Persistence.SystemBank := ⟨2,1⟩
   expect "clear order on failed system read"
@@ -1186,8 +1208,7 @@ private def persistence : Except String Unit := do
   let safe := Persistence.literalOnly true
   expect "Unlogged writes to clear slots" (safe (.set 12015 (.read 15)) && safe (.set 12077 (.lit 0)))
     [safe (.set 12077 (.read 15)),safe (.menu 12077 2),Persistence.literalOnly false (.set 12001 (.read 1))]
-  expect "catalog index is not a grant" (Persistence.noGrants (.arr #[]))
-    [Persistence.noGrants (.arr #[Lean.toJson (1,"ACHIEVEMENT_001")])]
+  persistenceBoundary
 
 theorem reject_stutter (budget : Nat → Nat) :
     ¬ (∀ s t : Nat, s = t → budget t < budget s) :=

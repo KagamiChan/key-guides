@@ -1656,8 +1656,24 @@ remain external throughout.
   [B02](#internal-variant-outputs-b02) and
   [B03](#debug-access-and-mass-collection-changes-b03).
 
-`Persistence.gaps` retains `titleAdmission`, `nativeReset`,
-`diskPersistence`, `reloadPrecedence`, `opaqueOpcodeEffects`, `steamGrant`
-and `galleryMusicCompletion`. Keep `assumed_inert` conditional. Neither
-indirect reads nor retry stalls are excluded. Individual fetches do not
-establish a single skip-free run, task completion or a Steam grant.
+## External assumptions
+
+The admission and reset proofs retire `titleAdmission` and `nativeReset`.
+The effect, callback, retry and task models retire `opaqueOpcodeEffects`.
+Collection acquisition, eligibility, joint reachability and request proofs
+retire `galleryMusicCompletion`. These results apply under the models' stated
+conditions. In particular, `assumed_inert` still permits indirect reads and
+retry stalls. Individual fetches alone cannot establish a complete run.
+
+`Persistence.verify` requires empty `grants` and exactly these
+`Persistence.gaps` in order for both games, including under `--strict-gaps`.
+
+* `nativeRefinement` assumes the running x64 binary and indirect call
+  targets implement the audited models, including memory non-aliasing
+  and the modeled scheduler, input and audio timing conditions.
+* `diskPersistence` covers OS and filesystem flushes and crash durability
+  beyond the model's completed snapshots.
+* `reloadPrecedence` covers which local or cloud save wins on reload or
+  restart beyond the sampled histories.
+* `steamGrant` covers Steamworks client and server acceptance and account
+  persistence beyond the certified `ACHIEVEMENT_%03d` request protocol.
