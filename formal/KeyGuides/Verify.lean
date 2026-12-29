@@ -1,6 +1,7 @@
 import KeyGuides.AchievementProtocol
 import KeyGuides.ExitOperands
 import KeyGuides.Reset
+import KeyGuides.SecondaryFlags
 import KeyGuides.RetryProgress
 import KeyGuides.TaskOutcomes
 import KeyGuides.AirCompletion
@@ -152,7 +153,10 @@ def verify (strict : Bool) (game : String) : IO (Compiled × Replay.Seen × Grap
   let extra : Array Sibling.Window ← IO.ofExcept (fromJson? ((evidence.getObjValD "raw").getObjValD "windows"))
   let events ← timed "event monitors" fun _ => IO.ofExcept (Event.derive p g air seen windows extra rows cmds bindings inventory)
   timed "joint events" fun _ => Joint.Report.verify p g air inventory
-  unless Persistence.inventory p g air do throw (IO.userError "Wrong exit write sequence")
+  if air then
+    let secondary ← IO.FS.readFile "../data/evidence/AIR/secondary_flags.json"
+    let _ ← IO.ofExcept (SecondaryFlags.verify rows p g secondary)
+  else unless Persistence.inventory p g false do throw (IO.userError "Wrong exit write sequence")
   let callbacks ← IO.FS.readFile s!"../data/evidence/{game}/callbacks.json"
   let _ ← IO.ofExcept (Callbacks.verify air rows p events callbacks)
   IO.println s!"{events.size} certified events"

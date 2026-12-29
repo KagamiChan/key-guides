@@ -53,6 +53,10 @@ def check_source(game, build, vm, flow, menus):
                  "Kanon": "964c781b8a953595a40562e9bcaf984cc25e52f5b9e99abd516da6fc904ac6df"}
     if sha256(exits).hexdigest() != exit_pins[game]:
         raise ValueError("EXIT evidence differs from pinned binaries and archives")
+    if game == "AIR":
+        secondary = callbacks.with_name("secondary_flags.json").read_bytes().replace(b"\r\n", b"\n")
+        if sha256(secondary).hexdigest() != "081a944d29e1581657020e2eb4a90e345fbf9bd4780ff1c6078f43582abfd81a":
+            raise ValueError("AIR secondary flag extraction differs from pinned inputs")
     admission = callbacks.with_name("admission.json").read_bytes().replace(b"\r\n", b"\n")
     admission_pins = {"AIR": "c1594579c3aeb7e072ed50e9c0695cb62c3fe84d63842ff97b9466481c2920f5",
                       "Kanon": "7315bb2c1ca317a324975f4a7890f7d8cd4b2302e16a93ae039c4cd3bff6a975"}
