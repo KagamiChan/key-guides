@@ -30,6 +30,8 @@ private def galleryControls (game : String) : IO Unit := do
     Replay.cover p g rows (← fromJson? (closure.getObjValD "missing_guard_arms"))
       (← (closure.getObjValD "guard_arms").getNat?)
   let persistence ← Published.readJson ("../data/evidence" / game : System.FilePath) "persistence"
+  let tasks ← IO.FS.readFile s!"../data/evidence/{game}/tasks.json"
+  IO.ofExcept (Checks.taskChecks air tasks (← IO.ofExcept (fromJson? (evidence.getObjValD "taskCalls"))))
   let check := fun e => Gallery.check air vm persistence e seen
   let (_,cmds) ← IO.ofExcept (check evidence)
   let direct ← IO.ofExcept (DirectCollections.read evidence)

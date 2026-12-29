@@ -131,6 +131,11 @@ if __name__ == "__main__":
     retry = (folder.parents[1] / "evidence" / game / "retry.json").read_bytes()
     if sha256(retry.replace(b"\r\n", b"\n")).hexdigest() != retry_pin[game]:
         raise ValueError("Retry extraction differs from pinned archives and executables")
+    tasks_pin = {"AIR": "c45e6abdb1e33ed7b70ae13de45334921e3974a72e4fdc39586535d860b0581f",
+                 "Kanon": "a3818e55563010182bd603f07ade854d2127ce0c57a40c5dee027e98b712d42c"}
+    tasks = (folder.parents[1] / "evidence" / game / "tasks.json").read_bytes()
+    if sha256(tasks.replace(b"\r\n", b"\n")).hexdigest() != tasks_pin[game]:
+        raise ValueError("Task extraction differs from pinned archives and executables")
     opaque_pin = {"AIR": "a0c75847320bbf533fd8cc8d506a1abae86905530340e034a9b09d33679b76ec",
                   "Kanon": "25a6c43dda88d798d0af2046ba5a4cc179687eecf17abd798c2f3f46abe535ce"}
     opaque = (folder.parents[1] / "evidence" / game / "opaque.json").read_bytes()

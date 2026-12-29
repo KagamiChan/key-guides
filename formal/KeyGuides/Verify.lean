@@ -2,6 +2,7 @@ import KeyGuides.DirectCollections
 import KeyGuides.ExitOperands
 import KeyGuides.Reset
 import KeyGuides.RetryProgress
+import KeyGuides.TaskLifecycle
 import KeyGuides.AirCompletion
 import KeyGuides.Score
 import KeyGuides.JointReport
@@ -123,6 +124,10 @@ def verify (strict : Bool) (game : String) : IO (Compiled × Replay.Seen × Grap
   unless air do
     let table ← timed "score conservation" fun _ => IO.ofExcept (Kanon.Score.verify p g rows seen)
     IO.println s!"seen500 caller inputs {table}"
+  let tasks ← IO.FS.readFile s!"../data/evidence/{game}/tasks.json"
+  let _ ← IO.ofExcept (TaskLifecycle.verify air tasks
+    (← IO.ofExcept (fromJson? (evidence.getObjValD "taskCalls")))
+    (← IO.ofExcept (Json.parse tasks >>= fromJson?)))
   let (gallery,cmds) ← timed "gallery and task states" fun _ => IO.ofExcept (Gallery.check air vm audit evidence seen)
   let raw ← IO.FS.readFile s!"../data/evidence/{game}/collections.json"
   let direct ← IO.ofExcept (DirectCollections.read evidence)

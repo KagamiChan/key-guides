@@ -7,7 +7,7 @@ from pathlib import Path
 import re
 from struct import unpack_from
 
-from audit_gallery import EVIDENCE, audit as gallery_audit, reached_commands, task_call
+from audit_gallery import EVIDENCE, audit as gallery_audit, collection_task, reached_commands, task_call
 from pak_search import SKIP
 from steam_records import JUMPS, TEST, archive_entries, decode, scenes, target as jump_target
 
@@ -318,6 +318,82 @@ def retry_stores(air, image):
     return sites
 
 
+def task_report(game, image, tasks, calls, dispatch):
+    air = game == "AIR"
+    # Registration LEA and constructor vptr LEA, indexed by the one-based directory.
+    sites = ({
+        3: (0x2F52E3, 0x1E13F), 4: (0x2F5243, 0x1DF0F), 5: (0x2F5383, 0x1E36F),
+        6: (0x2F5423, 0x361FA0), 7: (0x2F5563, 0x1E46F), 8: (0x2F54C3, 0x361FA0),
+    } if air else {
+        2: (0x2EF9A3, 0x1D71F), 3: (0x2EFA43, 0x1D82D), 4: (0x2EFAE3, 0x1D92F),
+        5: (0x2EFB83, 0x1DA3D), 6: (0x2EFC23, 0x1DB3D), 7: (0x2EFCC3, 0x1DC3F),
+        8: (0x2EFD63, 0x1DD2F), 9: (0x2EFE03, 0x1DE6F), 10: (0x2EFEA3, 0x1DF7D),
+        12: (0x2EF7C3, 0x3511DF), 13: (0x2EF903, 0x1E0FF),
+    })
+    if set(sites) != {c["key"] for c in calls} or tasks[-1]:
+        raise ValueError("Unexpected task directory or coverage")
+    check_call(image, dispatch + 8, 0x1B21C0 if air else 0x1ABA60)
+    check_call(image, dispatch + 58, 0x15F050 if air else 0x15B790)
+    for load in ((0x197BE5, 0x197BFD) if air else (0x193E6A, 0x193E80)):
+        if not image.startswith(bytes.fromhex("4c8b803001000041ffd0"), load):
+            raise ValueError("Expected task +0x130 dispatch")
+    shift = 0x600 if air else 0xA00  # .rdata relative to padded .text
+
+    def rip(i, prefix):
+        if image[i:i+3] != bytes.fromhex(prefix):
+            raise ValueError(f"Unexpected task reference at {i:x}")
+        return i + 7 + unpack_from("<i", image, i + 3)[0]
+
+    handlers = []
+    for key, (reg, ctor) in sites.items():
+        name = rip(reg - (67 if not air and key == 12 else 60), "488d05") - shift
+        obj = rip(reg, "4c8d05")
+        if air and key in (6, 8):
+            init = 0x1E524 if key == 6 else 0x1E544
+            check_call(image, init + 7, 0x361F90)
+            dest = rip(init, "488d0d")
+        else:
+            dest = rip(ctor + 7, "488905")
+        if obj != dest or not image.startswith(tasks[key-1] + b"\0", name):
+            raise ValueError(f"Task registration mismatch {key}")
+        table = rip(ctor, "488d05")
+        handlers.append([key, reg, table, *[
+            unpack_from("<Q", image, table - shift + slot)[0] - 0x140000000
+            for slot in (0x130, 0x60, 8, 0x68)]])
+    signed = 0x35CF6E if air else 0x351CFE
+    field, = unpack_from("<I", image, signed + (2 if air else 3))
+    branch = image[signed + 7]
+    stores = []
+    for site in ((0x35CC17, 0x35CDCA, 0x35D359, 0x35D372, 0x35E6C1, 0x35F109,
+                  0x35F22D, 0x35F399, 0x35F583, 0x35FBFE) if air else
+                 (0x3515A1, 0x351864, 0x351981, 0x352132, 0x3534BF)):
+        op, modrm, displacement, value = unpack_from("<BBIi", image, site + (image[site] == 0x41))
+        if op != 0xC7 or modrm not in (0x83, 0x86, 0x87) or displacement != field:
+            raise ValueError(f"Expected task state store at {site:x}")
+        stores.append([site, value])
+    if air:
+        check_call(image, 0x3617BD, 0x361650)
+        if (not image.startswith(bytes.fromhex("e92bd7dfff83f802"), 0x361810)
+                or not image.startswith(bytes.fromhex("83f801"), 0x3617DE)):
+            raise ValueError("Unexpected EventScroll control dispatch")
+    # Last instruction of each +60 body, in directory-key order. RET has no target.
+    tails = []
+    for site in ((0x35FF57, 0x35EA6F, 0x36077A, 0x362AA4, 0x361F51, 0x362AA4) if air else
+                 (0x3569B9, 0x358122, 0x35915C, 0x359FA3, 0x35A64E, 0x35B4AE,
+                  0x35C7FA, 0x35D662, 0x35E873, 0x3554C2, 0x35F842)):
+        opcode = image[site]
+        if opcode == 0xC3:
+            tails.append([site])
+        elif opcode in (0xE9, 0xEB):
+            size, fmt = (5, "<i") if opcode == 0xE9 else (2, "<b")
+            tails.append([site, site + size + unpack_from(fmt, image, site + 1)[0]])
+        else:
+            raise ValueError(f"Unexpected worker tail at {site:x}")
+    return dict(tails=tails, stores=stores, signed=[signed, field, branch], handlers=handlers, dispatch=dispatch,
+                directory=[t.decode() for t in tasks[:-1]],
+                calls=[dict(sorted(c.items(), reverse=True)) for c in calls])
+
+
 def retry_report(game, image, counts, operands):
     air = game == "AIR"
     sites = retry_stores(air, image)
@@ -580,6 +656,7 @@ def audit(game, exe, folder):
     exits = []
     markers = []
     auxiliary = {k: v for k, v in archive_entries(pak) if k in ("_task", "_varnum")}
+    all_calls = []
     tasks = auxiliary["_task"].split(b"\0")
     calls = []
     guards = set()
@@ -621,7 +698,8 @@ def audit(game, exe, folder):
                 markers.append([scene, pc, unpack_from("<h", raw, offset)[0]])
             elif op & 255 == 0x7C:
                 call = task_call(tasks, scene, pc, op, raw, after)
-                if call:
+                all_calls.append(call)
+                if collection_task(call):
                     if call["task"].encode() + b"\0" not in exe:
                         raise ValueError(f"{game}: missing task name {call['task']}")
                     calls.append(call)
@@ -663,7 +741,8 @@ def audit(game, exe, folder):
             or bytes.fromhex("48 8b 83 10 0e 00 00 48 8b 78 08") not in image[setter:setter + 224]
             or story_ids != list(range(1, gallery_id)) or music_id != gallery_id + 1):
         raise ValueError(f"{game}: unexpected trophy mapping")
-    print(game, counts.total(), "records,", len(calls), "verified taskCalls. Table RVAs are candidates.")
+    print(game, counts.total(), "records,", len(all_calls), "task calls,",
+          len(calls), "gallery anchors. Table RVAs are candidates.")
     print("record  count  primary  game-specific  secondary")
     for name in sorted(counts, key=lambda key: int(key, 16)):
         code = int(name, 16) & 255
@@ -694,7 +773,8 @@ def audit(game, exe, folder):
         "taskCalls": calls,
         "systemDataOffsets": {"varS1": 8, "cg": cg, "music": music},
         "callbackGuardIds": sorted(guards),
-    }, collections_report(game, image, folder, gallery, target), callbacks, admission_evidence(game, image, pak), reset_report(game, image, auxiliary["_varnum"], spans), exit_evidence
+    }, collections_report(game, image, folder, gallery, target), callbacks, admission_evidence(game, image, pak), reset_report(game, image, auxiliary["_varnum"], spans), exit_evidence, task_report(
+        game, image, tasks, all_calls, target(secondary, 0x7C - 26))
 
 
 if __name__ == "__main__":
@@ -703,13 +783,13 @@ if __name__ == "__main__":
     parser.add_argument("--common", type=Path, default=Path("D:/SteamLibrary/steamapps/common"))
     parser.add_argument("--write", action="store_true", help=(
         "Regenerate admission.json, callbacks.json, collections.json, exits.json, native.json, "
-        "opaque.json, reset.json and retry.json for both games"))
+        "opaque.json, reset.json, retry.json and tasks.json for both games"))
     args = parser.parse_args()
     print("Automated static binary and story checks with symbolic model witnesses.")
     print("One-off Unicorn probes in docs/native-runtime.md are not run here.")
     reports = [audit(name, (args.binaries / f"{name}..exe").read_bytes(),
                      args.common / name / "files") for name in PROFILES]
-    for retry, opaque, report, collections, callbacks, admission, reset, exits in reports:
+    for retry, opaque, report, collections, callbacks, admission, reset, exits, tasks in reports:
         # Lean Json.compress emits object keys in descending order.
         files = {
             "admission.json": json.dumps(dict(sorted(admission.items(), reverse=True)), separators=(",", ":")),
@@ -719,6 +799,7 @@ if __name__ == "__main__":
             "opaque.json": json.dumps(opaque, sort_keys=True, separators=(",", ":")),
             "callbacks.json": json.dumps(callbacks, separators=(",", ":")),
             "reset.json": json.dumps(reset, separators=(",", ":")),
+            "tasks.json": json.dumps(tasks, separators=(",", ":")),
             "retry.json": json.dumps(retry, separators=(",", ":")),
         }
         for filename, content in files.items():
