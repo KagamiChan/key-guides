@@ -3,6 +3,7 @@ import KeyGuides.ExitOperands
 import KeyGuides.Reset
 import KeyGuides.SecondaryFlags
 import KeyGuides.Variants
+import KeyGuides.DebugAccess
 import KeyGuides.RetryProgress
 import KeyGuides.TaskOutcomes
 import KeyGuides.AirCompletion
@@ -755,6 +756,47 @@ def achievementChecks (air : Bool) (rows : Array Row) (vm native : Lean.Json)
       (stop.calls == [Call.set 1 true,.store true] ++ all.take (i-1) ++ [.get i true (some false)] &&
        stop.state.bytes 0 && (i == n || stop.state.bytes (i+1)))
       [stop.state.bytes i,stop.calls.contains (.set 0 true)]
+
+open DebugAccess in
+def debugChecks (air : Bool) (rows : Array Row) (p : Compiled) (g : Graph)
+    (e : Lean.Json) (eligibility raw : String) : Except String Unit := do
+  let src ← Eligibility.readSource e
+  let r ← Eligibility.verify air src eligibility
+  let check := DebugAccess.verify air rows p g src r
+  let a := (← check raw).val
+  let forged := fun x => (check (Admission.render (x : Evidence))).isOk
+  let change := fun i f => forged {a with blocks := a.blocks.modify f i}
+  let control := fun i f => forged {a with flow := a.flow.modify f i}
+  let start := if air then 1 else 0
+  let swapped := (a.flow.modify (fun xs => xs.set 4 2) (start+9)).modify
+    (fun xs => xs.set 4 1) (start+12)
+  let transfer := fun op => (DebugAccess.verify air
+    (rows.modify 0 (fun row => {row with op})) p g src r raw).isOk
+  expect "Debug evidence and admission" (check (raw.replace "\r\n" "\n" |>.replace "\n" "\r\n")).isOk
+    [(check (raw ++ " ")).isOk,forged {a with key := a.key+1},
+     forged {a with guards := a.guards.set 3 121},forged {a with loads := a.loads.reverse},
+     forged {a with counter := a.counter+4},forged {a with zeros := a.zeros.tail},
+     forged {a with ones := a.zeros},forged {a with stores := a.stores.tail},
+     change 0 List.tail, change 1 (fun xs => xs.set 1 1001),
+     change 2 List.tail, change 3 (fun xs => xs.set 0 100002),
+     control (start+1) (fun xs => xs.set 3 22002),
+     forged {a with flow := swapped},
+     control (start+10) (fun xs => xs.set 3 0),
+     transfer (.jump ⟨"_varset",0⟩),transfer (.call ⟨"_task",0⟩)]
+  let press := fun gate key msg => keyStep gate 0 ⟨msg,key⟩
+  expect "F11 gate and override comparisons"
+    (press 1 122 256 == 1 && keyStep 3 3 ⟨256,122⟩ == 0 &&
+     exactOne 1 && nonzero 1 && nonzero 2)
+    [exactOne 0,nonzero 0,exactOne 2,press 2 122 256 != 0,press 1 121 256 != 0,
+     press 1 122 260 != 0]
+  let s : DirectCollections.State := ⟨(· == 1),(· == 0),{},fun _ => false,1⟩
+  let play := fun menu input => DebugAccess.run air src.data a menu input s
+  expect "Independent varset exits"
+    ((play .cg 3).cg 1 && (play .music 3).music 0 && (play .cg 2).cg 2 &&
+      (play .music 2).music 1 && (play .cg 2).gate == 0 &&
+      (play .flags 3).assign30003 == (if air then some 1 else none))
+    [(play .cg 1).cg 1,(play .music 1).music 0,(play .cg 2).cg 0,
+     (play .cg 3).cg 2,(play .music 3).music 1,(play .flags 3).flags.isSome]
 
 open Eligibility in
 def eligibilityChecks (air : Bool) (e : Lean.Json) (raw : String) : Except String Unit := do

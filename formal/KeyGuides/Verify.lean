@@ -3,6 +3,7 @@ import KeyGuides.ExitOperands
 import KeyGuides.Reset
 import KeyGuides.SecondaryFlags
 import KeyGuides.Variants
+import KeyGuides.DebugAccess
 import KeyGuides.RetryProgress
 import KeyGuides.TaskOutcomes
 import KeyGuides.AirCompletion
@@ -136,6 +137,8 @@ def verify (strict : Bool) (game : String) : IO (Compiled × Replay.Seen × Grap
   let eligibility ← IO.FS.readFile s!"../data/evidence/{game}/eligibility.json"
   let src ← IO.ofExcept (Eligibility.readSource evidence)
   let report ← IO.ofExcept (Eligibility.verify air src eligibility)
+  let debug ← IO.FS.readFile s!"../data/evidence/{game}/debug_access.json"
+  let _ ← IO.ofExcept (DebugAccess.verify air rows p g src report debug)
   let direct := src.data
   let _ ← IO.ofExcept (DirectCollections.verify air direct seen.spans.toList raw)
   let outcomes ← IO.FS.readFile s!"../data/evidence/{game}/task_outcomes.json"

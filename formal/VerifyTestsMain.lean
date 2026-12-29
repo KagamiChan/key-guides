@@ -52,6 +52,8 @@ private def galleryControls (game : String) : IO Unit := do
   let direct ← IO.ofExcept (DirectCollections.read evidence)
   let eligibility ← IO.FS.readFile s!"../data/evidence/{game}/eligibility.json"
   IO.ofExcept (Checks.eligibilityChecks air evidence eligibility)
+  let debug ← IO.FS.readFile s!"../data/evidence/{game}/debug_access.json"
+  IO.ofExcept (Checks.debugChecks air rows p g evidence eligibility debug)
   let report ← IO.ofExcept (Json.parse eligibility >>= fromJson?)
   let native ← Published.readJson ("../data/evidence" / game : System.FilePath) "native"
   let requests ← IO.FS.readFile s!"../data/evidence/{game}/achievements.json"
