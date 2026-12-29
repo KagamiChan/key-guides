@@ -2,6 +2,7 @@ import KeyGuides.DirectCollections
 import KeyGuides.ExitOperands
 import KeyGuides.Reset
 import KeyGuides.RetryProgress
+import KeyGuides.TaskLifecycle
 import KeyGuides.AirCompletion
 import KeyGuides.Score
 import KeyGuides.JointReport
@@ -468,6 +469,79 @@ private def opaqueChecks : Except String Unit := do
      observed {first with buffer := some first.parent} second,
      observed (nested m [clear] false) second,
      observed first {second with buffer := none},observed first first]
+
+open TaskLifecycle in
+def taskChecks (air : Bool) (raw : String) (gallery : List Gallery.TaskCall) : Except String Unit := do
+  let a : Inventory ← Lean.Json.parse raw >>= Lean.fromJson?
+  let accept := fun x => (TaskLifecycle.verify air (canonical x) gallery x).isOk
+  let change := fun f => accept {a with calls := a.calls.map f}
+  let missing := fun k => accept {a with calls := a.calls.eraseP (·.key == k)}
+  let roll := if air then 4 else 12
+  expect "Task dispatch and signed guards"
+    (TaskLifecycle.verify air ((canonical a).replace "\n" "\r\n") gallery a).isOk
+    [(TaskLifecycle.verify air (raw ++ " ") gallery a).isOk,
+     (TaskLifecycle.verify air raw gallery.tail a).isOk,
+     accept {a with calls := a.calls.tail}, missing roll, missing (if air then 7 else 2),
+     accept {a with dispatch := a.dispatch+1},
+     accept {a with handlers := a.handlers.map fun h => h.set 3 (h[3]?.getD 0 + 1)},
+     accept {a with tails := a.tails.reverse},
+     accept {a with stores := a.stores.map fun (i,v) => (i,if v < 0 then 4294967295 else v)},
+     accept {a with signed := [a.signed.headD 0,0xddc,0x72]},
+     accept {a with signed := a.signed.set 1 0xdd8},
+     change fun c => {c with key := 0},
+     change fun c => if c.key == (if air then 6 else 2) then
+       {c with pc := c.pc + 2, after := c.after + 2} else c,
+     change fun c => {c with opcode := 0x7c},
+     change fun c => if c.key == roll && c.args == (if air then [2] else [1,4000]) then
+       {c with args := if air then [0] else [1,3999]} else c,
+     change fun c => if c.key == (if air then 7 else 12) && c.args == [0] then
+       {c with args := [1]} else c]
+  let some c := gallery.head? | throw "Missing task anchor"
+  let stall : Entry := {poll := Persistence.Retry.taskPoll}
+  let dispatch := enter air c.key c.args
+  let busyResult := dispatch {stall with poll := {stall.poll with d34 := 0}}
+  expect "Occupied task return"
+    (dispatch stall == .retry && nextPC c (dispatch stall) == c.pc &&
+      busyResult == .occupied && nextPC c busyResult == c.after && dispatch {} == .start)
+    [dispatch {poll := {}} == .start, dispatch {poll := {task := true, mode := 1}} == .start,
+     suspend air c.key stall busyResult, dispatch stall == .start]
+  let event := fun n obj => enter true 7 [n] {object := obj}
+  expect "Scroll controls" (event 1 false == .start && event 2 true == .update &&
+    event 0 true == .cleanup) [event 2 false == .update,event 3 true == .start,event 0 false == .start]
+  let moji := fun args p => enter false 2 args {poll := p}
+  let ready : Persistence.Retry.Poll := {task := true}
+  expect "Moji control paths" (moji [1,0] ready == .start && moji [] ready == .cleanup &&
+    moji [-1] {ready with d34 := 2} == .retry && moji [-1] ready == .update)
+    [moji [] {ready with d34 := 2} == .retry, moji [1,0] {ready with entryReady := false} == .start]
+  let finish : Tick := {atFinalWait := true, ready := true}
+  let inputWait : Tick := {atFinalWait := true, input92ef0 := true}
+  expect "Worker return versus scheduler stop"
+    (kanonWorker 2 finish == .draining false && kanonWorker 7 inputWait == .draining true &&
+     kanonWorker 13 {finish with stopped := true} == .draining true)
+    [kanonWorker 2 inputWait == .draining true, kanonWorker 6 finish == .draining false,
+     kanonWorker 13 finish == .draining false]
+  let force : Signals := {forced := true}
+  expect "Worker and callback scope" (auxiliaryCallback true 6 force == .stop &&
+    auxiliaryCallback true 7 {ownerReady := true,input := {mask := true}} == .broadcast &&
+    tick air c {cleanupDone := true} (.draining true) == .idle)
+    [auxiliaryCallback false 2 force == .stop, auxiliaryCallback true 7 force == .stop,
+     tick air c {} .queued == .running, tick air c {} (.draining false) == .idle]
+  let skip := fun phase s => step ⟨phase,s⟩ {mask := true} false
+  expect "Roll schedule"
+    (skip .air900 1 == .cancel && skip .air900 0 == .wait &&
+     stateAfter ⟨.air900,1⟩ (skip .air900 1) == -1 &&
+     advance ⟨.air900,-1⟩ == .release && advance ⟨.air900,81⟩ == .finish &&
+     skip .air995 50 == .cancel && skip .kanon 101 == .fade &&
+     skip .tail 1 == .advance ⟨.tail,2⟩ &&
+     (kanonStart 0 4000).1.state == 102 && kanonStart 1 4000 == (⟨.kanon,100⟩,4000))
+    [skip .air900 (-1) == .cancel, skip .air995 51 == .cancel, skip .air995 102 == .cancel,
+     resumeRoll ⟨.kanon,101⟩ {fadeLevel := 255} == .idle,
+     skipAfterBroadcast {ownerReady := true,input := {mask := true},reg26013 := 1},
+     step ⟨.kanon,101⟩ {mask := true,childBlocked := true} false == .fade,
+     skip .kanon 100 == .fade, skip .kanon 102 == .fade, skip .tail 2 == .advance ⟨.tail,2⟩,
+     step ⟨.air900,1⟩ {mask := true, fadeBusy := true} false == .cancel,
+     (kanonStart 0 4000).2 == 4000, advance ⟨.air900,1⟩ == .advance ⟨.air900,2⟩]
+
 
 open Persistence.Retry in
 private def retryChecks (air : Bool) : Except String Unit := do

@@ -82,12 +82,21 @@ def task_call(tasks, scene, pc, op, raw, after):
     if not 1 <= key <= len(tasks) or not tasks[key - 1]:
         raise ValueError(f"Invalid task at {scene}+{pc}")
     task = tasks[key - 1]
-    if task not in (b"task::EventScroll", b"task::EndRoll900", b"task::EndRoll995",
-                    b"task::Kanon_EndRoll"):
-        return None
-    args = [value for value, in iter_unpack("<h", raw[offset + 2:])]
+    payload = raw[offset + 2:]
+    # Flash has variable-length asset identifiers. Snow reads two bytes and a word.
+    if task in (b"task::Flash", b"task::Flash_CHAR"):
+        args = list(payload)
+    elif task == b"task::Snow":
+        args = list(unpack_from("<bbh", payload))
+    else:
+        args = [value for value, in iter_unpack("<h", payload)]
     return dict(scene=scene, pc=pc, after=after, opcode=op, key=key,
                 task=task.decode(), args=args, sha256=digest(raw))
+
+
+def collection_task(call):
+    return call["task"] in ("task::EventScroll", "task::EndRoll900", "task::EndRoll995",
+                            "task::Kanon_EndRoll")
 
 
 def observations(game, script, indexed, music, tasks):
@@ -104,7 +113,7 @@ def observations(game, script, indexed, music, tasks):
         for pc, (op, raw, after) in records.items():
             if op & 255 == 0x7C:
                 call = task_call(tasks, scene, pc, op, raw, after)
-                if call:
+                if collection_task(call):
                     calls.append(call)
                 continue
             if op in (0x37, 0x137):

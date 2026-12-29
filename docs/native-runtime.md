@@ -6,7 +6,7 @@ the two local executables, pinned story and PARAM archives, and resource
 directories. It checks hashes, skipped record counts, signed trophy operands
 and direct argument transfers.
 Pass `--write` to refresh `admission.json`, `callbacks.json`, `collections.json`,
-`exits.json`, `native.json`, `opaque.json`, `reset.json` and `retry.json`
+`exits.json`, `native.json`, `opaque.json`, `reset.json`, `retry.json` and `tasks.json`
 together after both games pass.
 The `opaque.json` report keeps
 the skipped histogram, signed indexed operands, adjacency count and selected
@@ -517,6 +517,147 @@ and blocks of 0x78 / 0x7B records call the CG / music bit setters for every
 indexed ID and track (including all five IDs above). Its two branches clear
 (explicit false byte) or set (missing byte defaults to 1) every bit.
 
+## Task dispatch and lifecycle
+
+The three aliases 0x7C, 0x17C and 0x37C occur 12/10/4 times in AIR
+and 298/217/6 times in Kanon. Each game's `tasks.json` covers the full
+story stream. It includes the ordered directory (8/13 names), the record
+digest, scene, PC, aligned successor, opcode, one-based key, name and
+operands. Flash uses byte sequences for mixed-width asset operands.
+Snow reads two signed bytes and a signed word, yielding [0,1,-1].
+Other calls carry signed words. A missing word at the Moji entry reads
+as the supplied default zero. Only the 7/6 gallery anchors above have
+the separate replay-span check. Inventory membership alone says nothing
+about reachability.
+
+Each handler row gives the key, registration, vtable and slots +130
+(entry), +60 (worker), +8 (input callback) and +68. The extractor follows
+RIP-relative references from registration and construction to the same
+object, resolves the vtable in .rdata and checks the two indirect entry
+calls. `signed` records the compare site, field offset and signed branch
+opcode. `stores` records selected immediate writes to +DDC. In handler
+order, `tails` records the final RET site or the final JMP site and target.
+
+| Game | Key and task | Calls | Entry / worker / +8 |
+| --- | --- | ---: | --- |
+| AIR | 3 EndRoll995 | 1 | 35EF30 / 35F270 / 35F020 |
+| AIR | 4 EndRoll900 | 3 | 35C830 / 35CE90 / 35CB20 |
+| AIR | 5 Event996_LEAF | 2 | 360070 / 360330 / 360240 |
+| AIR | 6 Flash | 16 | 362230 / 3627E0 / 362AB0 |
+| AIR | 7 EventScroll | 3 | 361770 / 361A10 / 360240 |
+| AIR | 8 Flash_CHAR | 1 | 362230 / 3627E0 / 362AB0 |
+| Kanon | 2 Moji000 | 366 | 355A20 / 355F70 / 20DA0 |
+| Kanon | 3 Moji269 | 7 | 357150 / 357890 / 20DA0 |
+| Kanon | 4 Moji414 | 22 | 3581C0 / 3584A0 / 20DA0 |
+| Kanon | 5 Moji415 | 9 | 3591E0 / 3596C0 / 20DA0 |
+| Kanon | 6 Moji424 | 4 | 35A020 / 35A420 / 20DA0 |
+| Kanon | 7 Moji511 | 30 | 35A750 / 35AA80 / 20DA0 |
+| Kanon | 8 Moji512 | 32 | 35BA50 / 35BE60 / 20DA0 |
+| Kanon | 9 Moji513 | 24 | 35C820 / 35CC60 / 20DA0 |
+| Kanon | 10 Moji514 | 8 | 35DB90 / 35DFD0 / 20DA0 |
+| Kanon | 12 Kanon_EndRoll | 6 | 3514D0 / 351A20 / 351740 |
+| Kanon | 13 Snow | 13 | 20EFC0 / 35E8E0 / 20DA0 |
+
+### Dispatch and worker ownership
+
+At 197B2D / 193DB4 a failed lookup falls through. With DC1 set and
+either E04 or the skip helper true, failure of 15F050 / 15B790 retries
+the current PC via 18F455 / 18B805 and clears VM+120. Success ORs 2
+into E04, bypasses +130 and clears VM+121 if DC8 or DC5 is set.
+Otherwise +130 runs with the current task temporarily installed and
+E07 bracketed when DC1 was set. The dispatcher samples activity on both
+sides, sets C54 on activation, restores the previous task and checks DC8.
+The roll entries also clear VM+120/+121 and +48 on start. Only a retry
+reuses the PC. A suspended VM can already have the aligned successor.
+
+Activation at 15EF40 / 15B680 can defer work. The AIR helper tests DBD/DBE
+and C52/C53, checks the D34 child and clears DD8 through DE3 on the
+initialization path. It sets DC3 even on the path around that reset.
+A queued worker still needs scheduling, resource setup and initial waits.
+The +68 slots here resolve to 21260 / 20DA0. Other cleanup hooks matter,
+including AIR +D0 at 35ED30 clearing 26003 after the roll start writes.
+
+* EventScroll records the operand at +DFC before the mode gates. At
+  seen444+21896, 1 resets C52/C53, sets DBD and jumps to activation.
+  At +22476, 2 updates the existing +E68 object's fade fields only
+  when non-null. At +22686, 0 calls 361650 and 360CB0. Other values
+  return without those operations. LEAF uses the nonzero start and
+  zero cleanup pair. Both workers yield on nonzero +DFC and test
+  C4E, queue state, BE8/BEA and C52/C53 before leaving the loop.
+  Their +8 tests owner readiness and masked input, can broadcast +260
+  and can set skip when register 26013 is zero. This does not imply
+  immediate destruction of either worker.
+* Flash and Flash_CHAR use separate objects with one constructor at
+  361F90. The worker waits on fades around the optional display change.
+  Its callback can stop via +50 on E8E with masked input or on the
+  separate global flag at 362BFA. Entry clears E8E.
+* Moji positive commands select content and request activation outside
+  modes 1–5, zero commands clear or retire it, and negative commands
+  poll outstanding work. The entry checks below distinguish owner,
+  child, elapsed-time, input and fade paths. In particular, 355A8C can
+  rewind even when +8 is a stub. Moji and Snow have no +8 cancellation
+  body. Their worker and entry code can still poll input or child state.
+  Snow replaces the selected effect, resolves the default duration and
+  calls activation at 20F3B8 only if the object is inactive.
+* Moji000, Moji511 and Moji513 return at 3569B9, 35B4AE and 35D662.
+  Their final loops poll 92EF0 at 35675A, 35B240 and 35D5D0. Moji000
+  also requires the special owner match or C42A0 readiness for this
+  shortcut. Timer expiry is a separate exit. The other six Moji bodies
+  end in backward jumps to 357EA5, 358E30, 359AF0, 35A620, 35C247 and
+  35E3C0 respectively. Snow loops to 35F174. These workers require a
+  separate stop observation. For example, Moji269's +1A8 hook at 357770
+  checks D34, child and +1074 and can call +50 or reactivate at 35781A.
+  An input check inside the rendering loop alone cannot certify a return.
+
+### End-roll switches
+
+States and arguments in this subsection are decimal. The callbacks use
+the unmasked input bits selected by 0x4000000004000 or a secondary path
+through mode 1 or mode 0 with the unlock helper, bit 13 or pointer gates,
+and local veto tests. Fade readiness matters on both paths. Kanon also
+checks 236A0 and the child at 3517E4. The ranges below describe state
+eligibility only. A callback can run between timer releases.
+
+* EndRoll900 tests signed +DDC at 35CF6E and the sign again at 35D100.
+  A fresh zero progresses through 1, 101, 2 through 80 and then 81.
+  The default arm cleans up and writes −1 at 35E6C1. The +8 callback
+  admits states ≥1 and can write −1 at 35CC17 or 35CDCA. Negative
+  states bypass further switch dispatch and drain outstanding fades.
+  The three arguments 2, 0 and 1 select presentation variants at
+  35E338/35E39E. All three share this control flow.
+* EndRoll995 starts the switch at 100, then 101, 102, 0 through 8.
+  State 8 waits for the outstanding operation before the −1 store at
+  35FBFE. Cancellation at 35F109/35F22D requires state 1 through 50.
+  Neither the prelude nor state 0 qualifies.
+* Kanon initializes +DDC to −1 before the worker's initial wait.
+  Argument 0 selects 102, writing 900 timer units and proceeding to 0.
+  The four [1,4000] calls read the second operand into +180C and use
+  100 then 101, splitting the wait into 240 and 660 units at 60 Hz.
+  Only 101 admits +8 in that prelude. Both paths enter 0, 1 and 2.
+  State 2 sets +1810 for the deferred increment to 3, then 4 waits
+  before writing −1. The callback admits 0 through 50 or 101.
+  Before +1811 it requests a fade and clears the deferred increment.
+  At full fade or a nonzero fade on exit the worker can enter the
+  second sequence at 3523F7 with +1811 set. Otherwise it drains directly.
+  In the second sequence +8 can redirect an initialized state 0
+  (+239C) or state 1 to 2, setting +1812. It cannot restart state 2.
+  The tail writes −1 at 3534BF and also tests +1813 for termination.
+
+`TaskLifecycle.lean` checks the canonical inventory, alias counts against
+the retry families, handler and store coordinates and gallery projection.
+The Lean call-list fingerprint detects changes to other coordinates and
+operands. The independent file pin is SHA-256 in `candidates.py`.
+The lifecycle model projects native execution at command, callback,
+timer-release and cleanup boundaries. It assumes the x64 correspondence,
+reached helper paths, scheduler, input, allocation, fade and worker
+readiness observations. In particular the rendering loops of Moji,
+Flash and Snow supply completion observations. It does not prove eventual
+progress or simulate rendering. Under the admitted opaque trace and
+opcode frame, the stack, compiled story and reserved registers and
+persistent bank are preserved. Shared task, callback, music and CG state
+can change. C12 exclusions at individual states cannot be applied to the
+entire schedule. Collection outcomes remain open under A10.
+
 ## System data
 
 The register read at 1043BC / 10258C selects offset +0x177E of the
@@ -733,9 +874,9 @@ transfers and task effects). Getter callbacks still read mutable state.
 
 The two `callbacks.json` extracts record decimal RVAs, raw TESTs, physical
 predecessors, signed 0x134 operands and local music requests. Run the audit
-above to compare all eight files per game byte for byte or add `--write`
+above to compare all nine files per game byte for byte or add `--write`
 to regenerate `admission.json`, `callbacks.json`, `collections.json`,
-`exits.json`, `native.json`, `opaque.json`, `reset.json` and `retry.json`
+`exits.json`, `native.json`, `opaque.json`, `reset.json`, `retry.json` and `tasks.json`
 after both games pass.
 The pinned executables and archives are only needed for extraction. The
 CI verifier pins both files and checks the source rows, relocated false
@@ -1037,9 +1178,10 @@ No fairness or eventual release is inferred from the archive.
   for arbitrary finite child bodies. The model assumes the observed
   control transfers, nonaliasing and effect bounds. It does not prove
   x64 refinement, callback stability or progress. See the separate
-  [EXIT analysis](#exit-headers-and-continuations) for A07 and
-  [direct collection acquisition](#direct-collection-acquisition) for A08;
-  A09–A13 remain open.
+  [EXIT analysis](#exit-headers-and-continuations) for A07,
+  [direct collection acquisition](#direct-collection-acquisition) for A08 and
+  [task dispatch and lifecycle](#task-dispatch-and-lifecycle) for A09.
+  A10–A13 remain open.
 
 `Persistence.gaps` retains `titleAdmission`, `nativeReset`,
 `diskPersistence`, `reloadPrecedence`, `opaqueOpcodeEffects`, `steamGrant`
