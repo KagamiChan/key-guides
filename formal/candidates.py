@@ -38,6 +38,11 @@ def check_source(game, build, vm, flow, menus):
                        "Kanon": "b0360e2c832d7e9106c3b0101bf3bc840c474a492f78385f88694f7c24ffb512"}
     if sha256(collections).hexdigest() != collection_pins[game]:
         raise ValueError("Direct collection extraction differs from pinned binaries and archives")
+    achievements = callbacks.with_name("achievements.json").read_bytes().replace(b"\r\n", b"\n")
+    achievement_pins = {"AIR": "fdcc585d23fb9189a76638cce66d20270d844300117559a6e204e9f696dfc68d",
+                        "Kanon": "82677725d5a8af64255a1abe43bb9fba072dd87a62b1f0218a38cebf64ea1d70"}
+    if sha256(achievements).hexdigest() != achievement_pins[game]:
+        raise ValueError("Achievement requests differ from pinned binaries and archives")
     eligibility = callbacks.with_name("eligibility.json").read_bytes().replace(b"\r\n", b"\n")
     eligibility_pins = {"AIR": "c6a30c8af5b185bcb1a5d215e675b95dbc14d68ca9430d4fdeff3b57ddf9cfae",
                         "Kanon": "a2421d566b926dab1f0e31c6962f77c3748d696cd30ed36cf937e8ef4dd42491"}

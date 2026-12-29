@@ -1,4 +1,4 @@
-import KeyGuides.JointCollections
+import KeyGuides.AchievementProtocol
 import KeyGuides.ExitOperands
 import KeyGuides.Reset
 import KeyGuides.RetryProgress
@@ -140,8 +140,12 @@ def verify (strict : Bool) (game : String) : IO (Compiled × Replay.Seen × Grap
   let _ ← IO.ofExcept (TaskOutcomes.verify air direct calls seen.spans.toList outcomes
     (← IO.ofExcept (Json.parse outcomes >>= fromJson?)))
   let tapes := JointCollections.tapes air
-  let _ ← timed s!"joint collections ({tapes.length} episodes)" fun _ =>
+  let joint ← timed s!"joint collections ({tapes.length} episodes)" fun _ =>
     IO.ofExcept (JointCollections.verify idx p g ⟨air,direct,calls,report.val⟩ 0 (!air) tapes)
+  let native ← IO.ofExcept (Json.parse (← IO.FS.readFile s!"../data/evidence/{game}/native.json"))
+  let rawRequests ← IO.FS.readFile s!"../data/evidence/{game}/achievements.json"
+  let protocol ← IO.ofExcept (AchievementProtocol.verify air rows vm native report.val rawRequests)
+  have _ := AchievementProtocol.inventory_run protocol.property joint.down
   IO.println gallery.compress
   let inventory ← IO.ofExcept (Json.parse (← IO.FS.readFile s!"../data/evidence/{game}/events.json"))
   let windows ← IO.ofExcept (Sibling.windows build vm (← load game "messages"))

@@ -28,7 +28,7 @@ export function verifierInputs(root: string) {
     [
       'data/source/*/{build,graph,menus,messages,vm}.json',
       'data/semantics/*/guide.json',
-      'data/evidence/*/{admission,assignments,callbacks,collections,eligibility,events,exits,gallery,opaque,persistence,reset,retry,task_outcomes,tasks}.json',
+      'data/evidence/*/{achievements,admission,assignments,callbacks,collections,eligibility,events,exits,gallery,native,opaque,persistence,reset,retry,task_outcomes,tasks}.json',
       'formal/**/*.lean',
       'formal/candidates.py',
       'formal/lean-toolchain',

@@ -26,6 +26,46 @@ def check_call(image, site, target):
         raise ValueError(f"Expected call at {site:#x} to {target:#x}")
 
 
+def achievement_report(game, image, handler, reader, setter, initializer, markers, requests):
+    air = game == "AIR"
+    end = 0x44E854 if air else 0x44C458
+    calls = [m.start() for m in re.finditer(rb"[\xe8\xe9]", image[:end])
+             if m.start() + 5 + unpack_from("<i", image, m.start() + 1)[0] == setter]
+    if calls != [site for site, _ in requests] + [handler + 21]:
+        raise ValueError(f"{game}: unexpected request callers")
+    # The image padding maps .text only. Adjust .rdata separately.
+    delta = 0x600 if air else 0xA00
+    pointer = (0x140000000 + setter).to_bytes(8, "little")
+    slots = [m.start() + delta for m in re.finditer(re.escape(pointer), image)]
+    fmt = initializer + 0xBE + unpack_from("<i", image, initializer + 0xBA)[0]
+    name = image[fmt - delta:fmt - delta + 16].decode("ascii")
+    check_call(image, setter + 0x2E, setter + 0x120)
+    for pc, code in [
+        (reader + 0x60, "0f bf c1"),
+        (setter + 9, "85 d2 78 26 3b 91 18 0e 00 00 7d 1e"),
+        (setter + 0x33, "80 bb 1c 0e 00 00 00"),
+        (setter + 0x99, "ff 50 30 42 80 bc 36 30 01 00 00 00 74 54"),
+        (setter + 0xB0, "3b ab 18 0e 00 00 7c b8 80 bb 1c 0e 00 00 00"),
+        (setter + 0xC6, "48 8b 78 08 74 2f"),
+        (setter + 0xE2, "ff 50 38"), (setter + 0xF8, "ff 50 50"),
+        (setter + 0x126, "80 b9 1c 0e 00 00 00"),
+        (setter + 0x148, "ff 50 38"), (setter + 0x163, "48 ff 60 50"),
+        (setter + 0x1C3, "c6 87 1c 0e 00 00 01"),
+        (setter + 0x218, "ff 50 30"),
+    ]:
+        if not image.startswith(bytes.fromhex(code), pc):
+            raise ValueError(f"{game}: unexpected achievement instruction at {pc:#x}")
+    def operand(offset):
+        return unpack_from("<I", image, setter + offset)[0]
+    return dict(handler=handler, reader=reader, setter=setter, initializer=initializer,
+                callers=calls, slots=slots, format=name, formatRva=fmt,
+                markers=[[s, [pc, k]] for s, pc, k in markers],
+                collections=requests, count=unpack_from("<I", image, initializer + 73)[0],
+                ready=operand(0x35), output=operand(0x8C), stride=operand(0x22),
+                first=operand(0x46), loop=setter + 0x70, callback=setter + 0x1C3,
+                completion=(image[setter + 0xC9] - 8) // operand(0x22))
+
+
 def check_air(image):
     # After the 26021 gate, subtract 0x79 and fall through on a difference of 0x10.
     check_call(image, 0x2F7538, 0x1041F0)
@@ -904,7 +944,8 @@ def audit(game, exe, folder):
         "systemDataOffsets": {"varS1": 8, "cg": cg, "music": music},
         "callbackGuardIds": sorted(guards),
     }, collections, callbacks, admission_evidence(game, image, pak), reset_report(game, image, auxiliary["_varnum"], spans), exit_evidence, task_report(
-        game, image, tasks, all_calls, target(secondary, 0x7C - 26)), outcomes, eligibility_report(game, image, gallery, requests)
+        game, image, tasks, all_calls, target(secondary, 0x7C - 26)), outcomes, eligibility_report(game, image, gallery, requests), achievement_report(
+            game, image, handler, reader, setter, initializer, markers, requests)
 
 
 if __name__ == "__main__":
@@ -912,16 +953,17 @@ if __name__ == "__main__":
     parser.add_argument("binaries", type=Path, help="Directory with AIR..exe and Kanon..exe")
     parser.add_argument("--common", type=Path, default=Path("D:/SteamLibrary/steamapps/common"))
     parser.add_argument("--write", action="store_true", help=(
-        "Regenerate admission.json, callbacks.json, collections.json, eligibility.json, exits.json, native.json, "
+        "Regenerate achievements.json, admission.json, callbacks.json, collections.json, eligibility.json, exits.json, native.json, "
         "opaque.json, reset.json, retry.json, task_outcomes.json and tasks.json for both games"))
     args = parser.parse_args()
     print("Automated static binary and story checks with symbolic model witnesses.")
     print("One-off Unicorn probes in docs/native-runtime.md are not run here.")
     reports = [audit(name, (args.binaries / f"{name}..exe").read_bytes(),
                      args.common / name / "files") for name in PROFILES]
-    for retry, opaque, report, collections, callbacks, admission, reset, exits, tasks, outcomes, eligibility in reports:
+    for retry, opaque, report, collections, callbacks, admission, reset, exits, tasks, outcomes, eligibility, achievements in reports:
         # Lean Json.compress emits object keys in descending order.
         files = {
+            "achievements.json": json.dumps(dict(sorted(achievements.items(), reverse=True)), separators=(",", ":")),
             "admission.json": json.dumps(dict(sorted(admission.items(), reverse=True)), separators=(",", ":")),
             "collections.json": json.dumps(collections, separators=(",", ":")),
             "eligibility.json": json.dumps(dict(sorted(eligibility.items(), reverse=True)), separators=(",", ":")),

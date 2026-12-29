@@ -1,4 +1,4 @@
-import KeyGuides.JointCollections
+import KeyGuides.AchievementProtocol
 import KeyGuides.ExitOperands
 import KeyGuides.Reset
 import KeyGuides.RetryProgress
@@ -693,6 +693,66 @@ private def resetChecks (air : Bool) : Except String Unit := do
     expect "End roll menu gate" (accept rows raw a)
       [forged {a with first := unlocked},forged {a with second := a.second.drop 1},
        accept (rows.push bypass) raw a]
+
+open AchievementProtocol in
+def achievementChecks (air : Bool) (rows : Array Row) (vm native : Lean.Json)
+    (e : Eligibility.Report) (raw : String) : Except String Unit := do
+  let check := AchievementProtocol.verify air rows vm native e
+  let verified ← check raw
+  let r := verified.val
+  let changed := fun x => (check (render x)).isOk
+  let some (scene,pc,k) := r.markers.head? | throw "Missing story marker"
+  let some (site,key) := r.collections.head? | throw "Missing gallery request"
+  expect "Achievement evidence" (check ((render r).replace "\n" "\r\n")).isOk
+    [(check (raw ++ " ")).isOk, changed {r with markers := r.markers.tail},
+     changed {r with markers := (scene,pc+1,k) :: r.markers.tail},
+     changed {r with markers := (scene,pc,0) :: r.markers.tail},
+     changed {r with collections := r.collections.tail},
+     changed {r with collections := (site,key-1) :: r.collections.tail},
+     changed {r with ready := 0}, changed {r with output := 0}, changed {r with stride := 0},
+     changed {r with count := limit air}, changed {r with first := 0}, changed {r with completion := 1},
+     changed {r with setter := r.setter+1}, changed {r with handler := 0}, changed {r with loop := 0},
+     changed {r with callers := 0 :: r.callers},
+     (AchievementProtocol.verify air rows vm native {e with checks := e.checks.tail} raw).isOk,
+     (AchievementProtocol.verify air rows (vm.setObjVal! "markers" .null) native e raw).isOk,
+     (AchievementProtocol.verify air rows vm (native.setObjVal! "trophies" .null) e raw).isOk]
+  let cold : AchievementProtocol.State := ⟨false,fun _ => false⟩
+  let ready := callback air true 1 cold accepting
+  let n := if air then 14 else 13
+  let all := (List.range' 1 n).map (fun i => Call.get i true (some true))
+  let complete := [Call.set 1 true,.store true] ++ all ++ [.set 0 true,.store true]
+  let repeatRun := run air ready.state [(1,accepting),(1,accepting)]
+  expect "Stats callback and repeats"
+    ((Call.set 0 true).keyName == some "ACHIEVEMENT_000" &&
+     (Call.get n true none).keyName == some (if air then "ACHIEVEMENT_014" else "ACHIEVEMENT_013") &&
+     ready.calls == Call.get 0 true (some true) :: all &&
+     repeatRun.map Result.calls == [complete,complete] &&
+     (request air cold accepting 1).calls.isEmpty &&
+     (request air ready.state accepting (-1)).calls == complete.drop 2 &&
+     (request air ready.state accepting (n+1 : Nat)).calls == complete.drop 2)
+    [(callback air false 1 cold accepting).state.ready,(callback air true 2 cold accepting).state.ready,
+     (request air cold accepting 1).state.bytes 1]
+  let bad : Replies := ⟨fun _ => (false,none),fun _ => false,fun _ => false⟩
+  let stale := request air ready.state bad 1
+  let empty := request air {cold with ready := true} bad 1
+  expect "Ignored API returns and retained bytes"
+    (stale.calls == [Call.set 1 false,.store false] ++
+      (List.range' 1 n).map (fun i => Call.get i false none) ++ [.set 0 false,.store false] &&
+     empty.calls == [.set 1 false,.store false,.get 1 false none])
+    [empty.state.bytes 1,empty.calls.contains (.set 0 false)]
+  let firstReply := {bad with get := fun j => (false,some (j != 2))}
+  let retryCalls := (run air ready.state [(1,firstReply),(1,bad),(1,accepting)]).map Result.calls
+  expect "Requery after a partial failure"
+    (retryCalls == [[.set 1 false,.store false,.get 1 false (some true),.get 2 false (some false)],
+      [.set 1 false,.store false,.get 1 false none,.get 2 false none],complete])
+    [(request air ready.state firstReply 1).state.bytes 2]
+  for i in [1,3,n] do
+    let replies := {accepting with get := fun j => (true,some (j < i))}
+    let stop := request air ready.state replies 1
+    expect "First false output"
+      (stop.calls == [Call.set 1 true,.store true] ++ all.take (i-1) ++ [.get i true (some false)] &&
+       stop.state.bytes 0 && (i == n || stop.state.bytes (i+1)))
+      [stop.state.bytes i,stop.calls.contains (.set 0 true)]
 
 open Eligibility in
 def eligibilityChecks (air : Bool) (e : Lean.Json) (raw : String) : Except String Unit := do
