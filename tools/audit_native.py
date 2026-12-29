@@ -877,6 +877,122 @@ def secondary_report(image, pak):
                 literals=literals, calls=calls, targets=targets, stage=stage, labels=labels)
 
 
+
+def debug_report(game, image, pak, target):
+    air = game == "AIR"
+    _, index, primary, secondary, *_ = PROFILES[game]
+    counter, gate, key, end, delta = (
+        (0x57D584, 0x108B5B8, 0x2DA9D0, 0x44E854, 0x600) if air else
+        (0x57A9C4, 0x102BDE8, 0x2D4FF0, 0x44C458, 0xA00))
+
+    def relative(pc):
+        return pc + 4 + unpack_from("<i", image, pc)[0]
+
+    # Both globals are in the uninitialized suffix of .data.
+    pe = 0xC00 + unpack_from("<I", image, 0xC3C)[0]
+    sections = pe + 24 + unpack_from("<H", image, pe + 20)[0]
+    data = next(p for p in range(sections, sections + 40 * unpack_from("<H", image, pe + 6)[0], 40)
+                if image.startswith(b".data\0", p))
+    size, base, raw = unpack_from("<III", image, data + 8)
+    if not base + raw <= counter < gate < base + size:
+        raise ValueError("Debug globals outside zero-fill range")
+
+    literal = image.index(b"_varset\0_varset_\0") + delta
+    ones, zeros, loads, stores, launch, refs = [], [], [], [], [], []
+    for pc in range(0x1000, end - 3):
+        addr = relative(pc)
+        if addr == counter - 4 and image[pc-2:pc] == b"\xc7\x05":
+            raise ValueError("Unexpected direct counter assignment")
+        if addr == counter - 1 and image[pc-2:pc] == b"\x83\x3d":
+            {0: zeros, 1: ones}[image[pc+4]].append(pc-2)
+        elif addr == counter:
+            op = image[pc-2:pc]
+            if op == b"\x39\x1d":
+                zeros.append(pc-2)  # EBX cleared at 1BF083 / 1B8953
+            elif op[0] == 0x39:
+                ones.append(pc-2-int(image[pc-3] == 0x44))
+            elif op[0] in (0x8B, 0x89):
+                (loads if op[0] == 0x8B else stores).append(pc-2-int(image[pc-3] == 0x44))
+            elif op != b"\xc7\x05":  # imm32 follows disp32, addresses counter+4
+                raise ValueError(f"Unexpected counter reference at {pc:x}")
+        elif addr == gate and image[pc-2] == 0x89:
+            launch.append(pc-3)
+        elif addr in (literal, literal+8) and image[pc-2] == 0x8D:
+            refs.append([pc-3, addr])
+    # Read the subtract chain and final comparison on WPARAM. R9B is
+    # also the mask in TEST. The increment wraps on signed EAX > 3.
+    if (relative(key+207) != gate or image[key+155:key+207] != bytes.fromhex(
+            "4983e944 0f84200d0000 4983e934 0f84e80c0000 4983e901 7447 "
+            "4983f901 0f851d0d0000 4181f800010000 0f85100d0000 44840d") or
+            image[key+211:key+219] != bytes.fromhex("0f84030d0000 8b05") or
+            image[key+223:key+227] != bytes.fromhex("ffc0 8905") or
+            image[key+231:key+243] != bytes.fromhex("83f803 0f8eec0c0000 44893d")):
+        raise ValueError("Unexpected key handler")
+    cmd, match = (0x24BFC1, 0x2B6A60) if air else (0x247A58, 0x2B1900)
+    guards = [cmd, relative(cmd+2), unpack_from("<I", image, key+194)[0],
+              sum(image[key+j] for j in (158,168,178,184)), image[key+184], image[key+233]]
+    tails = []
+    for site in (match, match+430):
+        addr = relative(site+3)
+        value = image[addr-delta:image.index(b"\0", addr-delta)]
+        tails.append([addr, sha256(value).hexdigest()])
+    # The first two MOV consumers compare with one. The next four
+    # compare against consecutive screen modes. The last is INC.
+    if (image[loads[0]+27:loads[0]+31] != bytes.fromhex("41 83 fe 01") or
+            image[loads[1]+11:loads[1]+14] != bytes.fromhex("83 f9 01")):
+        raise ValueError("Unexpected loaded override comparison")
+    for mode, site in enumerate(loads[2:6], 1):
+        offset = site + (9 if mode == 4 else 6)
+        if image[offset:offset+3] != bytes([0x83, 0xF8, mode]):
+            raise ValueError("Unexpected mode comparison")
+    slot = image.index((0x140000000+key).to_bytes(8, "little")) + delta
+    handlers = [target(primary, image[index+op+1]) for op in (31,126,25)]
+    cg, music = [target(secondary, op-26) for op in (120,123)]
+    handlers.extend([cg, music])
+    for site in (cg+0x4E, music+0x3C):
+        handlers.append(relative(site+1))
+        check_call(image, site, handlers[-1])
+
+    aux, flow, blocks = [], [], []
+    story = dict(scenes(pak))
+    for idx, (name, chunk) in enumerate(archive_entries(pak)):
+        if not name.startswith("_"):
+            for op, b, _ in decode(chunk).values():
+                if op in (0x115, 0x116) and (b[8:-1] if op == 0x115 else b[10:-5]).decode() not in story:
+                    raise ValueError("Transfer outside story")
+            continue
+        aux.append([idx, [len(chunk), sha256(chunk).hexdigest()]])
+        if not name.startswith("_varset_"):
+            continue
+        for pc, (op, b, after) in decode(chunk).items():
+            payload = b[6 if op > 255 else 4:]
+            if op & 255 in (120,123):
+                width = 2 if op & 255 == 120 else 4
+                if op > 255:
+                    blocks.append([])
+                    flow.append([pc, op, after, len(payload)-width])
+                if (op & 255 != (120 if len(blocks) <= 2 else 123) or
+                        payload[width:] != (b"\0" if len(blocks) % 2 else b"")):
+                    raise ValueError("Unexpected bitmap command")
+                blocks[-1].append(int.from_bytes(payload[:width], "little"))
+                continue
+            if op == TEST:
+                test = re.fullmatch(rb"\(#(\d+)==(\d+)\)\0", payload[2:-4])
+                args = [*map(int, test.groups()), jump_target(b)]
+            elif op == 0x17E:
+                args = [*unpack_from("<HH", payload), payload[6:].decode("utf-16le").count("\n")+1]
+            elif op == 15:
+                args = [jump_target(b)]
+            elif op in (1, 0x11F, 0x319):
+                args = unpack_from("<H" if op == 0x319 else "<HH", payload)
+            else:
+                raise ValueError(f"Unexpected auxiliary opcode {op:x}")
+            flow.append([pc, op, after, *args])
+    return dict(guards=guards, tails=tails, counter=counter, gate=gate, key=key, slot=slot, zeroFill=[base+raw,base+size],
+                ones=ones, zeros=zeros, loads=loads, stores=stores, launch=launch, refs=refs,
+                handlers=handlers, aux=aux, flow=flow, blocks=blocks)
+
+
 def audit(game, exe, folder):
     pak = (folder / "SCRIPT.PAK").read_bytes()
     digest, index, primary, secondary, reader, setter = PROFILES[game]
@@ -1060,7 +1176,7 @@ def audit(game, exe, folder):
             game, image, handler, reader, setter, initializer, markers, requests), (
                 secondary_report(image, pak) if game == 'AIR' else None), audit_variants.report(
                 game, image, pak, vm, json.loads((EVIDENCE / game / "events.json").read_bytes()),
-                json.loads((EVIDENCE / game / "assignments.json").read_bytes()), all_calls)
+                json.loads((EVIDENCE / game / "assignments.json").read_bytes()), all_calls), debug_report(game, image, pak, target)
 
 
 if __name__ == "__main__":
@@ -1068,16 +1184,17 @@ if __name__ == "__main__":
     parser.add_argument("binaries", type=Path, help="Directory with AIR..exe and Kanon..exe")
     parser.add_argument("--common", type=Path, default=Path("D:/SteamLibrary/steamapps/common"))
     parser.add_argument("--write", action="store_true", help=(
-        "Regenerate achievements.json, admission.json, callbacks.json, collections.json, eligibility.json, exits.json, native.json, "
+        "Regenerate achievements.json, admission.json, callbacks.json, collections.json, debug_access.json, eligibility.json, exits.json, native.json, "
         "opaque.json, reset.json, retry.json, task_outcomes.json, tasks.json and variants.json for both games, plus AIR/secondary_flags.json"))
     args = parser.parse_args()
     print("Automated static binary and story checks with symbolic model witnesses.")
     print("One-off Unicorn probes in docs/native-runtime.md are not run here.")
     reports = [audit(name, (args.binaries / f"{name}..exe").read_bytes(),
                      args.common / name / "files") for name in PROFILES]
-    for retry, opaque, report, collections, callbacks, admission, reset, exits, tasks, outcomes, eligibility, achievements, secondary, variants in reports:
+    for retry, opaque, report, collections, callbacks, admission, reset, exits, tasks, outcomes, eligibility, achievements, secondary, variants, debug in reports:
         # Lean Json.compress emits object keys in descending order.
         files = {
+            "debug_access.json": json.dumps(dict(sorted(debug.items(), reverse=True)), separators=(",", ":")),
             "variants.json": json.dumps(variants, separators=(",", ":")),
             "achievements.json": json.dumps(dict(sorted(achievements.items(), reverse=True)), separators=(",", ":")),
             "admission.json": json.dumps(dict(sorted(admission.items(), reverse=True)), separators=(",", ":")),

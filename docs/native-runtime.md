@@ -6,7 +6,7 @@ the two local executables, pinned story and PARAM archives, and resource
 directories. It checks hashes, skipped record counts, signed trophy operands
 and direct argument transfers.
 Pass `--write` to refresh `achievements.json`, `admission.json`, `callbacks.json`, `collections.json`,
-`eligibility.json`, `exits.json`, `native.json`, `opaque.json`, `reset.json`, `retry.json`,
+`debug_access.json`, `eligibility.json`, `exits.json`, `native.json`, `opaque.json`, `reset.json`, `retry.json`,
 `task_outcomes.json`, `tasks.json` and `variants.json` for both games, plus AIR-only `secondary_flags.json`
 after both games pass.
 The `opaque.json` report keeps
@@ -299,7 +299,8 @@ The override counter `u32[57D584]` is unchanged by script code. It cycles
 0,1,2,3,0 only when byte `108B5B8` has bit 0 set and a WM_KEYDOWN for F11
 (`VK_7A`) reaches `2DA9D0`; the predicates at 7C0A0/80800 test it as nonzero,
 whereas the AIR title selector and gallery page count test exactly value 1.
-Its ordinary-player reachability is still unverified.
+The [debug access audit](#debug-access-and-mass-collection-changes-b03)
+identifies the launch gate and the corresponding Kanon handler.
 
 AIR's chapter selector at 312D2E–312DDE computes the number of entries
 at object +0xB828. Let F(i) be a nonzero read of register i.
@@ -422,7 +423,7 @@ The VM has no reads of these slots and no access to 12080, 12084 or
 voice IDs), 0x128 label text, `_varname` and `_varstr`. The auxiliary
 scan checks stored bytes, without interpreting compressed label metadata
 as instructions. The only direct `_varset` assignment sets 30003 to 1.
-Its guards read 22001. Debug invocation and indirect effects remain B03.
+Its guards read 22001. See [B03](#debug-access-and-mass-collection-changes-b03) for the entry boundary.
 
 The 89 configured bits begin at live +177E and decoded system +8 for a
 zero first length. Bits 80–87 occupy decoded byte 18 and bit 88 byte 19.
@@ -721,12 +722,104 @@ end rolls also write register 26003 on their start paths at 35C8B3 and
 35EFA5. A combined 100% proof still needs a joint schedule, runtime
 table correspondence and persistence across runs.
 
-The separate `_varset_システムフラグ` scene (excluded by `scenes()` because
-its name starts with `_`) is a debug collection switcher, not a story path:
-its 0x17E text lists `全てOFF / 全てON / キャンセル`, 22001 selects a branch,
-and blocks of 0x78 / 0x7B records call the CG / music bit setters for every
-indexed ID and track (including all five IDs above). Its two branches clear
-(explicit false byte) or set (missing byte defaults to 1) every bit.
+## Debug access and mass collection changes (B03)
+
+`debug_access.json` records the direct RIP-relative references in the
+pinned .text sections, PE zero-fill bounds, command-line comparison
+literals by RVA and digest, auxiliary directory positions, lengths and
+digests, numeric control records and four resource lists. All addresses
+below are hexadecimal RVAs. Script PCs and IDs are decimal.
+
+| Observation | AIR | Kanon |
+| --- | --- | --- |
+| Counter / launch gate | 57D584 / 108B5B8 | 57A9C4 / 102BDE8 |
+| GetCommandLineW call | 24BFC1 | 247A58 |
+| Gate stores | 2B6BFB, 2B6CEC | 2B1A9B, 2B1B8C |
+| Handler / pointer slot | 2DA9D0 / 490338 | 2D4FF0 / 48D568 |
+| Increment store / reset store | 2DAAB1 / 2DAAC0 | 2D50D1 / 2D50E0 |
+| Music / VM loads testing one | 8476D / 18301E | 81C8D / 17F5AE |
+| First mode load | 2D8F12 | 2D3527 |
+
+Both globals start at zero. Either full case-insensitive match of the
+processed launch tail against the two ASCII literals sets the gate to one.
+The adjacent store targets counter +8. The immediate stores at 21729C
+and 353DC5 (Kanon 21061C and 34C9B5) target counter +4 when the trailing
+imm32 is included in the RIP calculation. Neither initializes the counter.
+Only the two handler stores above directly change it. The key path
+requires WM_KEYDOWN (0x100), WPARAM 0x7A (0x44 + 0x34 + 1 + 1) and gate
+bit zero set. It has no separate modifier or repeat test. INC followed
+by a signed comparison with three gives 0 → 1 → 2 → 3 → 0 at serialized
+handler boundaries. With neither launch match, any finite sequence of
+these messages leaves the counter at zero.
+
+The `ones` and `zeros` arrays enumerate direct comparisons with one and
+zero, including the register comparisons. `zeros` distinguishes nonzero
+from zero regardless of branch direction. The seven `loads` feed music,
+VM, four mode comparisons (1, 2, 3, 4) and INC in that order. The fourth
+mode is outside the cycle. At two and three the nonzero predicates
+remain true while the exact-one predicates fail. Both music loops use
+exactly one. AIR also uses one at 312D53 for chapters and 6DABF for the
+fourth gallery page. Neither corresponding Kanon selector reads this
+counter. AIR stage computation remains independent.
+
+### Auxiliary entry boundary
+
+The 26 / 32 ordinary streams precede 9 / 10 underscore entries. Both
+archives contain `_varset` with a suffix, `_build_time`, `_arflag`,
+`_varstr`, `_varnum`, `_varname`, `_shakelist`, `_scr_label` and `_task`.
+Kanon also contains `_colorbg`. The extractor checks all raw 0x115 and
+0x116 destinations against the ordinary directory. Lean checks every
+decoded row's source, jump, call and false target, the compiled scene
+inventory and the roots bound by Admission. Fallthrough and saved return
+locations retain the source scene. This excludes auxiliary destinations
+from ordinary story control flow with an initially empty stack.
+
+The binaries do reference the names. AIR loads `_varset` at 640E0 and
+the longer prefix at 65102, 65127 and 6523E. Kanon does so at 61980,
+62982, 629A7 and 62ABE. These are string operations. No ordinary entry
+edge follows from them or from the presence of a handler pointer.
+
+### Independent collection switches
+
+| Entry | AIR PC | Kanon PC | EXIT word | Effect |
+| --- | ---: | ---: | ---: | --- |
+| Flag bank | 0 | 0 | 32768 | 0x11F with operands 0 and 0 or 1 |
+| CG | 146 | 138 | 32769 | 0x178 then 0x78 |
+| Music | 2536 | 2332 | 32770 | 0x17B then 0x7B |
+
+Only AIR assigns 30003 = 1 before the first menu, even on cancellation.
+Each 0x17E menu takes input in 22001. Two 0x113 tests select clear
+(1) or set (2). Other inputs including cancel bypass both bodies.
+Both bodies jump to their own 0x319 exit. There is no fallthrough into
+the next menu. The first switch selects a zero or FF fill of the flag
+bank. The model records that request separately from the two collection
+bitmaps and assumes no aliasing or additional callback writes.
+
+| Short opcode | AIR clear + set | Kanon clear + set |
+| --- | --- | --- |
+| 0x78 | 161 + 161 = 322 | 147 + 147 = 294 |
+| 0x7B | 27 + 27 = 54 | 21 + 21 = 42 |
+
+Each body also starts with one line-bearing command. Clear supplies a
+zero byte and set omits it, taking the reader default one. The CG and
+music dispatches at 196D22 / 196D8A (Kanon 192FE1 / 193049) reach
+15B390 / 15B5A0 (Kanon 157AD0 / 157CE0). Both CG bodies follow the
+entire system order, including Kanon's nonconsecutive IDs. Type-2
+lookups give bits 0–161 / 0–147, covering all 123 / 141 gallery bits.
+A nonzero 30022 skips bit zero only and is consumed by that command.
+AIR omits bit zero from the gallery. Kanon requires it, so a suppressed
+set needs that bit already set. Clear fails the full-gallery predicate
+in either game. The AIR page gate still applies. Both music bodies
+cover bits 0–27 / 0–21, including bit 23 omitted by AIR's 27-row task.
+The music override can satisfy the task after a clear. Cancel preserves
+both bitmaps and 30022. Bits outside the addressed ranges are framed.
+
+`DebugAccess.verify` checks these transitions against the A11 certificate.
+The proof assumes the decoded native dispatch, stable resource mappings,
+completed commands and isolated bitmap effects. External argument
+selection, delivery through indirect calls, injected hooks and refinement
+of x64 to the model remain outside the proof. The launch switches do not
+establish invocation of any auxiliary program.
 
 ## Task dispatch and lifecycle
 
@@ -1157,10 +1250,10 @@ transfers and task effects). Getter callbacks still read mutable state.
 
 The two `callbacks.json` extracts record decimal RVAs, raw TESTs, physical
 predecessors, signed 0x134 operands and local music requests. Run the audit
-above to compare thirteen reports per game and AIR's fourteenth report
+above to compare fourteen reports per game and AIR's fifteenth report
 byte for byte or add `--write`
 to regenerate `achievements.json`, `admission.json`, `callbacks.json`, `collections.json`,
-`eligibility.json`, `exits.json`, `native.json`, `opaque.json`, `reset.json`, `retry.json`,
+`debug_access.json`, `eligibility.json`, `exits.json`, `native.json`, `opaque.json`, `reset.json`, `retry.json`,
 `task_outcomes.json`, `tasks.json` and `variants.json` for both games, plus AIR-only `secondary_flags.json`
 after both games pass.
 The pinned executables and archives are only needed for extraction. The
@@ -1558,9 +1651,10 @@ remain external throughout.
   [native eligibility](#native-collection-rows-and-percentage-a11) for A11,
   [joint collection reachability](#joint-collection-reachability-a12) for A12
   and [achievement requests](#achievement-requests) for A13.
-  A01–A13, [B01](#air-secondary-title-flags-b01) and
-  [B02](#internal-variant-outputs-b02) are certified under their stated
-  assumptions. B03 remains open.
+  All 23 ledger families P01–P07, A01–A13 and B01–B03 are certified
+  under their stated assumptions, including [B01](#air-secondary-title-flags-b01),
+  [B02](#internal-variant-outputs-b02) and
+  [B03](#debug-access-and-mass-collection-changes-b03).
 
 `Persistence.gaps` retains `titleAdmission`, `nativeReset`,
 `diskPersistence`, `reloadPrecedence`, `opaqueOpcodeEffects`, `steamGrant`

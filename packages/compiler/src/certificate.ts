@@ -29,7 +29,7 @@ export function verifierInputs(root: string) {
       'data/source/*/{build,graph,menus,messages,vm}.json',
       'data/semantics/*/guide.json',
       'data/evidence/AIR/secondary_flags.json',
-      'data/evidence/*/{achievements,admission,assignments,callbacks,collections,eligibility,events,exits,gallery,native,opaque,persistence,reset,retry,task_outcomes,tasks,variants}.json',
+      'data/evidence/*/{achievements,admission,assignments,callbacks,collections,debug_access,eligibility,events,exits,gallery,native,opaque,persistence,reset,retry,task_outcomes,tasks,variants}.json',
       'formal/**/*.lean',
       'formal/candidates.py',
       'formal/lean-toolchain',
