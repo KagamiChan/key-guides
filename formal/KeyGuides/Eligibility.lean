@@ -241,7 +241,7 @@ def Certified (air : Bool) (src : Source) (raw : String) (r : Report) :=
   ActiveTotal air pages ∧ Bound air r d
 
 def verify (air : Bool) (src : Source) (raw : String) :
-    Except String (PLift (∃ r, Certified air src raw r)) := do
+    Except String {r // Certified air src raw r} := do
   let r : Report ← Json.parse raw >>= fromJson?
   let d := src.data
   let pages := cgRows r d.cg.length
