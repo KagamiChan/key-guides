@@ -2,7 +2,7 @@ import KeyGuides.DirectCollections
 import KeyGuides.ExitOperands
 import KeyGuides.Reset
 import KeyGuides.RetryProgress
-import KeyGuides.TaskLifecycle
+import KeyGuides.TaskOutcomes
 import KeyGuides.AirCompletion
 import KeyGuides.Score
 import KeyGuides.JointReport
@@ -469,6 +469,88 @@ private def opaqueChecks : Except String Unit := do
      observed {first with buffer := some first.parent} second,
      observed (nested m [clear] false) second,
      observed first {second with buffer := none},observed first first]
+
+open TaskOutcomes TaskLifecycle in
+def outcomeChecks (air : Bool) (d : DirectCollections.Data) (cs : List Gallery.TaskCall)
+    (spans : DirectCollections.Spans) (raw : String) : Except String Unit := do
+  let e : TaskOutcomes.Evidence ← Lean.Json.parse raw >>= Lean.fromJson?
+  let check := fun data sites trace text evidence =>
+    (TaskOutcomes.verify air data sites trace text evidence).isOk
+  let accept := fun a => check d cs spans (TaskOutcomes.canonical a) a
+  let some c := cs.head? | throw "No task anchors"
+  let corrupt := fun (sites : Sites) => sites.modify (fun (site,value) => (site,value+1)) 0
+  expect "Task acquisition evidence" (check d cs spans (raw.replace "\n" "\r\n") e)
+    [check d cs spans (raw ++ " ") e,accept {e with rows := corrupt e.rows},
+     accept {e with calls := e.calls.modify (fun (r,v) => (r+1,v)) 0},
+     accept {e with operands := corrupt e.operands},accept {e with loads := corrupt e.loads},
+     accept {e with limits := e.limits.set 1 20},accept {e with guards := corrupt e.guards},
+     accept {e with switch := e.switch.set 4 (e.switch[3]?.getD 0)},
+     check d ({c with pc := c.pc+1} :: cs.tail) spans raw e,
+     check d cs (spans.filter fun span => !c.covers span) raw e,
+     check {d with tracks := d.tracks.reverse} cs spans raw e]
+  for row in e.rows do
+    if accept {e with rows := e.rows.erase row} then throw "Accepted missing task resource"
+  let blank : DirectCollections.State := ⟨fun _ => false,fun _ => false,{},fun _ => false,0⟩
+  let x : Tables := ⟨0,fun id => DirectCollections.lookup d id.toNat,1000⟩
+  let ready : Tick := {ready := true}
+  let skip : Tick := {ready := true, signals := {input := {mask := true}}}
+  let full : Tick := {ready := true, fadeLevel := 255}
+  let run := fun (call : Gallery.TaskCall) (p : Run) => outcomes air call p x blank
+  let endAt := fun call ticks => workerAfter air call (initial air call) ticks
+  if air then
+    let wrong := d.reverse.map fun r =>
+      if r.base == 1001 then {r with indices := r.indices.set 141 142} else r
+    if check {d with reverse := wrong} cs spans raw e then throw "Accepted type 2 result 143"
+    let some roll := cs.find? (·.key == 3) | throw "Missing 995"
+    let some scroll := cs.find? (·.key == 7) | throw "Missing scroll"
+    let early : Run := {ticks := [skip,skip], first := 25}
+    let complete : Run := {ticks := List.replicate 12 ready}
+    let cancelled : Run := {ticks := [skip,skip,skip,skip,skip]}
+    let gate := {blank with gate := 1}
+    let blocked := outcomes air roll cancelled x gate
+    let redirected := outcomes air roll complete {x with aliasWord := 1162} blank
+    let event := outcomes air scroll {ticks := [skip]} {x with aliasWord := 1142} gate
+    expect "995 terminal paths"
+      (endAt roll complete.ticks == .draining false && endAt roll cancelled.ticks == .draining true)
+      [endAt roll early.ticks == .draining true,endAt roll (List.replicate 4 skip) == .draining true]
+    expect "Scroll and 995 gates"
+      (event.cg 161 && event.gate == 1 && (run scroll {}).cg 161 &&
+       blocked.gate == 0 && redirected.cg 161 && (run roll complete).cg 141 &&
+       (run roll cancelled).cg 141 && (run roll cancelled).music 25 &&
+       (run roll {}).music 25 && (run roll {cancelled with first := 25}).music 25 &&
+       (run roll {cancelled with mode := 1,audioReturned := false}).cg 141)
+      [blocked.cg 141,redirected.cg 141,event.cg 141,(run roll early).music 25,
+       (run roll early).cg 141,(run roll {complete with audioReturned := false}).cg 141,
+       (outcomes air roll complete {x with limit := 141} blank).cg 141,
+       (outcomes air roll complete {x with type2 := fun _ => 143} blank).cg 141,
+       (outcomes air scroll complete {x with limit := 161} blank).cg 161,
+       (run scroll {scheduled := false}).cg 161,(run roll {entry := {inhibit := true}}).music 25,
+       cs.any fun a => a.key == 7 && a.args != [1] && (run a {entry := {object := true}}).cg 161]
+    for a in cs.filter (·.key == 4) do
+      let music := fun p => (run a p).music 24
+      expect "900 terminal paths"
+        (endAt a [skip,skip] == .draining true && endAt a (List.replicate 83 ready) == .draining false)
+        [endAt a [skip] == .draining true]
+      expect "900 signed prologue"
+        (music {ticks := [ready,skip]} && music {ticks := List.replicate 83 ready} &&
+          music {first := 24} && music {mode := 1,audioReturned := false})
+        [music {signed900 := -1},music {first := 24,second := 24},
+         music {first := 24,mode := 1},music {first := 24,audioReturned := false},music {scheduled := false}]
+  else
+    for a in cs do
+      let music := fun p => (run a p).music 20
+      let prelude := if a.args == [0] then 0 else 101
+      expect "Kanon fade and tail"
+        (endAt a [skip,skip] == .roll ⟨.kanon,prelude⟩ &&
+         endAt a [skip,skip,full] == .roll ⟨.tail,0⟩ &&
+         endAt a [full,ready,skip] == .roll ⟨.tail,2⟩ &&
+         endAt a (List.replicate 7 ready) == .draining false)
+        [endAt a [skip] == .roll ⟨.tail,0⟩]
+      expect "Kanon initial arm before skip"
+        (music {ticks := [skip,skip,full,skip]} && music {ticks := List.replicate 7 ready} &&
+         music {ticks := [ready],mode := 1,audioReturned := false})
+        [music {ticks := [full,ready]},music {ticks := [ready],first := 20},
+         music {ticks := [ready],scheduled := false},music {ticks := [{}]}]
 
 open TaskLifecycle in
 def taskChecks (air : Bool) (raw : String) (gallery : List Gallery.TaskCall) : Except String Unit := do

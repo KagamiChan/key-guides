@@ -563,19 +563,32 @@ def reset_record(pc, op, raw, after):
     return [pc, after, op, *fields]
 
 
-def collections_report(game, image, folder, gallery, target):
+def reverse_indices(raw):
+    return {r["base"] + i: v for r in raw["table"]["reverse"]
+            for i, v in enumerate(r["indices"]) if v >= 0}
+
+
+def image_types(folder):
+    rows = []
+    for path in sorted((folder / "image").glob("*.PAK")):
+        with path.open("rb") as stream:
+            header = stream.read(128)
+        count, base = unpack_from("<II", header, 4)
+        types = header[34:34 + 6 * header[32]:6]
+        if len(types) != header[32] or 0 in types:
+            raise ValueError(f"Unexpected image directory in {path}")
+        rows.append([base, count, *types])
+    return rows
+
+
+def collections_report(game, image, folder, gallery, target, story):
     """Re-extract the pinned PARAM reverse segments, directories and story commands."""
     if gallery_audit(game, folder) != gallery:
         raise ValueError(f"{game}: stale gallery extraction")
     air = game == "AIR"
     raw = gallery["raw"]
-    reverse = {r["base"] + i: v for r in raw["table"]["reverse"]
-               for i, v in enumerate(r["indices"]) if v >= 0}
-    for path in (folder / "image").glob("*.PAK"):
-        with path.open("rb") as stream:
-            header = stream.read(128)
-        if 0 in header[34:34 + 6 * header[32]:6]:
-            raise ValueError(f"Type-0 image directory in {path}")
+    reverse = reverse_indices(raw)
+    types = image_types(folder)
     ops = defaultdict(set)
     for c in raw["commands"]:
         ops[c["resource"]].add(c["opcode"])
@@ -628,8 +641,51 @@ def collections_report(game, image, folder, gallery, target):
             if relative(site-19) != limit or relative(site-102) != relative(track+6):
                 raise ValueError("Mismatched title music bounds")
         title = [0x31A104, unpack_from("<I", image, 0x31A105)[0], 0x31D3F0, 0x31D4A3, 0x31D5AD]
-    return dict(title=title, music=music, handlers=handlers + [lookup, track, setter,
+    direct = dict(title=title, music=music, handlers=handlers + [lookup, track, setter,
                 relative(0x79358 if air else 0x76AF8), limit] + gates, cg=cg)
+    return direct, outcome_report(game, image, gallery, story, reverse, types if air else [])
+
+
+def outcome_report(game, image, gallery, story, reverse, types):
+    """Record literal operands, switch destinations, relative references and PARAM indices."""
+    air = game == "AIR"
+    table, selectors = (0x35FF58, 0x35FF8C) if air else (0x3554C4, 0x3554E8)
+    switch = [table, selectors, *[unpack_from("<I", image, table + 4 * image[selectors+i])[0]
+                                  for i in (100, 101, 102, 0)]]
+    operands = ([0x361A5D, 0x361A6A, 0x35F62A, 0x1F6089, 0x1F60C6, 0x7933F,
+                 0x35CF82, 0x35F33A, 0x35F595, 0x35F5A0] if air else
+                [0x351C22, 0x351C2E, 0x351E23, 0x351EB9, 0x353E33])
+    calls = ([0x361A6E, 0x361A92, 0x35F63F, 0x1F608D, 0x1F60A2, 0x1F60AF,
+              0x1F60CA, 0x79343, 0x7936B, 0x35CFE2, 0x35CFFE, 0x35D02C,
+              0x35F363, 0x35F5F8, 0x35F614] if air else
+             [0x351E32, 0x351EC7, 0x353E37, 0x35597A, 0x35599B])
+    # End of each RIP-relative load, including the skip-mode comparisons' final byte.
+    loads = ([0x361A83, 0x79358, 0x35CF81, 0x35CF8C, 0x35D00A, 0x35D010,
+              0x35F345, 0x35F351, 0x35F5AB, 0x35F5E6, 0x35CFEE, 0x35F604] if air else
+             [0x355914, 0x355967, 0x355986])
+    guards = ([0x35CB2C, 0x35CB31, 0x35CF75, 0x35F033, 0x35F035, 0x1F6094,
+               0x1F60AB, 0x361A83, 0x79358, 0x35CFD0, 0x35D019, 0x35F351, 0x35F5E6]
+              if air else [0x351751, 0x35175A, 0x351CF8, 0x355967])
+
+    def relative(end):
+        offset = 5 if end in (0x35CFEE, 0x35F604, 0x355986) else 4
+        return end + unpack_from("<i", image, end - offset)[0]
+
+    for site in calls:
+        if image[site] != (0xE9 if site in (0x7936B, 0x35599B) else 0xE8):
+            raise ValueError(f"Unexpected task branch at {site:x}")
+    # .data shift relative to padded .text in each pinned PE.
+    limit = 0x501A7C if air else 0x4FEDCC
+    limits = [limit, *unpack_from("<II", image, limit - (0xC00 if air else 0x1200))]
+    raw = gallery["raw"]
+    direct = {c["resource"] for c in raw["commands"]}
+    rows = [[key, reverse[key]] for key in sorted(set(gallery["grid"]) - direct)]
+    rows.extend([key, key - raw["music"]["base"]] for key in raw["system"]["music"][0]
+                if key not in direct)
+    return dict(types=types, switch=switch, story=story, rows=rows,
+                operands=[[i, unpack_from("<I", image, i)[0]] for i in operands],
+                loads=[[i, relative(i)] for i in loads], limits=limits,
+                guards=[[i, image[i]] for i in guards], calls=[[i, relative(i+5)] for i in calls])
 
 
 def audit(game, exe, folder):
@@ -656,6 +712,10 @@ def audit(game, exe, folder):
     exits = []
     markers = []
     auxiliary = {k: v for k, v in archive_entries(pak) if k in ("_task", "_varnum")}
+    # Record count, text matches, prefix length, indexed prefix records, then inbound PCs.
+    story = [0, 0, 0, 0] if game == "AIR" else []
+    if story and any(b"\x46\x75" in v for k, v in archive_entries(pak) if k.startswith("_")):
+        raise ValueError("Unexpected auxiliary 30022 word")
     all_calls = []
     tasks = auxiliary["_task"].split(b"\0")
     calls = []
@@ -666,6 +726,26 @@ def audit(game, exe, folder):
     for scene, chunk in scenes(pak):
         previous = None
         for pc, (op, raw, after) in decode(chunk).items():
+            if story:
+                story[0] += 1
+                if b"\x46\x75" in raw:
+                    if op != 0x324:
+                        raise ValueError("Unexpected 30022 operand")
+                    # All six byte matches are inside the second localized string.
+                    start = 16 + 2 * unpack_from("<H", raw, 10)[0]
+                    stop = start - unpack_from("<h", raw, start - 2)[0]
+                    if raw.count(b"\x46\x75") != raw[start:stop].count(b"\x46\x75"):
+                        raise ValueError("Unexpected non-text 30022 word")
+                    story[1] += 1
+                if scene == "seen420" and pc < 355608:
+                    if op not in SKIP | {1, 0x101, 0x103, 0x104}:
+                        raise ValueError("Nonlinear EndRoll995 prefix")
+                    story[2] += 1
+                    story[3] += op == 0x10B
+                if (op == 0x115 and raw[8:-1] == b"seen420") or (op == 0x116 and raw[10:-5] == b"seen420"):
+                    if scene != "seen400" or op != 0x115:
+                        raise ValueError("Unexpected seen420 entry")
+                    story.append(pc)
             if op == 0x319:
                 if len(raw) != 8:
                     raise ValueError(f"{game}: unexpected EXIT width")
@@ -761,6 +841,7 @@ def audit(game, exe, folder):
     for call in calls:
         print(f"{call['scene']}+{call['pc']} {call['task']} args={call['args']}",
               "model witness" if call in reached else "no model witness")
+    collections, outcomes = collections_report(game, image, folder, gallery, target, story)
     return retry_report(game, image, counts, operands), opaque_report(game, image, auxiliary, counts, indexed, pairs), {
         "game": game, "build": vm["build"], "exeSha256": digest, "archiveSha256": vm["sha256"],
         "rvas": {
@@ -773,8 +854,8 @@ def audit(game, exe, folder):
         "taskCalls": calls,
         "systemDataOffsets": {"varS1": 8, "cg": cg, "music": music},
         "callbackGuardIds": sorted(guards),
-    }, collections_report(game, image, folder, gallery, target), callbacks, admission_evidence(game, image, pak), reset_report(game, image, auxiliary["_varnum"], spans), exit_evidence, task_report(
-        game, image, tasks, all_calls, target(secondary, 0x7C - 26))
+    }, collections, callbacks, admission_evidence(game, image, pak), reset_report(game, image, auxiliary["_varnum"], spans), exit_evidence, task_report(
+        game, image, tasks, all_calls, target(secondary, 0x7C - 26)), outcomes
 
 
 if __name__ == "__main__":
@@ -783,13 +864,13 @@ if __name__ == "__main__":
     parser.add_argument("--common", type=Path, default=Path("D:/SteamLibrary/steamapps/common"))
     parser.add_argument("--write", action="store_true", help=(
         "Regenerate admission.json, callbacks.json, collections.json, exits.json, native.json, "
-        "opaque.json, reset.json, retry.json and tasks.json for both games"))
+        "opaque.json, reset.json, retry.json, task_outcomes.json and tasks.json for both games"))
     args = parser.parse_args()
     print("Automated static binary and story checks with symbolic model witnesses.")
     print("One-off Unicorn probes in docs/native-runtime.md are not run here.")
     reports = [audit(name, (args.binaries / f"{name}..exe").read_bytes(),
                      args.common / name / "files") for name in PROFILES]
-    for retry, opaque, report, collections, callbacks, admission, reset, exits, tasks in reports:
+    for retry, opaque, report, collections, callbacks, admission, reset, exits, tasks, outcomes in reports:
         # Lean Json.compress emits object keys in descending order.
         files = {
             "admission.json": json.dumps(dict(sorted(admission.items(), reverse=True)), separators=(",", ":")),
@@ -799,6 +880,7 @@ if __name__ == "__main__":
             "opaque.json": json.dumps(opaque, sort_keys=True, separators=(",", ":")),
             "callbacks.json": json.dumps(callbacks, separators=(",", ":")),
             "reset.json": json.dumps(reset, separators=(",", ":")),
+            "task_outcomes.json": json.dumps(outcomes, separators=(",", ":")),
             "tasks.json": json.dumps(tasks, separators=(",", ":")),
             "retry.json": json.dumps(retry, separators=(",", ":")),
         }

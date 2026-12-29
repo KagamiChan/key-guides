@@ -136,6 +136,11 @@ if __name__ == "__main__":
     tasks = (folder.parents[1] / "evidence" / game / "tasks.json").read_bytes()
     if sha256(tasks.replace(b"\r\n", b"\n")).hexdigest() != tasks_pin[game]:
         raise ValueError("Task extraction differs from pinned archives and executables")
+    outcome_pin = {"AIR": "de67748a58b39502d192717a901287e9f3ade41e2bcdd8ccecbd622e6ae0c5ce",
+                   "Kanon": "e6dcdac6c0f1eb90473d892ca15134495c75fc65d9c3c42bfeb9a9beee932b34"}
+    outcomes = (folder.parents[1] / "evidence" / game / "task_outcomes.json").read_bytes()
+    if sha256(outcomes.replace(b"\r\n", b"\n")).hexdigest() != outcome_pin[game]:
+        raise ValueError("Task outcomes differ from pinned archives and executables")
     opaque_pin = {"AIR": "a0c75847320bbf533fd8cc8d506a1abae86905530340e034a9b09d33679b76ec",
                   "Kanon": "25a6c43dda88d798d0af2046ba5a4cc179687eecf17abd798c2f3f46abe535ce"}
     opaque = (folder.parents[1] / "evidence" / game / "opaque.json").read_bytes()
