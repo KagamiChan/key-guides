@@ -70,7 +70,7 @@ executable as bytes. It never launches the game or accesses player saves.
 | System data | The decoded slot 0 layout locates packed flags, CG and music bitmaps. The reader merges each with live bytes by OR. Isolated round trips checked the SAVEDATA envelope and XXH64 over the packed payload. Lean proves the OR rule given matching byte positions. | Reset order, disk durability and which state survives a reload |
 | Ending markers | All paths to 12 of 15 AIR exits and all 11 Kanon exits require the corresponding `0x17A` record. Its signed operand indexes `ACHIEVEMENT_%03d` (1–12 in AIR and 1–11 in Kanon). | Whether the native handler runs with Steam stats ready on a given playthrough |
 | Steam | The ready path calls `SetAchievement` and `StoreStats`. Separate gallery and music checks request the last two indices. The completion loop requests index 0 if every other entry passes. | Successful Steam grants for any of the 15 AIR or 14 Kanon entries |
-| Collection tasks | Native dispatch links 13 story call sites to end roll and EventScroll tasks. Lean checks replay coverage for each site individually. | Task scheduling, skips, alias resolution and a single play history that collects everything |
+| Collection tasks | Lean verifies [joint gallery and music completion](docs/native-runtime.md#joint-collection-reachability-a12) in eight AIR episodes and six Kanon episodes under the modeled task outcomes. | Whether actual scheduling, input and audio timing realize those outcomes |
 
 The inventories list the raw write and test sites, both directions of each
 copy, marker tails and other candidate signals. The auxiliary system flag
@@ -121,8 +121,10 @@ and the event, gallery and persistence inventories in `data/evidence/<Game>/`. T
 rechecks label digests and the extracted graph, then proposes a choice DAG.
 Lean checks instruction relocation, all legal continuations, guard exclusions,
 scores and carry against the retained VM before replay. Every remaining guard
-outcome needs a concrete execution. Strict mode also checks the pinned missing
-menu inventory and the independent AIR exclusion evidence. A title return
+outcome needs a concrete execution. Every run checks that `gaps` lists the
+[four external assumptions](docs/native-runtime.md#external-assumptions)
+in order and `grants` is empty. `--strict-gaps` also checks the pinned missing
+menus, independent AIR exclusion evidence and entrance counts. A title return
 ends a run. Replay assumes the stated entries and treats skipped commands
 as opaque. Native effects can change getter inputs or stall execution.
 
@@ -178,7 +180,7 @@ The last eligible save can precede the choice that loses the goal. Its
 repair suffix repeats the intervening answers, then changes the losing
 answer and follows a viable continuation. Undo changes only the guide.
 `terminals` binds `markerOnAllPaths` and `clear` to physical exits. Null
-indicates no such certified binding. `gaps` records unresolved evidence.
+indicates no such certified binding. `gaps` records the external assumptions.
 The extractor retains each raw 16-bit exit operand in the VM. Both graph
 regeneration and the Lean export compare it with the physical exit.
 The operand has no effect on the one-step title return.

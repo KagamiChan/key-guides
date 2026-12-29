@@ -45,6 +45,7 @@ run_cmd do
     ``KeyGuides.Unlock.air_later_priority, ``KeyGuides.Unlock.first_sky_iff,
     ``KeyGuides.Unlock.air_ignores_12083, ``KeyGuides.Persistence.merge_preserves,
     ``KeyGuides.Persistence.merge_after_clear_iff,
+    ``KeyGuides.Persistence.marker_on_all_paths, ``KeyGuides.Persistence.clear_write,
     ``KeyGuides.Persistence.SystemBank.load_orders, ``KeyGuides.Persistence.SystemBank.unflushed_lost,
     ``KeyGuides.Persistence.SystemBank.flushed_survives, ``KeyGuides.Persistence.SystemBank.flushed_clear,
     ``KeyGuides.Persistence.reload_preserves, ``KeyGuides.Unlock.air_gallery_four_iff,

@@ -720,13 +720,10 @@
     "sha256": "48439f7e46fbe2a9ec23ddce76a8d0424f3518b428a1d7fd87c1242ad44cb48a"
   },
   "gaps": [
-    "titleAdmission",
-    "nativeReset",
+    "nativeRefinement",
     "diskPersistence",
     "reloadPrecedence",
-    "opaqueOpcodeEffects",
-    "steamGrant",
-    "galleryMusicCompletion"
+    "steamGrant"
   ],
   "grants": [],
   "incomingCallsOrTransfers": [],

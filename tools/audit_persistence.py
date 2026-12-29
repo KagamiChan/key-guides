@@ -101,8 +101,7 @@ def audit(game, folder):
                 literalKeys=[a["apiKey"] for a in catalog if present(a["apiKey"]) or
                              any(a["apiKey"].encode(enc) in exe for enc in ("utf-8", "utf-16le"))],
                 literalTitleHits={key: langs for key, langs in titles.items() if langs},
-                grants=[], gaps=["titleAdmission", "nativeReset", "diskPersistence", "reloadPrecedence",
-                                 "opaqueOpcodeEffects", "steamGrant", "galleryMusicCompletion"])
+                grants=[], gaps=["nativeRefinement", "diskPersistence", "reloadPrecedence", "steamGrant"])
 
 
 def main():
