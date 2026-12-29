@@ -2,6 +2,7 @@ import KeyGuides.AchievementProtocol
 import KeyGuides.ExitOperands
 import KeyGuides.Reset
 import KeyGuides.SecondaryFlags
+import KeyGuides.Variants
 import KeyGuides.RetryProgress
 import KeyGuides.TaskOutcomes
 import KeyGuides.AirCompletion
@@ -80,9 +81,9 @@ def verify (strict : Bool) (game : String) : IO (Compiled × Replay.Seen × Grap
     let audit ← IO.ofExcept (Json.parse (← IO.FS.readFile s!"../data/evidence/{game}/opaque.json"))
     let _ ← IO.ofExcept (Persistence.Opaque.verify p.program air vm (← IO.ofExcept (fromJson? audit)))
     pure (rows,p)
+  let assignments ← IO.ofExcept (Json.parse (← IO.FS.readFile s!"../data/evidence/{game}/assignments.json"))
   timed "assignment erasure" fun _ => do
-    let evidence ← IO.FS.readFile s!"../data/evidence/{game}/assignments.json"
-    IO.println (← IO.ofExcept (Json.parse evidence >>= Erasure.verify air rows))
+    IO.println (← IO.ofExcept (Erasure.verify air rows assignments))
   let g ← timed "candidate graph" fun _ => candidateGraph game p
   let title ← IO.FS.readFile s!"../data/evidence/{game}/admission.json"
   let _ ← IO.ofExcept (Admission.verify air p g title)
@@ -128,8 +129,8 @@ def verify (strict : Bool) (game : String) : IO (Compiled × Replay.Seen × Grap
     IO.println s!"seen500 caller inputs {table}"
   let tasks ← IO.FS.readFile s!"../data/evidence/{game}/tasks.json"
   let calls ← IO.ofExcept (fromJson? (evidence.getObjValD "taskCalls"))
-  let _ ← IO.ofExcept (TaskLifecycle.verify air tasks calls
-    (← IO.ofExcept (Json.parse tasks >>= fromJson?)))
+  let taskData ← IO.ofExcept (Json.parse tasks >>= fromJson?)
+  let _ ← IO.ofExcept (TaskLifecycle.verify air tasks calls taskData)
   let (gallery,cmds) ← timed "gallery and task states" fun _ => IO.ofExcept (Gallery.check air vm audit evidence seen)
   let raw ← IO.FS.readFile s!"../data/evidence/{game}/collections.json"
   let eligibility ← IO.FS.readFile s!"../data/evidence/{game}/eligibility.json"
@@ -176,6 +177,8 @@ def verify (strict : Bool) (game : String) : IO (Compiled × Replay.Seen × Grap
   let paths ← IO.ofExcept (Display.derive g conditions starts)
   let audit ← timed "condition audit" fun _ =>
     IO.ofExcept (Display.audit p g seen air stages paths events rows)
+  let variants ← IO.FS.readFile s!"../data/evidence/{game}/variants.json"
+  let _ ← IO.ofExcept (Variants.verify air p.program audit assignments taskData variants)
   let countStrength := fun k => (audit.filter (fun a => a.getObjValD "strength" == .str k)).size
   IO.println s!"{countStrength "independentCausal"} independent, {countStrength "nonFlippable"} non-flippable, {countStrength "localEquivalence"} non-choice"
   unless Terminals.exact exits seen.exits.toList.toArray do throw (IO.userError "Missing exit")

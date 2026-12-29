@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 from struct import unpack_from
 
+import audit_variants
 from audit_gallery import EVIDENCE, audit as gallery_audit, collection_task, reached_commands, task_call
 from pak_search import SKIP
 from steam_records import JUMPS, TEST, archive_entries, decode, scenes, target as jump_target
@@ -986,6 +987,18 @@ def audit(game, exe, folder):
             or handler + 26 + unpack_from("<i", image, handler + 22)[0] != setter):
         raise ValueError(f"{game}: unexpected trophy call sequence")
     exit_evidence = exit_report(game, image, target(primary, image[index + 0x19 + 1]), exits, vm)
+    if game == "AIR":
+        if target(secondary, 0x3E - 26) != 0x191832:
+            raise ValueError("Wrong AIR pair handler")
+        check_call(image, 0x19183C, 0x1B24C0)
+        for site in (0x2F76B3, 0x2F780D):
+            check_call(image, site, 0x1F5ED0)
+    else:
+        for site in (0x35716F, 0x35717C):
+            check_call(image, site, 0x1ABCF0)
+        if (image[0x357513:0x357517] != bytes.fromhex("33 f6 89 35")
+                or image[0x3576CE:0x3576D0] != bytes.fromhex("89 ab")):
+            raise ValueError("Wrong Moji269 mode or selection store")
     special_handler = check_air(image) if game == "AIR" else None
     requests = ((0x6E9FA, 13), (0x83E3A, 14)) if game == "AIR" else ((0x6C1BC, 12), (0x81282, 13))
     for label, (site, award) in zip(("GALLERY", "MUSIC"), requests):
@@ -1045,7 +1058,9 @@ def audit(game, exe, folder):
     }, collections, callbacks, admission_evidence(game, image, pak), reset_report(game, image, auxiliary["_varnum"], spans), exit_evidence, task_report(
         game, image, tasks, all_calls, target(secondary, 0x7C - 26)), outcomes, eligibility_report(game, image, gallery, requests), achievement_report(
             game, image, handler, reader, setter, initializer, markers, requests), (
-                secondary_report(image, pak) if game == 'AIR' else None)
+                secondary_report(image, pak) if game == 'AIR' else None), audit_variants.report(
+                game, image, pak, vm, json.loads((EVIDENCE / game / "events.json").read_bytes()),
+                json.loads((EVIDENCE / game / "assignments.json").read_bytes()), all_calls)
 
 
 if __name__ == "__main__":
@@ -1054,15 +1069,16 @@ if __name__ == "__main__":
     parser.add_argument("--common", type=Path, default=Path("D:/SteamLibrary/steamapps/common"))
     parser.add_argument("--write", action="store_true", help=(
         "Regenerate achievements.json, admission.json, callbacks.json, collections.json, eligibility.json, exits.json, native.json, "
-        "opaque.json, reset.json, retry.json, task_outcomes.json and tasks.json for both games, plus AIR/secondary_flags.json"))
+        "opaque.json, reset.json, retry.json, task_outcomes.json, tasks.json and variants.json for both games, plus AIR/secondary_flags.json"))
     args = parser.parse_args()
     print("Automated static binary and story checks with symbolic model witnesses.")
     print("One-off Unicorn probes in docs/native-runtime.md are not run here.")
     reports = [audit(name, (args.binaries / f"{name}..exe").read_bytes(),
                      args.common / name / "files") for name in PROFILES]
-    for retry, opaque, report, collections, callbacks, admission, reset, exits, tasks, outcomes, eligibility, achievements, secondary in reports:
+    for retry, opaque, report, collections, callbacks, admission, reset, exits, tasks, outcomes, eligibility, achievements, secondary, variants in reports:
         # Lean Json.compress emits object keys in descending order.
         files = {
+            "variants.json": json.dumps(variants, separators=(",", ":")),
             "achievements.json": json.dumps(dict(sorted(achievements.items(), reverse=True)), separators=(",", ":")),
             "admission.json": json.dumps(dict(sorted(admission.items(), reverse=True)), separators=(",", ":")),
             "collections.json": json.dumps(collections, separators=(",", ":")),

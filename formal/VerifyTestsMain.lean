@@ -37,6 +37,16 @@ private def galleryControls (game : String) : IO Unit := do
   let tasks ← IO.FS.readFile s!"../data/evidence/{game}/tasks.json"
   let calls ← IO.ofExcept (fromJson? (evidence.getObjValD "taskCalls"))
   IO.ofExcept (Checks.taskChecks air tasks calls)
+  let assignments ← Published.readJson ("../data/evidence" / game : System.FilePath) "assignments"
+  let events ← Published.readJson ("../data/evidence" / game : System.FilePath) "events"
+  let nodes := (← load game "graph").getObjValD "nodes"
+  let variants ← IO.FS.readFile s!"../data/evidence/{game}/variants.json"
+  IO.ofExcept do
+    let (stages,_) ← Condition.derive p g air rows seen nodes
+    let triggers := (← events.getArr?).map fun e => Json.mkObj [("trigger",Json.mkObj [
+      ("site",e.getObjValD "site"),("pass",e.getObjValD "polarity")])]
+    let audit ← Display.audit p g seen air stages #[] triggers rows
+    Checks.variantChecks air p g audit assignments (← Json.parse tasks >>= fromJson?) variants
   let check := fun e => Gallery.check air vm persistence e seen
   let (_,cmds) ← IO.ofExcept (check evidence)
   let direct ← IO.ofExcept (DirectCollections.read evidence)
