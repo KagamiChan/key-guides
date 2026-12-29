@@ -7,7 +7,7 @@ directories. It checks hashes, skipped record counts, signed trophy operands
 and direct argument transfers.
 Pass `--write` to refresh `achievements.json`, `admission.json`, `callbacks.json`, `collections.json`,
 `eligibility.json`, `exits.json`, `native.json`, `opaque.json`, `reset.json`, `retry.json`,
-`task_outcomes.json` and `tasks.json` for both games, plus AIR-only `secondary_flags.json`
+`task_outcomes.json`, `tasks.json` and `variants.json` for both games, plus AIR-only `secondary_flags.json`
 after both games pass.
 The `opaque.json` report keeps
 the skipped histogram, signed indexed operands, adjacency count and selected
@@ -1157,11 +1157,11 @@ transfers and task effects). Getter callbacks still read mutable state.
 
 The two `callbacks.json` extracts record decimal RVAs, raw TESTs, physical
 predecessors, signed 0x134 operands and local music requests. Run the audit
-above to compare twelve reports per game and AIR's thirteenth report
+above to compare thirteen reports per game and AIR's fourteenth report
 byte for byte or add `--write`
 to regenerate `achievements.json`, `admission.json`, `callbacks.json`, `collections.json`,
 `eligibility.json`, `exits.json`, `native.json`, `opaque.json`, `reset.json`, `retry.json`,
-`task_outcomes.json` and `tasks.json` for both games, plus AIR-only `secondary_flags.json`
+`task_outcomes.json`, `tasks.json` and `variants.json` for both games, plus AIR-only `secondary_flags.json`
 after both games pass.
 The pinned executables and archives are only needed for extraction. The
 CI verifier pins both files and checks the source rows, relocated false
@@ -1207,8 +1207,8 @@ All nine tests therefore admit both arms under the modeled input gates.
 records at +22496 and +36254 physically precede the two tests. Their
 handler can clear through 18EAE0 or 18EB06 (EDX zero), or bypass the
 clear. A UI write of one at 1B8828 followed by the bypass passes.
-A completed clear with no later write forces failure. Moji269 clears
-at 357515. Each of the 29 signed −1 operands follows 193CB3 to 193CE0
+A completed clear with no later write forces failure. Moji269 can clear
+at 357515 on the [positive selection path](#kanon-moji269). Each of the 29 signed −1 operands follows 193CB3 to 193CE0
 and clears. The three −3 operands instead branch at 193C83 to 193D27.
 These records occur outside seen110. Neither physical adjacency nor the
 first quiet join guarantees a fresh reset before the second sample.
@@ -1369,6 +1369,92 @@ No fairness or eventual release is inferred from the archive.
   15B550 uses global storage at 15B589, including calls from 0x324
   (19390C, 193F59), 0x29 (19761C) and the 0x4A tail (19022B).
 
+## Internal variant outputs (B02)
+
+The units of `Display.audit` are physical TEST sites. A test can refer to an
+earlier choice, a threshold or a carried value. Its pass and fail arms need
+not correspond to two options at the current menu. The extractor follows
+both raw successors, including jumps, scene transfers and call stacks. It
+normalizes nested checkpoints and intersects mandatory record positions
+before enumerating paths. Each interval excludes the opening TEST and
+ends immediately before the first mandatory common record (`join`).
+The later normalized boundary (`target`) can be a menu, checkpoint or
+ending (113/32/12 AIR and 74/88/4 Kanon).
+
+`variants.json` stores paths in pass-first depth-first order. Each vector
+uses site-local IDs interned by equality of concatenated self-sized record
+bytes, excluding alignment padding. Zero means empty. The eight columns
+below preserve order within each projection. The emitted projection keeps
+all non-control records in their original interleaving. Messages include
+their serial and payload. Opaque includes all skipped non-message records,
+including task and pair subcategories. Each arm digest is SHA-256 over
+the concatenated binary SHA-256 digests of each vector's eight streams in
+order. No text is exported. The path products are structural. Nested tests
+may be correlated, so these counts do not assert joint feasibility.
+
+| Channel | AIR different / mixed / equal | Kanon different / mixed / equal |
+| --- | --- | --- |
+| Raw including control | 157 / 0 / 0 | 166 / 0 / 0 |
+| Emitted | 154 / 3 / 0 | 162 / 3 / 1 |
+| Messages | 100 / 3 / 54 | 105 / 2 / 59 |
+| Opaque | 124 / 2 / 31 | 122 / 2 / 42 |
+| Retained writes | 9 / 1 / 147 | 11 / 1 / 154 |
+| Erased writes | 57 / 4 / 96 | 3 / 0 / 163 |
+| Task calls | 3 / 0 / 154 | 0 / 0 / 166 |
+| Pair records | 122 / 2 / 33 | 0 / 0 / 166 |
+
+Different means every cross-arm pair differs. Mixed admits both results.
+Across 164,032 / 188 structural pairs, 3 / 4 have equal emitted projections.
+None have equal raw streams.
+Both arms at Kanon `seen140+302894` emit nothing before +302924.
+All 18 / 11 sites with declared triggers (26 / 11 polarities) have
+disjoint emitted traces. Another 136 / 151 have disjoint traces without
+a declared trigger. `Variants.hasPair_iff` and `collapse_difference`
+separate this comparison from destination equality.
+
+### AIR selector
+
+Every one of 11,966 0x13E records (191832) precedes 0x89 (2F755A)
+and a literal reset of 101. The A01 PC lists index the unsigned word
+vectors in `writes` by scene and destination. There are 14,423 writes to
+101 (2,457 ones and 11,966 zeros), 1,299 to 8001 and 2,457 to 8002.
+The union of the collapse intervals contains 1,037 / 69 / 95 distinct
+writes respectively and 942 pairs. No story assignment sets 26021.
+
+The game-specific branch requires 26021 zero. It selects the low word
+of 8002, falling back to 8001 for zero. A change updates +4C without
+clearing 8002. For an unchanged selection outside 1–134, +DBC zero,
+101 zero and a different nonzero 8001, the handler restores 8001.
+Only the main VM enters the subsequent request and clear logic. A cache
+miss with no matching active ID reaches the mode test. Modes outside
+1–5 request 1F5ED0 with the selected ID. On restoration the cache/active
+test passing reaches 2F7824 even if the request was suppressed. A later
+mode in 1–5 reaches 2F7848 independently, including on cache/active hits.
+Both setters clear 8002. The model takes the observed cache, active ID
+and mode samples as inputs and assumes stable selector reads across
+helpers. `air_variant` contrasts 68 and 65001 under the same protected
+register projection. The model makes no voice or rendering attribution.
+
+### Kanon Moji269
+
+The seven key-3 calls in `event269` lie outside the collapse intervals.
+The VM calls this scene at `seen248+235676`. The collapse at
+`seen248+156452` already joins at +158934, before that call. The
+normalized destination +262496 alone would obscure this distinction.
+The handler at 357150
+reads two signed arguments with zero defaults. Positive selectors
+1/2/3 occur at +40/+308/+472, negative waits at +292/+412/+540
+(6500/4500/7000), and cleanup at +556. On the positive path, failed
+readiness retries. A ready call stores the selector at task +1074
+(3576CE). With a running task and previous selector at least one,
+357515 clears BED6D8 and the display branch indexes +1048 + 8 times
+the selector. Otherwise it skips that clear. The separate 1–5 mode
+test can suppress activation after selection. `moji_clear` models the
+positive branch only. Negative waits have their own fade and retry
+paths. `moji_frame` uses A02's admitted action and frame assumptions.
+Native correspondence, actual resource rendering, audio and scheduling
+remain external throughout.
+
 ## Lean boundary
 
 * `Condition.counter_history` and `counter_arm` relate the recursive
@@ -1472,7 +1558,9 @@ No fairness or eventual release is inferred from the archive.
   [native eligibility](#native-collection-rows-and-percentage-a11) for A11,
   [joint collection reachability](#joint-collection-reachability-a12) for A12
   and [achievement requests](#achievement-requests) for A13.
-  A01–A13 and [B01](#air-secondary-title-flags-b01) are certified under their stated assumptions. B02–B03 remain open.
+  A01–A13, [B01](#air-secondary-title-flags-b01) and
+  [B02](#internal-variant-outputs-b02) are certified under their stated
+  assumptions. B03 remains open.
 
 `Persistence.gaps` retains `titleAdmission`, `nativeReset`,
 `diskPersistence`, `reloadPrecedence`, `opaqueOpcodeEffects`, `steamGrant`

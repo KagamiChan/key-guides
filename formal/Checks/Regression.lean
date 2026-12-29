@@ -2,6 +2,7 @@ import KeyGuides.AchievementProtocol
 import KeyGuides.ExitOperands
 import KeyGuides.Reset
 import KeyGuides.SecondaryFlags
+import KeyGuides.Variants
 import KeyGuides.RetryProgress
 import KeyGuides.TaskOutcomes
 import KeyGuides.AirCompletion
@@ -920,6 +921,46 @@ private def nativeSlices : Except String Unit := do
   let matchesProbe := fun (merge : BitVec 8 → BitVec 8 → BitVec 8) => merge 85 170 == 255
   expect "decoded bitmap OR" (matchesProbe Persistence.mergeByte)
     [matchesProbe (fun _ incoming => incoming)]
+
+open Variants in
+def variantChecks (air : Bool) (p : Compiled) (g : Graph) (audit : Array Lean.Json)
+    (assignments : Lean.Json) (tasks : TaskLifecycle.Inventory) (raw : String) : Except String Unit := do
+  let a : Variants.Inventory ← Lean.Json.parse raw >>= Lean.fromJson?
+  let accept := fun text => (Variants.verify air p.program audit assignments tasks text).isOk
+  let forged := fun x => accept (Admission.render (x : Variants.Inventory))
+  let r :: rest := a.rows | throw "Missing collapse"
+  let replace := fun x => forged {a with rows := x :: rest}
+  let text := Admission.render a
+  expect "variant evidence" (accept raw && accept (text.replace "\n" "\r\n"))
+    [accept (text ++ " "),forged {a with rows := rest},replace {r with target := r.site},
+     replace {r with events := [true]},replace {r with fail := r.accept},
+     replace {r with fail := {r.fail with sha256 := r.accept.sha256}},
+     forged {a with sites := a.sites.set 1 0},forged {a with operands := a.operands.set 1 0}]
+  let some mixed := a.rows.find? (fun s => hasPair s 1 true && hasPair s 1 false)
+    | throw "Missing mixed output"
+  expect "equal destination, different raw records"
+    (Display.collapse g mixed.target mixed.target != .null && hasPair mixed 0 false)
+    [hasPair mixed 0 true,Variants.disjoint mixed]
+  if air then
+    let u : UI := {current := 65001}
+    let s := selector 65001
+    let set := fun (k i : Nat) => if i == k then 1 else s i
+    expect "AIR restoration and selector"
+      ((Variants.dispatch s u).clears == [0x2f7824] &&
+       (Variants.dispatch s {u with later := 1}).clears == [0x2f7824,0x2f7848] &&
+       (Variants.dispatch s {}).request != (Variants.dispatch (selector 0) {}).request)
+      [(Variants.dispatch (set 101) u).selected.isSome,(Variants.dispatch (set 26021) {}).request.isSome,
+       (Variants.dispatch s {u with main := false}).clears != [],
+       forged {a with operands := a.operands.set 2 8001},forged {a with operands := a.operands.set 3 8002},
+       forged {a with writes := a.writes.drop 1}]
+  else
+    let some silent := a.rows.find? (·.site == "seen140+302894") | throw "Missing empty join"
+    expect "Moji269 selection and mode"
+      (hasPair silent 1 true && moji 1 {} == (some 1,0,true) &&
+       moji 2 {suppression := 1} == (some 2,0,false))
+      [hasPair silent 1 false,moji 1 {previous := 0} == moji 1 {},
+       moji 1 {running := false} == moji 1 {},(moji 1 {ready := false}).1.isSome,
+       forged {a with moji := a.moji.set 0 (.arr #[.str "event269",Lean.toJson 42,Lean.toJson [1]])}]
 
 open SecondaryFlags in
 def secondaryChecks (rs : Array Row) (p : Compiled) (g : Graph) (raw : String) : Except String Unit := do
