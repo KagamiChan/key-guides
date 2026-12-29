@@ -40,6 +40,9 @@ private def galleryControls (game : String) : IO Unit := do
   let eligibility ← IO.FS.readFile s!"../data/evidence/{game}/eligibility.json"
   IO.ofExcept (Checks.eligibilityChecks air evidence eligibility)
   let report ← IO.ofExcept (Json.parse eligibility >>= fromJson?)
+  let native ← Published.readJson ("../data/evidence" / game : System.FilePath) "native"
+  let requests ← IO.FS.readFile s!"../data/evidence/{game}/achievements.json"
+  IO.ofExcept (Checks.achievementChecks air rows vm native report requests)
   IO.ofExcept (Checks.jointCollectionChecks idx p g ⟨air,direct,calls,report⟩ seen.spans.toList)
   let collections ← IO.FS.readFile s!"../data/evidence/{game}/collections.json"
   IO.ofExcept (Checks.collectionChecks air direct seen.spans.toList collections)
@@ -116,4 +119,4 @@ def main : IO Unit := do
   for lang in ["zh","en","ja"] do
     if (Published.checkOrdinal (label.setObjVal! lang (.str "#10")) 1).isOk then
       throw (IO.userError s!"Accepted #10 as #1 in {lang}")
-  IO.println "Passed source, dispatch, guard, terminal, plan, skip, scoped commitment, sibling, handoff, threshold, reset, condition, first-hit event, step policy, live phase, entry delta, decision, recovery, clear write, marker bypass, gallery, joint collection, event contrast and Steam grant controls."
+  IO.println "Passed source, dispatch, guard, terminal, plan, skip, scoped commitment, sibling, handoff, threshold, reset, condition, first-hit event, step policy, live phase, entry delta, decision, recovery, clear write, marker bypass, gallery, joint collection, achievement protocol, event contrast and Steam grant controls."

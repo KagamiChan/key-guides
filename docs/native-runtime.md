@@ -5,7 +5,7 @@ Run `python -B tools/audit_native.py D:/random` with the Steam library at
 the two local executables, pinned story and PARAM archives, and resource
 directories. It checks hashes, skipped record counts, signed trophy operands
 and direct argument transfers.
-Pass `--write` to refresh `admission.json`, `callbacks.json`, `collections.json`,
+Pass `--write` to refresh `achievements.json`, `admission.json`, `callbacks.json`, `collections.json`,
 `eligibility.json`, `exits.json`, `native.json`, `opaque.json`, `reset.json`, `retry.json`,
 `task_outcomes.json` and `tasks.json`
 together after both games pass.
@@ -48,13 +48,46 @@ at zero into entries of stride 0x138. The setter reads the name at entry
 offset 8. The direct markers cover 1–12 / 1–11 exactly once each. The
 scene and offset inventory is `data/source/<Game>/vm.json` under `markers`.
 
-* The stats callback sets readiness at object +0xE1C (2D41D3 / 2CE993).
-  The ready path issues SetAchievement and StoreStats (vtable +0x38 and
-  +0x50). The completion loop starts at 1, queries GetAchievement (+0x30)
-  for each entry through N−1 and stops on a false byte at entry +0x130.
-  Passing every check requests index 0. This includes both collection
-  entries. The loop tests the output bytes without checking the API return
-  value. A request does not establish a successful Steam grant.
+The signed reader uses MOVSX at 1B24B0 / 1ABD50 and returns the supplied
+default on a short read. The fixed records all contain the operand. An E8/E9
+scan of .text finds exactly three direct transfers per build, all calls.
+They are the script site 1979D1 / 193C65 and the two task sites below.
+There is also an absolute pointer in the vtable at 48F480 / 48C6C0.
+The direct inventory cannot exclude indirect invocation. In particular,
+the setter accepts index zero, although no inventoried caller supplies it.
+
+* Initialization checks the interfaces and login before requesting stats.
+  The entry constructor at 2D3F80 / 2CE750 does not initialize +0x130.
+  The stats callback compares the game ID against +0xE08 and requires
+  result 1. On a match it sets +0xE1C at 2D41D3 / 2CE993 and queries
+  every entry from 0 through N−1, including display attributes. A mismatch
+  or failure leaves readiness unchanged.
+* The setter checks signed bounds against +0xE18. Only an in-range key
+  enters 2D4130 / 2CE8F0. If ready, this helper calls SetAchievement
+  (+0x38) then tail-calls StoreStats (+0x50), even on repeats or a false
+  Set result. There is no separate null check in the setter. An invalid
+  key bypasses the helper and still reaches the scan readiness guard.
+* With readiness clear there are no achievement API calls. Otherwise
+  2D4080 / 2CE840 queries GetAchievement (+0x30) from 1 through 14 / 13.
+  The output pointer is [object+0xE10] + 0x138 × index + 0x130.
+  The branch reads that byte immediately, ignoring the API return.
+  A zero byte stops the scan and leaves later entries untouched. A failed
+  call with no write retains the previous byte, which may permit progress.
+  After all nonzero bytes, a final readiness check gates SetAchievement
+  for ACHIEVEMENT_000 and StoreStats. Neither return gates further work.
+  The outer function has no reliable Boolean success result.
+
+`AchievementProtocol.lean` verifies canonical `achievements.json` against
+the VM marker coordinates, exit cuts, native inventory and A11 checks.
+The trace projects bytes to zero/nonzero, takes initial bytes and replies
+(including optional writes) as inputs, and assumes stable readiness during
+each synchronous invocation and valid interfaces on the ready path.
+`story_visit` connects exit ownership to all-path marker visits.
+`inventory_run` combines the marker inventory and A12 task predicates
+under an explicit all-true oracle. This is an inventory replay, with
+no claim that one playthrough visits every ending. Platform persistence,
+actual grants and x64 correspondence remain external.
+
 * At the gallery and music task checks the predicate is signed integer
   division `100 * (total - missing) / total == 100` for positive totals.
   Both tasks pass −1 to aggregate across the collection. The checks execute
@@ -1054,8 +1087,8 @@ transfers and task effects). Getter callbacks still read mutable state.
 
 The two `callbacks.json` extracts record decimal RVAs, raw TESTs, physical
 predecessors, signed 0x134 operands and local music requests. Run the audit
-above to compare all eleven files per game byte for byte or add `--write`
-to regenerate `admission.json`, `callbacks.json`, `collections.json`,
+above to compare all twelve files per game byte for byte or add `--write`
+to regenerate `achievements.json`, `admission.json`, `callbacks.json`, `collections.json`,
 `eligibility.json`, `exits.json`, `native.json`, `opaque.json`, `reset.json`, `retry.json`,
 `task_outcomes.json` and `tasks.json`
 after both games pass.
@@ -1365,9 +1398,10 @@ No fairness or eventual release is inferred from the archive.
   [direct collection acquisition](#direct-collection-acquisition) for A08,
   [task dispatch and lifecycle](#task-dispatch-and-lifecycle) for A09,
   [task-only bit outcomes](#task-only-bit-outcomes) for A10,
-  [native eligibility](#native-collection-rows-and-percentage-a11) for A11
-  and [joint collection reachability](#joint-collection-reachability-a12) for A12.
-  A13 remains open.
+  [native eligibility](#native-collection-rows-and-percentage-a11) for A11,
+  [joint collection reachability](#joint-collection-reachability-a12) for A12
+  and [achievement requests](#achievement-requests) for A13.
+  A01–A13 are certified under their stated assumptions. B01–B03 remain open.
 
 `Persistence.gaps` retains `titleAdmission`, `nativeReset`,
 `diskPersistence`, `reloadPrecedence`, `opaqueOpcodeEffects`, `steamGrant`
