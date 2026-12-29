@@ -1,4 +1,4 @@
-import KeyGuides.Eligibility
+import KeyGuides.JointCollections
 import KeyGuides.ExitOperands
 import KeyGuides.Reset
 import KeyGuides.RetryProgress
@@ -119,7 +119,8 @@ def verify (strict : Bool) (game : String) : IO (Compiled × Replay.Seen × Grap
   let menus := rows.filterMap fun r => match r.op with
     | .menu .. => some r.loc.key
     | _ => none
-  let seen ← timed "replay" fun _ => IO.ofExcept (Replay.cover p g rows missing count)
+  let idx := Replay.index rows
+  let seen ← timed "replay" fun _ => IO.ofExcept (Replay.cover p g rows missing count idx)
   let evidence ← IO.ofExcept (Json.parse (← IO.FS.readFile s!"../data/evidence/{game}/gallery.json"))
   unless air do
     let table ← timed "score conservation" fun _ => IO.ofExcept (Kanon.Score.verify p g rows seen)
@@ -132,12 +133,15 @@ def verify (strict : Bool) (game : String) : IO (Compiled × Replay.Seen × Grap
   let raw ← IO.FS.readFile s!"../data/evidence/{game}/collections.json"
   let eligibility ← IO.FS.readFile s!"../data/evidence/{game}/eligibility.json"
   let src ← IO.ofExcept (Eligibility.readSource evidence)
-  let _ ← IO.ofExcept (Eligibility.verify air src eligibility)
+  let report ← IO.ofExcept (Eligibility.verify air src eligibility)
   let direct := src.data
   let _ ← IO.ofExcept (DirectCollections.verify air direct seen.spans.toList raw)
   let outcomes ← IO.FS.readFile s!"../data/evidence/{game}/task_outcomes.json"
   let _ ← IO.ofExcept (TaskOutcomes.verify air direct calls seen.spans.toList outcomes
     (← IO.ofExcept (Json.parse outcomes >>= fromJson?)))
+  let tapes := JointCollections.tapes air
+  let _ ← timed s!"joint collections ({tapes.length} episodes)" fun _ =>
+    IO.ofExcept (JointCollections.verify idx p g ⟨air,direct,calls,report.val⟩ 0 (!air) tapes)
   IO.println gallery.compress
   let inventory ← IO.ofExcept (Json.parse (← IO.FS.readFile s!"../data/evidence/{game}/events.json"))
   let windows ← IO.ofExcept (Sibling.windows build vm (← load game "messages"))

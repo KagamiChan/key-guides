@@ -1,4 +1,4 @@
-import KeyGuides.Eligibility
+import KeyGuides.JointCollections
 import KeyGuides.ExitOperands
 import KeyGuides.Reset
 import KeyGuides.RetryProgress
@@ -741,6 +741,32 @@ def eligibilityChecks (air : Bool) (e : Lean.Json) (raw : String) : Except Strin
        [some 99,some 99,some 96,some 96,some 95] && percentage 0 0 == none)
     [musicTask (sample 100003) 0 allBits,musicTask (sample 100001) 0 (· != 0),
      task 2 noBits,task 0 (· != 20),air && task 0 (· != 27)]
+
+open JointCollections in
+def jointCollectionChecks {rows : Array Row} (idx : Replay.Index rows) (p : Compiled)
+    (g : Graph) (x : Input) (globalSpans : DirectCollections.Spans) : Except String Unit := do
+  let plan := tapes x.air
+  let check := fun input o title ts => (JointCollections.verify idx p g input o title ts).isOk
+  let normal := check x 0 (!x.air)
+  let some late := plan[5]? | throw "Missing SUMMER or Sayuri"
+  -- All the moved calls still have real, globally reachable coordinates.
+  -- Neither the early seen241 exit nor seen259 occurs on these tapes.
+  let moved := x.calls.map fun c =>
+    if x.air then
+      if c.key == 7 then {c with scene := "seen241", pc := 277034, after := 277044} else c
+    else {c with scene := "seen259", pc := 88, after := 98}
+  unless moved.all (fun c => globalSpans.any c.covers) do throw "Missing global control span"
+  expect "Joint collection journey" (normal plan)
+    [normal plan.dropLast, normal (late :: plan.eraseIdx 5),
+     normal (plan.modify (fun t => {t with answers := "9" ++ t.answers.drop 1}) 0),
+     check x 1 (!x.air) plan, check {x with calls := moved} 0 (!x.air) plan]
+  if x.air then
+    if normal (plan.take 5) || normal (plan.eraseIdx 5) then throw "Accepted missing SUMMER"
+  else
+    -- Without title playback this exact sequence lacks only 100012.
+    let story : Tape := ⟨3,"1100001001001111101100101001000011101101001100010100110111"⟩
+    expect "Kanon story alternative to title playback"
+      (check x 0 false (plan ++ [story])) [check x 0 false plan]
 
 open DirectCollections in
 def collectionChecks (air : Bool) (d : DirectCollections.Data) (spans : Spans) (raw : String) :

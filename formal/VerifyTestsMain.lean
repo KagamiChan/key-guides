@@ -26,9 +26,10 @@ private def galleryControls (game : String) : IO Unit := do
   let air := game == "AIR"
   let g ← candidateGraph game p
   let closure := vm.getObjValD "with_carry"
+  let idx := Replay.index rows
   let seen ← IO.ofExcept do
     Replay.cover p g rows (← fromJson? (closure.getObjValD "missing_guard_arms"))
-      (← (closure.getObjValD "guard_arms").getNat?)
+      (← (closure.getObjValD "guard_arms").getNat?) idx
   let persistence ← Published.readJson ("../data/evidence" / game : System.FilePath) "persistence"
   let tasks ← IO.FS.readFile s!"../data/evidence/{game}/tasks.json"
   let calls ← IO.ofExcept (fromJson? (evidence.getObjValD "taskCalls"))
@@ -38,6 +39,8 @@ private def galleryControls (game : String) : IO Unit := do
   let direct ← IO.ofExcept (DirectCollections.read evidence)
   let eligibility ← IO.FS.readFile s!"../data/evidence/{game}/eligibility.json"
   IO.ofExcept (Checks.eligibilityChecks air evidence eligibility)
+  let report ← IO.ofExcept (Json.parse eligibility >>= fromJson?)
+  IO.ofExcept (Checks.jointCollectionChecks idx p g ⟨air,direct,calls,report⟩ seen.spans.toList)
   let collections ← IO.FS.readFile s!"../data/evidence/{game}/collections.json"
   IO.ofExcept (Checks.collectionChecks air direct seen.spans.toList collections)
   let outcomes ← IO.FS.readFile s!"../data/evidence/{game}/task_outcomes.json"
@@ -113,4 +116,4 @@ def main : IO Unit := do
   for lang in ["zh","en","ja"] do
     if (Published.checkOrdinal (label.setObjVal! lang (.str "#10")) 1).isOk then
       throw (IO.userError s!"Accepted #10 as #1 in {lang}")
-  IO.println "Passed source, dispatch, guard, terminal, plan, skip, scoped commitment, sibling, handoff, threshold, reset, condition, first-hit event, step policy, live phase, entry delta, decision, recovery, clear write, marker bypass, gallery, event contrast and Steam grant controls."
+  IO.println "Passed source, dispatch, guard, terminal, plan, skip, scoped commitment, sibling, handoff, threshold, reset, condition, first-hit event, step policy, live phase, entry delta, decision, recovery, clear write, marker bypass, gallery, joint collection, event contrast and Steam grant controls."

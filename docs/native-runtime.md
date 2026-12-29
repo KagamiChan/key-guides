@@ -140,6 +140,50 @@ initialization, stable rows and totals, the sampled base and bounds,
 and execution reaching the checks. It establishes neither task entry
 nor a successful external Steam operation.
 
+### Joint collection reachability (A12)
+
+`JointCollections.tapes` gives one ordinary sequence per game. Each tape
+selects a title root and supplies one zero-based digit per answer. The
+verifier starts with an empty store, clear bitmaps and override zero.
+It checks title admission against the preceding exit, projects the reset
+store and replays the raw and compiled machines together through the
+return to title. Each episode earns only writes whose complete command
+interval occurs in one of its own fetch spans. The verifier ORs those
+writes into the two live bitmaps and evaluates both native task checks
+on the final state. The episode counts are upper bounds.
+
+| Game | Story episodes | Gallery | Native music | Full music directory |
+| --- | ---: | --- | --- | --- |
+| AIR | 8 | key 13, 123/123 | key 14, 27/27 | 28/28 |
+| Kanon | 6 | key 12, 141/141 | key 13, 22/22 | 22/22 |
+
+AIR takes five DREAM exits in order, in seen501, seen610, seen607,
+seen444 and seen241. They include all three clears (12073–12075).
+At every earlier title with 12079 zero the gallery has three pages
+and fails even at 95/95. SUMMER sets 12079 at seen700+54, opening
+the fourth page and raising the total to 123. The AIR episode uses
+the saved 12001–12069 record with 12019 set, including the arm for
+1153 at seen203+79732. First Sky completes the sequence. In addition
+to 121 direct CGs and 26 direct tracks, EventScroll supplies 1162,
+EndRoll900 supplies 100025 and EndRoll995 supplies 1142 and 100026.
+The full directory check includes 100024.
+
+Kanon first plays 100012 at the title (31A104, bit 11). Mai good sets
+12002 before Sayuri, and the second episode sets Nayuki's 12001.
+The six exits are in seen288, seen401, seen424, seen412, seen236 and
+seen248. All 141 CGs are direct. The sequence uses 20 story tracks,
+the title track and 100021 from Kanon_EndRoll. The title track also
+has story sites. A regression replays a seventh episode through
+seen259+88 to complete the collection without title playback.
+
+This result assumes the A08–A11 x64 correspondence, zero initial or
+restored 30022, stable lookups and aliases, limits above every required
+bit index, successful direct polls and audio attempts, scheduled tasks
+with timer releases, no bypass or cancellation before the writes, and
+returning audio calls. Persistence is an ideal monotonic union across
+episodes. Actual disk durability, entry into the native viewers and
+external Steam execution or grants remain outside the proof.
+
 ## EXIT headers and continuations
 
 The 26 retained 0x319 records are eight bytes each. At 182F71 / 17F501
@@ -1320,8 +1364,10 @@ No fairness or eventual release is inferred from the archive.
   [EXIT analysis](#exit-headers-and-continuations) for A07,
   [direct collection acquisition](#direct-collection-acquisition) for A08,
   [task dispatch and lifecycle](#task-dispatch-and-lifecycle) for A09,
-  and [task-only bit outcomes](#task-only-bit-outcomes) for A10.
-  A12–A13 remain open.
+  [task-only bit outcomes](#task-only-bit-outcomes) for A10,
+  [native eligibility](#native-collection-rows-and-percentage-a11) for A11
+  and [joint collection reachability](#joint-collection-reachability-a12) for A12.
+  A13 remains open.
 
 `Persistence.gaps` retains `titleAdmission`, `nativeReset`,
 `diskPersistence`, `reloadPrecedence`, `opaqueOpcodeEffects`, `steamGrant`

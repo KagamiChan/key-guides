@@ -203,8 +203,7 @@ def walk {rows origin} (idx : Index rows) (raw : RawRun rows origin) (g : Graph)
       walk idx (← raw.take f .advance) g i (← run.take .advance) seed path prior out fuel
 
 def cover (p : Compiled) (g : Graph) (rows : Array Row) (missing : Array String)
-    (count : Nat) : Except String Seen := do
-  let idx := index rows
+    (count : Nat) (idx : Index rows := index rows) : Except String Seen := do
   let mut seen : Seen := {}
   for r in rows do
     if let .menu _ n := r.op then
