@@ -7,8 +7,8 @@ directories. It checks hashes, skipped record counts, signed trophy operands
 and direct argument transfers.
 Pass `--write` to refresh `achievements.json`, `admission.json`, `callbacks.json`, `collections.json`,
 `eligibility.json`, `exits.json`, `native.json`, `opaque.json`, `reset.json`, `retry.json`,
-`task_outcomes.json` and `tasks.json`
-together after both games pass.
+`task_outcomes.json` and `tasks.json` for both games, plus AIR-only `secondary_flags.json`
+after both games pass.
 The `opaque.json` report keeps
 the skipped histogram, signed indexed operands, adjacency count and selected
 x64 operands without script text. CI checks its digest without local game files.
@@ -398,10 +398,80 @@ bit via 15AF50. It does not count unlocked tracks. At 31A756–31A7AA,
 via 1E2489 without inspecting slots at 1E2666. Computed operands and
 indirect calls remain open.
 
-AIR's title range calls 1041F0 at 323267–32341F (12073–12077, 12079,
-14001) and 31F8FC (14001), with one 104690 write at 31F918 (14001).
-LabelSelect at 31E3F0 uses dwords +0x10028 and +0x1002C for two optional
-entries. No static writer was found. Their source remains unresolved.
+### AIR secondary title flags (B01)
+
+`secondary_flags.json` covers all 26 story streams and nine auxiliary
+entries. The eight 0x101 assignments below each write 1. The EXIT column
+gives the complete-episode association checked by `Persistence.episode_read`.
+A write can precede an interruption. Reaching the write alone does not
+establish an EXIT or a flush.
+
+| Slot | Writer | EXIT | varS1 bit | Mask |
+| --- | --- | --- | ---: | --- |
+| 12081 | seen501+354752 | seen501+354776 | 80 | 0x01 |
+| 12082 | seen607+261608 | seen607+261632 | 81 | 0x02 |
+| 12083 | seen800+115256 | seen800+115280 | 82 | 0x04 |
+| 12085 | seen241+399532 | seen241+415282 | 84 | 0x10 |
+| 12086 | seen610+295810 | seen610+295948 | 85 | 0x20 |
+| 12087 | seen501+483288 | seen501+483426 | 86 | 0x40 |
+| 12088 | seen420+355620 | seen420+355798 | 87 | 0x80 |
+| 12089 | seen420+311924 | seen420+355798 | 88 | 0x01 |
+
+The VM has no reads of these slots and no access to 12080, 12084 or
+14001. The other word matches occur in 0x324 message records (including
+voice IDs), 0x128 label text, `_varname` and `_varstr`. The auxiliary
+scan checks stored bytes, without interpreting compressed label metadata
+as instructions. The only direct `_varset` assignment sets 30003 to 1.
+Its guards read 22001. Debug invocation and indirect effects remain B03.
+
+The 89 configured bits begin at live +177E and decoded system +8 for a
+zero first length. Bits 80–87 occupy decoded byte 18 and bit 88 byte 19.
+Neither BackToTitle nor episode initialization clears these bits.
+`Unlock.carry` omits all eight. A successful system flush and startup
+load preserve the packed byte, including any clears. An older disk
+snapshot can lose an unflushed write. No direct story clear was found.
+
+**Title stage.** In .text every 32-bit match for 12080–12089 is part of
+a displacement. No literal secondary register consumer was found in the
+title, replay, CG, music or other native paths. The bank helpers at
+1041F0 and 104690 index varS1 dynamically. For 14001 they read an
+unsigned byte at +1878 (104392) and store its low byte (104831).
+The direct title accesses have the following semantics under stable reads.
+
+* 323250 returns 3 for 12077, else 2 for 12076, else 1 for all of
+  12073–12075, else 0. Neither 12078, 12079, 12083 nor the override
+  affects it. The selector separately admits First Sky with 12077 or
+  override 1, even before the First Sky write to 12083.
+* 323310 reads 14001 at 32332C and passes a local copy to 323CF0.
+  The comparisons at 3233AB, 3233E4 and 323424 use fresh reads.
+  The result is exactly whether the byte is below the stage. 3203E8
+  uses it for the 31F630 calls with 0 or 60. At 31F8C7 false skips
+  to 31FACB. True reads the byte at 31F8FC and writes **old + 1** at
+  31F918. From zero only 0–3 occur through this transition. Larger
+  incoming bytes remain unchanged.
+* 31E501 indexes the 60048–60051 resource table by stage. 31E710 caps
+  the next index at 2. On the increment path 31F92B indexes the same
+  resource table by stage minus one, floored at zero.
+
+**LabelSelect optional resources.** The title singleton at 1746950 has vtable
+496C38. Slot +F8 points to 31E3F0. Constructor stores at 31DC40 and
+31DC5F zero mode +6100 and both adjacent IDs +10028/+1002C (one qword).
+No direct nonzero producer of either ID was identified. After the fixed
+requests, mode zero allows each nonzero ID independently, in field
+order, to reach E6870 at 31E484 or 31E49F. Both use FA5560, distinct
+from F9EAE0, so the special virtual dispatch is bypassed. Given a valid
+table, the unsigned ID minus [+104] must be below [+100] and the
+20-byte record at [+F8] must have a nonzero first byte. E6907/E690B
+append the table pointer and ID to the request vector and E6911 exits
+that path. Cleanup passes both IDs to CC420 at 322E96/322EAD.
+
+There is no selection or story jump in these two calls. Their inputs
+are object fields, with no register or override test in the slice.
+The separate objects referenced at 31EA46/31EB30 are outside this pair.
+`SecondaryFlags.lean` checks the evidence and proves the modeled
+transitions. The x64 interpretation, valid allocations, stable reads,
+computed operands, aliasing stores and indirect callers remain outside
+the proof. No additional unlock or global absence of unlocks follows.
 
 ## Episode reset and interruption
 
@@ -1087,10 +1157,11 @@ transfers and task effects). Getter callbacks still read mutable state.
 
 The two `callbacks.json` extracts record decimal RVAs, raw TESTs, physical
 predecessors, signed 0x134 operands and local music requests. Run the audit
-above to compare all twelve files per game byte for byte or add `--write`
+above to compare twelve reports per game and AIR's thirteenth report
+byte for byte or add `--write`
 to regenerate `achievements.json`, `admission.json`, `callbacks.json`, `collections.json`,
 `eligibility.json`, `exits.json`, `native.json`, `opaque.json`, `reset.json`, `retry.json`,
-`task_outcomes.json` and `tasks.json`
+`task_outcomes.json` and `tasks.json` for both games, plus AIR-only `secondary_flags.json`
 after both games pass.
 The pinned executables and archives are only needed for extraction. The
 CI verifier pins both files and checks the source rows, relocated false
@@ -1401,7 +1472,7 @@ No fairness or eventual release is inferred from the archive.
   [native eligibility](#native-collection-rows-and-percentage-a11) for A11,
   [joint collection reachability](#joint-collection-reachability-a12) for A12
   and [achievement requests](#achievement-requests) for A13.
-  A01–A13 are certified under their stated assumptions. B01–B03 remain open.
+  A01–A13 and [B01](#air-secondary-title-flags-b01) are certified under their stated assumptions. B02–B03 remain open.
 
 `Persistence.gaps` retains `titleAdmission`, `nativeReset`,
 `diskPersistence`, `reloadPrecedence`, `opaqueOpcodeEffects`, `steamGrant`

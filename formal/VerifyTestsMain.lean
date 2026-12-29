@@ -25,6 +25,9 @@ private def galleryControls (game : String) : IO Unit := do
   let p ← IO.ofExcept (compile rows)
   let air := game == "AIR"
   let g ← candidateGraph game p
+  if air then
+    let secondary ← IO.FS.readFile "../data/evidence/AIR/secondary_flags.json"
+    IO.ofExcept (Checks.secondaryChecks rows p g secondary)
   let closure := vm.getObjValD "with_carry"
   let idx := Replay.index rows
   let seen ← IO.ofExcept do

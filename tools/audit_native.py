@@ -777,6 +777,105 @@ def eligibility_report(game, image, gallery, requests):
                 cg=cg, gate=gate, checks=checks)
 
 
+def secondary_report(image, pak):
+    """AIR only. Classify unaligned word matches before projecting register operands."""
+    writes, names, aux = [], [], []
+    streams = messages = menus = 0
+    pattern = re.compile(rb"[0-9]/|\xb16|1208[0-9]|14001")
+    for name, data in archive_entries(pak):
+        if name.startswith("_"):
+            aux.append(name.split("_", 2)[1])
+            hits = [m.start() for m in pattern.finditer(data)]
+            if name == "_varname":
+                names = [unpack_from("<H", data, i)[0] for i in hits]
+            elif hits != ([4251] if name == "_varstr" else []):
+                raise ValueError(f"Unexpected secondary auxiliary operand in {name}")
+            if name.startswith("_varset"):
+                debug = [list(unpack_from("<HH", raw, 4)) for op, raw, _ in decode(data).values() if op == 1]
+            if name == "_varnum":
+                counts = list(unpack_from("<HH", data, 12))
+            continue
+        streams += 1
+        for pc, (op, raw, end) in decode(data).items():
+            for m in pattern.finditer(raw):
+                i = m.start()
+                if op == 0x324 and i >= 8:
+                    # Voice ID, localized text, or a match straddling the two fields.
+                    messages += 1
+                elif op == 0x128 and i >= 16:
+                    menus += 1
+                elif op == 0x101 and i == 6 and len(raw) == 10:
+                    writes.append([int(name[4:]), pc, *unpack_from("<HH", raw, i), end])
+                else:
+                    raise ValueError(f"Unexpected operand at {name}+{pc}:{i}")
+
+    def word(pc):
+        return unpack_from("<I", image, pc)[0]
+
+    def relative(pc, size=7):
+        return pc + size + unpack_from("<i", image, pc + size - 4)[0]
+
+    def require(pc, code):
+        if not image.startswith(bytes.fromhex(code), pc):
+            raise ValueError(f"Unexpected secondary instruction at {pc:#x}")
+
+    # All 32-bit matches in .text, including incidental displacements.
+    text = image[:0x44E854]
+    literals = [[m.start(), word(m.start())] for m in re.finditer(
+        rb"(?=([0-9]/|\xb16)\x00\x00)", text)]
+    calls = []
+    for site in (0x323267, 0x32328D, 0x3232B3, 0x3232CF, 0x3232EB,
+                 0x32332C, 0x323352, 0x32336E, 0x32338A, 0x3233A6, 0x3233C3,
+                 0x3233DF, 0x323403, 0x32341F, 0x31F8FC, 0x31F918):
+        store = site == 0x31F918
+        operand = site - (8 if store else 4)
+        require(operand - 1, "ba")
+        check_call(image, site, 0x104690 if store else 0x1041F0)
+        calls.append([site, word(operand), relative(site, 5)])
+    require(0x31F914, "44 8d 40 01")
+    require(0x31F8E1, "84 c0 0f 84")
+    require(0x3233AB, "83 f8 01 7c 39")
+    require(0x3233E4, "83 f8 02 7d 07")
+    require(0x323424, "83 f8 03 0f 9c c0")
+    require(0x104392, "42 0f b6 8c 08")
+    require(0x104831, "46 88 9c 10")
+    targets = [[i, relative(i, 5)] for m in re.finditer(b"[\xe8\xe9]", text)
+               if relative(i := m.start(), 5) in (0x323250, 0x323310, 0x31E3F0)]
+    stage = [relative(0x31F8E3, 6), image[0x31F917], image[0x3233AD], image[0x3233E6],
+             image[0x323426], *unpack_from("<4I", image, relative(0x31E4F3, 8) - 0x600)]
+    if relative(0x31F91D, 8) != relative(0x31E4F3, 8):
+        raise ValueError("Title resource tables differ")
+    require(0x31E715, "8b d8 b8 02 00 00 00 83 fb 03 0f 4d d8")
+    require(0x31F8C1, "45 33 ff")
+    require(0x31F93B, "8d 48 ff 41 8b c7 85 c9 0f 49 c1")
+    # One coincidental match straddles a displacement and an immediate.
+    offsets = [m.start() for m in re.finditer(rb"[\x28\x2c]\x00\x01\x00", text)]
+    if offsets != [0x23D304, 0x31E471, 0x31E48C, 0x322E8B, 0x322E9D]:
+        raise ValueError("Unexpected optional resource field reference")
+    require(0xE68BF, "8b c3 2b 82 04 01 00 00 3b 82 00 01 00 00 0f 83")
+    require(0xE68D3, "48 8d 0c 80 48 8b 82 f8 00 00 00 80 3c 88 00")
+    require(0x31D650, "33 f6")
+    require(0x31DC5F, "48 89 35")
+    require(0x31DC40, "89 35")
+    require(0x31E465, "83 bf 00 61 00 00 00 75 36")
+    require(0x31E46E, "44 8b 87 28 00 01 00 45 85 c0 74 0f")
+    require(0x31E489, "44 8b 87 2c 00 01 00 45 85 c0 74 0f")
+    require(0xE6907, "48 89 70 f0 89 58 f8 49 3b f6 0f 85")
+    base = relative(0x31D616)
+    table = relative(0x31D62B)
+    entry = unpack_from("<Q", image, table - 0x600 + 0xF8)[0] - 0x140000000
+    labels = [base, table, entry, 0x31DC40, relative(0x31DC40, 6) - base,
+              0x31DC5F, relative(0x31DC5F) - base, word(0x31E467), relative(0xE687A)]
+    for pc, cleanup, release in [(0x31E46E, 0x322E89, 0x322E96), (0x31E489, 0x322E9B, 0x322EAD)]:
+        check_call(image, pc + 22, 0xE6870)
+        labels.extend([pc, word(pc + 3), relative(pc + 12), relative(pc + 22, 5),
+                       word(cleanup + 2), relative(cleanup + 6), relative(release, 5)])
+    return dict(writes=writes, streams=[streams, len(aux), messages, menus], names=names,
+                debug=debug, banks=counts + [word(i) for i in (0x1043D9, 0x104871, 0x104397,
+                                                               0x104835, 0x15B745, 0x15B7F3)],
+                literals=literals, calls=calls, targets=targets, stage=stage, labels=labels)
+
+
 def audit(game, exe, folder):
     pak = (folder / "SCRIPT.PAK").read_bytes()
     digest, index, primary, secondary, reader, setter = PROFILES[game]
@@ -945,7 +1044,8 @@ def audit(game, exe, folder):
         "callbackGuardIds": sorted(guards),
     }, collections, callbacks, admission_evidence(game, image, pak), reset_report(game, image, auxiliary["_varnum"], spans), exit_evidence, task_report(
         game, image, tasks, all_calls, target(secondary, 0x7C - 26)), outcomes, eligibility_report(game, image, gallery, requests), achievement_report(
-            game, image, handler, reader, setter, initializer, markers, requests)
+            game, image, handler, reader, setter, initializer, markers, requests), (
+                secondary_report(image, pak) if game == 'AIR' else None)
 
 
 if __name__ == "__main__":
@@ -954,13 +1054,13 @@ if __name__ == "__main__":
     parser.add_argument("--common", type=Path, default=Path("D:/SteamLibrary/steamapps/common"))
     parser.add_argument("--write", action="store_true", help=(
         "Regenerate achievements.json, admission.json, callbacks.json, collections.json, eligibility.json, exits.json, native.json, "
-        "opaque.json, reset.json, retry.json, task_outcomes.json and tasks.json for both games"))
+        "opaque.json, reset.json, retry.json, task_outcomes.json and tasks.json for both games, plus AIR/secondary_flags.json"))
     args = parser.parse_args()
     print("Automated static binary and story checks with symbolic model witnesses.")
     print("One-off Unicorn probes in docs/native-runtime.md are not run here.")
     reports = [audit(name, (args.binaries / f"{name}..exe").read_bytes(),
                      args.common / name / "files") for name in PROFILES]
-    for retry, opaque, report, collections, callbacks, admission, reset, exits, tasks, outcomes, eligibility, achievements in reports:
+    for retry, opaque, report, collections, callbacks, admission, reset, exits, tasks, outcomes, eligibility, achievements, secondary in reports:
         # Lean Json.compress emits object keys in descending order.
         files = {
             "achievements.json": json.dumps(dict(sorted(achievements.items(), reverse=True)), separators=(",", ":")),
@@ -976,6 +1076,8 @@ if __name__ == "__main__":
             "tasks.json": json.dumps(tasks, separators=(",", ":")),
             "retry.json": json.dumps(retry, separators=(",", ":")),
         }
+        if secondary is not None:
+            files["secondary_flags.json"] = json.dumps(dict(sorted(secondary.items(), reverse=True)), separators=(",", ":"))
         for filename, content in files.items():
             path = EVIDENCE / report["game"] / filename
             data = (content + "\n").encode("utf-8")

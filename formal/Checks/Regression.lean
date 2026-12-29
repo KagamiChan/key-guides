@@ -1,6 +1,7 @@
 import KeyGuides.AchievementProtocol
 import KeyGuides.ExitOperands
 import KeyGuides.Reset
+import KeyGuides.SecondaryFlags
 import KeyGuides.RetryProgress
 import KeyGuides.TaskOutcomes
 import KeyGuides.AirCompletion
@@ -919,6 +920,46 @@ private def nativeSlices : Except String Unit := do
   let matchesProbe := fun (merge : BitVec 8 → BitVec 8 → BitVec 8) => merge 85 170 == 255
   expect "decoded bitmap OR" (matchesProbe Persistence.mergeByte)
     [matchesProbe (fun _ incoming => incoming)]
+
+open SecondaryFlags in
+def secondaryChecks (rs : Array Row) (p : Compiled) (g : Graph) (raw : String) : Except String Unit := do
+  let accept := fun rows text => (SecondaryFlags.verify rows p g text).isOk
+  let a := SecondaryFlags.inventory
+  let forged := fun (x : SecondaryFlags.Inventory) => accept rs (Admission.render x)
+  let some idx := rs.findIdx? (·.loc == ⟨"seen501",354752⟩) | throw "Missing secondary writer"
+  let some other := rs.findIdx? (fun r => match r.op with | .test .. => true | _ => false)
+    | throw "Missing story guard"
+  let text := raw.replace "\r\n" "\n"
+  expect "AIR secondary evidence" (accept rs raw && accept rs (text.replace "\n" "\r\n"))
+    [accept rs (" " ++ raw), forged {a with writes := a.writes.drop 1},
+     forged {a with writes := a.writes.modify (·.set 1 354754) 3},
+     forged {a with names := a.names.erase 12083},
+     forged {a with calls := a.calls.modify (·.set 0 0x31f91c) 15},
+     forged {a with calls := a.calls.modify (·.set 1 14002) 15},
+     forged {a with labels := a.labels.set 2 0x31e400},
+     forged {a with labels := a.labels.set 17 0x10028},
+     accept (rs.modify idx fun r => {r with op := .set 12081 (.lit 0)}) raw,
+     accept (rs.modify other fun r => {r with op := .test (.read 12083) r.fall}) raw]
+  let s : Store := {}
+  let sky := s.write 12077 1
+  let late := s.write 12083 1
+  let live : Reset.Live := ⟨late.read,fun _ => false,fun _ => false⟩
+  let reset := fun a => (Reset.start a (Reset.title live)).regs 12083
+  let bank := Reset.inventory true
+  expect "AIR native bit vs carry" (reset bank == 1 && (Unlock.carry late).read 12083 == 0)
+    [reset {bank with fills := ⟨0x177e,250,6⟩ :: bank.fills} == 1]
+  let dream := ((s.write 12073 1).write 12074 1).write 12075 1
+  let summer := s.write 12076 1
+  expect "AIR stage and First Sky"
+    (Admission.select sky 0 3 == some "seen800" && stage sky == 3 && update sky 0 == 1 &&
+      update sky 2 == 3 && update summer 1 == 2 && update dream 0 == 1 && update sky 255 == 255)
+    [(Admission.select late 0 3).isSome, pending late 0, pending sky 3, pending summer 2,
+     pending dream 1, pending (dream.write 12075 0) 0, pending (s.write 12079 1) 0]
+  expect "AIR optional resources"
+    (requests 0 7 8 == [7,8] && requests 0 0 8 == [8] && requests 0 7 0 == [7] &&
+      appendResource 7 2 8 (· == 1) == some (0xfa5560,8))
+    [(requests 1 7 8).contains 7, (requests 1 7 8).contains 8, (requests 0 0 0).contains 0,
+     (appendResource 7 2 9 (fun _ => true)).isSome, (appendResource 7 2 8 (· == 0)).isSome]
 
 private def admissionChecks : Except String Unit := do
   let names := #["seen170","seen700","seen163","seen800","seen050"]
