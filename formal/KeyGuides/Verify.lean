@@ -1,4 +1,4 @@
-import KeyGuides.DirectCollections
+import KeyGuides.Eligibility
 import KeyGuides.ExitOperands
 import KeyGuides.Reset
 import KeyGuides.RetryProgress
@@ -130,7 +130,10 @@ def verify (strict : Bool) (game : String) : IO (Compiled × Replay.Seen × Grap
     (← IO.ofExcept (Json.parse tasks >>= fromJson?)))
   let (gallery,cmds) ← timed "gallery and task states" fun _ => IO.ofExcept (Gallery.check air vm audit evidence seen)
   let raw ← IO.FS.readFile s!"../data/evidence/{game}/collections.json"
-  let direct ← IO.ofExcept (DirectCollections.read evidence)
+  let eligibility ← IO.FS.readFile s!"../data/evidence/{game}/eligibility.json"
+  let src ← IO.ofExcept (Eligibility.readSource evidence)
+  let _ ← IO.ofExcept (Eligibility.verify air src eligibility)
+  let direct := src.data
   let _ ← IO.ofExcept (DirectCollections.verify air direct seen.spans.toList raw)
   let outcomes ← IO.FS.readFile s!"../data/evidence/{game}/task_outcomes.json"
   let _ ← IO.ofExcept (TaskOutcomes.verify air direct calls seen.spans.toList outcomes

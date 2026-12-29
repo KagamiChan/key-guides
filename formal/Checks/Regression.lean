@@ -1,4 +1,4 @@
-import KeyGuides.DirectCollections
+import KeyGuides.Eligibility
 import KeyGuides.ExitOperands
 import KeyGuides.Reset
 import KeyGuides.RetryProgress
@@ -693,6 +693,54 @@ private def resetChecks (air : Bool) : Except String Unit := do
     expect "End roll menu gate" (accept rows raw a)
       [forged {a with first := unlocked},forged {a with second := a.second.drop 1},
        accept (rows.push bypass) raw a]
+
+open Eligibility in
+def eligibilityChecks (air : Bool) (e : Lean.Json) (raw : String) : Except String Unit := do
+  let src ← readSource e
+  let r : Report ← Lean.Json.parse raw >>= Lean.fromJson?
+  let accept := fun text => (Eligibility.verify air src text).isOk
+  let changed := fun x => accept (Eligibility.render x)
+  let some page := r.pages.head? | throw "Missing page"
+  let some group := r.groups.head? | throw "Missing group"
+  let some flags := r.flags.head? | throw "Missing flags"
+  let mutate := fun row col =>
+    let check := r.checks[row]?.getD []
+    changed {r with checks := r.checks.set row (check.set col 0)}
+  let other := {src with data := {src.data with grid := src.data.grid.tail}}
+  expect "Native eligibility bindings" (accept raw && accept ((Eligibility.render r).replace "\n" "\r\n"))
+    [accept (raw ++ " "),changed {r with pages := r.pages.dropLast},
+     changed {r with pages := r.pages.set 0 (page.set 0 0)},
+     changed {r with groups := r.groups.set 0 group.tail},
+     changed {r with flags := r.flags.set 0 (flags.set 0 (-1))},
+     changed {r with counts := r.counts.set 0 1},changed {r with total := r.total+1},
+     changed {r with rows := r.rows.set 1 0},changed {r with rows := r.rows.set 1 (-1)},
+     changed {r with gate := r.gate.tail},changed {r with music := r.music.set 9 0},
+     mutate 0 0,mutate 0 1,mutate 1 2,mutate 1 10,mutate 0 11,mutate 1 12,
+     (Eligibility.verify air other raw).isOk]
+  let allBits := fun _ : Nat => true
+  let noBits := fun _ : Nat => false
+  let pages := cgRows r src.data.cg.length
+  let gallery := galleryTask air pages
+  let opened := ({} : Store).write 12079 1
+  let some second := flags[1]? | throw "Missing second variant"
+  let omitted := fun i => i != second.toNat
+  let invalid := cgRows {r with flags := r.flags.set 0 (flags.set 0 (-1))} src.data.cg.length
+  expect "Gallery variants and page gate"
+    (gallery opened 0 allBits && gallery {} 1 allBits && gallery {} 2 allBits == !air &&
+     group.length > 1 && missingRows pages.flatten omitted == 1 &&
+     missingRows invalid.flatten allBits == 1 &&
+     (if air then (pages.take 3).flatten.length == 95 && full (pages.take 3).flatten allBits else true))
+    [gallery opened 0 omitted,gallery {} 1 omitted,galleryTask air invalid opened 1 allBits,
+     air && gallery {} 0 allBits]
+  let sample := fun current => tracks [0,0,-1,100002] current 100000 2
+  let task := musicTask (tracks r.rows 0 100000 src.data.count)
+  expect "Music row selection and percentage"
+    (sample 100001 == [some 0,some 1] && sample 0 == [none,some 1] &&
+     task 0 allBits && task 1 noBits && task 0 (· != 23) &&
+     [123,141,28,27,22].map (fun n => percentage n 1) ==
+       [some 99,some 99,some 96,some 96,some 95] && percentage 0 0 == none)
+    [musicTask (sample 100003) 0 allBits,musicTask (sample 100001) 0 (· != 0),
+     task 2 noBits,task 0 (· != 20),air && task 0 (· != 27)]
 
 open DirectCollections in
 def collectionChecks (air : Bool) (d : DirectCollections.Data) (spans : Spans) (raw : String) :
