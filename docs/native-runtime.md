@@ -6,7 +6,7 @@ the two local executables, pinned story and PARAM archives, and resource
 directories. It checks hashes, skipped record counts, signed trophy operands
 and direct argument transfers.
 Pass `--write` to refresh `admission.json`, `callbacks.json`, `collections.json`,
-`exits.json`, `native.json`, `opaque.json`, `reset.json`, `retry.json`,
+`eligibility.json`, `exits.json`, `native.json`, `opaque.json`, `reset.json`, `retry.json`,
 `task_outcomes.json` and `tasks.json`
 together after both games pass.
 The `opaque.json` report keeps
@@ -86,6 +86,59 @@ selected 13 at 123/123 on four. Kanon selected 12 at 141/141. Complete
 music lists selected 14 at 28/28 and 13 at 22/22. At full page count,
 clearing one required bit at a time gave exactly one missing and no
 request in all 314 trials (123 + 141 CG variants and 28 + 22 tracks).
+
+### Native collection rows and percentage (A11)
+
+The 314 omission probes above used the full resource directories for
+music. The AIR viewer has a different inventory. Its static initializer
+at 1C761–1D236 allocates 0xFC0 bytes for 28 rows of stride 0x90,
+including a leading zero. Kanon at 1C2DB–1CB02 allocates 0xB80 bytes
+for 23 rows of stride 0x80, also starting with zero. The copy loops at
+1C0D91 / 1BA643 start at **index 1**. For one copy into an empty vector
+the resulting task rows are as follows.
+
+| Request | IDs in viewer order (subtract 100000) | Total | One missing |
+| --- | --- | ---: | ---: |
+| AIR 14 | 1–19, 28, 20–23, 25–27 | 27 | 96% |
+| Kanon 13 | 1–22 | 22 | 95% |
+
+At 828B0 / 7FE90 the task records vector length and counts zero IDs.
+Subtracting the latter excludes them from the divisor. A −1 row still
+contributes one and resolves to the current ID before subtracting the
+runtime base. Override **1** skips every music bit test. With normal
+bounds and override zero, clearing only bit 23 (100024) therefore leaves
+AIR at 27/27 while the synthetic directory predicate gives 27/28.
+`Eligibility.music_bridge` proves the exact relation for arbitrary
+bitmaps by treating only that bit as present in the directory check.
+
+The two gallery header counts are both 4 / 5. Calls at 6D50A / 6ABAA
+count one per singleton and the group size per negative slot. AIR fills
+missing counts at 6DAE8 for the selected prefix. Kanon's full-gallery
+path at 6B138 uses BC9270 to fill the counts and BC9274 to sum them.
+For each occurrence 1F55C / 6B338 resolves its own variant and type 2
+lookup. Minus one converts the lookup to the zero-based reverse index.
+An invalid index skips the bitmap read and increments missing. Override
+does not satisfy CG tests. With 12079 zero and override other than 1,
+AIR has 95 entries and branches around the division even at 95/95.
+Otherwise AIR requires all 123, and Kanon requires all 141. A single
+missing occurrence gives 99% in either full gallery.
+
+All four sites sample missing once and total twice with argument −1.
+The signed multiply by 100 and CDQ / IDIV ECX truncate toward zero.
+Only equality with 100 reaches the setter. There is no zero-divisor
+guard. Lean represents division by zero with `none` and proves exactness
+for positive totals. The pinned numerators fit signed 32-bit arithmetic.
+
+`eligibility.json` stores PARAM slots, groups, reverse indices by
+occurrence, page sizes, initializer IDs, nonzero totals and x64 operands.
+Each `checks` row records call RVA, key, target, total/missing vtable
+offsets and targets, three aggregate arguments, multiplier, IDIV ModR/M
+and threshold. `Eligibility.verify` checks canonical bytes, the native
+sites and agreement with `Gallery.expand` and the system inventories.
+The proof assumes the pinned x64 interpretation, full-gallery task
+initialization, stable rows and totals, the sampled base and bounds,
+and execution reaching the checks. It establishes neither task entry
+nor a successful external Steam operation.
 
 ## EXIT headers and continuations
 
@@ -957,9 +1010,9 @@ transfers and task effects). Getter callbacks still read mutable state.
 
 The two `callbacks.json` extracts record decimal RVAs, raw TESTs, physical
 predecessors, signed 0x134 operands and local music requests. Run the audit
-above to compare all ten files per game byte for byte or add `--write`
+above to compare all eleven files per game byte for byte or add `--write`
 to regenerate `admission.json`, `callbacks.json`, `collections.json`,
-`exits.json`, `native.json`, `opaque.json`, `reset.json`, `retry.json`,
+`eligibility.json`, `exits.json`, `native.json`, `opaque.json`, `reset.json`, `retry.json`,
 `task_outcomes.json` and `tasks.json`
 after both games pass.
 The pinned executables and archives are only needed for extraction. The
@@ -1238,6 +1291,8 @@ No fairness or eventual release is inferred from the archive.
   predicates (AIR/Kanon gallery, AIR/Kanon music, 314 single-bit
   omissions), and checks the four local task write/callback exclusions
   in `Verify.lean`.
+* `Eligibility.lean` checks the [native task rows](#native-collection-rows-and-percentage-a11)
+  and proves the page gate, percentage and music directory relation.
 * `Callbacks.lean` proves the sampled predicates, reset inventory, local
   witnesses for both arms, VM expression evaluation and compatibility
   with `Persistence.callback_join`. Native path conditions and audio
@@ -1266,7 +1321,7 @@ No fairness or eventual release is inferred from the archive.
   [direct collection acquisition](#direct-collection-acquisition) for A08,
   [task dispatch and lifecycle](#task-dispatch-and-lifecycle) for A09,
   and [task-only bit outcomes](#task-only-bit-outcomes) for A10.
-  A11–A13 remain open.
+  A12–A13 remain open.
 
 `Persistence.gaps` retains `titleAdmission`, `nativeReset`,
 `diskPersistence`, `reloadPrecedence`, `opaqueOpcodeEffects`, `steamGrant`

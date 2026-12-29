@@ -688,6 +688,55 @@ def outcome_report(game, image, gallery, story, reverse, types):
                 guards=[[i, image[i]] for i in guards], calls=[[i, relative(i+5)] for i in calls])
 
 
+def eligibility_report(game, image, gallery, requests):
+    air = game == "AIR"
+    table = gallery["raw"]["table"]
+    pages, groups = table["pages"], table["groups"]
+    reverse = {r["base"] + i: v for r in table["reverse"] for i, v in enumerate(r["indices"])}
+    flags = [[reverse[k] for slot in page
+              for k in (groups[~slot] if slot < 0 else [slot])] for page in pages]
+
+    def word(at):
+        return unpack_from("<I", image, at)[0]
+
+    def relative(at):
+        return at + 4 + unpack_from("<i", image, at)[0]
+
+    # Static row initializer, including the leading zero omitted by the copy loop.
+    zero, end, alloc, first, stride = ((0x1C761, 0x1D1A2, 0x1D1B5, 0x1F0, 144) if air else
+                                       (0x1C2DB, 0x1CA75, 0x1CA88, 0x170, 128))
+    if not image.startswith(bytes.fromhex("33 db 89 9d" if air else "33 db 48 89 9d"), zero):
+        raise ValueError("Wrong music row zero")
+    stores = {word(m.end()): m.end()+4 for m in
+              re.compile(bytes.fromhex("c7 85")).finditer(image, zero, end)}
+    rows = [0] + [word(stores[first+i]) for i in range(stride, word(alloc), stride)]
+    copy = 0x1C0D91 if air else 0x1BA643
+    start = word(copy+1)
+    loop = 0x84780 if air else 0x81CA0
+    music = [zero, word(alloc), copy, start, word(copy+(37 if air else 16)),
+             0x828B0 if air else 0x7FE90, loop, relative(loop-16), image[loop+11],
+             unpack_from("<b", image, loop+17)[0], relative(loop-28), relative(loop-4),
+             relative(loop-40), relative(loop+41), relative(loop+46)]
+    variant = 0x1F55C if air else 0x6B338
+    count = 0x6D50A if air else 0x6ABAA
+    cg = [count, relative(count+1), variant, relative(variant+1),
+          word(variant+17), relative(variant+22), relative(variant+38), relative(variant+47),
+          relative(variant+52)]
+    gate = ([0x6DA99, word(0x6DA9F), word(0x6DAB2), relative(0x6DAC1)+1,
+             image[0x6DAC5], word(0x6DACE), 0x6E9A5, image[0x6E9AC]] if air else
+            [0x6B138, relative(0x6B13A), relative(0x741B2), relative(0x74262)])
+    checks = []
+    for (site, _), vtable in zip(requests, (0x47ED10, 0x47FF10) if air else (0x47C1B0, 0x47D388)):
+        # .rdata has a different RVA-to-file delta from .text.
+        methods = unpack_from("<QQ", image, vtable - (0x600 if air else 0xA00))
+        checks.append([site, word(site-11), relative(site+1), word(site-69), word(site-55),
+                       *[m-0x140000000 for m in methods], word(site-64), word(site-48),
+                       word(site-33), image[site-35], image[site-18], image[site-15]])
+    return dict(pages=pages, groups=groups, flags=flags, counts=list(map(len, flags)),
+                rows=rows, total=sum(k != 0 for k in rows[start:]), music=music,
+                cg=cg, gate=gate, checks=checks)
+
+
 def audit(game, exe, folder):
     pak = (folder / "SCRIPT.PAK").read_bytes()
     digest, index, primary, secondary, reader, setter = PROFILES[game]
@@ -855,7 +904,7 @@ def audit(game, exe, folder):
         "systemDataOffsets": {"varS1": 8, "cg": cg, "music": music},
         "callbackGuardIds": sorted(guards),
     }, collections, callbacks, admission_evidence(game, image, pak), reset_report(game, image, auxiliary["_varnum"], spans), exit_evidence, task_report(
-        game, image, tasks, all_calls, target(secondary, 0x7C - 26)), outcomes
+        game, image, tasks, all_calls, target(secondary, 0x7C - 26)), outcomes, eligibility_report(game, image, gallery, requests)
 
 
 if __name__ == "__main__":
@@ -863,18 +912,19 @@ if __name__ == "__main__":
     parser.add_argument("binaries", type=Path, help="Directory with AIR..exe and Kanon..exe")
     parser.add_argument("--common", type=Path, default=Path("D:/SteamLibrary/steamapps/common"))
     parser.add_argument("--write", action="store_true", help=(
-        "Regenerate admission.json, callbacks.json, collections.json, exits.json, native.json, "
+        "Regenerate admission.json, callbacks.json, collections.json, eligibility.json, exits.json, native.json, "
         "opaque.json, reset.json, retry.json, task_outcomes.json and tasks.json for both games"))
     args = parser.parse_args()
     print("Automated static binary and story checks with symbolic model witnesses.")
     print("One-off Unicorn probes in docs/native-runtime.md are not run here.")
     reports = [audit(name, (args.binaries / f"{name}..exe").read_bytes(),
                      args.common / name / "files") for name in PROFILES]
-    for retry, opaque, report, collections, callbacks, admission, reset, exits, tasks, outcomes in reports:
+    for retry, opaque, report, collections, callbacks, admission, reset, exits, tasks, outcomes, eligibility in reports:
         # Lean Json.compress emits object keys in descending order.
         files = {
             "admission.json": json.dumps(dict(sorted(admission.items(), reverse=True)), separators=(",", ":")),
             "collections.json": json.dumps(collections, separators=(",", ":")),
+            "eligibility.json": json.dumps(dict(sorted(eligibility.items(), reverse=True)), separators=(",", ":")),
             "exits.json": json.dumps(exits, separators=(",", ":")),
             "native.json": json.dumps(report, indent=2),
             "opaque.json": json.dumps(opaque, sort_keys=True, separators=(",", ":")),

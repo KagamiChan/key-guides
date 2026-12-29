@@ -36,6 +36,8 @@ private def galleryControls (game : String) : IO Unit := do
   let check := fun e => Gallery.check air vm persistence e seen
   let (_,cmds) ← IO.ofExcept (check evidence)
   let direct ← IO.ofExcept (DirectCollections.read evidence)
+  let eligibility ← IO.FS.readFile s!"../data/evidence/{game}/eligibility.json"
+  IO.ofExcept (Checks.eligibilityChecks air evidence eligibility)
   let collections ← IO.FS.readFile s!"../data/evidence/{game}/collections.json"
   IO.ofExcept (Checks.collectionChecks air direct seen.spans.toList collections)
   let outcomes ← IO.FS.readFile s!"../data/evidence/{game}/task_outcomes.json"
