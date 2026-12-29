@@ -6,7 +6,8 @@ the two local executables, pinned story and PARAM archives, and resource
 directories. It checks hashes, skipped record counts, signed trophy operands
 and direct argument transfers.
 Pass `--write` to refresh `admission.json`, `callbacks.json`, `collections.json`,
-`exits.json`, `native.json`, `opaque.json`, `reset.json`, `retry.json` and `tasks.json`
+`exits.json`, `native.json`, `opaque.json`, `reset.json`, `retry.json`,
+`task_outcomes.json` and `tasks.json`
 together after both games pass.
 The `opaque.json` report keeps
 the skipped histogram, signed indexed operands, adjacency count and selected
@@ -452,7 +453,7 @@ guarantees neither completion nor persistence.
 
 ## Resources without direct story operands
 
-The missing link is the one-based task index in the 0x7C family. Read
+The 0x7C family uses a one-based task index. Read
 the signed word after the optional fields and look up entry index−1 in
 the NUL-separated `_task` directory. The native lookups at 1B2203 /
 1ABAA3 read a pointer at `base + 8*index - 8`. Dispatch calls vtable
@@ -471,7 +472,15 @@ reduction assumptions. EventScroll uses 0x17C and the end rolls use
 
 CG indices are type 2 results minus one. Music indices are ID minus
 100001. Both writes require an in-range index. The initial limits are
-1000. The table assumes the update reaches the indicated block.
+1000. The table assumes the update reaches the indicated block. The
+`task_outcomes.json` files record resource/index pairs, operand and
+branch bytes, relative calls and loads, the initial music and CG limits,
+and the switch tables with destinations for 100, 101, 102 and 0. AIR
+also records image directory types and story scan counts. RVAs are
+decimal in JSON and hexadecimal below. The AIR story vector contains
+the record count, records matching the 30022 word in localized text,
+fallthrough and indexed counts before the task, and the incoming
+transfer PC. The six matches are all within English string payloads.
 
 | Game and ID | Zero-based bit | Native evidence |
 | --- | --- | --- |
@@ -498,8 +507,10 @@ script transfer to `seen420` is at `seen400+269114`, followed by 8,504
 fallthrough steps from scene entry to `seen420+355608`. All five
 explicit native writes of 30022 clear it, but indexed writes at 104A70
 and a bank restore at 1052BA can reach word 21 at SystemData+3D0A.
-Neither the gate nor the alias was sampled at state 102. A script fetch
-does not establish a zero gate or exclude indirect table changes.
+The eight 0x10B records in the prefix use the string array described
+[below](#task-only-bit-outcomes). None addresses that word. Neither the
+gate nor the alias was sampled at state 102. A script fetch does not
+establish a zero gate or exclude indirect table changes.
 
 All five have native uses. A fetch does not imply completion of the task.
 The AIR entry methods return early when `i32[158FF80] > 0` or
@@ -507,8 +518,8 @@ The AIR entry methods return early when `i32[158FF80] > 0` or
 Only EventScroll argument 1 starts at 361810.
 Argument 2 updates an existing object and 0 cleans up. The two AIR
 end rolls also write register 26003 on their start paths at 35C8B3 and
-35EFA5. A combined 100% proof still needs scheduling, skip behavior,
-alias resolution and persistence across runs.
+35EFA5. A combined 100% proof still needs a joint schedule, runtime
+table correspondence and persistence across runs.
 
 The separate `_varset_システムフラグ` scene (excluded by `scenes()` because
 its name starts with `_`) is a debug collection switcher, not a story path:
@@ -656,7 +667,79 @@ progress or simulate rendering. Under the admitted opaque trace and
 opcode frame, the stack, compiled story and reserved registers and
 persistent bank are preserved. Shared task, callback, music and CG state
 can change. C12 exclusions at individual states cannot be applied to the
-entire schedule. Collection outcomes remain open under A10.
+entire schedule.
+
+## Task-only bit outcomes
+
+`TaskOutcomes.lean` checks the disjoint union of the A08 direct inventory
+and the five rows above. AIR has 121 + 2 grid IDs and 26 + 2 tracks.
+Kanon has 141 + 0 and 21 + 1. The check binds each extra row to its
+system position and reverse lookup or music base, checks the A09 task
+sites against replay spans and pins the native observations separately.
+The following results assume successful dispatch, scheduling through
+the indicated arm, valid storage and returning helpers. A suppressed
+entry, a control that starts no worker or a wait that never releases
+cannot earn a bit from a later arm. A bit already set survives a miss.
+
+* **EventScroll.** Only argument 1 starts the worker. At 361A5C the
+  prologue requests type 2 for 1162. Result 162 and CG limit above 161
+  set bit 161 before the image request at 361AA8 or any loop exit.
+  Neither 30022 nor type 0 is consulted or cleared. Broadcast, skip and
+  later cleanup retain the bit. Arguments 2 and 0 make no new attempt.
+  A redirected 995 lookup could also set this bit under changed tables.
+* **EndRoll900.** All three variants enter with a fresh state of zero
+  under A09. The signed check at 35CF6E bypasses both attempts for a
+  negative state. Otherwise the first attempt precedes the mode check.
+  Mode 1 skips A6CB0 and reuses the sampled bounds. A returning audio
+  call reloads them at 35D003 and 35D00A. Either reached limit above
+  24 suffices for bit 24. A stalled call can leave just the first write.
+  Cancellation requires a state of at least 1, after both sites in a
+  fresh progressing run. Finishing and cancelling therefore agree.
+* **EndRoll995.** The first attempt at bit 25 precedes state 100.
+  The switch targets 35F54D, 35F578 and 35F593 on the first three
+  releases. State 102 resamples the music bound and attempts bit 25
+  before the mode check at 35F5FD. Either reached limit above 25
+  suffices. Mode 1 or return from A6CB0 leads to 35F63F with 1142.
+  The gate, alias and type 2 chain above executes before 35F67A
+  stores zero. State 0 advances to 1. Only states 1 through 50 admit
+  cancellation, so completion and every admitted cancellation pass
+  both attempts and the display. An interrupted prelude can retain
+  only the first music attempt. A stalled audio call at 102 can leave
+  both music attempts without consuming 30022.
+* **Kanon_EndRoll.** The two [0] sites dispatch 102 and the four
+  [1,4000] sites dispatch 100. Both enter 3558B0. Existing playback
+  can trigger cleanup at 3558D6 but both branches join at 355908.
+  A limit above 20 sets bit 20 before the mode test at 35597F.
+  A fade of at least 255 at 351CF7 before or on the first release
+  can divert to the tail without either call. The ordinary callback
+  excludes 100 and 102. A fade requested in 101 or 0 through 50,
+  tail redirection and normal completion all retain a prior write.
+  The later call at 353E37 passes 100022, a different track.
+
+The other bitmap calls at 35CC8C, 35CE2B, 35E9DF, 35FEDB and
+35526D use the segmented read-state bank. No other story task literal
+was found for these five acquisitions. A changed type 0 mapping on
+another image call could redirect a CG write.
+
+The music base is sampled at FA2124 / F52284 and assumed to be 100000.
+These task writers bypass the direct command's 26033 poll. Mode 1
+at the audio site suppresses playback independently of recording.
+The mode at entry is a separate observation. The native limit fields
+start at 1000 and may be sampled again. The smaller system list lengths
+are used to check the pinned inventory.
+
+`order995` and `orderKanon` use the lifecycle transitions for arbitrary
+timer and input sequences. `terminal` relates both drain reasons to the
+prefix. `roll995` and `seen420` distinguish the gate sampled at the call
+from the initial or restored value. `indexed` frames numeric, task and
+collection cells across admitted 0x10B subtraces, including any table
+and limit projection of the numeric and task cells. This assumes the
+string arrays at VM+25B8 / VM+2590 occupy distinct storage. The dynamic
+native setter at 104A70 and whole-bank restore at 1052BA are outside
+that frame. Native table correspondence, audio and render readiness,
+and absence of intervening external writes remain premises. The exact
+bit theorems preserve all untargeted bits, story registers and varS1
+within the acquisition projection. They do not imply a disk flush.
 
 ## System data
 
@@ -874,9 +957,10 @@ transfers and task effects). Getter callbacks still read mutable state.
 
 The two `callbacks.json` extracts record decimal RVAs, raw TESTs, physical
 predecessors, signed 0x134 operands and local music requests. Run the audit
-above to compare all nine files per game byte for byte or add `--write`
+above to compare all ten files per game byte for byte or add `--write`
 to regenerate `admission.json`, `callbacks.json`, `collections.json`,
-`exits.json`, `native.json`, `opaque.json`, `reset.json`, `retry.json` and `tasks.json`
+`exits.json`, `native.json`, `opaque.json`, `reset.json`, `retry.json`,
+`task_outcomes.json` and `tasks.json`
 after both games pass.
 The pinned executables and archives are only needed for extraction. The
 CI verifier pins both files and checks the source rows, relocated false
@@ -1179,9 +1263,10 @@ No fairness or eventual release is inferred from the archive.
   control transfers, nonaliasing and effect bounds. It does not prove
   x64 refinement, callback stability or progress. See the separate
   [EXIT analysis](#exit-headers-and-continuations) for A07,
-  [direct collection acquisition](#direct-collection-acquisition) for A08 and
-  [task dispatch and lifecycle](#task-dispatch-and-lifecycle) for A09.
-  A10–A13 remain open.
+  [direct collection acquisition](#direct-collection-acquisition) for A08,
+  [task dispatch and lifecycle](#task-dispatch-and-lifecycle) for A09,
+  and [task-only bit outcomes](#task-only-bit-outcomes) for A10.
+  A11–A13 remain open.
 
 `Persistence.gaps` retains `titleAdmission`, `nativeReset`,
 `diskPersistence`, `reloadPrecedence`, `opaqueOpcodeEffects`, `steamGrant`

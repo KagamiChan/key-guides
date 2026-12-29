@@ -2,7 +2,7 @@ import KeyGuides.DirectCollections
 import KeyGuides.ExitOperands
 import KeyGuides.Reset
 import KeyGuides.RetryProgress
-import KeyGuides.TaskLifecycle
+import KeyGuides.TaskOutcomes
 import KeyGuides.AirCompletion
 import KeyGuides.Score
 import KeyGuides.JointReport
@@ -125,13 +125,16 @@ def verify (strict : Bool) (game : String) : IO (Compiled × Replay.Seen × Grap
     let table ← timed "score conservation" fun _ => IO.ofExcept (Kanon.Score.verify p g rows seen)
     IO.println s!"seen500 caller inputs {table}"
   let tasks ← IO.FS.readFile s!"../data/evidence/{game}/tasks.json"
-  let _ ← IO.ofExcept (TaskLifecycle.verify air tasks
-    (← IO.ofExcept (fromJson? (evidence.getObjValD "taskCalls")))
+  let calls ← IO.ofExcept (fromJson? (evidence.getObjValD "taskCalls"))
+  let _ ← IO.ofExcept (TaskLifecycle.verify air tasks calls
     (← IO.ofExcept (Json.parse tasks >>= fromJson?)))
   let (gallery,cmds) ← timed "gallery and task states" fun _ => IO.ofExcept (Gallery.check air vm audit evidence seen)
   let raw ← IO.FS.readFile s!"../data/evidence/{game}/collections.json"
   let direct ← IO.ofExcept (DirectCollections.read evidence)
   let _ ← IO.ofExcept (DirectCollections.verify air direct seen.spans.toList raw)
+  let outcomes ← IO.FS.readFile s!"../data/evidence/{game}/task_outcomes.json"
+  let _ ← IO.ofExcept (TaskOutcomes.verify air direct calls seen.spans.toList outcomes
+    (← IO.ofExcept (Json.parse outcomes >>= fromJson?)))
   IO.println gallery.compress
   let inventory ← IO.ofExcept (Json.parse (← IO.FS.readFile s!"../data/evidence/{game}/events.json"))
   let windows ← IO.ofExcept (Sibling.windows build vm (← load game "messages"))

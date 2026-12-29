@@ -31,12 +31,15 @@ private def galleryControls (game : String) : IO Unit := do
       (← (closure.getObjValD "guard_arms").getNat?)
   let persistence ← Published.readJson ("../data/evidence" / game : System.FilePath) "persistence"
   let tasks ← IO.FS.readFile s!"../data/evidence/{game}/tasks.json"
-  IO.ofExcept (Checks.taskChecks air tasks (← IO.ofExcept (fromJson? (evidence.getObjValD "taskCalls"))))
+  let calls ← IO.ofExcept (fromJson? (evidence.getObjValD "taskCalls"))
+  IO.ofExcept (Checks.taskChecks air tasks calls)
   let check := fun e => Gallery.check air vm persistence e seen
   let (_,cmds) ← IO.ofExcept (check evidence)
   let direct ← IO.ofExcept (DirectCollections.read evidence)
   let collections ← IO.FS.readFile s!"../data/evidence/{game}/collections.json"
   IO.ofExcept (Checks.collectionChecks air direct seen.spans.toList collections)
+  let outcomes ← IO.FS.readFile s!"../data/evidence/{game}/task_outcomes.json"
+  IO.ofExcept (Checks.outcomeChecks air direct calls seen.spans.toList outcomes)
   let reject := fun name e => do
     if (check e).isOk then throw (IO.userError s!"Accepted {name}")
   let table := raw.getObjValD "table"
