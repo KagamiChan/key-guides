@@ -198,7 +198,12 @@ test('entry sources resolve before planner loading and keep the same spoiler pol
         reveal,
       )
       const full = createGuide(data, all, 'en', reveal, p)
-      expect(entryNote(initial, section).filter((part) => typeof part !== 'string')).toEqual(expected.map(full.link))
+      const clears = data.chapterUnlocks
+        .filter((rule) => rule.section === section)
+        .flatMap((rule) => rule.sources.map((source) => source.ref.id))
+      expect(entryNote(initial, section).filter((part) => typeof part !== 'string')).toEqual(
+        [...clears, ...expected].map(full.link),
+      )
     }
   }
 })

@@ -48,6 +48,19 @@ private def episodes (air : Bool) (g : Graph) : IO Unit := do
       throw (IO.userError s!"Expected {scene}/{history} with {lo}–{hi} answers, got {r.scene}/{r.history} with {(t.get r.row).lo}–{(t.get r.row).hi}")
     IO.println s!"{r.scene}/{r.history}: {(t.get r.row).lo}–{(t.get r.row).hi} answers"
 
+/-- Direct prerequisites on attainable ordinary title states, without overrides. -/
+def chapterUnlocks (air : Bool) : Except String Json := do
+  if !air then return .arr #[]
+  let mut rules := #[]
+  for scene in Admission.air.starts.tail do
+    let page := rules.size + 1
+    let flags := (Air.clears.filter fun (_,id) => AirCompletion.index id + 1 == page).map Prod.fst
+    unless !flags.isEmpty && AirCompletion.masks.all (fun v =>
+        (flags.all fun k => AirCompletion.bit v k == 1) == decide (page < AirCompletion.count v)) do
+      throw s!"Invalid chapter prerequisites for {scene}"
+    rules := rules.push (Json.mkObj [("scene",.str scene),("flags",toJson flags)])
+  return .arr rules
+
 def verify (strict : Bool) (game : String) : IO (Compiled × Replay.Seen × Graph × Array Display.Path × Json) := do
   let air := game == "AIR"
   let build ← load game "build"
@@ -193,7 +206,7 @@ def verify (strict : Bool) (game : String) : IO (Compiled × Replay.Seen × Grap
     Json.mkObj [("id",toJson a.id),("register",toJson a.register),("bit",toJson a.bit),
       ("exit",toJson a.exit),("roots",toJson present)]
   return (p,seen,g,paths,Json.mkObj [("build",build),("gallery",gallery),("events",.arr events),("plannerGraph",toJson g),("guidance",guide),
-    ("gaps",toJson Persistence.gaps),("handoff",handoff),("historyAxes",.arr historyAxes),("conditions",.arr conditions),
+    ("chapterUnlocks",← IO.ofExcept (chapterUnlocks air)),("gaps",toJson Persistence.gaps),("handoff",handoff),("historyAxes",.arr historyAxes),("conditions",.arr conditions),
     ("conditionAudit",.arr audit),("paths",toJson paths),("phaseArms",toJson arms),("splits",toJson splits),
     ("afterAnswers",.arr starts),("counterTests",.arr counters),
     ("missingGuardArms",toJson missing),("terminals",markers),

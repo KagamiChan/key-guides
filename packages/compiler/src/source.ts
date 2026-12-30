@@ -7,6 +7,8 @@ import {
   date,
   eventGoal,
   gallerySummary,
+  externalGaps,
+  chapterUnlock,
   decision,
   displayPath,
   pick,
@@ -47,7 +49,8 @@ const factsSchema = z.strictObject({
   missingGuardArms: z.array(id),
   unreachable: z.array(id),
   historyAxes: z.array(historyAxis),
-  gaps: z.array(id),
+  gaps: externalGaps,
+  chapterUnlocks: z.array(chapterUnlock),
   gallery: gallerySummary,
   terminals: z.array(
     z.strictObject({ site: id, markerOnAllPaths: index.nullable(), clear: index.nullable(), exitId: index }),
@@ -136,6 +139,7 @@ export function readInputs(root: string, game: string) {
     inventory: json('data/evidence/' + game + '/events.json'),
     provenance: json('data/evidence/' + game + '/provenance.json'),
     catalog: json('data/evidence/' + game + '/catalog.json'),
+    admission: json('data/evidence/' + game + '/admission.json'),
     native: json('data/evidence/' + game + '/native.json'),
   }
 }
@@ -168,6 +172,21 @@ export function load(policy: GamePolicy, inputs: ReturnType<typeof readInputs>) 
         !menus[handoff.heardPick[0]]?.options[handoff.heardPick[1]]))
   )
     throw Error('Unverified chapter link')
+  if (config.game === 'AIR') {
+    const { starts, registers } = z
+      .object({ starts: z.array(id).length(4), registers: z.array(index).length(5) })
+      .parse(inputs.admission)
+    // The title selector tests the latest clear first, then the three DREAM clears together.
+    const groups = [registers.slice(2), [registers[1]], [registers[0]]]
+    if (
+      !isDeepStrictEqual(
+        facts.chapterUnlocks,
+        groups.map((flags, i) => ({ scene: starts[i + 1], flags })),
+      ) ||
+      registers.some((k) => facts.terminals.filter((t) => t.clear === k).length !== 1)
+    )
+      throw Error('Chapter admission mismatch')
+  } else if (facts.chapterUnlocks.length) throw Error('Unexpected chapter admission')
   verifyConditions(facts, nodes, entries)
   if (
     !isDeepStrictEqual(facts.missingGuardArms, vm.with_carry.missing_guard_arms) ||
