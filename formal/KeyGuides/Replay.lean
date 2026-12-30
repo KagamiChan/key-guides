@@ -139,32 +139,52 @@ structure Samples where
   -- Retain a representative when a new answer first reaches an arm.
   -- The first visitor may have skipped the nominated menu entirely.
   alternatives : Std.HashMap String (List (Nat × List Required.Pick)) := {}
-  saves : Array (Store × Nat × List Required.Pick) := #[]
   picks : Array Required.Pick := #[]
   offsets : Std.HashMap String Nat := {}
   samples : Std.HashMap String Sample := {}
 
+abbrev Save := Store × Nat × List Required.Pick
+
 structure Seen extends Samples where
+  saves : Array Save := #[]
   spans : Std.HashSet (Loc × Nat) := {}
   arms : Std.HashSet String := {}
   exits : Std.HashSet String := {}
 
-def initial (r : Root) (s : Store) : Bool :=
-  if r.scene == "seen163" then s.read 12019 == (r.history : Int)
-  else decide (s = if r.scene == "seen050" then Kanon.initial r.history else {})
+/-- A linked replay starts with the actual projected store of a reachable
+DREAM return. The history bit only selects among these certified saves. -/
+def Saved (p : Compiled) (g : Graph) (s : Store) : Prop :=
+  ∃ entry t c line i, p.scenes.findIdx? (· == "seen170") = some entry ∧
+    Reachable p.program (state ⟨entry,0⟩ [] {}) t ∧ t.cursor = some c ∧
+    p.program.fetch c = some ⟨line,.returnmenu⟩ ∧ site p c line = "seen241+415282" ∧
+    (Air.handoff (g.heard.contains i) "seen241+415282").eval t.regs = true ∧
+    s = project t.regs
 
-def Entry (g : Graph) (r : Root) (s : Store) : Prop :=
-  r ∈ g.roots ∧ initial r s = true
+def initial (r : Root) := if r.scene == "seen050" then Kanon.initial r.history else ({} : Store)
+
+def Entry (p : Compiled) (g : Graph) (r : Root) (s : Store) : Prop :=
+  r ∈ g.roots ∧ p.scenes.findIdx? (· == r.scene) = some r.entry ∧
+    if r.scene = "seen163" then Saved p g s ∧ s.read 12019 = (r.history : Int) else s = initial r
+
+def starts {g : Graph} (r : Root) (member : r ∈ g.roots)
+    (scene : p.scenes.findIdx? (· == r.scene) = some r.entry)
+    (saves : Array {x : Save // Saved p g x.1}) : Array {x : Save // Entry p g r x.1} :=
+  if linked : r.scene = "seen163" then
+    saves.filterMap fun x =>
+      if h : x.val.1.read 12019 = (r.history : Int) then
+        some ⟨x.val,member,scene,by rw [if_pos linked]; exact ⟨x.property,h⟩⟩
+      else none
+  else #[⟨(initial r,0,[]),member,scene,by rw [if_neg linked]⟩]
 
 def Arm (p : Compiled) (g : Graph) (id : String) : Prop :=
-  ∃ r s, Entry g r s ∧ Guard.Fires p id (state ⟨r.entry,0⟩ [] s)
+  ∃ r s, Entry p g r s ∧ Guard.Fires p id (state ⟨r.entry,0⟩ [] s)
 
 def Exit (p : Compiled) (g : Graph) (id : String) : Prop :=
-  ∃ r s c line t, Entry g r s ∧ Reachable p.program (state ⟨r.entry,0⟩ [] s) t ∧
+  ∃ r s c line t, Entry p g r s ∧ Reachable p.program (state ⟨r.entry,0⟩ [] s) t ∧
     t.cursor = some c ∧ p.program.fetch c = some ⟨line,.returnmenu⟩ ∧ id = site p c line
 
-def Span (rows : Array Row) (g : Graph) (span : Loc × Nat) : Prop :=
-  ∃ r s t row, Entry g r s ∧ RawReach rows ⟨some ⟨r.scene,0⟩,[],s⟩ t ∧
+def Span (p : Compiled) (rows : Array Row) (g : Graph) (span : Loc × Nat) : Prop :=
+  ∃ r s t row, Entry p g r s ∧ RawReach rows ⟨some ⟨r.scene,0⟩,[],s⟩ t ∧
     t.cursor = some span.1 ∧ SourceSim.fetch rows span.1 = some row ∧ span.2 = row.loc.pc
 
 abbrev Witnesses {α : Type} [BEq α] [Hashable α] (P : α → Prop) :=
@@ -180,20 +200,25 @@ abbrev Witnesses {α : Type} [BEq α] [Hashable α] (P : α → Prop) :=
     · exact items.property y h⟩
 
 structure Trace (p : Compiled) (g : Graph) (rows : Array Row) extends Samples where
-  spans : Witnesses (Span rows g) := ⟨{},by simp⟩
+  saves : Array {x : Save // Saved p g x.1} := #[]
+  spans : Witnesses (Span p rows g) := ⟨{},by simp⟩
   arms : Witnesses (Arm p g) := ⟨{},by simp⟩
   exits : Witnesses (Exit p g) := ⟨{},by simp⟩
 
 structure Sound (p : Compiled) (g : Graph) (rows : Array Row) (seen : Seen) : Prop where
+  saves : ∀ x ∈ seen.saves, Saved p g x.1
   arms : ∀ id ∈ seen.arms, Arm p g id
   exits : ∀ id ∈ seen.exits, Exit p g id
-  spans : ∀ span ∈ seen.spans.toList, Span rows g span
+  spans : ∀ span ∈ seen.spans.toList, Span p rows g span
 
 def Trace.seen {g rows} (t : Trace p g rows) : Seen :=
-  ⟨t.toSamples,t.spans.val,t.arms.val,t.exits.val⟩
+  ⟨t.toSamples,t.saves.map Subtype.val,t.spans.val,t.arms.val,t.exits.val⟩
 
-theorem cover_sound {g rows} (t : Trace p g rows) : Sound p g rows t.seen :=
-  ⟨t.arms.property,t.exits.property,fun x h => t.spans.property x (by simpa [Trace.seen] using h)⟩
+theorem cover_sound {g rows} (t : Trace p g rows) : Sound p g rows t.seen := by
+  refine ⟨?_,t.arms.property,t.exits.property,fun x h => t.spans.property x (by simpa [Trace.seen] using h)⟩
+  intro x hx
+  obtain ⟨a,_,rfl⟩ := Array.mem_map.mp hx
+  exact a.property
 
 @[inline] def requireProof (P : Prop) [Decidable P] (msg : String) : Except String (PLift P) :=
   if h : P then .ok ⟨h⟩ else .error msg
@@ -202,7 +227,7 @@ theorem cover_sound {g rows} (t : Trace p g rows) : Sound p g rows t.seen :=
 expanded once per traversal. All sibling actions share this exact boundary. -/
 def walk {rows origin} (idx : Index rows) (raw : RawRun rows origin) (g : Graph) (i : Nat) (run : Run p start) (seed path : Nat)
     (prior : List Required.Pick) (seen : Trace p g rows)
-    (admitted : ∃ r s, Entry g r s ∧ start = state ⟨r.entry,0⟩ [] s ∧
+    (admitted : ∃ r s, Entry p g r s ∧ start = state ⟨r.entry,0⟩ [] s ∧
       origin = ⟨some ⟨r.scene,0⟩,[],s⟩) : Nat → Except String (Trace p g rows)
   | 0 => .error "Non-decreasing replay"
   | fuel+1 => do
@@ -222,11 +247,17 @@ def walk {rows origin} (idx : Index rows) (raw : RawRun rows origin) (g : Graph)
       unless row.site == key && row.children.isEmpty do throw "Wrong terminal"
       let title ← run.take .advance
       unless title.now.cursor.isNone do throw "Missing title return"
-      if key == "seen241+415282" then
-        out := {out with saves := out.saves.push (project run.now.regs,path,prior)}
+      have ret : p.program.fetch c = some ⟨ins.line,.returnmenu⟩ := by
+        rw [hi]; cases ins; simp only at op; rw [op]
+      if link : key = "seen241+415282" then
+        let some ⟨e,dream⟩ := (p.scenes.findIdx? (· == "seen170")).attach | throw "Missing DREAM root"
+        let ok ← requireProof (start = state ⟨e,0⟩ [] {} ∧
+          (Air.handoff (g.heard.contains i) "seen241+415282").eval run.now.regs = true) "Invalid DREAM handoff"
+        out := {out with saves := out.saves.push ⟨(project run.now.regs,path,prior),
+          e,run.now,c,ins.line,i,dream,ok.down.1 ▸ run.reached,hc,ret,link,ok.down.2,rfl⟩}
       return {out with exits := record out.exits key (by
         obtain ⟨r,s,h,rfl,_⟩ := admitted
-        exact ⟨r,s,c,ins.line,_,h,run.reached,hc,by rw [hi]; cases ins; simp only at op; rw [op], rfl⟩)}
+        exact ⟨r,s,c,ins.line,_,h,run.reached,hc,ret,rfl⟩)}
     | .menu _ n =>
       unless row.site == site p c ins.line && row.children.size == n do throw "Menu mismatch"
       for j in [:n] do
@@ -280,15 +311,14 @@ def cover (p : Compiled) (g : Graph) (rows : Array Row) (missing : Array String)
     seen := {seen with ports := {}, saves := #[]}
     for hr : r in g.roots do
       if r.scene == "seen050" then seen := {seen with ports := {}}
-      let regs := if r.scene == "seen163" then seen.saves.filter (fun s => s.1.read 12019 == (r.history : Int))
-        else if r.scene == "seen050" then #[(Kanon.initial r.history,0,[])] else #[({},0,[])]
+      let scene ← requireProof (p.scenes.findIdx? (· == r.scene) = some r.entry) "Wrong replay scene"
+      let regs := starts (p := p) r hr scene.down seen.saves
       if regs.isEmpty then throw "Missing DREAM save"
-      for (s,path,prior) in regs do
-        let valid ← requireProof (initial r s = true) "Invalid replay entry"
+      for ⟨(s,path,prior),valid⟩ in regs do
         let origin := state ⟨r.entry,0⟩ [] s
         let raw : Machine Loc := ⟨some ⟨r.scene,0⟩,[],s⟩
         let visit := fun acc => walk idx (origin := raw) ⟨raw,.refl⟩ g r.row (p := p) (start := origin)
-          ⟨origin,.refl⟩ seed path prior acc ⟨r,s,⟨hr,valid.down⟩,rfl,rfl⟩ (rows.size * g.rows.size)
+          ⟨origin,.refl⟩ seed path prior acc ⟨r,s,valid,rfl,rfl⟩ (rows.size * g.rows.size)
         -- Score witnesses need a finer quotient. Keep the extra visitors
         -- independent of published arm samples and their canonical order.
         if seed == 0 && r.scene == "seen050" then

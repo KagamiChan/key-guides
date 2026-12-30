@@ -379,9 +379,9 @@ def summary (slots : Nat) (grid tracks absent silent : List Nat) :=
     ("loaded",toJson (grid.length - absent.length)),("tracks",toJson tracks.length),
     ("referenced",toJson (tracks.length - silent.length))]
 
-def Loads (rows : Array Row) (g : Graph) (ids gaps : List Nat) (cmds : List Command) : Prop :=
+def Loads (p : Compiled) (rows : Array Row) (g : Graph) (ids gaps : List Nat) (cmds : List Command) : Prop :=
   gaps = (ids.filter (!(cmds.map Command.resource).contains ·)).mergeSort ∧
-    ∀ k ∈ ids, k ∉ gaps → ∃ c ∈ cmds, c.resource = k ∧ ∃ span, Replay.Span rows g span ∧ covers c span = true
+    ∀ k ∈ ids, k ∉ gaps → ∃ c ∈ cmds, c.resource = k ∧ ∃ span, Replay.Span p rows g span ∧ covers c span = true
 
 def inventory (air : Bool) (slots : Nat) (system : List (List Nat))
     (grid tracks absent silent : List Nat) (cmds : List Command) : Bool :=
@@ -391,12 +391,12 @@ def inventory (air : Bool) (slots : Nat) (system : List (List Nat))
   absent == (if air then [1142,1162] else []) &&
   silent == (if air then [100025,100026] else [100021])
 
-def Sound (air : Bool) (rows : Array Row) (g : Graph) (json : Json) (cmds : List Command) : Prop :=
+def Sound (air : Bool) (p : Compiled) (rows : Array Row) (g : Graph) (json : Json) (cmds : List Command) : Prop :=
   ∃ t system grid tracks absent silent, Expanded t system grid ∧
     inventory air t.pages.flatten.length system grid tracks absent silent cmds = true ∧
     json = summary t.pages.flatten.length grid tracks absent silent ∧
-    Loads rows g grid absent (cmds.filter image) ∧ Loads rows g tracks silent (cmds.filter (!image ·)) ∧
-    ∀ c ∈ (taskInventory air).2, ∃ span, Replay.Span rows g span ∧ c.covers span = true
+    Loads p rows g grid absent (cmds.filter image) ∧ Loads p rows g tracks silent (cmds.filter (!image ·)) ∧
+    ∀ c ∈ (taskInventory air).2, ∃ span, Replay.Span p rows g span ∧ c.covers span = true
 
 theorem check_sound {p g rows seen air t system grid tracks absent silent} {cmds : List Command}
     (trace : Replay.Sound p g rows seen) (layout : Expanded t system grid)
@@ -404,8 +404,8 @@ theorem check_sound {p g rows seen air t system grid tracks absent silent} {cmds
     (music : Accounted tracks (cmds.filter (!image ·)) seen.spans.toList silent)
     (pinned : inventory air t.pages.flatten.length system grid tracks absent silent cmds = true)
     (tasks : witnessedTasks (taskInventory air).2 seen.spans.toList = (taskInventory air).2) :
-    Sound air rows g (summary t.pages.flatten.length grid tracks absent silent) cmds := by
-  have lift : ∀ {ids cs gaps}, Accounted ids cs seen.spans.toList gaps → Loads rows g ids gaps cs := by
+    Sound air p rows g (summary t.pages.flatten.length grid tracks absent silent) cmds := by
+  have lift : ∀ {ids cs gaps}, Accounted ids cs seen.spans.toList gaps → Loads p rows g ids gaps cs := by
     intro ids cs gaps h
     refine ⟨h.1,fun k hk present => ?_⟩
     obtain ⟨c,hc,e,l,hl,hit⟩ := h.2 k hk present
@@ -421,7 +421,7 @@ def checkTaskCalls (expected : List TaskCall) (evidence : Json) : Except String 
 
 def check {p g rows} (air : Bool) (vm persistence evidence : Json) (seen : Replay.Seen)
     (trace : Replay.Sound p g rows seen) :
-    Except String {result : Json × List Command // Sound air rows g result.1 result.2} := do
+    Except String {result : Json × List Command // Sound air p rows g result.1 result.2} := do
   let raw ← evidence.getObjVal? "raw"
   let system ← raw.getObjVal? "system"
   unless raw.getObjValD "build" == vm.getObjValD "build" &&

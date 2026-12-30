@@ -207,7 +207,7 @@ run_cmd do
     ``KeyGuides.Joint.Report.count_exact, ``KeyGuides.Joint.Report.containing_exact,
     ``KeyGuides.Joint.Report.live_exact, ``KeyGuides.Joint.Report.co_exact,
     ``KeyGuides.Joint.physical, ``KeyGuides.Joint.pair_iff,
-    ``KeyGuides.Recovery.quantify_iff, ``Checks.reject_stutter]
+    ``KeyGuides.Recovery.quantify_iff, ``Checks.reject_stutter, ``Checks.reject_artificial_bird]
   let mut count := 0
   let mut dependencies : NameSet := {}
   for file in ← System.FilePath.walkDir "." (fun dir => pure (dir.fileName != some ".lake")) do

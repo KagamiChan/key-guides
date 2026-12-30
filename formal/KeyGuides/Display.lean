@@ -347,6 +347,7 @@ def Audited (p : Compiled) (g : Graph) (air : Bool) (stages : Array ScopedStage)
     let shared := collapse g y n
     Normal stages dest ∧ Classification p g air s strength causal ∧
     site p c f.line = s.site ∧
+    ((paths.any fun path => path.via.any (·.1 == s.site)) = true → shared = Json.null) ∧
     (shared ≠ Json.null → y = n ∧ shared = Json.mkObj [("dimension",.str (dimension g y)),("target",.str y)]) ∧
     json = auditJson air item.1 s events strength causal
       (paths.any fun path => path.via.any (·.1 == s.site)) shared f
@@ -357,6 +358,14 @@ theorem audit_sound {p g air stages paths events}
   intro j h
   obtain ⟨a,_,rfl⟩ := Array.mem_map.mp h
   exact a.property
+
+def checkVisibility (shown : Bool) (shared : Json) :
+    Except String (PLift (shown = true → shared = Json.null)) :=
+  if h : shown then
+    match shared with
+    | .null => .ok ⟨fun _ => rfl⟩
+    | _ => .error "Collapsed live question"
+  else .ok ⟨fun yes => (h yes).elim⟩
 
 def audit (p : Compiled) (g : Graph) (seen : Replay.Seen) (air : Bool)
     (stages : Array ScopedStage) (paths : Array Path) (events : Array Json)
@@ -371,11 +380,12 @@ def audit (p : Compiled) (g : Graph) (seen : Replay.Seen) (air : Bool)
     let ⟨(strength,causal),cert⟩ ← classify p g seen air s (source.size * 2)
     let shown := paths.any fun path => path.via.any (·.1 == s.site)
     let shared := collapse g (dest.getD s.yes s.yes) (dest.getD s.no s.no)
-    if shown && shared != .null then throw "Collapsed live question"
+    let visible ← checkVisibility shown shared
     let some f := fork p pcs[s.site]! source.size | throw "Missing arm interval"
     let same ← Replay.requireProof (site p pcs[s.site]! f.line = s.site) "Wrong audit interval"
     out := out.push ⟨auditJson air item.1 s events strength causal shown shared f,
-      item,h,dest,strength,causal,_,f,normal,cert,same.down,fun live => collapse_sound live rfl,rfl⟩
+      item,h,dest,strength,causal,_,f,normal,cert,same.down,visible.down,
+      fun live => collapse_sound live rfl,rfl⟩
   return out
 
 end KeyGuides.Display

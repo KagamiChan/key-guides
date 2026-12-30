@@ -55,7 +55,7 @@ private def galleryControls (game : String) : IO Unit := do
   let rows ← IO.ofExcept (vm.getObjVal? "program" >>= Json.getArr? >>= (·.mapM decodeRow))
   let p ← IO.ofExcept (compile rows)
   let air := game == "AIR"
-  let g ← candidateGraph game p
+  let ⟨g,_⟩ ← candidateGraph game p
   if air then
     let secondary ← IO.FS.readFile "../data/evidence/AIR/secondary_flags.json"
     IO.ofExcept (Checks.secondaryChecks rows p g secondary)
