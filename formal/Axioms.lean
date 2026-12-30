@@ -53,6 +53,7 @@ run_cmd do
     ``KeyGuides.Variants.air_variant, ``KeyGuides.Variants.moji_clear,
     ``KeyGuides.Variants.moji_variant, ``KeyGuides.Variants.moji_frame, ``KeyGuides.Variants.changed,
     ``KeyGuides.Display.collapse_sound, ``KeyGuides.SkipCauses.entrance_sufficient,
+    ``KeyGuides.SkipCauses.entrance_sufficient_mask,
     ``KeyGuides.SkipCauses.Entry.exact, ``KeyGuides.SkipCauses.Entry.vm_exact,
     ``KeyGuides.SkipCauses.destination_reachable,
     ``KeyGuides.SkipCauses.gate_sufficient, ``KeyGuides.SkipCauses.first_entrance,

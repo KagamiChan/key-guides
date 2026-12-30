@@ -152,26 +152,126 @@ theorem entrance_not_sufficient {rows target must root goal path}
   simp [counterexample] at bad
   exact fun guarantee => bad.1.1 (guarantee goal path bad.1.2 bad.2)
 
-/-- A negative verdict also needs a complete avoiding play. -/
-def sufficient (g : Graph) (target : String) (must : Pending) : Except String Bool := do
-  let #[root] := g.roots | throw "Expected a single entrance root"
-  let mut t : Monitor.Table Pending := Array.mkArray g.rows.size []
-  let mut todo := [(root.row,must,([] : Pending))]
+private def full (must : Pending) : Nat := (1 <<< must.length) - 1
+
+/-- AND with this mask clears every occurrence of the chosen pick. -/
+private def keep (a : Required.Pick) : Pending → Nat
+  | [] => 0
+  | p :: ps => 2 * keep a ps + (if p == a then 0 else 1)
+
+private theorem keep_bit {a p : Required.Pick} {ps : Pending} {k : Nat}
+    (atBit : ps[k]? = some p) : (keep a ps).testBit k = (p != a) := by
+  induction ps generalizing k with
+  | nil => simp at atBit
+  | cons q qs ih =>
+    cases k with
+    | zero =>
+      simp at atBit
+      subst q
+      by_cases h : p = a <;> simp [keep,h] <;> omega
+    | succ k =>
+      rw [keep,Nat.testBit_succ]
+      split <;> rw [show (2 * keep a qs + _) / 2 = keep a qs by omega]
+      all_goals exact ih (by simpa using atBit)
+
+private def masks (rows : Rows) (must : Pending) :=
+  rows.map fun r => (Array.range r.children.size).map fun j => keep (r.site,j) must
+
+def maskClosed (g : Graph) (target : String) (start : Nat)
+    (clear : Array (Array Nat)) (t : Monitor.Table Nat) :=
+  (g.roots.toList.all fun r => t[r.row]!.contains start) &&
+  Required.allLt g.rows.size fun i b =>
+    let r := g.rows[i]'b
+    (!r.children.isEmpty || r.site == target || !t[i]!.contains 0) &&
+    Required.allLt r.children.size fun j v =>
+      t[i]!.all fun m => t[r.children[j]'v]!.contains (m &&& clear[i]![j]!)
+
+/-- Every set bit names a still pending pick. Thus an empty list forces
+mask zero, even when the same pick occurs at several bit positions. -/
+theorem entrance_sufficient_mask {g target must t goal path} {r : Root}
+    (ok : maskClosed g target (full must) (masks g.rows must) t = true)
+    (root : r ∈ g.roots.toList) (run : follows g.rows goal r.row path = true)
+    (all : path.foldl consume must = []) : goal = target := by
+  obtain ⟨roots,rows⟩ := Bool.and_eq_true_iff.mp ok
+  have loop {i m left} (mem : m ∈ t[i]!) (legal : follows g.rows goal i path = true)
+      (pending : ∀ k, Nat.testBit m k = true → ∃ p, must[k]? = some p ∧ p ∈ left)
+      (done : path.foldl consume left = []) : goal = target := by
+    clear run all
+    induction path generalizing i m left with
+    | nil =>
+      cases f : g.rows[i]? <;> simp [follows,f] at legal
+      obtain ⟨b,rfl⟩ := Array.getElem?_eq_some_iff.mp f
+      have leaf := (Bool.and_eq_true_iff.mp (Required.allLt_true rows i b (Nat.zero_le _))).1
+      have zero : m = 0 := by
+        apply Nat.eq_of_testBit_eq
+        intro k
+        cases h : m.testBit k with
+        | false => simp
+        | true =>
+          obtain ⟨_,_,hp⟩ := pending k h
+          simp only [List.foldl_nil] at done
+          simp [done] at hp
+      subst m
+      simpa [legal.1,legal.2,mem] using leaf
+    | cons a xs ih =>
+      obtain ⟨name,j⟩ := a
+      rw [follows] at legal
+      split at legal <;> try contradiction
+      split at legal <;> try contradiction
+      rename_i b v
+      obtain ⟨eq,tail⟩ := Bool.and_eq_true_iff.mp legal
+      rw [List.foldl_cons,← eq_of_beq eq] at done
+      have edges := (Bool.and_eq_true_iff.mp (Required.allLt_true rows i b (Nat.zero_le _))).2
+      have next := List.all_eq_true.mp (Required.allLt_true edges j v (Nat.zero_le _)) m mem
+      simp [masks,getElem!_pos,b,v] at next
+      refine ih next tail ?_ done
+      intro k bit
+      obtain ⟨prior,kept⟩ := Bool.and_eq_true_iff.mp (Nat.testBit_and .. ▸ bit)
+      obtain ⟨p,hp,h⟩ := pending k prior
+      rw [keep_bit hp] at kept
+      exact ⟨p,hp,List.mem_filter.mpr ⟨h,kept⟩⟩
+  refine loop (List.contains_iff_mem.mp (List.all_eq_true.mp roots _ root)) run ?_ all
+  intro k bit
+  simp [full,Nat.shiftLeft_eq] at bit
+  exact ⟨must[k],by simp [bit],List.getElem_mem ..⟩
+
+private structure Work (α : Type) where
+  row : Nat
+  mask : Nat
+  trace : α
+
+private def search {α : Type} (rows : Rows) (target : String) (root start : Nat)
+    (clear : Array (Array Nat)) (initial : α) (extend : α → String → Nat → α) :
+    Sum (Monitor.Table Nat) (String × α) := Id.run do
+  let mut t : Monitor.Table Nat := Array.mkArray rows.size []
+  let mut todo : List (Work α) := [⟨root,start,initial⟩]
   while !todo.isEmpty do
-    let (i,left,path)::rest := todo | break
+    let ⟨i,left,trace⟩::rest := todo | break
     todo := rest
     if t[i]!.contains left then continue
     t := t.modify i (left :: ·)
-    let r := g.rows[i]!
-    if r.children.isEmpty && r.site != target && left.isEmpty then
-      unless counterexample g.rows target must root.row r.site path.reverse do
-        throw "Invalid avoiding play"
-      return false
+    let r := rows[i]!
+    if left == 0 && r.children.isEmpty && r.site != target then return .inr (r.site,trace)
+    let row := clear[i]!
     for h : j in [:r.children.size] do
-      let a := (r.site,j)
-      todo := (r.children[j],consume left a,a::path)::todo
-  unless guarantees g target must t do throw "Incomplete entrance closure"
-  return true
+      todo := ⟨r.children[j],left &&& row[j]!,extend trace r.site j⟩ :: todo
+  return .inl t
+
+/-- Replay the same DFS with a trace only after finding an avoiding leaf. -/
+def sufficient (g : Graph) (target : String) (must : Pending) : Except String Bool := do
+  let #[root] := g.roots | throw "Expected a single entrance root"
+  let start := full must
+  let clear := masks g.rows must
+  match search g.rows target root.row start clear () (fun _ _ _ => ()) with
+  | .inl t =>
+    unless maskClosed g target start clear t do throw "Incomplete entrance closure"
+    return true
+  | .inr _ =>
+    let .inr (goal,path) := search g.rows target root.row start clear ([] : Pending)
+      (fun xs site j => (site,j)::xs) | throw "Missing avoiding play"
+    unless counterexample g.rows target must root.row goal path.reverse do
+      throw "Invalid avoiding play"
+    return false
 
 structure Entrance where
   root : Nat
