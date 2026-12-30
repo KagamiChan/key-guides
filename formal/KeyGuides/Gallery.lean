@@ -292,8 +292,19 @@ theorem reachable_fetch {rows origin p} (ok : SourceSim.check rows p = true)
 def expandSlots (groups : List (List Nat)) (slots : List Int) :=
   slots.flatMap fun k => if k < 0 then groups[k.natAbs-1]?.getD [] else [k.toNat]
 
-def expand (t : Table) (packs : List Pack) (system : List (List Nat)) :
-    Except String (List Nat) := do
+def Expanded (t : Table) (system : List (List Nat)) (grid : List Nat) : Prop :=
+  grid = expandSlots t.groups t.pages.flatten ∧ grid.Nodup ∧
+    ∃ ids, system = [ids,ids] ∧ ids.Nodup ∧ ∀ k ∈ grid, k ∈ ids
+
+private theorem layout_sound {t : Table} {system} {ids : List Nat}
+    (layout : ids.Nodup ∧ system = [ids,ids])
+    (ok : (expandSlots t.groups t.pages.flatten).Nodup ∧
+      (expandSlots t.groups t.pages.flatten).all ids.contains = true) :
+    Expanded t system (expandSlots t.groups t.pages.flatten) :=
+  ⟨rfl,ok.1,ids,layout.2,layout.1,by simpa using ok.2⟩
+
+def expandChecked (t : Table) (packs : List Pack) (system : List (List Nat)) :
+    Except String {grid // Expanded t system grid} := do
   let n := t.pages.length
   let slots := t.pages.flatten
   let refs := slots.filterMap fun k => if k < 0 then some k.natAbs else none
@@ -311,11 +322,21 @@ def expand (t : Table) (packs : List Pack) (system : List (List Nat)) :
       if v ≥ 0 then indexed := indexed.push (v.toNat,pack.base+i)
   let ordered := indexed.qsort (fun a b => a.1 < b.1)
   let ids := (ordered.map Prod.snd).toList
-  unless bytes == t.size && ordered.map Prod.fst == Array.range indexed.size &&
-      decide ids.Nodup && system == [ids,ids] do throw "Invalid reverse inventory or size"
+  unless bytes == t.size && ordered.map Prod.fst == Array.range indexed.size do throw "Invalid reverse inventory or size"
+  let layout ← Replay.requireProof (ids.Nodup ∧ system = [ids,ids]) "Invalid system inventory"
   let grid := expandSlots t.groups slots
-  unless decide grid.Nodup && grid.all ids.contains do throw "Unindexed or duplicate gallery ID"
-  return grid
+  let ok ← Replay.requireProof (grid.Nodup ∧ grid.all ids.contains = true) "Unindexed or duplicate gallery ID"
+  return ⟨grid,layout_sound layout.down ok.down⟩
+
+def expand (t : Table) (packs : List Pack) (system : List (List Nat)) :=
+  (expandChecked t packs system).map Subtype.val
+
+theorem expand_sound {t packs system grid}
+    (ok : (expand t packs system).toOption = some grid) : Expanded t system grid := by
+  unfold expand at ok
+  cases h : expandChecked t packs system <;> rw [h] at ok
+  case error => contradiction
+  case ok result => exact (Option.some.inj ok) ▸ result.property
 
 def story (tracks : List Nat) (c : Command) :=
   !c.scene.startsWith "_" &&
@@ -329,21 +350,78 @@ theorem witnessed_iff {cmds spans id} :
     ∃ c ∈ cmds, c.resource = id ∧ ∃ span ∈ spans, covers c span = true := by
   simp [witnessed,and_assoc,and_left_comm,and_comm]
 
-def missing (ids : List Nat) (cmds : List Command) (spans : List (Loc × Nat)) :
-    Except String (List Nat) := do
-  let direct := cmds.map Command.resource
+def Accounted (ids : List Nat) (cmds : List Command) (spans : List (Loc × Nat))
+    (gaps : List Nat) : Prop :=
+  gaps = (ids.filter (!(cmds.map Command.resource).contains ·)).mergeSort ∧
+    ∀ k ∈ ids, k ∉ gaps → ∃ c ∈ cmds, c.resource = k ∧ ∃ span ∈ spans, covers c span = true
+
+def covered (ids gaps : List Nat) (cmds : List Command) (spans : List (Loc × Nat)) :=
   let reached := witnessed cmds spans
-  let gaps := ids.filter (!direct.contains ·)
-  unless ids.all (fun k => gaps.contains k || reached.contains k) do
+  ids.all fun k => gaps.contains k || reached.contains k
+
+theorem missing_sound {ids gaps cmds spans}
+    (exactGaps : gaps = (ids.filter (!(cmds.map Command.resource).contains ·)).mergeSort)
+    (ok : covered ids gaps cmds spans = true) : Accounted ids cmds spans gaps := by
+  refine ⟨exactGaps,fun k hk h => witnessed_iff.mp ?_⟩
+  simpa [h] using List.all_eq_true.mp ok k hk
+
+def missing (ids : List Nat) (cmds : List Command) (spans : List (Loc × Nat)) :
+    Except String {gaps // Accounted ids cmds spans gaps} := do
+  let gaps := (ids.filter (!(cmds.map Command.resource).contains ·)).mergeSort
+  if h : covered ids gaps cmds spans then return ⟨gaps,missing_sound rfl h⟩
+  else
+    let direct := cmds.map Command.resource
+    let reached := witnessed cmds spans
     throw s!"Unwitnessed script references {ids.filter fun k => direct.contains k && !reached.contains k}"
-  return gaps.mergeSort
+
+def summary (slots : Nat) (grid tracks absent silent : List Nat) :=
+  Json.mkObj [("slots",toJson slots),("images",toJson grid.length),
+    ("loaded",toJson (grid.length - absent.length)),("tracks",toJson tracks.length),
+    ("referenced",toJson (tracks.length - silent.length))]
+
+def Loads (rows : Array Row) (g : Graph) (ids gaps : List Nat) (cmds : List Command) : Prop :=
+  gaps = (ids.filter (!(cmds.map Command.resource).contains ·)).mergeSort ∧
+    ∀ k ∈ ids, k ∉ gaps → ∃ c ∈ cmds, c.resource = k ∧ ∃ span, Replay.Span rows g span ∧ covers c span = true
+
+def inventory (air : Bool) (slots : Nat) (system : List (List Nat))
+    (grid tracks absent silent : List Nat) (cmds : List Command) : Bool :=
+  (slots,grid.length,system.head?.getD [] |>.length,tracks.length) ==
+    (if air then (72,123,162,28) else (80,141,148,22)) &&
+  tracks == List.range' 100001 tracks.length && cmds.all (story tracks) &&
+  absent == (if air then [1142,1162] else []) &&
+  silent == (if air then [100025,100026] else [100021])
+
+def Sound (air : Bool) (rows : Array Row) (g : Graph) (json : Json) (cmds : List Command) : Prop :=
+  ∃ t system grid tracks absent silent, Expanded t system grid ∧
+    inventory air t.pages.flatten.length system grid tracks absent silent cmds = true ∧
+    json = summary t.pages.flatten.length grid tracks absent silent ∧
+    Loads rows g grid absent (cmds.filter image) ∧ Loads rows g tracks silent (cmds.filter (!image ·)) ∧
+    ∀ c ∈ (taskInventory air).2, ∃ span, Replay.Span rows g span ∧ c.covers span = true
+
+theorem check_sound {p g rows seen air t system grid tracks absent silent} {cmds : List Command}
+    (trace : Replay.Sound p g rows seen) (layout : Expanded t system grid)
+    (cg : Accounted grid (cmds.filter image) seen.spans.toList absent)
+    (music : Accounted tracks (cmds.filter (!image ·)) seen.spans.toList silent)
+    (pinned : inventory air t.pages.flatten.length system grid tracks absent silent cmds = true)
+    (tasks : witnessedTasks (taskInventory air).2 seen.spans.toList = (taskInventory air).2) :
+    Sound air rows g (summary t.pages.flatten.length grid tracks absent silent) cmds := by
+  have lift : ∀ {ids cs gaps}, Accounted ids cs seen.spans.toList gaps → Loads rows g ids gaps cs := by
+    intro ids cs gaps h
+    refine ⟨h.1,fun k hk present => ?_⟩
+    obtain ⟨c,hc,e,l,hl,hit⟩ := h.2 k hk present
+    exact ⟨c,hc,e,l,trace.spans l hl,hit⟩
+  refine ⟨t,system,grid,tracks,absent,silent,layout,pinned,rfl,lift cg,lift music,fun c hc => ?_⟩
+  obtain ⟨l,hl,hit⟩ := (witnessedTasks_iff.mp (tasks.symm ▸ hc :
+    c ∈ witnessedTasks (taskInventory air).2 seen.spans.toList)).2
+  exact ⟨l,trace.spans l hl,hit⟩
 
 def checkTaskCalls (expected : List TaskCall) (evidence : Json) : Except String Unit := do
   let calls : List TaskCall ← fromJson? (← evidence.getObjVal? "taskCalls")
   unless calls == expected do throw "Gallery task inventory mismatch"
 
-def check (air : Bool) (vm persistence evidence : Json) (seen : Replay.Seen) :
-    Except String (Json × List Command) := do
+def check {p g rows} (air : Bool) (vm persistence evidence : Json) (seen : Replay.Seen)
+    (trace : Replay.Sound p g rows seen) :
+    Except String {result : Json × List Command // Sound air rows g result.1 result.2} := do
   let raw ← evidence.getObjVal? "raw"
   let system ← raw.getObjVal? "system"
   unless raw.getObjValD "build" == vm.getObjValD "build" &&
@@ -352,34 +430,29 @@ def check (air : Bool) (vm persistence evidence : Json) (seen : Replay.Seen) :
       system.getObjValD "scene" == .str "_varset_システムフラグ" do throw "Wrong gallery archive"
   let table : Table ← fromJson? (← raw.getObjVal? "table")
   let cg : List (List Nat) ← fromJson? (← system.getObjVal? "cg")
-  let grid ← expand table (← fromJson? (← raw.getObjVal? "images")) cg
+  let ⟨grid,gridOk⟩ ← expandChecked table (← fromJson? (← raw.getObjVal? "images")) cg
   let music : Pack ← fromJson? (← raw.getObjVal? "music")
   let tracks := List.range' music.base music.count
   let slots := table.pages.flatten.length
-  unless (slots,grid.length,cg.head?.getD [] |>.length,music.count) ==
-      (if air then (72,123,162,28) else (80,141,148,22)) &&
-      evidence.getObjValD "grid" == toJson grid && music.base == 100001 &&
+  unless evidence.getObjValD "grid" == toJson grid &&
       system.getObjValD "music" == toJson [tracks,tracks] do throw "Gallery inventory mismatch"
   unless checkRequests air table.pages.length (indices (cg.head?.getD []) grid)
       (indices tracks tracks) do throw "Invalid gallery or music request"
   let cmds : List Command ← fromJson? (← raw.getObjVal? "commands")
-  unless cmds.all (story tracks) do
-    throw "Invalid story command"
   let spans := seen.spans.toList
-  let (archive,calls) := taskInventory air
+  let archive := (taskInventory air).1
+  let calls := (taskInventory air).2
   checkTaskCalls calls evidence
-  unless raw.getObjValD "sha256" == .str archive &&
-      witnessedTasks calls spans == calls do throw "Unwitnessed gallery task or wrong archive"
+  unless raw.getObjValD "sha256" == .str archive do throw "Wrong gallery archive"
+  let tasks ← Replay.requireProof (witnessedTasks calls spans = calls) "Unwitnessed gallery task"
   unless taskStates air calls (cg.head?.getD []) tracks do throw "Invalid gallery task states"
-  let absent ← missing grid (cmds.filter image) spans
-  let silent ← missing tracks (cmds.filter (!image ·)) spans
+  let ⟨absent,absentOk⟩ ← missing grid (cmds.filter image) spans
+  let ⟨silent,silentOk⟩ ← missing tracks (cmds.filter (!image ·)) spans
   unless evidence.getObjValD "missingCG" == toJson absent &&
-      evidence.getObjValD "missingMusic" == toJson silent &&
-      absent == (if air then [1142,1162] else []) &&
-      silent == (if air then [100025,100026] else [100021]) do throw "Unsupported direct load"
-  let summary := Json.mkObj [("slots",toJson slots),("images",toJson grid.length),
-    ("loaded",toJson (grid.length - absent.length)),("tracks",toJson music.count),
-    ("referenced",toJson (music.count - silent.length))]
-  return (summary,cmds)
+      evidence.getObjValD "missingMusic" == toJson silent do throw "Unsupported direct load"
+  let pinned ← Replay.requireProof (inventory air slots cg grid tracks absent silent cmds = true)
+    "Invalid gallery inventory, story command or direct load"
+  return ⟨(summary slots grid tracks absent silent,cmds),
+    check_sound trace gridOk absentOk silentOk pinned.down tasks.down⟩
 
 end KeyGuides.Gallery

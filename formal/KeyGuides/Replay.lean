@@ -129,11 +129,8 @@ def RawRun.take {rows origin} (raw : RawRun rows origin) (f : Fetch rows) (a : A
     | some t => return ⟨t,.step (h ▸ path) f.correct move⟩
   else throw "Invalid raw fetch"
 
-structure Seen where
-  spans : Std.HashSet (Loc × Nat) := {}
-  arms : Std.HashSet String := {}
+structure Samples where
   historyArms : Std.HashSet (Nat × String) := {}
-  exits : Std.HashSet String := {}
   ports : Std.HashSet (Nat × Nat × Int) := {}
   scoreSearch : Bool := false
   peak : Std.HashMap Nat (List Required.Pick) := {}
@@ -147,20 +144,79 @@ structure Seen where
   offsets : Std.HashMap String Nat := {}
   samples : Std.HashMap String Sample := {}
 
+structure Seen extends Samples where
+  spans : Std.HashSet (Loc × Nat) := {}
+  arms : Std.HashSet String := {}
+  exits : Std.HashSet String := {}
+
+def initial (r : Root) (s : Store) : Bool :=
+  if r.scene == "seen163" then s.read 12019 == (r.history : Int)
+  else decide (s = if r.scene == "seen050" then Kanon.initial r.history else {})
+
+def Entry (g : Graph) (r : Root) (s : Store) : Prop :=
+  r ∈ g.roots ∧ initial r s = true
+
+def Arm (p : Compiled) (g : Graph) (id : String) : Prop :=
+  ∃ r s, Entry g r s ∧ Guard.Fires p id (state ⟨r.entry,0⟩ [] s)
+
+def Exit (p : Compiled) (g : Graph) (id : String) : Prop :=
+  ∃ r s c line t, Entry g r s ∧ Reachable p.program (state ⟨r.entry,0⟩ [] s) t ∧
+    t.cursor = some c ∧ p.program.fetch c = some ⟨line,.returnmenu⟩ ∧ id = site p c line
+
+def Span (rows : Array Row) (g : Graph) (span : Loc × Nat) : Prop :=
+  ∃ r s t row, Entry g r s ∧ RawReach rows ⟨some ⟨r.scene,0⟩,[],s⟩ t ∧
+    t.cursor = some span.1 ∧ SourceSim.fetch rows span.1 = some row ∧ span.2 = row.loc.pc
+
+abbrev Witnesses {α : Type} [BEq α] [Hashable α] (P : α → Prop) :=
+  {items : Std.HashSet α // ∀ x ∈ items, P x}
+
+@[inline] def record {α : Type} [BEq α] [Hashable α] [LawfulBEq α] {P : α → Prop}
+    (items : Witnesses P) (x : α) (ok : P x) : Witnesses P :=
+  ⟨items.val.insert x,by
+    intro y hy
+    simp at hy
+    rcases hy with h | h
+    · exact h ▸ ok
+    · exact items.property y h⟩
+
+structure Trace (p : Compiled) (g : Graph) (rows : Array Row) extends Samples where
+  spans : Witnesses (Span rows g) := ⟨{},by simp⟩
+  arms : Witnesses (Arm p g) := ⟨{},by simp⟩
+  exits : Witnesses (Exit p g) := ⟨{},by simp⟩
+
+structure Sound (p : Compiled) (g : Graph) (rows : Array Row) (seen : Seen) : Prop where
+  arms : ∀ id ∈ seen.arms, Arm p g id
+  exits : ∀ id ∈ seen.exits, Exit p g id
+  spans : ∀ span ∈ seen.spans.toList, Span rows g span
+
+def Trace.seen {g rows} (t : Trace p g rows) : Seen :=
+  ⟨t.toSamples,t.spans.val,t.arms.val,t.exits.val⟩
+
+theorem cover_sound {g rows} (t : Trace p g rows) : Sound p g rows t.seen :=
+  ⟨t.arms.property,t.exits.property,fun x h => t.spans.property x (by simpa [Trace.seen] using h)⟩
+
+@[inline] def requireProof (P : Prop) [Decidable P] (msg : String) : Except String (PLift P) :=
+  if h : P then .ok ⟨h⟩ else .error msg
+
 /-- Replay deterministic instructions up to a checked decision. A port is
 expanded once per traversal. All sibling actions share this exact boundary. -/
 def walk {rows origin} (idx : Index rows) (raw : RawRun rows origin) (g : Graph) (i : Nat) (run : Run p start) (seed path : Nat)
-    (prior : List Required.Pick) (seen : Seen) : Nat → Except String Seen
+    (prior : List Required.Pick) (seen : Trace p g rows)
+    (admitted : ∃ r s, Entry g r s ∧ start = state ⟨r.entry,0⟩ [] s ∧
+      origin = ⟨some ⟨r.scene,0⟩,[],s⟩) : Nat → Except String (Trace p g rows)
   | 0 => .error "Non-decreasing replay"
   | fuel+1 => do
-    let some c := run.now.cursor | throw "Early title"
-    let some ins := p.program.fetch c | throw "Bad cursor"
+    let some ⟨c,hc⟩ := (run.now.cursor).attach | throw "Early title"
+    let some ⟨ins,hi⟩ := (p.program.fetch c).attach | throw "Bad cursor"
     let some row := g.rows[i]? | throw "Invalid replay row"
-    let some pc := raw.now.cursor | throw "Early raw title"
+    let some ⟨pc,hpc⟩ := (raw.now.cursor).attach | throw "Early raw title"
     let some f := idx[pc]? | throw "Missing raw fetch"
-    unless f.row.loc.pc == ins.line && p.scenes[c.scene]? == some pc.scene do throw "Replay divergence"
-    let mut out := {seen with spans := seen.spans.insert (pc,ins.line)}
-    match ins.op with
+    let eq ← requireProof (f.row.loc.pc = ins.line ∧ f.start = pc) "Replay divergence"
+    unless p.scenes[c.scene]? == some pc.scene do throw "Replay divergence"
+    let mut out := {seen with spans := record seen.spans (pc,ins.line) (by
+      obtain ⟨r,s,h,_,rfl⟩ := admitted
+      exact ⟨r,s,_,_,h,raw.reached,hpc,eq.down.2 ▸ f.correct,eq.down.1.symm⟩)}
+    match op : ins.op with
     | .returnmenu =>
       let key := site p c ins.line
       unless row.site == key && row.children.isEmpty do throw "Wrong terminal"
@@ -168,7 +224,9 @@ def walk {rows origin} (idx : Index rows) (raw : RawRun rows origin) (g : Graph)
       unless title.now.cursor.isNone do throw "Missing title return"
       if key == "seen241+415282" then
         out := {out with saves := out.saves.push (project run.now.regs,path,prior)}
-      return {out with exits := out.exits.insert key}
+      return {out with exits := record out.exits key (by
+        obtain ⟨r,s,h,rfl,_⟩ := admitted
+        exact ⟨r,s,c,ins.line,_,h,run.reached,hc,by rw [hi]; cases ins; simp only at op; rw [op], rfl⟩)}
     | .menu _ n =>
       unless row.site == site p c ins.line && row.children.size == n do throw "Menu mismatch"
       for j in [:n] do
@@ -178,7 +236,7 @@ def walk {rows origin} (idx : Index rows) (raw : RawRun rows origin) (g : Graph)
         if out.ports.contains port then continue
         out := {out with ports := out.ports.insert port}
         let bit := out.offsets[row.site]! + pick
-        out ← walk idx (← raw.take f (.choose pick)) g row.children[pick]! (← run.take (.choose pick)) seed (path ||| (1 <<< bit)) ((row.site,pick)::prior) out fuel
+        out ← walk idx (← raw.take f (.choose pick)) g row.children[pick]! (← run.take (.choose pick)) seed (path ||| (1 <<< bit)) ((row.site,pick)::prior) out admitted fuel
       return out
     | _ =>
       if let .call d := ins.op then
@@ -186,7 +244,7 @@ def walk {rows origin} (idx : Index rows) (raw : RawRun rows origin) (g : Graph)
           let h := (start.regs.read 12001).toNat + 2 * (start.regs.read 12002).toNat
           let key := (h,site p c ins.line,run.now.regs.read 6003)
           out := {out with calls := out.calls.insertIfNew key prior}
-      if let some id := run.label then
+      if let some ⟨id,hl⟩ := (run.label).attach then
         let some entry := p.scenes[start.cursor.get!.scene]? | throw "Missing replay entry"
         let prev := out.samples[id]?.getD ⟨path,path,entry⟩
         unless prev.entry == entry do throw s!"Mixed replay entries at {id}"
@@ -201,13 +259,16 @@ def walk {rows origin} (idx : Index rows) (raw : RawRun rows origin) (g : Graph)
         out := {out with
           alternatives
           examples := out.examples.insertIfNew id samplePath
-          arms := out.arms.insert id, samples := out.samples.insert id sample,
+          arms := record out.arms id (by
+            obtain ⟨r,s,h,e,_⟩ := admitted
+            exact ⟨r,s,h,e ▸ witnessed (r := run) hl⟩), samples := out.samples.insert id sample,
           historyArms := out.historyArms.insert (history,id)}
-      walk idx (← raw.take f .advance) g i (← run.take .advance) seed path prior out fuel
+      walk idx (← raw.take f .advance) g i (← run.take .advance) seed path prior out admitted fuel
 
 def cover (p : Compiled) (g : Graph) (rows : Array Row) (missing : Array String)
-    (count : Nat) (idx : Index rows := index rows) : Except String Seen := do
-  let mut seen : Seen := {}
+    (count : Nat) (idx : Index rows := index rows) :
+    Except String {t : Trace p g rows // Guard.inventory rows t.seen.arms.toList missing count = true} := do
+  let mut seen : Trace p g rows := {}
   for r in rows do
     if let .menu _ n := r.op then
       let offsets := seen.offsets.insert r.loc.key seen.picks.size
@@ -217,26 +278,27 @@ def cover (p : Compiled) (g : Graph) (rows : Array Row) (missing : Array String)
   -- This is only a witness search budget. Exhaustion never proves absence.
   for seed in [:count] do
     seen := {seen with ports := {}, saves := #[]}
-    for r in g.roots do
+    for hr : r in g.roots do
       if r.scene == "seen050" then seen := {seen with ports := {}}
       let regs := if r.scene == "seen163" then seen.saves.filter (fun s => s.1.read 12019 == (r.history : Int))
         else if r.scene == "seen050" then #[(Kanon.initial r.history,0,[])] else #[({},0,[])]
       if regs.isEmpty then throw "Missing DREAM save"
       for (s,path,prior) in regs do
+        let valid ← requireProof (initial r s = true) "Invalid replay entry"
         let origin := state ⟨r.entry,0⟩ [] s
         let raw : Machine Loc := ⟨some ⟨r.scene,0⟩,[],s⟩
         let visit := fun acc => walk idx (origin := raw) ⟨raw,.refl⟩ g r.row (p := p) (start := origin)
-          ⟨origin,.refl⟩ seed path prior acc (rows.size * g.rows.size)
+          ⟨origin,.refl⟩ seed path prior acc ⟨r,s,⟨hr,valid.down⟩,rfl,rfl⟩ (rows.size * g.rows.size)
         -- Score witnesses need a finer quotient. Keep the extra visitors
         -- independent of published arm samples and their canonical order.
         if seed == 0 && r.scene == "seen050" then
           let extra ← visit {seen with scoreSearch := true}
           seen := {seen with calls := extra.calls, peak := extra.peak}
         seen ← visit seen
-    if seen.arms.size == count then break
-  unless Guard.inventory rows seen.arms.toList missing count do
-    let gaps := (Guard.outcomes rows).filter fun id => !seen.arms.contains id && !missing.contains id
-    throw s!"Incomplete guard inventory ({seen.arms.size}/{count}): {gaps}"
-  return seen
+    if seen.arms.val.size == count then break
+  if ok : Guard.inventory rows seen.arms.val.toList missing count then return ⟨seen,ok⟩
+  else
+    let gaps := (Guard.outcomes rows).filter fun id => !seen.arms.val.contains id && !missing.contains id
+    throw s!"Incomplete guard inventory ({seen.arms.val.size}/{count}): {gaps}"
 
 end KeyGuides.Replay

@@ -31,7 +31,16 @@ run_cmd do
   let envs := #[← getEnv, tests, published]
   let allowed := #[``propext,``Classical.choice,``Quot.sound]
   -- Require these slice proofs to remain theorem roots in the module audit.
-  let mut required := [``KeyGuides.Erasure.bisimulation, ``KeyGuides.Erasure.exitFrame,
+  let mut required := [
+    ``KeyGuides.Replay.cover_sound, ``KeyGuides.Replay.RawReach.lower,
+    ``KeyGuides.Condition.complete_sound, ``KeyGuides.Condition.partitions_sound,
+    ``KeyGuides.Condition.phaseArm_sound, ``KeyGuides.Condition.answers_sound,
+    ``KeyGuides.Condition.derive_sound, ``KeyGuides.Display.resolve_sound,
+    ``KeyGuides.Display.normalize_sound, ``KeyGuides.Display.display_first_iff,
+    ``KeyGuides.Display.pathCheck_sound, ``KeyGuides.Display.derive_sound, ``KeyGuides.Display.audit_sound,
+    ``KeyGuides.Gallery.expand_sound, ``KeyGuides.Gallery.missing_sound,
+    ``KeyGuides.Gallery.check_sound, ``KeyGuides.Verify.facts_sound, ``KeyGuides.Verify.verify_sound,
+    ``KeyGuides.Erasure.bisimulation, ``KeyGuides.Erasure.exitFrame,
     ``KeyGuides.Erasure.partition_exact, ``KeyGuides.Erasure.aligned_sound,
     ``KeyGuides.Erasure.trace_bisimulation,
     ``KeyGuides.Kanon.Score.conservation, ``KeyGuides.Kanon.Score.settled,
