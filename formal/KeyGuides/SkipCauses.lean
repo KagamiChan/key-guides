@@ -289,19 +289,23 @@ instance : ToJson Entrance where
       ("bypasses",toJson (rule.bypasses.map atom))]
 
 def choices (g : Graph) (menus : Array String) : Except String (Array Entrance) := do
+  let baseBack := Required.parents g.rows
   let mut out := #[]
   for target in menus do
     let rows := truncate g.rows target
-    let back := Required.parents rows
+    -- Truncation removes only outgoing edges of target rows.
+    let back := baseBack.map fun edges =>
+      edges.filter fun (parent,_) => g.rows[parent]!.site != target
     let d ← Guidance.distances rows back fun i => rows[i]!.site == target
     let mut exactEntry : Option Entry := none
     for h : ri in [:g.roots.size] do
       let root := g.roots[ri].row
       if d[root]! ≤ 1 then continue
       let path ← Guidance.witness rows d root
-      let must := Required.required rows back root target path
+      let some must := Required.certify rows back root target path
+        | throw s!"Invalid entrance at {target}"
       if must.isEmpty then continue
-      unless follows rows target root path.toList && Required.batch rows back root target path must do
+      unless follows rows target root path.toList do
         throw s!"Invalid entrance at {target}"
       let mut blocks := #[]
       for (name,j) in must do

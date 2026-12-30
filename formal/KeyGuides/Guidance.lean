@@ -73,8 +73,7 @@ def derive (air : Bool) (groups : Array Commit.Group) (g : Graph) (exits : Array
       let root := g.roots[ri].row
       if d[root]! == 0 then continue
       let path ← witness g.rows d root
-      let must := Required.required g.rows back root goal path
-      unless checkPlanWith g.rows back root goal path must do throw s!"Bad plan to {goal}"
+      let some must := certifyPlanWith g.rows back root goal path | throw s!"Bad plan to {goal}"
       -- Share the output only after certifying each root independently.
       let key := (goal,path,must)
       if !cache.contains key then

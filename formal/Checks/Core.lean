@@ -54,6 +54,12 @@ private def plans : Except String Unit := do
   let both := checkPlanWith merged (Required.parents merged) 0 "s+30" path
   expect "required and avoiding paths" (checkPlanWith rows back 0 "s+30" path path && both #[])
     [both path,checkPlanWith rows back 0 "s+30" path #[]]
+  -- Omitting the second reverse edge leaves the goal reachable but hides an avoidance.
+  let certify := Required.certify merged
+  expect "closed and reachable requirements"
+    (certify (Required.parents merged) 0 "s+30" path == some #[])
+    [(certify back 0 "s+30" path).isSome,
+     (certify (Required.parents merged) 0 "s+40" path).isSome]
   let detour := rows.push ⟨"s+50",#[1,2]⟩
   let detour := detour.set! 0 ⟨"s+10",#[1,3]⟩
   let t := Episode.derive detour
@@ -82,6 +88,10 @@ private def plans : Except String Unit := do
   expect "leaf has zero bounds" (acceptsLeaf 0 0) [acceptsLeaf 1 0, acceptsLeaf 0 1, acceptsLeaf 1 1]
   let goal := checkPlanWith detour (Required.parents detour) 0 "s+30"
   expect "shortest path" (goal path #[]) [goal #[("s+10",1),("s+50",0)] #[]]
+  let plan := certifyPlanWith detour (Required.parents detour) 0 "s+30"
+  expect "certified shortest witness"
+    (plan path == some #[] && certifyPlanWith rows back 0 "s+30" path == some path)
+    [(plan #[("s+10",1)]).isSome, (plan #[("s+10",1),("s+50",0)]).isSome]
   let d ← Guidance.distances rows back (· == 1)
   expect "skip bypass" (SkipCauses.bypass rows d ("s+10",1))
     [SkipCauses.bypass rows d ("s+10",0), SkipCauses.bypass rows d ("s+10",2)]

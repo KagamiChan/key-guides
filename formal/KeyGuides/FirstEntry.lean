@@ -72,7 +72,7 @@ theorem vm_exact {e : Entry} {p rows post c ks i s target goal path}
 
 /-- Intern equal suffixes once per target across all history roots.
 Keep a redundant test if dropping it would consume a later occurrence. -/
-def derive (rows : Rows) (back : Required.Parents) (target : String) : Except String Entry := do
+private def build (rows : Rows) (back : Required.Parents) (target : String) : Entry := Id.run do
   let mut pending := rows.map (·.children.size)
   let mut todo := (List.range rows.size).filter fun i => pending[i]! == 0
   let mut ids := Array.mkArray rows.size 0
@@ -98,7 +98,10 @@ def derive (rows : Rows) (back : Required.Parents) (target : String) : Except St
     for (parent,_) in back[i]! do
       pending := pending.modify parent (· - 1)
       if pending[parent]! == 0 then todo := parent :: todo
-  let e : Entry := ⟨tests,ids⟩
+  return ⟨tests,ids⟩
+
+def derive (rows : Rows) (back : Required.Parents) (target : String) : Except String Entry := do
+  let e := build rows back target
   unless e.valid rows target do throw s!"Invalid first-entry predicate for {target}"
   return e
 

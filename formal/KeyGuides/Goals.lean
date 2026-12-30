@@ -76,6 +76,35 @@ theorem checkPlan_shortest {rows back root goal witness picks}
   have result := lowerBound_sound ok.1.1.2.2 pass
   simpa [ok.1.1.2.1] using result
 
+/-- Certify the witness and derive its mandatory subsequence in one schedule. -/
+def certifyPlanWith (rows : Reduction.Rows) (back : Required.Parents) (root : Nat)
+    (goal : String) (witness : Array Required.Pick) : Option (Array Required.Pick) :=
+  if follows rows goal root witness.toList && shortest rows root goal witness.size then
+    Required.certify rows back root goal witness
+  else none
+
+theorem certifyPlanWith_checked {rows back root goal witness picks}
+    (ok : certifyPlanWith rows back root goal witness = some picks) :
+    checkPlanWith rows back root goal witness picks = true := by
+  unfold certifyPlanWith at ok
+  split at ok <;> try contradiction
+  rename_i valid
+  obtain ⟨ordered, batch⟩ := Required.certify_batch ok
+  simp [checkPlanWith, valid, ordered, batch]
+  exact Array.isEqv_self_beq picks
+
+theorem certifyPlanWith_requirements {rows back root goal witness picks}
+    (ok : certifyPlanWith rows back root goal witness = some picks) :
+    Required.Path rows goal none root ∧ ∀ p ∈ witness,
+      (picks.contains p = false ↔ Required.Avoids rows goal p root) :=
+  checkPlanWith_requirements (certifyPlanWith_checked ok)
+
+theorem certifyPlanWith_shortest {rows back root goal witness picks}
+    (ok : certifyPlanWith rows back root goal witness = some picks) :
+    follows rows goal root witness.toList = true ∧
+    ∀ other, follows rows goal root other = true → witness.size ≤ other.length :=
+  checkPlan_shortest (certifyPlanWith_checked ok)
+
 end KeyGuides
 
 namespace KeyGuides
@@ -197,5 +226,19 @@ theorem vm_requirements {p rows post c ks root s goal back witness picks}
   intro pick mem
   rw [(checkPlanWith_requirements ok).2 pick mem,avoids_iff]
   exact exists_congr fun _ => and_congr ⟨realizes m, projects m⟩ Iff.rfl
+
+theorem certifyPlanWith_vm_shortest {p rows post c ks root s goal back witness picks}
+    (m : Matches p rows post (c,ks,root) s)
+    (ok : certifyPlanWith rows back root goal witness = some picks) :
+    Plays p goal c ks s witness.toList ∧
+      ∀ other, Plays p goal c ks s other → witness.size ≤ other.length :=
+  vm_shortest m (certifyPlanWith_checked ok)
+
+theorem certifyPlanWith_vm_requirements {p rows post c ks root s goal back witness picks}
+    (m : Matches p rows post (c,ks,root) s)
+    (ok : certifyPlanWith rows back root goal witness = some picks) :
+    ∀ pick ∈ witness, picks.contains pick = false ↔
+      ∃ path, Plays p goal c ks s path ∧ pick ∉ path :=
+  vm_requirements m (certifyPlanWith_checked ok)
 
 end KeyGuides
