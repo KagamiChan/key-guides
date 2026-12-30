@@ -165,11 +165,11 @@ private def heights {α : Type} [BEq α] [Hashable α] (vertices : List α)
   let size := vertices.length
   (vertices.forM fun v => discard (visit size v)).run {} |>.2
 
-private structure Ranks where
-  height : Std.HashMap Nat Nat
-  weight : Std.HashMap Cursor Nat
+structure Ranks where
+  height : Array Nat
+  weight : Array (Array Nat)
 
-private def ranks (p : Compiled) (rows : Rows) : Ranks :=
+def ranks (p : Compiled) (rows : Rows) : Ranks :=
   let height := heights (List.range rows.size)
     (fun i => (rows[i]?.map (·.children.toList)).getD []) (fun _ => List.foldl max 0)
   let pcs := (List.range p.program.size).flatMap fun i =>
@@ -186,11 +186,13 @@ private def ranks (p : Compiled) (rows : Rows) : Ranks :=
     match (p.program.fetch c).map Instr.op with
     | some (.call ..) => ns.sum
     | _ => ns.foldl max 0
-  ⟨height,weight⟩
+  ⟨rows.mapIdx fun i _ => height[i]?.getD 0,
+   p.program.mapIdx fun scene code => code.mapIdx fun pc _ => weight[Cursor.mk scene pc]?.getD 0⟩
 
 private def Ranks.rank (r : Ranks) (q : Key) : Nat × Nat :=
   let (c,stack,i) := q
-  (r.height[i]?.getD 0, ((c :: stack).map fun k => r.weight[k]?.getD 0).sum)
+  (r.height[i]?.getD 0, ((c :: stack).map fun k =>
+    (r.weight[k.scene]?.bind (·[k.pc]?)).getD 0).sum)
 
 /-- Menus descend in the choice DAG. Automatic steps spend PC credit,
 including prepaid return frames. Reject any non-descending dependency. -/
@@ -210,14 +212,27 @@ private def solve (ranks : Ranks) (q : Key) :
 termination_by ranks.rank q
 decreasing_by exact _h
 
+def preconditionWith (table : Ranks) (p : Compiled) (rows : Rows) (post : Post) (entry root : Nat) :=
+  (solve (p := p) (rows := rows) (post := post) table (⟨entry,0⟩,[],root)).run' {}
+
 def precondition (p : Compiled) (rows : Rows) (post : Post) (entry root : Nat) :=
-  (solve (p := p) (rows := rows) (post := post) (ranks p rows) (⟨entry,0⟩,[],root)).run' {}
+  preconditionWith (ranks p rows) p rows post entry root
+
+def checkWith (table : Ranks) (p : Compiled) (rows : Rows) (entry root : Nat) (s : Store)
+    (post : Post := unrestricted) :=
+  ((Formula.evaluate s (preconditionWith table p rows post entry root).val).run' {}).val
 
 def check (p : Compiled) (rows : Rows) (entry root : Nat) (s : Store) (post : Post := unrestricted) :=
-  ((Formula.evaluate s (precondition p rows post entry root).val).run' {}).val
+  checkWith (ranks p rows) p rows entry root s post
+
+theorem checkWith_sound {table : Ranks} {entry root s}
+    (ok : checkWith table p rows entry root s post = true) :
+    Matches p rows post (⟨entry,0⟩,[],root) s :=
+  (preconditionWith table p rows post entry root).property s
+    (((Formula.evaluate s _).run' {}).property.trans ok)
 
 theorem check_sound {entry root s} (ok : check p rows entry root s post = true) :
     Matches p rows post (⟨entry,0⟩,[],root) s :=
-  (precondition p rows post entry root).property s (((Formula.evaluate s _).run' {}).property.trans ok)
+  checkWith_sound (table := ranks p rows) ok
 
 end KeyGuides.Reduction
