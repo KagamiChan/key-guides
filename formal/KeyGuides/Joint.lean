@@ -198,10 +198,11 @@ private theorem row_exact {post q s}
         (Observation.events p (state c ks s) .advance ++ xs).foldr (prepend rules) (0,0) =
           xs.foldr (prepend rules) (0,0) := by
       cases f : p.program.fetch c with
-      | none => simp [Observation.events,state,f]
+      | none => simp only [Observation.events,state,f]; rfl
       | some ins =>
         obtain ⟨line,op⟩ := ins
-        cases op <;> simp [Observation.events,state,f,prepend]
+        rw [Observation.events_fetch f]
+        cases op <;> rfl
     rw [ih]
     constructor
     · rintro ⟨xs,run,rfl⟩
@@ -409,10 +410,10 @@ private theorem finish {d s es} (run : Run p d s es)
   | @pick c ks s line k n j xs f legal _ ih =>
     exact ih (.move (a := .choose j)
       (es := [.beforeMenu (site p c line),.answered (site p c line) j]) path
-      (by simp [Observation.step,Observation.events,transition,state,f,execute,guard,legal]))
+      (by rw [Observation.step_fetch f,execute_menu,if_pos legal]; rfl))
   | @link c s line birdIdx xs f name bird _ ih =>
     have h := Observation.Prefix.link (entry := birdIdx) (t := {cursor := none, regs := s}) path (by
-      simp [Observation.step,Observation.events,transition,state,f,execute,guard,name,save]) bird
+      rw [Observation.step_fetch f]; simp only [Observation.eventsOp,name,save]; rfl) bird
     exact ih h
 
 def mask (defaults : Nat) (x : Nat × Nat) := x.2 ||| (x.1 &&& defaults)

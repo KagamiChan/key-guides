@@ -134,6 +134,32 @@ def transition (p : Program) (s : State) (action : Action) : Option State := do
   let c ← s.cursor
   execute s (next c) (← p.fetch c).op action
 
+theorem transition_some {p : Program} {c ks r i a}
+    (f : p.fetch c = some i) :
+    transition p ⟨some c,ks,r⟩ a = execute ⟨some c,ks,r⟩ (next c) i.op a := by
+  simp only [transition,bind,Option.some_bind,f]
+
+theorem transition_advance_choose_disjoint {p : Program} {s t u j}
+    (move : transition p s .advance = some t)
+    (pick : transition p s (.choose j) = some u) : False := by
+  obtain ⟨_|c,ks,r⟩ := s
+  · contradiction
+  cases f : p.fetch c with
+  | none => simp only [transition,bind,Option.some_bind,f,Option.none_bind] at move; contradiction
+  | some i =>
+    rw [transition_some f] at move pick
+    cases h : i.op <;> rw [h] at move pick <;> contradiction
+
+theorem execute_menu {s : State} {d k n j} :
+    execute s d (.menu k n) (.choose j) =
+      if j < n then some { s with cursor := some d, regs := s.regs.write k j } else none := by
+  by_cases h : j < n <;> simp [execute,guard,h]
+
+theorem execute_exit {s : State} {d} :
+    execute s d .returnmenu .advance =
+      if s.stack.isEmpty then some { s with cursor := none } else none := by
+  cases h : s.stack.isEmpty <;> simp [execute,guard,h]
+
 inductive Reachable (p : Program) (s : State) : State → Prop where
   | refl : Reachable p s s
   | step {t u a} : Reachable p s t → transition p t a = some u → Reachable p s u

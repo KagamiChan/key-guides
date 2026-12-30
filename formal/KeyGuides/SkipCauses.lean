@@ -58,14 +58,17 @@ theorem first_entrance {p rows post c ks i s target pick}
   | hit fetch hit =>
     cases m with
     | exit f => simp [fetch] at f
-    | advance step => simp [transition,state,fetch,execute] at step
+    | advance step => rw [state,transition_some fetch] at step; contradiction
     | menu f b name =>
       simp [fetch] at f
       have eq := name.trans (f.1.symm ▸ hit)
       exact .done (by simpa [truncate] using b) (by simp [truncate,eq]) (by simp [truncate,eq])
   | auto run _ ih =>
     cases m with
-    | exit f | menu f => simp [transition,state,f,execute,guard] at run <;> split at run <;> simp at run
+    | menu f => rw [state,transition_some f] at run; contradiction
+    | exit f =>
+      rw [state,transition_some f,execute_exit] at run
+      split at run <;> cases run
     | advance move _ later =>
       rw [run] at move
       simp [state] at move
@@ -74,7 +77,7 @@ theorem first_entrance {p rows post c ks i s target pick}
   | @answer c ks s line k n j fetch prior valid other _ ih =>
     cases m with
     | exit f => simp [fetch] at f
-    | advance step => simp [transition,state,fetch,execute] at step
+    | advance step => rw [state,transition_some fetch] at step; contradiction
     | menu f b name arity _ _ all =>
       simp [fetch] at f
       obtain ⟨rfl,rfl,rfl⟩ := f
@@ -220,16 +223,28 @@ theorem step {c : Cursor} {ks : List Cursor} {s : Store} {op a t d block} {retur
     (stack : ∀ k ∈ ks, k ∈ returns) (skip : avoided block c s op = true)
     (move : execute (state c ks s) (next c) op a = some t)
     (pos : t.cursor = some d) : d ∈ edges returns block c op := by
-  cases op <;> cases a <;> simp [execute,state,guard] at move
-  all_goals try (cases move; cases pos; simp [edges])
-  all_goals try (split at move <;> simp at move <;> subst t <;> simp [edges] at pos ⊢)
-  all_goals simp_all [edges,avoided,beq_iff_eq,bne_iff_ne]
-  all_goals split at move <;> try simp_all [bne_iff_ne]
-  all_goals try contradiction
-  all_goals subst t <;> simp_all [bne,beq_iff_eq]
-  left
-  rename_i e dst ne
-  simpa [show (e.eval s == 0) = false from beq_eq_false_iff_ne.mpr ne] using skip
+  cases op <;> cases a <;> try contradiction
+  case test.advance e dst =>
+    simp only [execute,state,pure] at move
+    cases h : (e.eval s != 0) <;> rw [h] at move <;> cases move <;> cases pos <;>
+      simp only [avoided,h,bne_iff_ne] at skip <;> simp [edges,skip]
+  case ret.advance =>
+    cases ks with
+    | nil => contradiction
+    | cons k rest =>
+      cases move
+      cases pos
+      exact stack d (List.mem_cons_self _ _)
+  case returnmenu.advance =>
+    rw [execute_exit] at move
+    split at move <;> cases move
+    contradiction
+  case menu.choose =>
+    rw [execute_menu] at move
+    split at move <;> cases move
+    cases pos
+    exact List.mem_singleton_self _
+  all_goals cases move; cases pos; exact List.mem_singleton_self _
 
 abbrev Region := Std.HashSet Cursor
 
@@ -247,10 +262,25 @@ private theorem stack_step {c : Cursor} {ks : List Cursor} {s : Store} {op a t} 
     (call : (match op with | Op.call _ => ret.contains (next c) | _ => true) = true)
     (move : execute (state c ks s) (next c) op a = some t) :
     ∀ k ∈ t.stack, k ∈ ret := by
-  cases op <;> cases a <;> simp [execute,state,guard] at move
-  all_goals try (split at move <;> try simp at move)
-  all_goals try contradiction
-  all_goals subst t <;> simp_all
+  cases op <;> cases a <;> try contradiction
+  case test.advance =>
+    simp only [execute,state,pure] at move
+    split at move <;> cases move <;> exact stack
+  case call.advance =>
+    cases move
+    intros k mem
+    rcases List.mem_cons.mp mem with rfl | h
+    · simpa using call
+    · exact stack k h
+  case ret.advance =>
+    cases ks with
+    | nil => contradiction
+    | cons k rest =>
+      cases move
+      exact fun j h => stack j (List.mem_cons_of_mem _ h)
+  case returnmenu.advance => rw [execute_exit] at move; split at move <;> cases move; exact stack
+  case menu.choose => rw [execute_menu] at move; split at move <;> cases move; exact stack
+  all_goals cases move; exact stack
 
 inductive Walk (p : Program) (block : Option (Cursor × Bool)) :
     Cursor → List Cursor → Store → Cursor → Prop where
@@ -326,12 +356,12 @@ theorem destination_reachable {p c fuel target name}
     cases f : p.program.fetch c <;> simp [destination,f] at ok
     rename_i ins
     obtain ⟨line,op⟩ := ins
-    cases op <;> simp at ok
+    cases op <;> simp only [Option.some.injEq,Prod.mk.injEq,reduceCtorEq] at ok
     case set r e =>
       exact ih ok (s.write r (e.eval s)) start
-        (.step (a := .advance) path (by simp [transition,state,f,execute]))
+        (.step (a := .advance) path (by rw [state,transition_some f]; rfl))
     case jump =>
-      exact ih ok s start (.step (a := .advance) path (by simp [transition,state,f,execute]))
+      exact ih ok s start (.step (a := .advance) path (by rw [state,transition_some f]; rfl))
     all_goals exact ⟨s,ok.1 ▸ path⟩
 
 private theorem forced {p c fuel target name}
@@ -344,14 +374,16 @@ private theorem forced {p c fuel target name}
     cases f : p.program.fetch c <;> simp [destination,f] at ok
     rename_i ins
     obtain ⟨line,op⟩ := ins
-    cases op <;> simp at ok
+    cases op <;> simp only [Option.some.injEq,Prod.mk.injEq,reduceCtorEq] at ok
     all_goals cases actions with
     | nil => rfl
     | cons a rest =>
       first
       | rw [ok.1]; simp [exitsWithout,state]
-      | cases a <;> simp [exitsWithout,transition,state,f,execute]
-        exact fun _ => ih ok _ _
+      | rw [exitsWithout,state,transition_some f]
+        cases a
+        · exact Bool.and_eq_false_iff.mpr (.inr (ih ok _ _))
+        · exact Bool.and_false _
 
 /-- After the observed test the only intervening instructions are total
 assignments and jumps. No complete sequence of VM actions can bypass it. -/
@@ -365,11 +397,13 @@ theorem gate_sufficient {p : Compiled} {c line e dst pass fuel target name ks s}
   | nil => rfl
   | cons a rest =>
     cases a with
-    | choose => simp [exitsWithout,transition,state,fetch,execute]
+    | choose => rw [exitsWithout,state,transition_some fetch]; exact Bool.and_false _
     | advance =>
       have step : transition p.program (state c ks s) .advance =
           some (state (if pass then next c else dst) ks s) := by
-        cases pass <;> simp [transition,state,fetch,execute] at observedArm ⊢ <;> simp [observedArm]
+        rw [state,transition_some fetch]
+        simp only [execute,observedArm]
+        cases pass <;> rfl
       simp [exitsWithout,step,forced ok ks s rest]
 
 /-- A gate arm must dominate the destination and the opposite arm must

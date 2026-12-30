@@ -318,18 +318,20 @@ private theorem run_exists {dest c ks r picks} (m : Memory)
     let es := Observation.events p (state c ks r) .advance
     obtain ⟨result,tail⟩ := ih (es.foldl (update g) m)
     have h := Run.more (a := .advance) (es := es) (s := state c ks r) (m := m)
-      (by simp [Observation.step,move,es]) (by simp [state]) tail
+      (by rw [Observation.step,move]; rfl) (by simp [state]) tail
     refine ⟨result,?_⟩
     cases f : p.program.fetch c with
     | none => simp [transition,state,f] at move
     | some ins =>
       obtain ⟨line,op⟩ := ins
-      cases op <;> simpa [es,Observation.events,state,f] using h
+      unfold es at h
+      rw [Observation.events_fetch f] at h
+      cases op <;> exact h
   | @choose c ks r line k n j picks f v _ ih =>
     let es : List Obs := [.beforeMenu (site p c line),.answered (site p c line) j]
     obtain ⟨result,tail⟩ := ih (es.foldl (update g) m)
     exact ⟨result,.more (a := .choose j) (es := es)
-      (by simp [Observation.step,Observation.events,state,transition,execute,f,v,guard,es])
+      (by rw [Observation.step_fetch f,execute_menu,if_pos v]; rfl)
       (by simp [state]) tail⟩
 
 private theorem run_final {dest s m picks result}
@@ -345,23 +347,19 @@ private theorem run_final {dest s m picks result}
     refine ⟨endPath,?_⟩
     rw [eq,List.foldl_append]
     congr 1
+    rw [← (Observation.step_some move).2]
     obtain ⟨_|c,ks,r⟩ := s
-    · simp [Observation.step,transition] at move
+    · rfl
     cases f : p.program.fetch c with
-    | none => simp [Observation.step,transition,f] at move
+    | none => simp only [Observation.events,f]; rfl
     | some ins =>
       obtain ⟨line,op⟩ := ins
-      have emitted : es = Observation.events p ⟨some c,ks,r⟩ a := by
-        simp [Observation.step] at move
-        obtain ⟨_,_,_,eq⟩ := move
-        exact eq.symm
+      erw [Observation.events_fetch f]
+      cases a <;> cases op <;> try rfl
+      have emitted := (Observation.step_some move).2
+      erw [Observation.events_fetch f] at emitted
       subst es
-      cases a <;> cases op <;> simp only [Observation.events,f] <;> try rfl
-      simp [Observation.step,transition,f,execute,guard] at move
-      split at move
-      · simp at move
-        exact False.elim (live (by rw [← move]))
-      · contradiction
+      exact False.elim (live (Observation.step_exit move))
 
 /-- Any complete continuation from any compatible prefix (also after a
 real link) is accepted by the pick-only product exactly when the concrete

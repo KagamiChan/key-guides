@@ -53,7 +53,9 @@ private theorem predicts {s xs b}
       unfold events
       split
       · rfl
-      · split <;> first | rfl | contradiction
+      · split <;> try rfl
+        unfold eventsOp
+        split <;> first | rfl | contradiction
     have nextPath := path.move (a := .advance) (t := t) (es := events p s .advance)
       (by simp [step,move])
     rw [silent] at nextPath
