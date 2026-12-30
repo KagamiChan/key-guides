@@ -86,6 +86,11 @@ def message_windows(model, data):
 
 def graph(model):
     """Resolve jumps and validated selection dispatches, keeping register effects explicit."""
+    return graph_with_kanon(model)[0]
+
+
+def graph_with_kanon(model):
+    """Return the flow and the Kanon graph used to compute option scores, if any."""
     game = model["game"]
     code = {(s, pc): (op, arg, after) for s, pc, op, arg, after in model["program"]}
     offsets = defaultdict(list)
@@ -114,8 +119,10 @@ def graph(model):
     if game == "Kanon":
         entries = [entry("seen050", history=h, registers={str(r): int(bool(h & bit))
                          for r, bit in kanon_graph.CLEAR_BITS.items()}) for h in range(4)]
-        _, _, scores = kanon_graph.graph(code)
+        kanon_result = kanon_graph.graph(code)
+        _, _, scores = kanon_result
     else:
+        kanon_result = None
         entries = [entry(s) for s in air_graph.ENTRIES]
         scene, pc = air_graph.SAVE
         entries.append(entry(air_graph.BIRD, carry=dict(source=f"{scene}+{pc}", first=12001, last=12069)))
@@ -161,7 +168,7 @@ def graph(model):
         else:
             raise ValueError(f"Unsupported opcode at {site}")
         nodes[site] = dict(scene=scene, offset=pc, **node)
-    return dict(entries=entries, nodes=nodes)
+    return dict(entries=entries, nodes=nodes), kanon_result
 
 
 def extract(game, data):

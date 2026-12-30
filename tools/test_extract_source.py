@@ -2,18 +2,30 @@
 from collections import Counter
 import json
 import unittest
+from unittest.mock import patch
 
 from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "formal"))
-from candidates import check_source
+from candidates import candidate, check_source, kanon
 from extract_source import SOURCE, graph
 from pak_search import EXIT, TEST
 from steam_model import dispatches
 
 
 class SourceTests(unittest.TestCase):
+    def test_kanon_candidate_reuses_verified_graph(self):
+        build, vm, flow, menus = (json.loads((SOURCE / "Kanon" / f"{name}.json").read_bytes())
+                                  for name in ("build", "vm", "graph", "menus"))
+        code = {(s, pc): (op, arg, after) for s, pc, op, arg, after in vm["program"]}
+        with patch.object(kanon, "graph", wraps=kanon.graph) as build_graph:
+            result = check_source("Kanon", build, vm, flow, menus)
+            self.assertIsInstance(result, tuple)
+            reused = candidate("Kanon", code, flow["nodes"], result)
+            build_graph.assert_called_once()
+        self.assertEqual(reused, candidate("Kanon", code, flow["nodes"]))
+
     def test_graph_inventory_and_targets(self):
         for game in ("AIR", "Kanon"):
             with self.subTest(game=game):

@@ -8,7 +8,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import air_graph as air
 import kanon_graph as kanon
-from extract_source import graph
+from extract_source import graph_with_kanon
 from steam_model import BUILDS, filtered_counts
 
 
@@ -81,16 +81,18 @@ def check_source(game, build, vm, flow, menus):
         counts[hex(op)] += len(offsets)
     if counts != filtered_counts(vm):
         raise ValueError("Wrong erased assignment counts")
-    if graph(vm) != flow:
+    computed_flow, kanon_result = graph_with_kanon(vm)
+    if computed_flow != flow:
         raise ValueError("Graph differs from retained instructions")
     anchors = {key: {lang: [sha256(opt[lang].encode()).hexdigest()
                             for opt in menu["options"]] for lang in ("en", "ja", "zh")}
                for key, menu in menus.items()}
     if anchors != vm["anchors"]:
         raise ValueError("Menu label digest mismatch")
+    return kanon_result
 
 
-def candidate(game, code, nodes):
+def candidate(game, code, nodes, kanon_result=None):
     if game == "AIR":
         starts, dag = air.graph(code)
         roots = dict(zip((f"{s}/0" for s in air.ENTRIES), starts, strict=True))
@@ -118,7 +120,7 @@ def candidate(game, code, nodes):
                  if loc == air.SAVE and child == (roots[f"{air.BIRD}/1"],)]
         return dict(rows=rows, roots=roots, heard=heard, scores=[])
 
-    starts, dag, _ = kanon.graph(code)
+    starts, dag, _ = kanon.graph(code) if kanon_result is None else kanon_result
     # Keep distinct running totals even where future choice behavior agrees.
     pending, ids, rows, scores = [], {}, [], []
 
@@ -144,7 +146,7 @@ if __name__ == "__main__":
     folder = Path("../data/source") / game
     build, vm, flow, menus = (json.loads((folder / f"{name}.json").read_bytes())
                               for name in ("build", "vm", "graph", "menus"))
-    check_source(game, build, vm, flow, menus)
+    kanon_result = check_source(game, build, vm, flow, menus)
     reset_pin = {"AIR": "24a9e75262e416be9f5562d144b1bccb5fce1cf0e9c3979277593e9d82bf22a8",
                  "Kanon": "799283f893fab425ff871be710a0c558f89983173caee8c3dda8721849d9e239"}
     reset = (folder.parents[1] / "evidence" / game / "reset.json").read_bytes()
@@ -182,5 +184,5 @@ if __name__ == "__main__":
     if sha256(json.dumps(evidence["raw"], sort_keys=True).encode()).hexdigest() != raw_pin[game]:
         raise ValueError("Gallery extraction differs from pinned archives")
     code = {(s, p): (op, arg, after) for s, p, op, arg, after in vm["program"]}
-    result = candidate(game, code, flow["nodes"])
+    result = candidate(game, code, flow["nodes"], kanon_result)
     print(json.dumps(result, separators=(",", ":")))
