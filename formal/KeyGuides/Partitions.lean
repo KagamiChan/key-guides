@@ -27,7 +27,11 @@ def candidates (air : Bool) (seen : Replay.Seen) (id : String) (r : Slot) (a b :
 def certify (p : Compiled) (g : Graph) (air : Bool) (id : String) (linkedScope : Bool)
     (claim : Claim) : Bool :=
   let tests := ({} : Std.HashMap String (List Cursor × Bool)).insert id ([],claim.yes)
-  if air then check p ⟨claim.basis,{},tests,linkedScope,none,{}⟩ g.roots[0]!.entry
+  if air then
+    -- Monitor.calculate enters seen163 through the DREAM handoff.
+    let roots := g.roots.filter (·.scene != "seen163")
+    !roots.isEmpty && roots.all fun root =>
+      check p ⟨claim.basis,{},tests,linkedScope,none,{}⟩ root.entry
   else g.roots.all fun root =>
     check p ⟨claim.basis,Kanon.initial root.history,tests,linkedScope,none,{}⟩ root.entry
 
@@ -138,10 +142,12 @@ def complete (steps : List Stage) (outcomes : List String) : Bool :=
       (i == 0 || (steps.take i).any (·.edges.contains s.site)) &&
       s.edges.all fun id => outcomes.contains id || (sites.drop (i+1)).contains id
 
-def partitions (air : Bool) (all : Array (Bool × Stage)) : Except String (Array Json) := do
+abbrev ScopedStage := String × Stage
+
+def partitions (all : Array ScopedStage) : Except String (Array Json) := do
   let mut out := #[]
   let mut used : Std.HashSet String := {}
-  for (linkedScope,start) in all do
+  for (entry,start) in all do
     if used.contains start.site then continue
     let mut steps := [start]
     used := used.insert start.site
@@ -150,22 +156,22 @@ def partitions (air : Bool) (all : Array (Bool × Stage)) : Except String (Array
       let some prev := steps.getLast? | throw "Missing stage"
       if prev.yes == prev.no then break
       let some (_,child) := all.find? (fun (scope,s) =>
-        scope == linkedScope && !used.contains s.site && s.yes != s.no &&
+        scope == entry && !used.contains s.site && s.yes != s.no &&
         ((prev.yes == s.site && s.edges.contains prev.no) ||
          (prev.no == s.site && s.edges.contains prev.yes))) | break
       used := used.insert child.site
       steps := steps ++ [child]
     let outcomes := terminals steps
     unless complete steps outcomes do throw s!"Incomplete partition {start.site}"
-    let scope := if linkedScope then
-        Json.mkObj [("kind",.str "linked"),("entry",.str "seen163"),("from",.str "seen241+415282")]
-      else Json.mkObj [("kind",.str "episode"),("entry",.str (if air then "seen170" else "seen050"))]
+    let scope := if entry == "seen163" then
+        Json.mkObj [("kind",.str "linked"),("entry",.str entry),("from",.str "seen241+415282")]
+      else Json.mkObj [("kind",.str "episode"),("entry",.str entry)]
     out := out.push <| Json.mkObj [("scope",scope),("steps",toJson steps),("outcomes",toJson outcomes)]
   return out
 
 /-- Follow the common checkpoint through reconverging phase tests until
 the early arm actually stops at a menu. Later tests remain in the VM. -/
-def phaseArm (stages : Array (Bool × Stage)) (g : Graph) (a : Required.Pick)
+def phaseArm (stages : Array ScopedStage) (g : Graph) (a : Required.Pick)
     (start : String) : Option PhaseArm := Id.run do
   let mut cursor := start
   for _ in [:stages.size] do
@@ -200,7 +206,7 @@ def impact (p : Compiled) (c : Cursor) (id : String) (k : Slot) : Except String 
     ("join",.str (site p join ins.line))]
 
 def derive (p : Compiled) (g : Graph) (air : Bool) (source : Array Row) (seen : Replay.Seen)
-    (nodes : Json) : Except String (Array (Bool × Stage) × Array Json × Array Json × List PhaseArm × List Split) := do
+    (nodes : Json) : Except String (Array ScopedStage × Array Json × Array Json × List PhaseArm × List Split) := do
   histories p g air source nodes seen
   let mut stages := #[]
   let mut residuals := 0
@@ -226,10 +232,11 @@ def derive (p : Compiled) (g : Graph) (air : Bool) (source : Array Row) (seen : 
         unless seen.arms.contains (arm id false) && !seen.arms.contains (arm id true) &&
             certify p g false id false ⟨prior,false⟩ do throw "Missing score prerequisite"
         let some f := fork p c source.size | throw "Missing prerequisite target"
-        stages := stages.push (false,⟨id,← question prior,false,f.target false,f.target true⟩)
+        stages := stages.push ("seen050",⟨id,← question prior,false,f.target false,f.target true⟩)
         continue
       let some a := seen.samples[arm id true]? | continue
       let some b := seen.samples[arm id false]? | continue
+      unless a.entry == b.entry do throw s!"Mixed gate entries at {id}"
       let options := if let some (_,n) := Kanon.checkpoints.find? (·.1 == id) then
           #[Claim.mk (.threshold 6005 n) false]
         else candidates air seen id r a b
@@ -238,7 +245,7 @@ def derive (p : Compiled) (g : Graph) (air : Bool) (source : Array Row) (seen : 
           let polarity := id == "seen241+276540"
           unless certify p g air id a.linked ⟨term,polarity⟩ do throw s!"Invalid residual {id}"
           let some f := fork p c source.size | throw s!"Missing outcomes {id}"
-          stages := stages.push (a.linked,⟨id,Json.mkObj [("kind",.str "outcomes"),("expression",← expression term)],
+          stages := stages.push (a.entry,⟨id,Json.mkObj [("kind",.str "outcomes"),("expression",← expression term)],
             polarity,f.target polarity,f.target (!polarity)⟩)
           residuals := residuals + 1
           continue
@@ -248,7 +255,7 @@ def derive (p : Compiled) (g : Graph) (air : Bool) (source : Array Row) (seen : 
       let basis ← question claim.basis
       let some f := fork p c source.size | throw s!"No first outcome for {id}"
       let stage : Stage := ⟨id,basis,claim.yes,f.target claim.yes,f.target (!claim.yes)⟩
-      stages := stages.push (a.linked,stage)
+      stages := stages.push (a.entry,stage)
   unless residuals == (if air then 16 else 3) && stages.size == (if air then 210 else 239) &&
       counters.size == (if air then 0 else 19) do
     throw s!"Unexpected condition inventory: {stages.size} stages, counters {counters}"

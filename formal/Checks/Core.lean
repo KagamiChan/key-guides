@@ -109,6 +109,15 @@ private def carry : Except String Unit := do
     [effects #[2,1],score.eval (({} : Store).write 6005 6)]
 
 private def conditions : Except String Unit := do
+  -- DREAM returns immediately. Only the second episode reaches the gate.
+  let episodes : Compiled := ⟨#[#[⟨1,.returnmenu⟩],#[⟨10,.menu 7 2⟩,
+    ⟨20,.test (.bin .eq (.read 7) (.lit 1)) ⟨1,3⟩⟩,⟨30,.returnmenu⟩,⟨40,.returnmenu⟩]],
+    #["seen170","seen700"]⟩
+  let chapters : Graph := ⟨#[],#[⟨"seen170",0,0,0⟩,⟨"seen700",0,1,0⟩],#[],#[]⟩
+  let certify := fun g yes => Condition.certify episodes g true "seen700+20" false
+    ⟨.picked "seen700+10" 1,yes⟩
+  expect "second AIR episode" (certify chapters true)
+    [certify chapters false,certify {chapters with roots := #[⟨"seen163",0,0,0⟩]} true]
   -- The first menu can skip the second. Skipping leaves the flag zero.
   let p : Compiled := ⟨#[#[
     ⟨10,.menu 7 2⟩, ⟨20,.test (.bin .eq (.read 7) (.lit 1)) ⟨0,5⟩⟩, ⟨30,.menu 8 2⟩,
@@ -143,7 +152,15 @@ private def conditions : Except String Unit := do
     ⟨b,{},(∅ : Std.HashMap String (List Cursor × Bool)).insert "seen230+32" ([],false),false,none,{}⟩ 0
   expect "return occurrence" (repeated (.phase .returnVisit))
     [repeated (.observed "seen230+32" false),repeated (.phase .secondSearch)]
-  let steps : List Condition.Stage := [⟨"a",.null,false,"x","b"⟩,⟨"b",.null,false,"x","y"⟩]
+  let first : Condition.Stage := ⟨"a",.null,false,"x","b"⟩
+  let second : Condition.Stage := ⟨"b",.null,false,"x","y"⟩
+  let steps := [first,second]
+  let entries := fun entry => do
+    let parts ← Condition.partitions #[("seen700",first),(entry,second)]
+    return parts.map fun part => (part.getObjValD "scope").getObjValD "entry"
+  unless (← entries "seen700") == #[.str "seen700"] &&
+      (← entries "seen800") == #[.str "seen700",.str "seen800"] do
+    throw "Incorrect AIR partition scope"
   expect "short circuit" (Condition.complete steps ["x","y"])
     [Condition.complete steps ["x"],Condition.complete steps.tail ["x"],Condition.complete steps.reverse ["x","y"]]
 

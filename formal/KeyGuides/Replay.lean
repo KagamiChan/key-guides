@@ -73,7 +73,9 @@ universal checker. A missing sample never certifies an exclusion. -/
 structure Sample where
   every : Nat
   somePick : Nat
-  linked : Bool
+  entry : String
+
+def Sample.linked (s : Sample) : Bool := s.entry == "seen163"
 
 /-- Keep raw return addresses alongside the dense replay. Two jumps to
 the same compiled cursor can traverse different skipped records. -/
@@ -185,13 +187,14 @@ def walk {rows origin} (idx : Index rows) (raw : RawRun rows origin) (g : Graph)
           let key := (h,site p c ins.line,run.now.regs.read 6003)
           out := {out with calls := out.calls.insertIfNew key prior}
       if let some id := run.label then
-        let bird := p.scenes[start.cursor.get!.scene]? == some "seen163"
-        let prev := out.samples[id]?.getD ⟨path,path,bird⟩
-        let sample := Sample.mk (prev.every &&& path) (prev.somePick ||| path) bird
+        let some entry := p.scenes[start.cursor.get!.scene]? | throw "Missing replay entry"
+        let prev := out.samples[id]?.getD ⟨path,path,entry⟩
+        unless prev.entry == entry do throw s!"Mixed replay entries at {id}"
+        let sample := Sample.mk (prev.every &&& path) (prev.somePick ||| path) entry
         let history := (start.regs.read 12001).toNat + 2 * (start.regs.read 12002).toNat
         if out.scoreSearch && run.now.regs.read 6002 == 5 then
           out := {out with peak := out.peak.insertIfNew history prior}
-        let samplePath := (if bird then 0 else history,prior)
+        let samplePath := (if sample.linked then 0 else history,prior)
         let alternatives := if sample.somePick != prev.somePick then
             out.alternatives.insert id (samplePath :: out.alternatives[id]?.getD [])
           else out.alternatives

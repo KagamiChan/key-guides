@@ -166,7 +166,7 @@ def verify (strict : Bool) (game : String) : IO (Compiled × Replay.Seen × Grap
   IO.println s!"{events.size} certified events"
   let (stages,starts,counters,arms,splits) ← timed "conditions" fun _ =>
     IO.ofExcept (Condition.derive p g air rows seen nodes)
-  let conditions ← IO.ofExcept (Condition.partitions air stages)
+  let conditions ← IO.ofExcept (Condition.partitions stages)
   let skips ← timed "static entrances" fun _ => do
     let picks ← IO.ofExcept (SkipCauses.choices g menus)
     let gates ← IO.ofExcept (SkipCauses.gates p g rows missing (if air then 6001 else 6004) stages picks)

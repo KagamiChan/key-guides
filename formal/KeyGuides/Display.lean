@@ -113,7 +113,7 @@ def derive (g : Graph) (conditions starts : Array Json) : Except String (Array P
 
 /-- Only eliminate a checkpoint when its two normalized destinations
 agree. In particular this says nothing about stores or emitted events. -/
-def normalize (stages : Array (Bool × Stage)) : Except String (Std.HashMap String String) := do
+def normalize (stages : Array ScopedStage) : Except String (Std.HashMap String String) := do
   let mut dest := ({} : Std.HashMap String String)
   let mut pending := stages.map Prod.snd
   for _ in [:stages.size] do
@@ -148,14 +148,14 @@ theorem collapse_sound {g yes no claim} (nonempty : claim ≠ Json.null)
   · exact False.elim (nonempty ok.symm)
 
 def audit (p : Compiled) (g : Graph) (seen : Replay.Seen) (air : Bool)
-    (stages : Array (Bool × Stage)) (paths : Array Path) (events : Array Json)
+    (stages : Array ScopedStage) (paths : Array Path) (events : Array Json)
     (source : Array Row) : Except String (Array Json) := do
   let dest ← normalize stages
   let mut out := #[]
   let mut pcs := ({} : Std.HashMap String Cursor)
   for r in source do
     if let .test .. := r.op then pcs := pcs.insert r.loc.key (address source p.scenes r.loc)
-  for (linked,s) in stages do
+  for (entry,s) in stages do
     let pick := s.pick
     let causal := pick.bind fun a => witness p g seen air s.site s.yesPass a (source.size * 2)
     let strength ← match pick,causal with
@@ -174,7 +174,7 @@ def audit (p : Compiled) (g : Graph) (seen : Replay.Seen) (air : Bool)
     let triggers := events.filterMap fun e =>
       let t := e.getObjValD "trigger"
       if t.getObjValD "site" == .str s.site then some (t.getObjValD "pass") else none
-    out := out.push <| Json.mkObj [("site",.str s.site),("linked",toJson linked),
+    out := out.push <| Json.mkObj [("site",.str s.site),("linked",toJson (entry == "seen163")),
       ("basis",s.basis.getObjValD "kind"),("pick",toJson pick),("yesPass",toJson s.yesPass),
       ("strength",.str strength),
       ("witness",toJson causal),("shown",toJson shown),("collapse",shared),
