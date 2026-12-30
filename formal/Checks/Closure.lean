@@ -422,6 +422,15 @@ private def kanonClosure : Except String Unit := do
     ⟨⟨"seen166",86952⟩,.test (.bin .ne (.read 12001) (.lit 1)) ⟨"seen166",86984⟩,86976⟩,
     ⟨⟨"seen288",385812⟩,.set 12002 (.lit 1),385822⟩,
     ⟨⟨"seen248",105726⟩,.test (.bin .ne (.read 12002) (.lit 1)) ⟨"seen248",105758⟩,105750⟩]
+  let leaves := endings.toArray.map fun id => Required.Row.mk id #[]
+  let children := Array.range leaves.size
+  let graph := (leaves.push ⟨"seen050+10",children.filter (fun i => endings[i]! != sayuri)⟩).push
+    ⟨"seen050+10",children⟩
+  let roots := (Array.range 4).map fun h => Root.mk "seen050" h 0 (leaves.size + h / 2)
+  let p : Compiled := ⟨#[#[⟨10,.menu 7 11⟩]],#["seen050"]⟩
+  let verify := fun rs => (Kanon.Closure.verify p ⟨graph,rs,#[],#[]⟩ rows endings.toArray).isOk
+  expect "closure excludes Sayuri before Mai" (verify roots)
+    [verify (roots.modify 1 fun r => {r with row := roots[2]!.row})]
   expect "Kanon write/read sites" (coordinates rows) ((List.range 4).map fun i =>
     coordinates (rows.modify i fun r => {r with loc := {r.loc with pc := r.loc.pc+1}}))
   let replaceOp := fun i op => coordinates (rows.modify i fun r => {r with op})
@@ -459,7 +468,65 @@ private def exitChecks : Except String Unit := do
     let duplicate := xs.modify (fun x => {x with pc := x.pc-8}) (keys.length+1)
     expect "EXIT operand partition" (both xs) [change 32771,change 0,change 32769,both xs.tail,both duplicate]
 
+-- These validators require the pinned chapter layout or complete opcode inventory.
+def pipelineChecks (air : Bool) (p : Compiled) (g : Graph) (rows : Array Row)
+    (seen : Replay.Seen) (assignments : Lean.Json) : Except String Unit := do
+  if air then
+    expect "AIR completion history" (AirCompletion.certificate p g)
+      [AirCompletion.certificate p {g with heard := g.heard.pop}]
+    return
+  let _ ← Kanon.Score.verify p g rows seen
+  let some key := seen.calls.keys.find? (fun (h,_,v) => h == 0 && v == 6)
+    | throw "Missing saturated caller"
+  let missing := seen.calls.erase key
+  if (Kanon.Score.verify p g rows {seen with calls := missing}).isOk then
+    throw "Accepted missing saturated caller"
+  let groups ← assignments.getArr?
+  let first ← groups[0]!.getArr?
+  let _ ← Erasure.verify false rows assignments
+  let alias := groups.set! 0 (.arr (first.set! 2 (Lean.toJson 12001)))
+  if (Erasure.verify false rows (.arr alias)).isOk then throw "Erased a persistent assignment"
+
+open Lean in
+private def saveScopes : Except String Unit := do
+  let g : Graph := ⟨rows,#[⟨"s",0,0,0⟩],#[],#[]⟩
+  let p ← compile (source .eq)
+  let (_,futures) ← Guidance.derive false #[] g #["s+30","s+40"]
+  let intent := Json.mkObj [("at",.str "s+10"),("dimension",.str "exits"),
+    ("kind",.str "compare"),("timing",.str "beforeAnswer"),("goals",.arr #[]),
+    ("scope",Json.mkObj [("kind",.str "episode"),("entry",.str "s")])]
+  let saves ← Saves.derive p g false #[] futures #[] (Json.mkObj [("fork",intent)])
+  let facts := Json.mkObj [("saves",.arr saves)]
+  let check := fun (planned displayed : List Nat) =>
+    let save := Json.mkObj [("menu",.str "s+10"),("kind",.str "compare"),
+      ("dimension",.str "exits"),("rows",toJson planned)]
+    let detail := Json.mkObj [("fact",Json.mkObj [("kind",.str "fork")]),
+      ("scope",Json.mkObj [("kind",.str "rows"),("rows",toJson displayed)])]
+    let node := Json.mkObj [("details",.arr #[detail])]
+    (Published.checkSaves facts (Json.mkObj [("saves",.arr #[save])])
+      (Std.HashMap.ofList [("s+10",node)])).isOk
+  expect "save comparison and displayed scope" (check [0] [0]) [check [1] [0],check [0] [1]]
+
+open Lean in
+def jointReport : IO Unit := do
+  let p ← IO.ofExcept (compile (source .eq))
+  let g : Graph := ⟨rows,#[⟨"s",0,0,0⟩],#[],#[]⟩
+  let event := Json.mkObj [("id",.str "e"),("site",.str "s+20"),("polarity",.bool true),
+    ("prior",.arr #[]),("pick",toJson ("s+10",0)),("exclude",.null),("visit",.null),
+    ("before",.bool false),("gap",.null),("messages",.num 1),("first",.null)]
+  Joint.Report.verify p g false (.arr #[event])
+  -- No play hits the extra trigger. Local consistency alone still holds.
+  let dead := ((event.setObjVal! "id" (.str "dead")).setObjVal! "site" (.str "s+50")).setObjVal!
+    "pick" (toJson ("s+60",0))
+  let input := Json.arr #[event,dead]
+  let _ ← IO.ofExcept (Joint.certify p g false input)
+  try
+    Joint.Report.verify p g false input
+  catch _ => return
+  throw (IO.userError "Accepted unreachable joint event")
+
 def closureChecks : Except String Unit := do
+  saveScopes
   exitChecks
   erasure
   jointEvents

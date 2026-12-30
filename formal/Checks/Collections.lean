@@ -1,9 +1,26 @@
 import Checks.Common
 import KeyGuides.AchievementProtocol
 import KeyGuides.DebugAccess
+import KeyGuides.Event
 
 namespace Checks
 open KeyGuides KeyGuides.Reduction
+
+open Lean in
+def eventChecks (p : Compiled) (g : Graph) (seen : Replay.Seen) (windows : Array Sibling.RawWindow)
+    (extra : Array Sibling.Window) (rows : Array Row) (cmds : List Gallery.Command)
+    (bindings events : Json) : Except String Unit := do
+  let derive := Event.derive p g false seen windows extra rows cmds bindings
+  let _ ← derive events
+  let items ← events.getArr?
+  let some i := items.findIdx? (·.getObjValD "id" == .str "second-taiyaki")
+    | throw "Missing second taiyaki"
+  let change := fun key value => (derive (.arr (items.modify i (·.setObjVal! key value)))).isOk
+  if change "pick" (toJson ("seen080+156498",1)) then throw "Accepted reversed event answer"
+  let identity ← items[i]!.getObjVal? "identity"
+  let serial ← (identity.getObjValD "serial").getNat?
+  if change "identity" (identity.setObjVal! "serial" (toJson (serial+1))) then
+    throw "Accepted wrong event serial"
 
 def galleryAndFrame : Except String Unit := do
   let calls := (Gallery.taskInventory true).2

@@ -3,19 +3,19 @@ import KeyGuides.Published
 
 open Lean KeyGuides
 
-private def petition : IO Unit := do
+private def petition (vm events : Json) : IO (Array Sibling.RawWindow) := do
   let build ← load "Kanon" "build"
-  let vm ← load "Kanon" "vm"
   let table ← load "Kanon" "messages"
   let windows ← IO.ofExcept (Sibling.windows build vm table)
   let some w := windows.find? (fun w => w.scene == "seen198" && w.start == 178612) | throw (IO.userError "Missing petition window")
-  let events ← IO.ofExcept (Json.parse (← IO.FS.readFile "../data/evidence/Kanon/events.json") >>= Json.getArr?)
+  let events ← IO.ofExcept events.getArr?
   let some e := events.find? (·.getObjValD "id" == .str "petition") | throw (IO.userError "Missing petition")
   let a : Sibling.Contrast ← IO.ofExcept (fromJson? (e.getObjValD "contrast"))
   unless Sibling.distinct w.offsets a 20 (some 178612) &&
       !Sibling.distinct w.offsets {a with positive := [178613]} 1 (some 178613) &&
       !(Sibling.windows build vm (table.setObjVal! "sha256" (.str "wrong"))).isOk do
     throw (IO.userError "Unbound petition coordinates")
+  return windows
 
 -- Variant bindings depend only on the unordered destinations and event arms.
 -- The full verifier certifies the basis, polarity and causality separately.
@@ -73,10 +73,20 @@ private def galleryControls (game : String) : IO Unit := do
   let nodes := (← load game "graph").getObjValD "nodes"
   let variants ← IO.FS.readFile s!"../data/evidence/{game}/variants.json"
   IO.ofExcept do
+    unless air do
+      -- Check the counter inventory and contributions without replaying every entry.
+      let counters := fun rs => Condition.histories p {g with roots := #[]} false rs nodes seen
+      counters rows
+      let some i := rows.findIdx? (fun r => match r.op with
+        | .test (.bin _ (.read 6002) _) _ => true
+        | _ => false) | throw "Missing counter test"
+      if (counters (rows.eraseIdx! i)).isOk then
+        throw "Accepted missing counter test"
     let audit ← collapseAudit p g air rows.size seen nodes (← events.getArr?)
     Checks.variantChecks air p g audit assignments (← Json.parse tasks >>= fromJson?) variants
   let check := fun e => Gallery.check air vm persistence e seen
   let (_,cmds) ← IO.ofExcept (check evidence)
+  IO.ofExcept (Checks.pipelineChecks air p g rows seen assignments)
   let direct ← IO.ofExcept (DirectCollections.read evidence)
   let eligibility ← IO.FS.readFile s!"../data/evidence/{game}/eligibility.json"
   IO.ofExcept (Checks.eligibilityChecks air evidence eligibility)
@@ -119,12 +129,14 @@ private def galleryControls (game : String) : IO Unit := do
   let bad := pages.modify 0 fun _ => Json.arr (first.modify slot (fun _ => toJson 1039))
   reject "reverse -1" (change "table" (table.setObjVal! "pages" (.arr bad)))
   reject "omitted subscene loads" (change "commands" (.arr (records.filter (·.getObjValD "opcode" != toJson 0x137))))
-  let events ← Published.readJson "../data/evidence/Kanon" "events"
   let items ← IO.ofExcept events.getArr?
   let find := fun id key => (do
     let some item := items.find? (·.getObjValD "id" == .str id) | throw "Missing event"
     fromJson? (α := List Nat) (← item.getObjVal? key) : Except String _)
   let ws : Array Sibling.Window ← IO.ofExcept (fromJson? (raw.getObjValD "windows"))
+  let windows ← petition vm events
+  let bindings ← Published.readJson "../data/semantics/Kanon" "guide"
+  IO.ofExcept (Checks.eventChecks p g seen windows ws rows cmds bindings events)
   IO.ofExcept do
     let start := Sibling.trace rows Sibling.origin
     let gate := "seen166+129488"
@@ -155,10 +167,11 @@ private def galleryControls (game : String) : IO Unit := do
 
 def main : IO Unit := do
   IO.ofExcept Checks.run
-  petition
+  Checks.jointReport
   galleryControls "AIR"
   galleryControls "Kanon"
   let label := Json.mkObj [("zh",.str "#1"),("en",.str "#1"),("ja",.str "#1")]
+  IO.ofExcept (Published.checkOrdinal label 1)
   for lang in ["zh","en","ja"] do
     if (Published.checkOrdinal (label.setObjVal! lang (.str "#10")) 1).isOk then
       throw (IO.userError s!"Accepted #10 as #1 in {lang}")
