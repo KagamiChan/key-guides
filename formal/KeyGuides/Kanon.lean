@@ -255,10 +255,14 @@ theorem joins_sound {p dest c ks n} (ok : joins p dest c ks n = true) (base : Li
       split at ok <;> try contradiction
       exact .more (by simp [transition,state,f,execute]) (ih ok s)
 
-def validate (p : Compiled) (allowed : Reduction.Post) (scores : Array Int)
+def validateWith (table : Reduction.Ranks) (p : Compiled) (allowed : Reduction.Post) (scores : Array Int)
     (rows : Reduction.Rows) (entry root h : Nat) (missing : Std.HashSet String) :=
   scores[root]? == some 0 &&
-    Reduction.check p rows entry root (initial h)
+    Reduction.checkWith table p rows entry root (initial h)
       (Guard.protect missing (scorePost rows scores (Reduction.atExit rows allowed (completion h))))
+
+def validate (p : Compiled) (allowed : Reduction.Post) (scores : Array Int)
+    (rows : Reduction.Rows) (entry root h : Nat) (missing : Std.HashSet String) :=
+  validateWith (Reduction.ranks p rows) p allowed scores rows entry root h missing
 
 end KeyGuides.Kanon

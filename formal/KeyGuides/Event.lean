@@ -448,6 +448,10 @@ def quietChecks (p : Compiled) (graph : Graph) (a : Candidate) : Bool := Id.run 
   return [(a.site,true),("seen140+308516",false),("seen140+316142",false)].all fun (id,pass) =>
     Condition.certify p graph false id false ⟨basis,pass⟩
 
+-- Inlining Thunk.mk into derive lets the compiler rebuild ranks at each get.
+@[noinline] private def lazyRanks (p : Compiled) (rows : Reduction.Rows) : Thunk Reduction.Ranks :=
+  Thunk.mk fun _ => Reduction.ranks p rows
+
 def derive (p : Compiled) (graph : Graph) (air : Bool) (seen : Replay.Seen) (rawWindows : Array Sibling.RawWindow)
     (extra : Array Sibling.Window)
     (rows : Array Row) (cmds : List Gallery.Command) (bindings input : Json) : Except String (Array Json) := do
@@ -463,6 +467,7 @@ def derive (p : Compiled) (graph : Graph) (air : Bool) (seen : Replay.Seen) (raw
       if let some ⟨line,.test ..⟩ := p.program.fetch c then
         arms := arms.insert (site p c line) c
   let raw ← input.getArr?
+  let rankTable := lazyRanks p graph.rows
   for a in candidates, item in raw do
     let quiet := a.id == "quiet-prank-week"
     let door := a.id == "bathroom-door"
@@ -509,7 +514,7 @@ def derive (p : Compiled) (graph : Graph) (air : Bool) (seen : Replay.Seen) (raw
     -- For Kanon a missing per-entry sample requires independent VM exclusion.
     let live := fun r : Root => air || seen.historyArms.contains (r.history,key)
     for r in roots do
-      unless live r || Reduction.check p graph.rows r.entry r.row (Kanon.initial r.history)
+      unless live r || Reduction.checkWith rankTable.get p graph.rows r.entry r.row (Kanon.initial r.history)
           (Guard.protect (Guard.index [key]) unrestricted) do
         throw s!"Unresolved event root {a.id}/{r.history}"
     let bits ← Preconditions.derive air roots live

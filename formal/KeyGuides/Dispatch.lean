@@ -59,20 +59,27 @@ def certify (p : Compiled) (g : Graph) (air : Bool) (missing : Array String)
   let metrics ← if air then pure unrestricted else Kanon.measurements p source g.scores
   let deny := Guard.index missing.toList
   if !air then
+    let mut gainsBySite : Std.HashMap String (Array Int) := {}
     for h : i in [:g.rows.size] do
       let r := g.rows[i]
       if r.children.isEmpty then continue
-      let options ← (← (← nodes.getObjVal? r.site).getObjVal? "options").getArr?
-      let gains ← options.mapM fun opt => (opt.getObjVal? "score" >>= Json.getInt?)
+      let gains ← match gainsBySite[r.site]? with
+        | some gains => pure gains
+        | none =>
+          let options ← (← (← nodes.getObjVal? r.site).getObjVal? "options").getArr?
+          let gains ← options.mapM fun opt => (opt.getObjVal? "score" >>= Json.getInt?)
+          gainsBySite := gainsBySite.insert r.site gains
+          pure gains
       unless Kanon.scoreEdges g.rows g.scores i gains do throw s!"Score edge at {r.site}"
+  let rankTable := Reduction.ranks p g.rows
   for r in g.roots do
     let valid := if !air then
-        Kanon.validate p metrics g.scores g.rows r.entry r.row r.history deny
+        Kanon.validateWith rankTable p metrics g.scores g.rows r.entry r.row r.history deny
       else if r.scene == "seen163" then Air.bird p deny g.rows r.entry r.row r.history
       else
         let safe := Guard.protect deny (atExit g.rows unrestricted Air.completion)
         let post := Air.chain p g.rows safe g.roots[3]!.entry g.roots[3]!.row g.roots[4]!.row g.heard
-        check p g.rows r.entry r.row {} (Guard.protect deny post)
+        Reduction.checkWith rankTable p g.rows r.entry r.row {} (Guard.protect deny post)
     unless valid do throw s!"VM partition rejected at {r.scene}/{r.history}"
 
 /-- Automatic steps stop at the first menu or chapter exit. -/
