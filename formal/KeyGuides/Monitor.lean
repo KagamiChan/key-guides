@@ -9,8 +9,7 @@ open Reduction Observation
 def again (id : String) (j : Nat) := id == "seen230+317108" && j == 0
 def second (id : String) := ["seen501+305410","seen501+318248","seen501+330448"].contains id
 
-structure Spec (α : Type) where
-  initial : Store
+structure Plan (α : Type) where
   start : α
   update : α → Event → α
   again : α → Bool
@@ -20,23 +19,28 @@ structure Spec (α : Type) where
   inspect : α → Cursor → List Formula := fun _ _ => []
   boundary : α → String → Bool → Bool := fun _ _ _ => true
 
+structure Spec (α : Type) extends Plan α where
+  initial : Store
+
 variable {α : Type}
 
-def Inspected (q : Spec α) (c : Cursor) (m : α) (s : Store) :=
+instance : Coe (Spec α) (Plan α) := ⟨Spec.toPlan⟩
+
+def Inspected (q : Plan α) (c : Cursor) (m : α) (s : Store) :=
   ∀ f ∈ q.inspect m c, f.eval s = true
 
 abbrev Point (α : Type) := Cursor × List Cursor × α
 
-def respects (q : Spec α) (m : α) (ks : List Cursor) (s : Store) : List Event → Prop
+def respects (q : Plan α) (m : α) (ks : List Cursor) (s : Store) : List Event → Prop
   | [.tested id pass] => (q.requirement m ks id pass).eval s = true
   | _ => True
 
-def linked (q : Spec α) (m : α) (entry : Nat) :=
+def linked (q : Plan α) (m : α) (entry : Nat) :=
   ([Event.exit "seen241+415282",.chapterLink "seen241+415282" entry,.enter entry].foldl q.update m)
 
 /-- Universal tree over the concrete VM. No planner row is used as a proxy
 for the history. A link is optional and has its own projected precondition. -/
-inductive Safe (p : Compiled) (q : Spec α) : Point α → Store → Prop where
+inductive Safe (p : Compiled) (q : Plan α) : Point α → Store → Prop where
   | exit {c m s line} (f : p.program.fetch c = some ⟨line,.returnmenu⟩)
       (atExit : q.boundary m (site p c line) true = true)
       (saved : site p c line = "seen241+415282" → (q.provenance m).eval s = true)
@@ -56,9 +60,9 @@ inductive Safe (p : Compiled) (q : Spec α) : Point α → Store → Prop where
       (tail : Safe p q (d,rest,es.foldl q.update m) t)
       (checks : Inspected q c m s) : Safe p q (c,ks,m) s
 
-variable {p : Compiled} {q : Spec α}
+variable {p : Compiled} {q : Plan α}
 
-def Live (p : Compiled) (q : Spec α) (s : State) (m : α) : Prop :=
+def Live (p : Compiled) (q : Plan α) (s : State) (m : α) : Prop :=
   ∀ c, s.cursor = some c → Safe p q (c,s.stack,m) s.regs
 
 /-- As in Clannad's RunMonitor, discharge the policy on the concrete
@@ -110,12 +114,12 @@ theorem Live.inspected {c ks r m} (live : Live p q (state c ks r) m) :
   change Safe p q (c,ks,m) r at safe
   cases safe <;> assumption
 
-abbrev Result (p : Compiled) (q : Spec α) (k : Point α) := Formula.Cert (Safe p q k)
+abbrev Result (p : Compiled) (q : Plan α) (k : Point α) := Formula.Cert (Safe p q k)
 variable [DecidableEq α] [Hashable α]
 
-abbrev Memo (p : Compiled) (q : Spec α) := Formula.Memo (Point α) (Safe p q)
+abbrev Memo (p : Compiled) (q : Plan α) := Formula.Memo (Point α) (Safe p q)
 
-private abbrev Pending (p : Compiled) (q : Spec α) (k : Point α) :=
+private abbrev Pending (p : Compiled) (q : Plan α) (k : Point α) :=
   Formula.Cert fun s => Inspected q k.1 k.2.2 s → Safe p q k s
 
 private def calculate (recall : ∀ k, StateM (Memo p q) (Result p q k))
@@ -229,16 +233,42 @@ private def solve (key : Point α) : Nat → StateM (Memo p q) (Result p q key)
     modify fun m => {m with states := m.states.insert key r}
     return r
 
-def proofTree (p : Compiled) (q : Spec α) (entry : Nat) :=
+def proofTree (p : Compiled) (q : Plan α) (entry : Nat) :=
   (solve (p := p) (q := q) (⟨entry,0⟩,[],q.update q.start (.enter entry))
     (p.program.foldl (fun n xs => n + xs.size) 0 * 2)).run' {}
 
 def check (p : Compiled) (q : Spec α) (entry : Nat) :=
-  ((Formula.evaluate q.initial (proofTree p q entry).val).run' {}).val
+  ((Formula.evaluate q.initial (proofTree p q.toPlan entry).val).run' {}).val
 
-theorem check_sound {entry} (ok : check p q entry = true) :
+theorem check_sound {q : Spec α} {entry} (ok : check p q entry = true) :
     Safe p q (⟨entry,0⟩,[],q.update q.start (.enter entry)) q.initial :=
-  (proofTree p q entry).property q.initial (((Formula.evaluate q.initial _).run' {}).property.trans ok)
+  (proofTree p q.toPlan entry).property q.initial (((Formula.evaluate q.initial _).run' {}).property.trans ok)
+
+private def entries : List (Nat × Store) → List Nat
+  | [] => []
+  | (e,_) :: rest => (entries rest).insert e
+
+/-- Build once per distinct entry. Each store gets a fresh evaluation cache. -/
+def checkAll (p : Compiled) (q : Plan α) (roots : List (Nat × Store)) :=
+  (entries roots).all fun entry =>
+    let tree := (proofTree p q entry).val
+    roots.all fun (e,s) => e != entry || ((Formula.evaluate s tree).run' {}).val
+
+theorem checkAll_sound {roots entry initial} (ok : checkAll p q roots = true)
+    (root : (entry,initial) ∈ roots) :
+    check p ⟨q,initial⟩ entry = true ∧
+    Safe p q (⟨entry,0⟩,[],q.update q.start (.enter entry)) initial := by
+  have member : entry ∈ entries roots := by
+    clear ok
+    induction roots with
+    | nil => contradiction
+    | cons r rs ih =>
+      rcases List.mem_cons.mp root with h | h
+      · subst r; simp [entries]
+      · simp [entries,ih h]
+  have h := List.all_eq_true.mp (List.all_eq_true.mp ok entry member) _ root
+  have passed : check p ⟨q,initial⟩ entry = true := by simpa [check] using h
+  exact ⟨passed,check_sound passed⟩
 
 omit [DecidableEq α] [Hashable α] in
 private theorem live_move {s t a m es} (live : Live p q s m)
@@ -275,7 +305,7 @@ private theorem live_move {s t a m es} (live : Live p q s m)
         | mk line op =>
           cases op <;> simp [step,transition,execute,state,f] at taken move
 
-theorem prefix_safe {entry s m} (ok : check p q entry = true)
+theorem prefix_safe {q : Spec α} {entry s m} (ok : check p q entry = true)
     (path : Prefix p q.update q.start (state ⟨entry,0⟩ [] q.initial) s m) :
     Live p q s m := by
   induction path with

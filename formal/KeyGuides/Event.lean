@@ -70,8 +70,7 @@ def consume (g : Goal) (m : Memory) : Obs → Memory
 def update (g : Goal) (m : Memory) (e : Obs) :=
   {consume g m e with hit := m.hit || e == g.trigger}
 
-def spec (g : Goal) (initial : Store) : Monitor.Spec Memory where
-  initial := initial
+def plan (g : Goal) : Monitor.Plan Memory where
   start := {}
   update := update g
   again := Memory.again
@@ -79,6 +78,8 @@ def spec (g : Goal) (initial : Store) : Monitor.Spec Memory where
   requirement m stack id pass := .lit (g.trigger != .tested id pass || m.hit || (stack.isEmpty && ready g m))
   boundary m id terminal := (predict g m id == m.hit) &&
     (!terminal || completed g.pattern m == m.hit)
+
+def spec (g : Goal) (initial : Store) : Monitor.Spec Memory := ⟨plan g,initial⟩
 
 def check (p : Compiled) (g : Goal) (entry : Nat) (initial : Store) :=
   Monitor.check p (spec g initial) entry
@@ -119,7 +120,7 @@ theorem requires_before {c ks r m line e dst}
     (fires : g.trigger = .tested (site p c line) (e.eval r != 0)) :
     ks = [] ∧ ready g m = true := by
   have test := (Monitor.prefix_safe (q := spec g initial) ok path).at_test fetch
-  simpa [spec,Formula.eval,fires,first] using test
+  simpa [spec,plan,Formula.eval,fires,first] using test
 
 def picked (a : Required.Pick) : Obs := .answered a.1 a.2
 
@@ -198,7 +199,7 @@ theorem pattern_iff_hit {c r m line}
     (fetch : p.program.fetch c = some ⟨line,.returnmenu⟩) :
     completed g.pattern m = true ↔ m.hit = true := by
   have accept := ((Monitor.prefix_safe ok path).at_exit fetch).1
-  simp [spec] at accept
+  simp [spec,plan] at accept
   rw [accept.2]
 
 theorem boundary_iff {c r m line k n}
@@ -206,7 +207,7 @@ theorem boundary_iff {c r m line k n}
     (path : Path p g entry initial (state c [] r) m)
     (fetch : p.program.fetch c = some ⟨line,.menu k n⟩) :
     predict g m (site p c line) = true ↔ m.hit = true := by
-  simpa [spec] using ((Monitor.prefix_safe ok path).at_menu fetch).2
+  simpa [spec,plan] using ((Monitor.prefix_safe ok path).at_menu fetch).2
 
 private theorem segment_path {rows i s t m es}
     (path : Path p g entry initial s m) (run : Observation.Segment p rows i s es t) :
@@ -233,7 +234,7 @@ theorem grant_before_input {rows i s c r m es line op}
     rcases boundary with ⟨k,n,rfl⟩ | rfl
     · exact (boundary_iff ok dest fetch).mp grant
     have accept := ((Monitor.prefix_safe ok dest).at_exit fetch).1
-    simp [spec,grant] at accept
+    simp [spec,plan,grant] at accept
     exact accept.1
   apply (first_hit_iff es).mp
   simpa [hit_fold,fresh] using hit
@@ -502,9 +503,8 @@ def derive (p : Compiled) (graph : Graph) (air : Bool) (seen : Replay.Seen) (raw
     let g : Goal := ⟨a,.tested a.site a.polarity,sample.linked,frontier p (if a.polarity then next c else dst)⟩
     let roots := graph.roots.filter (·.scene == (if air then "seen170" else "seen050"))
     unless roots.size == (if air then 1 else 4) do throw "Incomplete event roots"
-    for root in roots do
-      unless check p g root.entry (if air then {} else Kanon.initial root.history) do
-        throw s!"Event mismatch {a.id}/{root.history} {g.frontier}"
+    unless Monitor.checkAll p (plan g) (Condition.monitorRoots air roots) do
+      throw s!"Event mismatch {a.id} {g.frontier}"
     -- The global sample proves existence for the single DREAM origin.
     -- For Kanon a missing per-entry sample requires independent VM exclusion.
     let live := fun r : Root => air || seen.historyArms.contains (r.history,key)

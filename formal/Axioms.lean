@@ -30,6 +30,7 @@ run_cmd do
     ``KeyGuides.Kanon.Closure.single_exact, ``KeyGuides.Kanon.Closure.all_exact,
     ``KeyGuides.Episode.vm_exact, ``KeyGuides.Episode.vm_prefix,
     ``KeyGuides.Kanon.joins_sound, ``KeyGuides.Condition.counter_history,
+    ``KeyGuides.Monitor.checkAll_sound, ``KeyGuides.Condition.checkRoots_sound,
     ``KeyGuides.Condition.counter_arm, ``KeyGuides.Condition.basis_iff_arm,
     ``KeyGuides.Condition.Separator.no_flip,
     ``KeyGuides.Condition.independent_causal, ``KeyGuides.Monitor.Table.member,
