@@ -22,10 +22,9 @@ private theorem automatic {c ks r d rest v a}
     (move : transition p.program (state c ks r) .advance = some (state d rest v))
     (run : transition p.program (state c ks r) a = some t) :
     t.cursor = none ∨ t = state d rest v := by
-  cases f : p.program.fetch c <;> simp [transition,state,f] at move run
-  rename_i i
-  cases a <;> try exact .inr (Option.some.inj (run.symm.trans move))
-  all_goals cases op : i.op <;> simp [op,execute] at run move
+  cases a with
+  | advance => exact .inr (Option.some.inj (run.symm.trans move))
+  | choose => exact False.elim (transition_advance_choose_disjoint move run)
 
 theorem closed {a : Action} (run : transition p.program s a = some t)
     (live : Live p rows post s) : Live p rows post t := by
@@ -33,11 +32,18 @@ theorem closed {a : Action} (run : transition p.program s a = some t)
   · simp [transition,idle] at run
   cases m with
   | advance move _ next => exact (automatic move run).imp_right fun eq => ⟨_,_,_,_,eq,next⟩
-  | exit fetch empty => cases a <;> simp [transition,state,fetch,execute,guard,empty] at run; cases run; exact .inl rfl
+  | exit fetch empty =>
+    rw [state,transition_some fetch,empty] at run
+    cases a <;> cases run
+    exact .inl rfl
   | menu fetch b name arity pos ok all =>
-    cases a <;> simp [transition,state,fetch,execute,guard] at run
-    split at run <;> cases run
-    exact .inr ⟨_,_,_,_,rfl,all _ (by rwa [arity])⟩
+    rw [state,transition_some fetch] at run
+    cases a with
+    | advance => contradiction
+    | choose =>
+      rw [execute_menu] at run
+      split at run <;> cases run
+      exact .inr ⟨_,_,_,_,rfl,all _ (by rwa [arity])⟩
 
 def index (keys : List String) : Std.HashSet String :=
   keys.foldr (fun k acc => acc.insert k) ∅

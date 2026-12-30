@@ -76,8 +76,7 @@ theorem Live.at_test {c ks r m line e dst}
   cases safe with
   | exit f | menu f => simp [fetch] at f
   | auto move test =>
-    simp [step,transition,state,events,fetch,execute] at move
-    rw [← move.2] at test
+    rw [← (step_some move).2,events_fetch fetch] at test
     exact test
 
 theorem Live.at_menu {c ks r m line k n}
@@ -88,7 +87,7 @@ theorem Live.at_menu {c ks r m line k n}
   change Safe p q (c,ks,m) r at safe
   cases safe with
   | exit f => simp [fetch] at f
-  | auto move => simp [step,transition,state,fetch,execute] at move
+  | auto move => rw [step_fetch fetch] at move; contradiction
   | menu f accept =>
     simp [fetch] at f
     exact ⟨rfl,f.1.symm ▸ accept⟩
@@ -102,7 +101,7 @@ theorem Live.at_exit {c ks r m line}
   change Safe p q (c,ks,m) r at safe
   cases safe with
   | menu f => simp [fetch] at f
-  | auto move => cases ks <;> simp [step,transition,state,fetch,execute,guard] at move <;> contradiction
+  | auto move => rw [step_fetch fetch] at move; cases ks <;> cases move
   | exit f accept saved =>
     simp [fetch] at f
     subst_vars
@@ -184,25 +183,25 @@ private def calculate (recall : ∀ k, StateM (Memo p q) (Result p q k))
         simp only [out.property,yes.property,no.property,Formula.combine,Bool.and_eq_true] at pass
         cases test : (e.eval s != 0) <;> simp [test] at pass
         · exact .auto (es := [.tested id false])
-            (by simp [step,transition,events,state,h,execute,id,test] <;> simp_all [bne_iff_ne]) pass.1 (b.property s pass.2)
+            (by rw [step_fetch h]; simp only [execute,state,eventsOp,test]; rfl) pass.1 (b.property s pass.2)
         · exact .auto (es := [.tested id true])
-            (by simp [step,transition,events,state,h,execute,id,test] <;> simp_all [bne_iff_ne]) pass.1 (a.property s pass.2)⟩
+            (by rw [step_fetch h]; simp only [execute,state,eventsOp,test]; rfl) pass.1 (a.property s pass.2)⟩
     | .set k e =>
       let r ← recall (next c,ks,q.update m (.wrote id))
       let out ← Formula.liftF (Formula.rewrite k e r.val)
       return ⟨out.val,by
         intro s pass
         rw [out.property] at pass
-        exact .auto (es := [.wrote id]) (by simp [step,transition,events,state,h,execute,id]) trivial (r.property _ pass)⟩
-    | .jump d => follow ks d ks (by simp [step,transition,events,state,h,execute])
-    | .call d => follow ks d (next c :: ks) (by simp [step,transition,events,state,h,execute])
+        exact .auto (es := [.wrote id]) (by rw [step_fetch h]; rfl) trivial (r.property _ pass)⟩
+    | .jump d => follow ks d ks (by intro s; rw [step_fetch h]; rfl)
+    | .call d => follow ks d (next c :: ks) (by intro s; rw [step_fetch h]; rfl)
     | .ret =>
       match ks with
       | [] => return Formula.reject
       | d :: rest =>
         let r ← recall (d,rest,q.update m (.returned c.scene))
         return ⟨r.val,fun s ok => .auto (es := [.returned c.scene])
-          (by simp [step,transition,events,state,h,execute]) trivial (r.property s ok)⟩
+          (by rw [step_fetch h]; rfl) trivial (r.property s ok)⟩
     | .stop => return Formula.reject
 
 private def inspect (key : Point α) (r : Pending p q key) :
@@ -279,13 +278,14 @@ private theorem live_move {s t a m es} (live : Live p q s m)
   change Safe p q (c,ks,m) r at safe
   cases safe with
   | exit f =>
-    cases a <;> simp [step,transition,f,execute,guard] at taken
-    obtain ⟨rfl,rfl⟩ := taken
+    erw [step_fetch f] at taken
+    cases a <;> cases taken
     simp [Live]
   | menu f _ all =>
-    cases a <;> simp [step,transition,events,f,execute,guard] at taken
-    split at taken <;> try contradiction
-    obtain ⟨rfl,rfl⟩ := taken
+    erw [step_fetch f] at taken
+    cases a <;> try contradiction
+    rw [execute_menu] at taken
+    split at taken <;> cases taken
     intro d eq
     cases eq
     exact all _ (by assumption)
@@ -298,12 +298,7 @@ private theorem live_move {s t a m es} (live : Live p q s m)
       cases pos
       exact tail
     | choose =>
-      cases f : p.program.fetch c with
-      | none => simp [step,transition,f] at taken
-      | some ins =>
-        cases ins with
-        | mk line op =>
-          cases op <;> simp [step,transition,execute,state,f] at taken move
+      exact False.elim (transition_advance_choose_disjoint (step_some move).1 (step_some taken).1)
 
 theorem prefix_safe {q : Spec α} {entry s m} (ok : check p q entry = true)
     (path : Prefix p q.update q.start (state ⟨entry,0⟩ [] q.initial) s m) :
@@ -322,21 +317,18 @@ theorem prefix_safe {q : Spec α} {entry s m} (ok : check p q entry = true)
     change Safe p q (c,ks,m) r at safe
     cases safe with
     | exit f _ _ link =>
-      simp [step,transition,events,f,execute,guard] at taken
+      have emitted := (step_some taken).2
+      erw [events_fetch f] at emitted
+      simp only [eventsOp,List.cons.injEq,Event.exit.injEq] at emitted
       intro d pos
       cases pos
-      exact link bird taken.2 dest
-    | menu f => simp [step,transition,f,execute] at taken
+      exact link bird emitted.1 dest
+    | menu f => erw [step_fetch f] at taken; contradiction
     | auto move _ _ =>
-      cases f : p.program.fetch c with
-      | none => simp [step,transition,f] at taken
-      | some ins =>
-        cases ins with
-        | mk line op =>
-          cases op <;> simp [step,transition,events,execute,state,f,guard] at taken move
-          split at move
-          · simp at move
-          · contradiction
+      have eq := Option.some.inj (taken.symm.trans move)
+      cases eq
+      have := step_exit taken
+      contradiction
 
 /-- A finite history projection over the certified answer DAG. Joins retain
 every distinct derivative, even when the score and next menu coincide. -/

@@ -42,7 +42,9 @@ theorem counter_arm {p : Compiled} {initial k writes tests entry c ks r xs line 
     transition p.program (state c ks r) .advance =
       some (state (if pass then next c else dst) ks r) := by
   have eq := (counter_history ok path fetch bound).2
-  cases op <;> simp [transition,state,fetch,execute,Expr.eval,eq] <;> split <;> rfl
+  dsimp only
+  rw [state,transition_some fetch]
+  cases op <;> simp only [execute,Expr.eval,eq] <;> split <;> rfl
 
 inductive Phase where
   | returnVisit | secondSearch
@@ -340,8 +342,8 @@ def first (p : Compiled) (c : Cursor) (ks : List Cursor) : Nat → Option (Arriv
     | none => none
     | some ⟨line,op⟩ =>
       match op with
-      | .jump d => follow ks d ks (by simp [step,transition,events,state,h,execute])
-      | .call d => follow ks d (next c :: ks) (by simp [step,transition,events,state,h,execute])
+      | .jump d => follow ks d ks (by intro s; rw [step_fetch h]; rfl)
+      | .call d => follow ks d (next c :: ks) (by intro s; rw [step_fetch h]; rfl)
       | .ret =>
         match ks with
         | [] => none
@@ -385,9 +387,9 @@ theorem short_circuit_first {c} (f : Fork p c) (s : Store) :
   dsimp only
   cases h : (f.expr.eval s != 0)
   · obtain ⟨r,path⟩ := f.fail.sound s
-    exact ⟨_,_,r,by simp [step,transition,events,state,f.fetch,h,execute] <;> simp_all [bne_iff_ne],path⟩
+    exact ⟨_,_,r,by rw [step_fetch f.fetch]; simp only [execute,state,eventsOp,h]; rfl,path⟩
   · obtain ⟨r,path⟩ := f.pass.sound s
-    exact ⟨_,_,r,by simp [step,transition,events,state,f.fetch,h,execute] <;> simp_all [bne_iff_ne],path⟩
+    exact ⟨_,_,r,by rw [step_fetch f.fetch]; simp only [execute,state,eventsOp,h]; rfl,path⟩
 
 open Lean in
 def expression : Basis → Except String Json
@@ -452,8 +454,13 @@ def dispatch (p : Compiled) (k j : Nat) (c : Cursor) :
         let d := if (j : Int) = v then next c else dst
         let a ← dispatch p k j d fuel
         return ⟨a.val,fun s => .more (es := [.tested (site p c line) (j == v)])
-          (by subst slot; by_cases yes : (j : Int) = v <;>
-            simp [step,transition,state,events,h,execute,Expr.eval,Store.read_write,truth,d,yes])
+          (by
+            subst slot
+            rw [step_fetch h]
+            simp only [eventsOp,execute,state,Expr.eval,Store.read_write,ite_true,d]
+            by_cases eq : (j : Int) = v
+            · rw [if_pos eq,beq_iff_eq.mpr eq]; rfl
+            · rw [if_neg eq,beq_eq_false_iff_ne.mpr eq]; rfl)
           (a.property s)⟩
       else
         let a ← first p c [] (fuel+1)
@@ -461,7 +468,7 @@ def dispatch (p : Compiled) (k j : Nat) (c : Cursor) :
     | some ⟨_,.jump d⟩ =>
       let a ← dispatch p k j d fuel
       return ⟨a.val,fun s => .more (es := [])
-        (by simp [step,transition,state,events,h,execute]) (a.property s)⟩
+        (by rw [step_fetch h]; rfl) (a.property s)⟩
     | _ =>
       let a ← first p c [] (fuel+1)
       return ⟨a.id,fun s => by obtain ⟨_,path⟩ := a.sound (s.write k j); exact .finish path⟩
@@ -476,7 +483,7 @@ theorem after_answer {c k n j line fuel id}
   | some cert =>
     simp [result] at ok
     subst id
-    exact ⟨_,by simp [step,transition,state,events,f,execute,guard,valid],cert.property s⟩
+    exact ⟨_,by rw [step_fetch f,execute_menu,if_pos valid]; rfl,cert.property s⟩
 
 /-- The empty caller used by menu dispatch is a consequence of the
 checked root, not an assumption about a physical menu coordinate. -/

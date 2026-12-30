@@ -14,23 +14,61 @@ inductive Event where
   | chapterLink (source : String) (entry : Nat)
   deriving DecidableEq, Hashable
 
+def eventsOp (p : Compiled) (c : Cursor) (r : Store) (i : Instr) (a : Action) : List Event :=
+  match i.op, a with
+  | .menu .., .choose j => [.beforeMenu (site p c i.line), .answered (site p c i.line) j]
+  | .set .., .advance => [.wrote (site p c i.line)]
+  | .test e _, .advance => [.tested (site p c i.line) (e.eval r != 0)]
+  | .ret, .advance => [.returned c.scene]
+  | .returnmenu, .advance => [.exit (site p c i.line)]
+  | _, _ => []
+
 /-- A successful menu transition emits the prompt before the indexed answer.
 Tests read the pre-state. No event can make an illegal action executable. -/
 def events (p : Compiled) (s : State) (a : Action) : List Event :=
   match s.cursor with
   | none => []
   | some c =>
-    match p.program.fetch c, a with
-    | some ⟨line,.menu ..⟩, .choose j =>
-      [.beforeMenu (site p c line), .answered (site p c line) j]
-    | some ⟨line,.set ..⟩, .advance => [.wrote (site p c line)]
-    | some ⟨line,.test e _⟩, .advance => [.tested (site p c line) (e.eval s.regs != 0)]
-    | some ⟨_,.ret⟩, .advance => [.returned c.scene]
-    | some ⟨line,.returnmenu⟩, .advance => [.exit (site p c line)]
-    | _, _ => []
+    match p.program.fetch c with
+    | some i => eventsOp p c s.regs i a
+    | none => []
+
+theorem events_fetch {p : Compiled} {c ks r i a} (f : p.program.fetch c = some i) :
+    events p (state c ks r) a = eventsOp p c r i a := by
+  simp only [events,state,f]
 
 def step (p : Compiled) (s : State) (a : Action) :=
   (transition p.program s a).map fun t => (t,events p s a)
+
+theorem step_fetch {p : Compiled} {c ks r i a} (f : p.program.fetch c = some i) :
+    step p (state c ks r) a =
+      (execute (state c ks r) (next c) i.op a).map fun t => (t,eventsOp p c r i a) := by
+  rw [step,events_fetch f,state,transition_some f]
+
+theorem step_some {p : Compiled} {s a t es} (h : step p s a = some (t,es)) :
+    transition p.program s a = some t ∧ events p s a = es := by
+  unfold step at h
+  cases e : transition p.program s a with
+  | none => rw [e] at h; contradiction
+  | some u =>
+    rw [e] at h
+    cases h
+    exact ⟨rfl,rfl⟩
+
+theorem step_exit {p : Compiled} {s t id} (h : step p s .advance = some (t,[.exit id])) :
+    t.cursor = none := by
+  obtain ⟨move,emitted⟩ := step_some h
+  obtain ⟨_|c,ks,r⟩ := s
+  · contradiction
+  cases f : p.program.fetch c with
+  | none => simp only [events,f] at emitted; contradiction
+  | some i =>
+    obtain ⟨line,op⟩ := i
+    erw [events_fetch f] at emitted
+    cases op <;> simp only [eventsOp,List.cons.injEq,reduceCtorEq,and_self,false_and] at emitted
+    rw [transition_some f,execute_exit] at move
+    split at move <;> cases move
+    rfl
 
 theorem erase_step (p : Compiled) (s : State) (a : Action) :
     (step p s a).map Prod.fst = transition p.program s a := by
@@ -115,12 +153,12 @@ theorem monitored_matches (update : α → Event → α) (m : α) (q : Key) (s :
   · intro base
     induction base generalizing m with
     | exit f e b n l ok =>
-      exact .exit f e b n l ok (by simp [step,events,transition,state,f,e,execute,guard])
+      exact .exit f e b n l ok (by rw [step_fetch f,e]; rfl)
     | menu f b name arity pos ok _ ih =>
       refine .menu f b name arity pos ok ?_ fun j h => ih j h _
       intro j h
       rw [arity] at h
-      simp [step,events,transition,state,f,name,execute,guard,h]
+      rw [step_fetch f,execute_menu,if_pos h,name]; rfl
     | @advance c ks i s _ _ _ move seen _ ih =>
       exact .advance (es := events p (state c ks s) .advance) (by simp [step,move]) seen (ih _)
 
