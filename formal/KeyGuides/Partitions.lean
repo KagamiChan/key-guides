@@ -24,16 +24,59 @@ def candidates (air : Bool) (seen : Replay.Seen) (id : String) (r : Slot) (a b :
         if a.linked then out := out.push ⟨.carried menu j,yes⟩
   return out
 
+def Basis.readsInitial : Basis → Bool
+  | .priorClear _ => true
+  | .not b => b.readsInitial
+  | .all a b | .any a b => a.readsInitial || b.readsInitial
+  | .picked .. | .written .. | .visited .. | .observed .. | .carried .. | .threshold .. | .phase .. => false
+
+private theorem independent (b : Basis) (h : b.readsInitial = false) (s : Store)
+    (m : Memory) (yes no : Formula) :
+    decideBasis {} m yes no b = decideBasis s m yes no b := by
+  induction b generalizing yes no with
+  | priorClear => contradiction
+  | not b ih => exact ih h no yes
+  | all a b ia ib | any a b ia ib =>
+    simp [Basis.readsInitial] at h
+    simp only [decideBasis,ia h.1,ib h.2]
+  | phase which => cases which <;> rfl
+  | _ => rfl
+
+def checkRoots (p : Compiled) (q : Query) (roots : List (Nat × Store)) :=
+  if q.basis.readsInitial then
+    roots.all fun (e,s) => check p {q with initial := s} e
+  else Monitor.checkAll p (spec {q with initial := {}}).toPlan roots
+
+theorem checkRoots_sound {p : Compiled} {q : Query} {roots e s}
+    (ok : checkRoots p q roots = true) (root : (e,s) ∈ roots) :
+    check p {q with initial := s} e = true := by
+  unfold checkRoots at ok
+  split at ok
+  · exact List.all_eq_true.mp ok _ root
+  · rename_i h
+    have free := Bool.eq_false_iff.mpr h
+    have req : requirement {q with initial := {}} = requirement {q with initial := s} := by
+      funext m ks id pass
+      simp only [requirement,meaning]
+      split
+      · rfl
+      · split
+        · rfl
+        · apply independent
+          split <;> exact free
+    have passed := (Monitor.checkAll_sound ok root).1
+    simp only [spec,req] at passed
+    exact passed
+
+def monitorRoots (air : Bool) (roots : Array Root) : List (Nat × Store) :=
+  roots.toList.map fun r => (r.entry,if air then {} else Kanon.initial r.history)
+
 def certify (p : Compiled) (g : Graph) (air : Bool) (id : String) (linkedScope : Bool)
     (claim : Claim) : Bool :=
   let tests := ({} : Std.HashMap String (List Cursor × Bool)).insert id ([],claim.yes)
-  if air then
-    -- Monitor.calculate enters seen163 through the DREAM handoff.
-    let roots := g.roots.filter (·.scene != "seen163")
-    !roots.isEmpty && roots.all fun root =>
-      check p ⟨claim.basis,{},tests,linkedScope,none,{}⟩ root.entry
-  else g.roots.all fun root =>
-    check p ⟨claim.basis,Kanon.initial root.history,tests,linkedScope,none,{}⟩ root.entry
+  -- Monitor.calculate enters seen163 through the DREAM handoff.
+  let roots := if air then g.roots.filter (·.scene != "seen163") else g.roots
+  !roots.isEmpty && checkRoots p ⟨claim.basis,{},tests,linkedScope,none,{}⟩ (monitorRoots air roots)
 
 /-- Attribute direct gains to the indexed answer, including converging
 answers. Keep conditional gains at their actual write. The graph proposes
@@ -70,14 +113,14 @@ def histories (p : Compiled) (g : Graph) (air : Bool) (source : Array Row) (node
     unless check p ⟨.picked Air.heardPick.1 Air.heardPick.2,{},{},false,some 12019,{}⟩ root.entry do
       throw "Invalid heard class"
   else
+    let roots := monitorRoots false g.roots
     for k in [6002,6003,6006] do
       let inv := Kanon.counterTests source k
       unless inv.size == (if k == 6002 then 12 else if k == 6003 then 6 else 15) do
         throw s!"Missing counter tests {k}"
       let writes ← contributions nodes seen k (← Kanon.ledger source k)
-      for r in g.roots do
-        unless Monitor.check p (counterSpec (Kanon.initial r.history) k writes inv) r.entry do
-          throw s!"Invalid counter {k}/{r.history}"
+      unless Monitor.checkAll p (counterPlan k writes inv) roots do
+        throw s!"Invalid counter {k}"
 
 def question : Basis → Except String Json
   | .picked id i => pure <| Json.mkObj [("kind",.str "picked"),("menu",.str id),("index",toJson i)]

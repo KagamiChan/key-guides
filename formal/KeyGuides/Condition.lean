@@ -8,9 +8,8 @@ abbrev Contributions := Std.HashMap Event Kanon.Change
 def contribute (writes : Contributions) (v : Int) (e : Event) : Int :=
   (writes[e]?.map (Kanon.Change.apply v)).getD v
 
-def counterSpec (initial : Store) (k : Slot) (writes : Contributions)
-    (tests : Std.HashMap String Formula) : Monitor.Spec Int where
-  initial := initial
+def counterPlan (k : Slot) (writes : Contributions)
+    (tests : Std.HashMap String Formula) : Monitor.Plan Int where
   start := 0
   update := contribute writes
   again := fun _ => false
@@ -20,6 +19,10 @@ def counterSpec (initial : Store) (k : Slot) (writes : Contributions)
     | some inv => .fork (hash (v,inv)) none inv
         (Kanon.assertion (.bin .eq (.read k) (.lit v)))
 
+def counterSpec (initial : Store) (k : Slot) (writes : Contributions)
+    (tests : Std.HashMap String Formula) : Monitor.Spec Int :=
+  ⟨counterPlan k writes tests,initial⟩
+
 theorem counter_history {p : Compiled} {initial k writes tests entry c ks r xs line e dst inv}
     (ok : Monitor.check p (counterSpec initial k writes tests) entry = true)
     (path : History p (state ⟨entry,0⟩ [] initial) (state c ks r) xs)
@@ -27,7 +30,7 @@ theorem counter_history {p : Compiled} {initial k writes tests entry c ks r xs l
     (bound : tests[site p c line]? = some inv) :
     inv.eval r = true ∧ r.read k = xs.foldl (contribute writes) 0 := by
   have h := (Monitor.prefix_safe ok (path.project (contribute writes) 0)).at_test fetch
-  simpa [counterSpec,bound,Formula.eval,Formula.combine,Kanon.assertion,Expr.eval,truth] using h
+  simpa [counterSpec,counterPlan,bound,Formula.eval,Formula.combine,Kanon.assertion,Expr.eval,truth] using h
 
 theorem counter_arm {p : Compiled} {initial k writes tests entry c ks r xs line op n dst inv}
     (ok : Monitor.check p (counterSpec initial k writes tests) entry = true)

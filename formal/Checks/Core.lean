@@ -118,6 +118,16 @@ private def conditions : Except String Unit := do
     ⟨.picked "seen700+10" 1,yes⟩
   expect "second AIR episode" (certify chapters true)
     [certify chapters false,certify {chapters with roots := #[⟨"seen163",0,0,0⟩]} true]
+  -- Both histories reach the same test. Only the second has a prior clear.
+  let histories : Graph := ⟨#[],#[⟨"s",0,0,0⟩,⟨"s",1,0,0⟩],#[],#[]⟩
+  let gate := fun expr basis =>
+    let vm : Compiled := ⟨#[#[⟨10,.test expr ⟨0,1⟩⟩,⟨20,.returnmenu⟩]],#["s"]⟩
+    Condition.certify vm histories false "s+10" false ⟨basis,true⟩
+  let flag := Expr.read Kanon.nayuki.register
+  let prior := Condition.Basis.not (.not (.priorClear Kanon.nayuki))
+  expect "initial clear in a nested gate" (gate flag prior) [gate (.lit 0) prior]
+  let absent := Condition.Basis.written "s+1"
+  expect "second store fails shared gate" (gate (.lit 0) absent) [gate flag absent]
   -- The first menu can skip the second. Skipping leaves the flag zero.
   let p : Compiled := ⟨#[#[
     ⟨10,.menu 7 2⟩, ⟨20,.test (.bin .eq (.read 7) (.lit 1)) ⟨0,5⟩⟩, ⟨30,.menu 8 2⟩,
