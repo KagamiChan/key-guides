@@ -246,7 +246,15 @@ private def events : Except String Unit := do
     ⟨145892,.menu 8 2⟩,⟨150000,.returnmenu⟩]],#["seen230"]⟩
   let pick := ("seen230+144176",0)
   let a : Event.Candidate := ⟨"straw-prank","seen230+144368",true,[],pick,none,some "seen230+145892",false,none,1,some 144432⟩
-  let verify := fun b => Event.check p ⟨b,.tested a.site true,false,["seen230+145892"]⟩ 0 {}
+  let goal : Event.Goal := ⟨a,.tested a.site true,false,["seen230+145892"]⟩
+  let emitted := Lean.Json.mkObj goal.monitorFields
+  unless (← emitted.getObjVal? "visit") == .str "seen230+145892" &&
+      (← emitted.getObjVal? "before") == .bool false do throw "Lost completion visit"
+  let hit := Event.answer goal {} pick
+  expect "completion visit after trigger"
+    (Event.ready goal hit && Event.completed a (Event.consume goal hit (.beforeMenu "seen230+145892")))
+    [Event.completed a hit]
+  let verify := fun b => Event.check p {goal with pattern := b} 0 {}
   expect "first-hit visit and earlier exclusion" (verify a)
     [verify {a with before := true},verify {a with exclude := some pick}]
   let direct := fun trigger => Event.check p ⟨a,trigger,false,["seen230+145892"]⟩ 0 {}

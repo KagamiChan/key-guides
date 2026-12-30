@@ -451,6 +451,11 @@ def quietChecks (p : Compiled) (graph : Graph) (a : Candidate) : Bool := Id.run 
 @[noinline] private def lazyRanks (p : Compiled) (rows : Reduction.Rows) : Thunk Reduction.Ranks :=
   Thunk.mk fun _ => Reduction.ranks p rows
 
+def Goal.monitorFields (g : Goal) : List (String × Json) :=
+  let a := g.pattern
+  [("prior",toJson a.prior),("pick",toJson a.pick),("exclude",toJson a.exclude),
+   ("visit",toJson a.visit),("before",toJson a.before),("frontier",toJson g.frontier)]
+
 def derive (p : Compiled) (graph : Graph) (air : Bool) (seen : Replay.Seen) (rawWindows : Array Sibling.RawWindow)
     (extra : Array Sibling.Window)
     (rows : Array Row) (cmds : List Gallery.Command) (bindings input : Json) : Except String (Array Json) := do
@@ -524,9 +529,8 @@ def derive (p : Compiled) (graph : Graph) (air : Bool) (seen : Replay.Seen) (raw
     unless (← event.getObjVal? "scope") == scope && (← event.getObjVal? "trigger") == trigger do
       throw s!"Unproved event binding {a.id}"
     let detail := if quiet then [("condition",Json.str "zeroContributions")] else []
-    out := out.push <| Json.mkObj (detail ++ [("id",.str a.id),("identity",toJson identity),("requiredBits",toJson bits),("scope",scope),("trigger",trigger),
-      ("prior",toJson a.prior),("pick",toJson a.pick),("exclude",toJson a.exclude),
-      ("visit",toJson (if a.before then a.visit else none)),("frontier",toJson g.frontier)])
+    out := out.push <| Json.mkObj (detail ++ [("id",.str a.id),("identity",toJson identity),
+      ("requiredBits",toJson bits),("scope",scope),("trigger",trigger)] ++ g.monitorFields)
   unless ids.size == (if air then 43 else 41) && (← requested.getObj?).size == out.size do
     throw "Incomplete event inventory"
   return out
