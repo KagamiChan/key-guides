@@ -458,6 +458,10 @@ def controls (planner : Json) (sections : Array Json)
     let some i := events.findIdx? (field · "id" == .str id) | throw "Missing event"
     let bad := events.modify i (·.setObjVal! "frontier" (.arr #[]))
     reject "event boundary" (planner.setObjVal! "events" (.arr bad)) sections
+    if id == "event:seen166+129488:0" then
+      for (key,value) in [("visit",Json.null),("before",Json.bool true)] do
+        let changed := events.modify i (·.setObjVal! key value)
+        reject s!"event {key}" (planner.setObjVal! "events" (.arr changed)) sections
   let graph := field planner "graph"
   let roots ← arr graph "roots"
   let borrowed := roots.modify 0 (·.setObjVal! "row" (field roots[1]! "row"))

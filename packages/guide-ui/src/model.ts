@@ -555,7 +555,7 @@ function details(g: Guide, n: GuideNode, d: Detail, examples: Example[]): Line[]
       const required = entryRequirements(p!, event.id)
       if (required.length) lines.unshift([m.ui_needs_clear({}, opts) + sep, ...links(required.map((a) => a.exit))])
       if (event.scope.kind === 'linked') lines.unshift([m.ui_event_link({}, opts) + ' ', link(event.scope.from)])
-      if (event.visit) lines.push([m.ui_event_visit({}, opts) + sep, link(event.visit)])
+      if (event.before && event.visit) lines.push([m.ui_event_visit({}, opts) + sep, link(event.visit)])
       if (event.exclude) lines.push([m.ui_event_avoid({}, opts) + sep, link(option(event.exclude))])
       return lines
     }

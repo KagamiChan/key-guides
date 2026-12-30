@@ -25,6 +25,7 @@ export const eventGoal = z.strictObject({
   pick,
   exclude: pick.nullable(),
   visit: id.nullable(),
+  before: z.boolean(),
   frontier: z.array(id).min(1),
 })
 export type EventGoal = z.infer<typeof eventGoal>
@@ -57,7 +58,7 @@ export function eventMonitor(graph: PlannerGraph, goal: EventGoal, link?: Handof
     if (
       s.linked === linked &&
       s.progress === steps.length &&
-      (!goal.visit || s.visited) &&
+      (!goal.before || !goal.visit || s.visited) &&
       goal.frontier.includes(graph.rows[s.row].site)
     )
       s.hit = true
@@ -73,7 +74,7 @@ export function eventMonitor(graph: PlannerGraph, goal: EventGoal, link?: Handof
       if (matches(goal.pick, site, j) && progress !== goal.prior.length) progress = -1
       else if (matches(steps[progress], site, j)) progress++
     }
-    return arrive({ ...s, row, progress, visited: s.visited || site === goal.visit })
+    return arrive({ ...s, row, progress, visited: s.visited || (goal.before && site === goal.visit) })
   }
   function transfer(s: EventPosition) {
     if (!linked || !link || s.linked || graph.rows[s.row].site !== link.source) return
