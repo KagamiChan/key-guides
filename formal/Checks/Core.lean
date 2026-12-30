@@ -85,6 +85,12 @@ private def plans : Except String Unit := do
   let d ← Guidance.distances rows back (· == 1)
   expect "skip bypass" (SkipCauses.bypass rows d ("s+10",1))
     [SkipCauses.bypass rows d ("s+10",0), SkipCauses.bypass rows d ("s+10",2)]
+  -- Revisit the same row after clearing duplicate bits across a machine word.
+  let loop : Graph := ⟨rows.set! 0 ⟨"s+10",#[0,2,1]⟩,#[⟨"s",0,0,0⟩],#[],#[]⟩
+  let repeated := List.replicate 64 ("s+10",0)
+  expect "the high bit distinguishes the two exits"
+    (← SkipCauses.sufficient loop "s+30" (repeated ++ [("s+10",2)]))
+    [← SkipCauses.sufficient loop "s+30" (repeated ++ [("s+10",1)])]
   let a : Guidance.Future := ⟨#["a"],#[0]⟩
   let b : Guidance.Future := ⟨#["b"],#[0]⟩
   let c : Guidance.Future := ⟨#["a"],#[1]⟩
