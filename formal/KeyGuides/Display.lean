@@ -97,15 +97,22 @@ def derive (g : Graph) (conditions starts : Array Json) : Except String (Array P
       let route := fun m => follow tree group[0]!.history (move m pick) start steps.length
       unless Monitor.Table.closed domain [] move table (agrees domain pick (fun m => (route m).2)) do
         throw s!"Inconsistent display for {pick}"
-      for h : i in [:g.rows.size] do
-        if g.rows[i].site != pick.1 then continue
-        for m in table[i]! do
-          let (via,target) := route m
-          for arm in via do live := live.insert arm
-          if let some k := routes.findIdx? (·.via == via) then
-            routes := routes.modify k fun r =>
-              if r.rows.contains i then r else {r with rows := r.rows.push i}
-          else routes := routes.push ⟨pick,#[i],via,target⟩
+      -- Lean 4.16 retains a stack frame per row when this loop runs in Except.
+      let (nextLive,nextRoutes) := Id.run do
+        let mut live := live
+        let mut routes := routes
+        for h : i in [:g.rows.size] do
+          if g.rows[i].site != pick.1 then continue
+          for m in table[i]! do
+            let (via,target) := route m
+            for arm in via do live := live.insert arm
+            if let some k := routes.findIdx? (·.via == via) then
+              routes := routes.modify k fun r =>
+                if r.rows.contains i then r else {r with rows := r.rows.push i}
+            else routes := routes.push ⟨pick,#[i],via,target⟩
+        return (live,routes)
+      live := nextLive
+      routes := nextRoutes
     paths := paths ++ routes
   return paths.filterMap fun path =>
     let via := path.via.filter fun (id,pass) => live.contains (id,!pass)

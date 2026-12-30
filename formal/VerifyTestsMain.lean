@@ -17,6 +17,37 @@ private def petition : IO Unit := do
       !(Sibling.windows build vm (table.setObjVal! "sha256" (.str "wrong"))).isOk do
     throw (IO.userError "Unbound petition coordinates")
 
+-- Variant bindings depend only on the unordered destinations and event arms.
+-- The full verifier certifies the basis, polarity and causality separately.
+private def collapseAudit (p : Compiled) (g : Graph) (air : Bool) (fuel : Nat)
+    (seen : Replay.Seen) (nodes : Json) (events : Array Json) : Except String (Array Json) := do
+  let mut stages : Array Condition.ScopedStage := #[]
+  for code in p.program, scene in [:p.program.size] do
+    for ins in code, i in [:code.size] do
+      let .test (.bin _ (.read r) _) _ := ins.op | continue
+      let c := Cursor.mk scene i
+      let id := Reduction.site p c ins.line
+      let .ok node := nodes.getObjVal? id | continue
+      unless (← node.getObjVal? "kind") == .str "gate" do continue
+      -- Keep the forced prerequisite even though only its false arm is sampled.
+      unless !air && id == "seen180+184000" do
+        let some a := seen.samples[Reduction.arm id true]? | continue
+        let some b := seen.samples[Reduction.arm id false]? | continue
+        -- Some reads of 6006 in seen198 represent picks rather than counters.
+        if !air && [6002,6003,6006].contains r &&
+            (Condition.candidates air seen id r a b).isEmpty then continue
+      let some f := Condition.fork p c fuel | throw s!"Missing outcomes {id}"
+      stages := stages.push ("",⟨id,.null,true,f.target true,f.target false⟩)
+  let dest ← Display.normalize stages
+  let mut audit := #[]
+  for (_,s) in stages do
+    let shared := Display.collapse g (dest.getD s.yes s.yes) (dest.getD s.no s.no)
+    if shared == .null then continue
+    let arms := events.filterMap fun e =>
+      if e.getObjValD "site" == .str s.site then some (e.getObjValD "polarity") else none
+    audit := audit.push <| Json.mkObj [("site",.str s.site),("collapse",shared),("eventArms",.arr arms)]
+  return audit
+
 private def galleryControls (game : String) : IO Unit := do
   let evidence ← Published.readJson ("../data/evidence" / game : System.FilePath) "gallery"
   let raw := evidence.getObjValD "raw"
@@ -42,10 +73,7 @@ private def galleryControls (game : String) : IO Unit := do
   let nodes := (← load game "graph").getObjValD "nodes"
   let variants ← IO.FS.readFile s!"../data/evidence/{game}/variants.json"
   IO.ofExcept do
-    let (stages,_) ← Condition.derive p g air rows seen nodes
-    let triggers := (← events.getArr?).map fun e => Json.mkObj [("trigger",Json.mkObj [
-      ("site",e.getObjValD "site"),("pass",e.getObjValD "polarity")])]
-    let audit ← Display.audit p g seen air stages #[] triggers rows
+    let audit ← collapseAudit p g air rows.size seen nodes (← events.getArr?)
     Checks.variantChecks air p g audit assignments (← Json.parse tasks >>= fromJson?) variants
   let check := fun e => Gallery.check air vm persistence e seen
   let (_,cmds) ← IO.ofExcept (check evidence)
