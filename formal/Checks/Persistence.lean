@@ -314,6 +314,7 @@ private def copyChecks : Except String Unit := do
   let code := loads ++ saves
   expect "DREAM copy correspondence" (Dispatch.copyBlocks code)
     [Dispatch.copyBlocks code.pop,
+     -- Load index 18 expects .set 19 (.read 12019). Read the next slot instead.
      Dispatch.copyBlocks (code.modify 18 fun r => {r with op := .set 19 (.read 12020)})]
 
 def persistence : Except String Unit := do
