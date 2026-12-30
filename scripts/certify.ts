@@ -14,11 +14,14 @@ function fresh() {
   }
 }
 if (!process.argv.includes('--if-missing') || !fresh()) {
+  function lake(...args: string[]) {
+    execFileSync('lake', args, { cwd: 'formal', stdio: 'inherit' })
+  }
+  lake('build')
+  lake('env', 'lean', 'Axioms.lean')
+  lake('exe', 'key-guides-verify-tests')
   const file = 'certified-facts.json.' + process.pid + '.tmp'
-  execFileSync('lake', ['exe', 'key-guides-verify', '--strict-gaps', '--emit', file], {
-    cwd: 'formal',
-    stdio: 'inherit',
-  })
+  lake('exe', 'key-guides-verify', '--strict-gaps', '--emit', file)
   if (inputs !== verifierInputs('.').hash) throw Error('Verifier inputs changed during certification')
   const tmp = 'formal/' + file
   const { AIR, Kanon } = parseJson(readFileSync(tmp, 'utf8')) as Record<string, unknown>

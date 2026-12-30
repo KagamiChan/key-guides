@@ -1,7 +1,10 @@
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { expect, test } from 'vitest'
 import { eventMonitor, backward, localize, parseSelectTemplate, type ReferencedTemplate } from '@key-guides/core'
 import { project } from '../src/compile.ts'
-import { parseJson, currentCertificate, digest } from '../src/certificate.ts'
+import { parseJson, currentCertificate, digest, verifierInputs } from '../src/certificate.ts'
 import { load, readInputs, type GamePolicy, type Facts } from '../src/source.ts'
 import { verifyPlanner } from '../src/verify.ts'
 
@@ -76,6 +79,20 @@ test('one physical node cannot be assigned to multiple sections', () => {
 test('duplicate JSON members, including escapes, cannot disappear during parsing', () => {
   expect(() => parseJson('{"a":[{"name":"x","n\\u0061me":"y"}]}')).toThrow(/Duplicate JSON key/)
 })
+test('Lake dependency changes invalidate the certificate', () => {
+  const root = mkdtempSync(join(tmpdir(), 'verifier-'))
+  try {
+    mkdirSync(join(root, 'formal'))
+    const manifest = join(root, 'formal/lake-manifest.json')
+    writeFileSync(manifest, '{"packages":[]}')
+    const { hash } = verifierInputs(root)
+    writeFileSync(manifest, '{"packages":[{"name":"example"}]}')
+    expect(verifierInputs(root).hash).not.toBe(hash)
+  } finally {
+    rmSync(root, { recursive: true })
+  }
+})
+
 test('the certificate cache rejects input drift and modified output', () => {
   const AIR = { build: 1 },
     Kanon = { build: 2 }

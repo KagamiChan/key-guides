@@ -34,6 +34,7 @@ export function verifierInputs(root: string) {
       'formal/candidates.py',
       'formal/lean-toolchain',
       'formal/lakefile.toml',
+      'formal/lake-manifest.json',
       'tools/*.py',
     ],
     { cwd: root, exclude: ['formal/.lake/**'] },
