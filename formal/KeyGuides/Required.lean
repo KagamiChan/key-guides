@@ -84,20 +84,24 @@ Lane zero records ordinary reachability. A lookup must round-trip through
 the witness, so even an incorrect index cannot alias two distinct picks. -/
 structure Lanes where
   labels : Array Pick
+  sites : Std.HashSet String
   index : Std.HashMap Pick Nat
   top : Nat
   top_eq : top = 2 ^ (labels.size + 1) - 1
 
 def lanes (labels : Array Pick) : Lanes := Id.run do
+  let mut sites : Std.HashSet String := {}
   let mut index := {}
   for h : i in [:labels.size] do
+    sites := sites.insert labels[i].1
     index := Std.HashMap.insert index labels[i] i
-  return ⟨labels,index,2 ^ (labels.size + 1) - 1,rfl⟩
+  return ⟨labels,sites,index,2 ^ (labels.size + 1) - 1,rfl⟩
 
 namespace Lanes
 variable (l : Lanes)
 
 def lane (p : Pick) : Nat :=
+  if !l.sites.contains p.1 then 0 else
   let i := l.index.getD p l.labels.size
   if l.labels[i]? == some p then i+1 else 0
 
@@ -283,17 +287,22 @@ private def schedule (rows : Array Row) (back : Parents) (goal : String) (l : La
     ReachableMasks rows goal l := Id.run do
   let mut a : ReachableMasks rows goal l := ⟨seed rows goal l, ⟨#[],rfl⟩⟩
   let mut todo := #[]
+  let mut queued : Array Bool := Array.mkEmpty a.val.size
   for h : i in [:a.val.size] do
-    if a.val[i] != 0 then todo := todo.push i
+    let active := a.val[i] != 0
+    queued := queued.push active
+    if active then todo := todo.push i
   let mut head := 0
   while head < todo.size do
     let child := todo[head]!
+    queued := queued.set! child false
     head := head + 1
     for e in back[child]?.getD #[] do
       let old := bits a.val e.1
       if (old ||| bits a.val child) == old then continue
       a := update a e
-      if bits a.val e.1 != old then
+      if bits a.val e.1 != old && !queued[e.1]! then
+        queued := queued.set! e.1 true
         todo := todo.push e.1
   return a
 
@@ -327,5 +336,42 @@ theorem batch_sound {rows back start goal labels mandatory}
   have iff := meet_paths (l.selected p present) order ok.1.1 start
   rw [Bool.eq_not_of_ne eq] at iff
   simpa using iff
+
+/-- Derive and certify the ordered requirements from the same closed masks. -/
+def certify (rows : Array Row) (back : Parents) (start : Nat) (goal : String)
+    (labels : Array Pick) : Option (Array Pick) :=
+  let l := lanes labels
+  let a := (schedule rows back goal l).val
+  let atRoot := bits a start
+  if closed rows goal l a && atRoot.testBit 0 && labels.all (fun p => l.lane p != 0) then
+    some (labels.filter fun p => !atRoot.testBit (l.lane p))
+  else none
+
+theorem certify_batch {rows back start goal labels mandatory}
+    (ok : certify rows back start goal labels = some mandatory) :
+    labels.filter mandatory.contains = mandatory ∧
+    batch rows back start goal labels mandatory = true := by
+  simp only [certify] at ok
+  split at ok <;> try contradiction
+  rename_i valid
+  cases ok
+  simp only [batch, Bool.and_eq_true, Array.all_eq_true_iff_forall_mem, bne_iff_ne] at valid ⊢
+  have membership (f : Pick → Bool) (p : Pick) (hp : p ∈ labels) :
+      (labels.filter f).contains p = f p := by
+    rw [Bool.eq_iff_iff]
+    simp only [Array.contains_eq_mem, decide_eq_true_eq, Array.mem_filter]
+    exact and_iff_right hp
+  refine ⟨?_, valid.1, fun p hp => ⟨valid.2 p hp, ?_⟩⟩
+  · apply Array.toList_inj.mp
+    rw [Array.toList_filter, Array.toList_filter]
+    exact List.filter_congr fun p hp => membership _ p (by simpa using hp)
+  · rw [membership _ p hp]
+    simp
+
+theorem certify_sound {rows back start goal labels mandatory}
+    (ok : certify rows back start goal labels = some mandatory) :
+    Path rows goal none start ∧ ∀ p ∈ labels,
+      (mandatory.contains p = false ↔ Avoids rows goal p start) :=
+  batch_sound (certify_batch ok).2
 
 end KeyGuides.Required
