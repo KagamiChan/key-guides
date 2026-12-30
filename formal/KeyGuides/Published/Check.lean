@@ -89,81 +89,15 @@ def splitFact (s : Condition.Split) :=
   Json.mkObj [("kind",.str "checkpoint"),("priority",.str "first"),
     ("cases",toJson s.cases),("otherwise",.str s.otherwise)]
 
--- Track the save occurrence through a complete event product, including
--- the particular DREAM leaf that feeds the linked chapter.
-def eventOutcomes (g : Graph) (goal : Event.Goal) (menu : String) :
-    Except String (Std.HashSet (Nat × Nat)) := do
-  let mut pending : List (Nat × Event.Memory × Option (Nat × Nat)) := [(g.roots[0]!.row,{},none)]
-  let mut visited : Std.HashSet (Nat × Event.Memory × Option (Nat × Nat)) := {}
-  let mut live : Std.HashSet (Nat × Nat) := {}
-  for _ in [:g.rows.size*2+1] do
-    if pending.isEmpty then return live
-    let mut work := []
-    for x in pending do
-      if visited.contains x then continue
-      visited := visited.insert x
-      let (i,m,origin) := x
-      let r := g.rows[i]!
-      if Event.predict goal m r.site then
-        if let some a := origin then live := live.insert a
-        continue
-      if r.site == "seen241+415282" && goal.linked then
-        let some root := g.roots.find? (fun b => b.scene == "seen163" &&
-          b.history == (g.heard.contains i).toNat) | throw "Missing linked root"
-        work := (root.row,{m with linked := true},origin)::work
-      for h : j in [:r.children.size] do
-        let next := Event.consume goal (Event.consume goal m (.beforeMenu r.site)) (.answered r.site j)
-        let src := if r.site == menu then some (i,j) else origin
-        work := (r.children[j],next,src)::work
-    pending := work
-  throw "Non-terminating save comparison"
-
-def checkSaves (g : Graph) (guide facts planner inventory : Json)
-    (nodes : Std.HashMap String Json) : Except String Unit := do
-  let saves ← arr planner "saves"
-  let intents ← (field guide "saves").getObj?
-  unless saves.size == intents.size do throw "Save inventory"
-  let policy ← arr (field facts "guidance") "nodes"
-  let candidates : Array Event.Candidate ← fromJson? inventory
-  for intent in intents.fold (fun xs _ v => v::xs) [] do
-    let menu ← str intent "at"
-    let axis ← str intent "dimension"
-    let entry ← str (field intent "scope") "entry"
-    let seeds := (g.roots.filter (·.scene == entry)).map (·.row)
-    let d := Required.levels g.rows.size (fun i => g.rows[i]!.children) seeds g.rows.size
-    let mut rows := #[]
-    let mut comparisons := #[]
-    let mut products := #[]
-    let mut linked := false
-    let goals ← arr intent "goals"
-    if axis == "events" then
-      for target in goals do
-        let id ← str target "id"
-        let some c := candidates.find? (·.id == id) | throw "Unknown event"
-        let some e := (← arr facts "events").find? (field · "id" == .str id) | throw "Uncertified event"
-        let link := field (field e "scope") "kind" == .str "linked"
-        linked := linked || link
-        let goal : Event.Goal := ⟨c,.tested c.site c.polarity,link,← fromJson? (field e "frontier")⟩
-        products := products.push (← eventId e,← eventOutcomes g goal menu)
-    else unless goals.isEmpty do throw "Unsupported comparison"
-    for h : i in [:g.rows.size] do
-      let r := g.rows[i]
-      if r.site != menu || d[i]! == 0 then continue
-      if axis == "events" then
-        let outcomes := (Array.range r.children.size).map fun j =>
-          products.filterMap fun (id,live) => if live.contains (i,j) then some id else none
-        if outcomes.all (· == outcomes[0]!) then continue
-        comparisons := comparisons.push (Json.mkObj [("row",toJson i),("outcomes",toJson outcomes)])
-      else if field (field policy[i]! "changes") axis != .bool true then continue
-      rows := rows.push i
-    let base := [("menu",.str menu),("rows",toJson rows)]
-    let save := Json.mkObj (base ++ if axis == "events" then
-        [("kind",.str "events"),("linked",toJson linked),("comparisons",.arr comparisons)]
-      else [("kind",.str "compare"),("dimension",.str axis)])
-    unless saves.contains save do throw s!"Wrong save comparison at {menu}"
+def checkSaves (facts planner : Json) (nodes : Std.HashMap String Json) : Except String Unit := do
+  let saves ← arr facts "saves"
+  unless field planner "saves" == .arr saves do throw "Changed certified saves"
+  for save in saves do
+    let menu ← str save "menu"
     let some n := nodes[menu]? | throw "Missing save menu"
     let ds ← details n "fork"
-    unless ds.map (fun a => field (field a "scope") "rows") == #[toJson rows] do throw "Wrong save scope"
+    let scope := Json.mkObj [("kind",.str "rows"),("rows",field save "rows")]
+    unless ds.map (field · "scope") == #[scope] do throw s!"Wrong save scope at {menu}"
 
 -- Number all source menus, including unreachable ones, in chapter and script order.
 def menuOrder (bindings : Array Json) (menus : Json) : Except String (Array String) := do
@@ -209,7 +143,7 @@ def checkRequests (native facts manifest : Json) : Except String Unit := do
     pending := pending.erase key
   unless pending.isEmpty do throw "Missing native request"
 
-def check (g : Graph) (paths : Array Display.Path) (facts guide menus manifest planner inventory native : Json)
+def check (g : Graph) (paths : Array Display.Path) (facts guide menus manifest planner native : Json)
     (sections : Array Json) : Except String Unit := do
   let gaps ← facts.getObjVal? "gaps"
   unless gaps == toJson Persistence.gaps && field manifest "trustBoundary" == Json.mkObj [
@@ -318,7 +252,7 @@ def check (g : Graph) (paths : Array Display.Path) (facts guide menus manifest p
     checkToken (field entry "menu") "menu"
   else
     for token in ← arr entry "sources" do checkToken token "exit"
-  checkSaves g guide facts planner inventory nodes
+  checkSaves facts planner nodes
   let mut pending := nodes
   let takeNode := fun (id kind : String) => (do
     let some n := nodes[id]? | throw s!"Missing {id}"
@@ -446,6 +380,31 @@ def check (g : Graph) (paths : Array Display.Path) (facts guide menus manifest p
   unless wires.size == actual.size do throw "Extra or missing displayed arm"
   for (key,rows) in wires.toList do
     unless actual[key]? == some rows do throw s!"Wrong display domain {key}"
+
+def saveControls (planner : Json) (sections : Array Json)
+    (accepts : Json → Array Json → Except String Unit) : Except String Unit := do
+  let saves ← arr planner "saves"
+  let reject := fun bad => do
+    if (accepts (planner.setObjVal! "saves" (.arr bad)) sections).isOk then throw "Accepted mutated save"
+  let rows ← arr saves[0]! "rows"
+  reject (saves.modify 0 (·.setObjVal! "rows" (.arr rows.pop)))
+  if let some i := saves.findIdx? (field · "kind" == .str "events") then
+    let cs ← arr saves[i]! "comparisons"
+    let outcomes ← arr cs[0]! "outcomes"
+    let bad := cs.modify 0 (·.setObjVal! "outcomes" (.arr outcomes.reverse))
+    reject (saves.modify i (·.setObjVal! "comparisons" (.arr bad)))
+  for h : k in [:sections.size] do
+    let nodes ← arr sections[k] "nodes"
+    let some i := nodes.findIdx? (field · "id" == field saves[0]! "menu") | continue
+    let ds ← arr nodes[i]! "details"
+    let some j := ds.findIdx? (fun d => field (field d "fact") "kind" == .str "fork") | throw "Missing fork"
+    let scope := (field ds[j]! "scope").setObjVal! "rows" (.arr rows.pop)
+    let changed := ds.modify j (·.setObjVal! "scope" scope)
+    let ns := nodes.modify i (·.setObjVal! "details" (.arr changed))
+    if (accepts planner (sections.modify k (·.setObjVal! "nodes" (.arr ns)))).isOk then
+      throw "Accepted changed fork scope"
+    return
+  throw "Missing save owner"
 
 -- Apply mutations after decoding the real files. No checksum failure can
 -- accidentally satisfy a negative control here.

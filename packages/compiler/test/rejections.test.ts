@@ -2,11 +2,10 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, test } from 'vitest'
-import { eventMonitor, backward, localize, parseSelectTemplate, type ReferencedTemplate } from '@key-guides/core'
+import { eventMonitor, localize, parseSelectTemplate, type ReferencedTemplate } from '@key-guides/core'
 import { project } from '../src/compile.ts'
 import { parseJson, currentCertificate, digest, verifierInputs } from '../src/certificate.ts'
 import { load, readInputs, type GamePolicy, type Facts } from '../src/source.ts'
-import { verifyPlanner } from '../src/verify.ts'
 
 const input = readInputs('.', 'AIR')
 const facts = input.facts as Facts
@@ -149,53 +148,26 @@ test('catalog keys are pinned independently of evidence and cannot assert owners
   vm.markers[0][2] = vm.markers[1][2]
   expect(() => load(policy, { ...input, vm })).toThrow(/Duplicate marker/)
 })
-test('save comparisons need a witnessed difference in the requested scope', () => {
-  const change = (at: string, entry: string) =>
-    load(policy, {
-      ...input,
-      guide: {
-        ...guide,
-        saves: {
-          fork: {
-            at,
-            scope: { kind: 'episode', entry },
-            kind: 'compare',
-            dimension: 'exits',
-            goals: [],
-            timing: 'beforeAnswer',
-          },
-        },
-      },
-    })
-  expect(() => change('seen230+93886', 'seen170')).toThrow(/No comparison/)
-  expect(() => change('seen230+317108', 'seen163')).toThrow(/Unreachable save/)
-})
 test('a valid-looking menu cannot replace a certified skip destination', () => {
   const corrupt = structuredClone(facts)
   const cut = corrupt.skipCauses.find((c) => !('root' in c) && c.target !== id)!
   cut.target = id
   expect(() => load(policy, { ...input, facts: corrupt })).toThrow(/Invalid skip target/)
 })
-test('a condition cannot swap its reader answers or skip a checkpoint', () => {
-  const corrupt = structuredClone(facts)
-  const partition = corrupt.conditions.find((p) => p.steps[0].site === 'seen170+109764')!
-  const step = partition.steps[0]
-  step.yesPass = true
-  expect(() => load(policy, { ...input, facts: corrupt })).toThrow(/polarity/)
-  step.yesPass = false
-  partition.outcomes.pop()
-  expect(() => load(policy, { ...input, facts: corrupt })).toThrow(/condition outcomes/)
-  corrupt.afterAnswers.find((a) => a.at === step.site)!.at = step.yes
-  expect(() => load(policy, { ...input, facts: corrupt })).toThrow(/first checkpoint/)
-})
-test('a necessary answer cannot also be declared a bypass', () => {
-  const corrupt = structuredClone(facts)
-  const cut = corrupt.skipCauses.find((c) => 'root' in c)!
-  if (!('not' in cut.when) || !('all' in cut.when.not.child)) throw Error('Missing entrance')
-  const pick = cut.when.not.child.all.children[0]
-  if (!('picked' in pick)) throw Error('Missing pick')
-  cut.bypasses.push(pick)
-  expect(() => verifyPlanner(corrupt)).toThrow(/bypass/)
+test('the evidence digest binds condition polarity and save scopes', () => {
+  for (const mutate of [
+    (f: Facts) => {
+      const step = f.conditions[0].steps[0]
+      step.yesPass = !step.yesPass
+    },
+    (f: Facts) => {
+      f.saves[0].rows.push(0)
+    },
+  ]) {
+    const corrupt = structuredClone(facts)
+    mutate(corrupt)
+    expect(() => load(policy, { ...input, facts: corrupt })).toThrow(/Unverified evidence/)
+  }
 })
 test('the build and evidence bind the full export, not just its shape', () => {
   const corrupt = structuredClone(facts)
@@ -205,28 +177,11 @@ test('the build and evidence bind the full export, not just its shape', () => {
   menus[id].date.day = menus[id].date.day === 1 ? 2 : 1
   expect(() => load(policy, { ...input, menus })).toThrow(/Unverified evidence/)
 })
-test('independent forward and backward checks reject a forged shortest plan or fork', () => {
-  const corrupt = structuredClone(facts)
-  const path = corrupt.guidance.plans.find((p) => p.witness.length)!
-  path.witness.pop()
-  expect(() => verifyPlanner(corrupt)).toThrow(/disagreement/)
-  const other = structuredClone(facts)
-  other.guidance.nodes.find((n) => n.changes.carry)!.changes.carry = false
-  expect(() => verifyPlanner(other)).toThrow(/outcome/)
-})
-
 test('non-root suffix advice cannot be smuggled into certified futures', () => {
-  const { rows, roots } = facts.plannerGraph
-  const goal = facts.terminals.find((t) => t.site === 'seen241+354840')!.site
-  const distances = backward(facts.plannerGraph, goal).distance
-  const i = rows.findIndex(
-    (r, i) =>
-      !roots.some((root) => root.row === i) &&
-      r.children.some((j) => Number.isFinite(distances[j]) && distances[j] + 1 > distances[i]),
+  const i = facts.plannerGraph.rows.findIndex(
+    (r, i) => r.children.length && !facts.plannerGraph.roots.some((root) => root.row === i),
   )
-  expect(i).toBeGreaterThanOrEqual(0)
-  const pick = rows[i].children.findIndex((j) => Number.isFinite(distances[j]) && distances[j] + 1 > distances[i])
-  for (const extra of [{ mandatory: true }, { nextPick: pick }]) {
+  for (const extra of [{ mandatory: true }, { nextPick: 0 }]) {
     const corrupt = structuredClone(facts)
     Object.assign(corrupt.guidance.nodes[i], extra)
     expect(() => load(policy, { ...input, facts: corrupt })).toThrow(/mandatory|nextPick/)
@@ -234,13 +189,10 @@ test('non-root suffix advice cannot be smuggled into certified futures', () => {
 })
 
 test('one AIR answer cannot inherit another occurrence’s route or ending', () => {
-  const other = structuredClone(facts)
-  const choice = (i: number) => other.guidance.nodes[i].choices[0]
-  expect(other.plannerGraph.rows[35].site).toBe('seen240+356356')
-  expect(other.plannerGraph.rows[73].site).toBe('seen240+356356')
+  const choice = (i: number) => facts.guidance.nodes[i].choices[0]
+  expect(facts.plannerGraph.rows[35].site).toBe('seen240+356356')
+  expect(facts.plannerGraph.rows[73].site).toBe('seen240+356356')
   expect([choice(35).routes, choice(73).routes]).toEqual([['kano'], ['minagi']])
-  choice(73).routes = choice(35).routes
-  expect(() => verifyPlanner(other)).toThrow(/outcome/)
   expect([127, 129, 346].map((i) => choice(i).commitsTo)).toEqual([
     'seen241+415282',
     'seen241+354840',
@@ -248,28 +200,17 @@ test('one AIR answer cannot inherit another occurrence’s route or ending', () 
   ])
 })
 
-test('matching a menu and 19 points cannot justify a fork, and equality fails each threshold', () => {
-  const data = readInputs('.', 'Kanon')
-  const other = structuredClone(data.facts) as Facts
+test('a menu and score alone do not identify an eligible save row', () => {
+  const other = readInputs('.', 'Kanon').facts as Facts
   const { rows, scores } = other.plannerGraph
   const { nodes } = other.guidance
   expect([12051, 12471].map((i) => [rows[i].site, scores[i], nodes[i].changes.exits])).toEqual([
     ['seen180+183238', 19, true],
     ['seen180+183238', 19, false],
   ])
-  nodes[12471].choices = nodes[12051].choices
-  expect(() => verifyPlanner(other)).toThrow(/outcome/)
-  const checks = other.conditions.flatMap((p) => p.steps).filter((s) => s.basis.kind === 'threshold')
-  expect(checks.map((s) => s.basis)).toEqual([
-    { kind: 'threshold', minimum: 15 },
-    { kind: 'threshold', minimum: 19 },
-  ])
-  for (const { basis } of checks)
-    if (basis.kind === 'threshold') {
-      basis.minimum++
-      expect(() => load({ game: 'Kanon', calendar: true }, { ...data, facts: other })).toThrow(/threshold/)
-      basis.minimum--
-    }
+  const save = other.saves.find((s) => s.menu === 'seen180+183238')!
+  expect(save.rows).toContain(12051)
+  expect(save.rows).not.toContain(12471)
 })
 
 test('event publication rejects late requirements, exclusions, substituted arms and invented links', () => {

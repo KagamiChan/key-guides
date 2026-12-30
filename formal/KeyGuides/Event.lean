@@ -458,10 +458,11 @@ def Goal.monitorFields (g : Goal) : List (String × Json) :=
 
 def derive (p : Compiled) (graph : Graph) (air : Bool) (seen : Replay.Seen) (rawWindows : Array Sibling.RawWindow)
     (extra : Array Sibling.Window)
-    (rows : Array Row) (cmds : List Gallery.Command) (bindings input : Json) : Except String (Array Json) := do
+    (rows : Array Row) (cmds : List Gallery.Command) (bindings input : Json) : Except String (Array Json × Array Goal) := do
   let candidates : Array Candidate ← fromJson? input
   let requested ← bindings.getObjVal? "events"
   let mut out := #[]
+  let mut goals := #[]
   let mut triggers : Std.HashSet String := {}
   let mut ids : Std.HashSet String := {}
   let mut arms : Std.HashMap String Cursor := {}
@@ -529,10 +530,11 @@ def derive (p : Compiled) (graph : Graph) (air : Bool) (seen : Replay.Seen) (raw
     unless (← event.getObjVal? "scope") == scope && (← event.getObjVal? "trigger") == trigger do
       throw s!"Unproved event binding {a.id}"
     let detail := if quiet then [("condition",Json.str "zeroContributions")] else []
+    goals := goals.push g
     out := out.push <| Json.mkObj (detail ++ [("id",.str a.id),("identity",toJson identity),
       ("requiredBits",toJson bits),("scope",scope),("trigger",trigger)] ++ g.monitorFields)
   unless ids.size == (if air then 43 else 41) && (← requested.getObj?).size == out.size do
     throw "Incomplete event inventory"
-  return out
+  return (out,goals)
 
 end KeyGuides.Event

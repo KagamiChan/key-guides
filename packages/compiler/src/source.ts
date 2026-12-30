@@ -13,7 +13,7 @@ import {
   displayPath,
   pick,
   conditionPartition,
-  type OutcomeExpression,
+  plannerArtifact,
   guidance,
   hash,
   historyAxis,
@@ -26,7 +26,6 @@ import {
   certifiedEntrance,
   conditionAudit,
 } from '@key-guides/core'
-import { verifyPlanner } from './verify.ts'
 import { bindings, gameId } from './bindings.ts'
 import { digest, currentCertificate, parseJson, verifierInputs } from './certificate.ts'
 
@@ -46,6 +45,7 @@ const factsSchema = z.strictObject({
   paths: z.array(displayPath),
   events: z.array(eventGoal),
   guidance,
+  saves: plannerArtifact.shape.saves,
   missingGuardArms: z.array(id),
   unreachable: z.array(id),
   historyAxes: z.array(historyAxis),
@@ -64,7 +64,7 @@ const factsSchema = z.strictObject({
   counterTests: z.array(
     z.strictObject({
       site: id,
-      register: z.union([z.literal(6002), z.literal(6003), z.literal(6006)]),
+      register: index,
       effect: z.enum(['consume', 'award', 'trigger', 'contrast', 'branch']),
       join: id,
     }),
@@ -187,7 +187,6 @@ export function load(policy: GamePolicy, inputs: ReturnType<typeof readInputs>) 
     )
       throw Error('Chapter admission mismatch')
   } else if (facts.chapterUnlocks.length) throw Error('Unexpected chapter admission')
-  verifyConditions(facts, nodes, entries)
   if (
     !isDeepStrictEqual(facts.missingGuardArms, vm.with_carry.missing_guard_arms) ||
     vm.program.length !== meta.counts.retainedInstructions
@@ -327,152 +326,7 @@ export function load(policy: GamePolicy, inputs: ReturnType<typeof readInputs>) 
     menus,
     digest([inputs.build, inputs.graph, inputs.menus, inputs.vm]),
     digest(inputs.facts),
-    handoff,
   )
-  verifyPlanner(facts)
   return { config: { ...config, ...data }, facts, nodes, menus, handoff, trophies }
 }
-type GraphInput = z.infer<typeof graphSchema>
-
-function verifyConditions(facts: Facts, nodes: GraphInput['nodes'], entries: GraphInput['entries']) {
-  // Cross-check physical targets using the independently normalized graph.
-  function first(at?: string, counters?: number[]) {
-    const stack: string[] = []
-    const seen = new Set<string>()
-    while (at && nodes[at]) {
-      if (seen.has(at)) throw Error('Cyclic automatic interval')
-      seen.add(at)
-      const node = nodes[at]
-      if (
-        facts.build.game === 'Kanon' &&
-        (node.kind === 'set' || node.kind === 'add') &&
-        node.register &&
-        [6002, 6003, 6005, 6006].includes(node.register)
-      )
-        counters?.push(node.register)
-      if (node.kind === 'return') at = stack.pop()
-      else if (node.target) {
-        if (node.continuation) stack.push(node.continuation)
-        at = node.target
-      } else if (!stack.length) return at
-      else break
-    }
-    throw Error('Invalid automatic interval')
-  }
-  const picks = new Set(Object.entries(nodes).flatMap(([id, n]) => n.options?.map((_, i) => id + ':' + i) ?? []))
-  for (const { menu, index, at } of facts.afterAnswers) {
-    if (!picks.delete(menu + ':' + index) || first(nodes[menu].options![index].target) !== at)
-      throw Error('Invalid first checkpoint')
-  }
-  if (picks.size) throw Error('Incomplete checkpoint inventory')
-  const missing = new Set(facts.missingGuardArms)
-  const twoWay = new Set(
-    Object.keys(nodes).filter(
-      (k) => nodes[k].kind === 'gate' && !missing.has(k + ':True') && !missing.has(k + ':False'),
-    ),
-  )
-  for (const { site, register, effect } of facts.counterTests) {
-    if (
-      !twoWay.delete(site) ||
-      register !== nodes[site].predicate!.left.register ||
-      (register === 6002) !== (effect === 'consume') ||
-      (register === 6003) !== (effect === 'award')
-    )
-      throw Error('Invalid counter test')
-    if (
-      effect === 'trigger' &&
-      !facts.events.some(
-        (e) => e.trigger.site === site && e.trigger.pass && e.condition === 'zeroContributions' && e.prior.length === 3,
-      )
-    )
-      throw Error('Missing zero-count event')
-  }
-  for (const event of facts.events)
-    if (event.condition && !facts.counterTests.some((t) => t.effect === 'trigger' && t.site === event.trigger.site))
-      throw Error('Unexpected zero-count condition')
-  function verifyExpression(e: OutcomeExpression, register: number): boolean {
-    switch (e.kind) {
-      case 'written':
-        return nodes[e.site]?.kind === 'set' && nodes[e.site].register === register
-      case 'observed':
-        return nodes[e.site]?.kind === 'gate' && !missing.has(e.site + (e.pass ? ':True' : ':False'))
-      case 'picked':
-        return !!nodes[e.menu]?.options?.[e.index]
-      case 'not':
-        return verifyExpression(e.child, register)
-      case 'any':
-        return verifyExpression(e.left, register) && verifyExpression(e.right, register)
-    }
-  }
-  const audit = new Map(facts.conditionAudit.map((a) => [a.site, a]))
-  for (const { scope, steps, outcomes } of facts.conditions) {
-    if (
-      !entries.some(
-        (e) => e.scene === scope.entry && e.carry?.source === (scope.kind === 'linked' ? scope.from : undefined),
-      )
-    )
-      throw Error('Invalid condition scope')
-    const pending = new Set([steps[0].site])
-    const prior = new Set<string>()
-    for (const { site, basis, yesPass, yes, no } of steps) {
-      const forced = missing.delete(site + (yesPass ? ':False' : ':True')) && basis.kind === 'picked'
-      if ((!twoWay.delete(site) && !forced) || !pending.delete(site)) throw Error('Unexpected condition ' + site)
-      const gate = nodes[site]
-      if (basis.kind === 'outcomes' && !verifyExpression(basis.expression, gate.predicate!.left.register))
-        throw Error('Invalid outcome expression ' + site)
-      const passCounters: number[] = [],
-        failCounters: number[] = []
-      const pass = first(gate.yes, passCounters),
-        fail = first(gate.no, failCounters)
-      if ((yesPass ? pass : fail) !== yes || (yesPass ? fail : pass) !== no)
-        throw Error('Invalid condition polarity or target ' + site)
-      const a = audit.get(site)
-      const choice = 'menu' in basis ? [basis.menu, basis.index] : null
-      if (
-        !a ||
-        a.linked !== (scope.kind === 'linked') ||
-        a.basis !== basis.kind ||
-        a.yesPass !== yesPass ||
-        !isDeepStrictEqual(choice, a.pick) ||
-        !isDeepStrictEqual(passCounters, a.passCounters) ||
-        !isDeepStrictEqual(failCounters, a.failCounters)
-      )
-        throw Error('Invalid condition evidence ' + site)
-      const w = a.witness
-      if (
-        w &&
-        (!isDeepStrictEqual(choice, w.pick) ||
-          w.alternative === w.pick[1] ||
-          !nodes[w.pick[0]]?.options?.[w.alternative])
-      )
-        throw Error('Invalid causal flip ' + site)
-      if (
-        'menu' in basis &&
-        (!nodes[basis.menu]?.options?.[basis.index] || (basis.kind === 'carried' && scope.kind !== 'linked'))
-      )
-        throw Error('Invalid condition choice')
-      if (
-        basis.kind === 'priorClear' &&
-        !facts.historyAxes.some((a) => a.id === basis.axis && a.register === gate.predicate?.left.register)
-      )
-        throw Error('Invalid condition history axis')
-      if (
-        basis.kind === 'threshold' &&
-        (gate.predicate?.left.register !== 6005 ||
-          gate.predicate.op !== '<=' ||
-          yesPass ||
-          gate.predicate.right + 1 !== basis.minimum)
-      )
-        throw Error('Score threshold mismatch')
-      prior.add(site)
-      for (const target of [yes, no]) {
-        if (prior.has(target)) throw Error('Cyclic condition')
-        pending.add(target)
-      }
-    }
-    if (outcomes.some((x) => !pending.delete(x)) || pending.size) throw Error('Incomplete condition outcomes')
-  }
-  if (twoWay.size) throw Error('Incomplete condition inventory')
-}
-
 export type Source = ReturnType<typeof load>

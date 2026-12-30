@@ -190,6 +190,7 @@ run_cmd do
     ``KeyGuides.Unlock.MultiRun.reset_clear, ``KeyGuides.Unlock.MultiRun.lockstep,
     ``KeyGuides.Unlock.MultiRun.air_view, ``KeyGuides.Unlock.MultiRun.admitted_queries,
     ``KeyGuides.Unlock.MultiRun.admitted_restart, ``KeyGuides.Recovery.invalid_iff,
+    ``KeyGuides.Saves.outcome_sound, ``KeyGuides.Saves.exclusion, ``KeyGuides.Saves.outcome_excluded,
     ``KeyGuides.Event.excluded_answer,
     ``KeyGuides.Joint.linked_exact, ``KeyGuides.Joint.vm_exact,
     ``KeyGuides.Joint.joint_iff, ``KeyGuides.Joint.bird_history,

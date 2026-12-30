@@ -1,6 +1,7 @@
 import Checks.Common
 import KeyGuides.Callbacks
 import KeyGuides.Opaque
+import KeyGuides.Published.Check
 import KeyGuides.Unlock
 
 namespace Checks
@@ -209,7 +210,40 @@ private def persistenceBoundary : Except String Unit := do
      [check audit required.reverse,check audit ("steamGrant" :: required),
       check (audit.setObjVal! "grants" (.arr #[toJson (1,"ACHIEVEMENT_001")])) required])
 
+open Lean in
+private def savePoints : Except String Unit := do
+  let p ← compile (source .eq)
+  let graph : Graph := ⟨rows,#[⟨"s",0,0,0⟩],#[],#[]⟩
+  let futures : Array Guidance.Future := #[⟨#["s+30","s+40"],#[]⟩,⟨#["s+30"],#[]⟩,⟨#["s+40"],#[]⟩]
+  let derive := Saves.derive p graph false #[] futures #[]
+  let scope := Json.mkObj [("kind",.str "episode"),("entry",.str "s")]
+  let target := Json.mkObj [("kind",.str "exit"),("id",.str "s+30")]
+  let base := [("at",Json.str "s+10"),("scope",scope),("timing",.str "beforeAnswer")]
+  let resume := Json.mkObj (base ++ [("kind",.str "resume"),("goal",target)])
+  let compare := fun axis goals => Json.mkObj (base ++ [("kind",.str "compare"),
+    ("dimension",.str axis),("goals",.arr goals)])
+  let one := fun intent => derive (Json.mkObj [("save",intent)])
+  let saves ← one resume
+  let expected := Json.mkObj [("kind",.str "resume"),("menu",.str "s+10"),
+    ("rows",toJson #[0]),("exits",toJson #["s+30"])]
+  expect "save intent" (saves == #[expected] && (one (compare "exits" #[target])).isOk)
+    [(one (resume.setObjVal! "timing" (.str "afterAnswer"))).isOk,
+     (one (resume.setObjVal! "goal" (target.setObjVal! "id" (.str "absent")))).isOk,
+     (one (resume.setObjVal! "scope" (scope.setObjVal! "entry" (.str "other")))).isOk,
+     (derive (Json.mkObj [("first",resume),("second",resume)])).isOk,
+     (one (compare "carry" #[])).isOk,(one (compare "carry" #[target])).isOk,
+     (one (compare "events" #[target])).isOk,(one (compare "exits" #[target,target])).isOk]
+  let facts := Json.mkObj [("saves",.arr saves)]
+  let check := fun save ids =>
+    let fork := Json.mkObj [("fact",Json.mkObj [("kind",.str "fork")]),
+      ("scope",Json.mkObj [("kind",.str "rows"),("rows",toJson (ids : Array Nat))])]
+    let menu := Json.mkObj [("details",.arr #[fork])]
+    (Published.checkSaves facts (Json.mkObj [("saves",.arr #[save])]) (Std.HashMap.empty.insert "s+10" menu)).isOk
+  expect "resume scope" (check expected #[0])
+    [check expected #[1],check (expected.setObjVal! "exits" (toJson #["s+40"])) #[0]]
+
 def persistence : Except String Unit := do
+  savePoints
   let bank : Persistence.SystemBank := ⟨2,1⟩
   expect "clear order on failed system read"
     ((bank.startupLoad false).live == 0 && bank.secondLoad false == bank)

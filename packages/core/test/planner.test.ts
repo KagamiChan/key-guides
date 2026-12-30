@@ -1,5 +1,5 @@
 import { test, expect } from 'vitest'
-import { backward, forward, replay, type PlannerGraph } from '../src/index.ts'
+import { forward, replay, type PlannerGraph } from '../src/index.ts'
 
 const graph: PlannerGraph = {
   roots: [
@@ -20,14 +20,8 @@ const graph: PlannerGraph = {
   heard: [],
 }
 
-test('necessity spans occurrences and includes non-shortest alternatives', () => {
-  const solver = backward(graph, 'goal')
-  const plan = solver.plan(0)!
-  expect(plan.witness).toEqual([
-    ['a', 0],
-    ['b', 0],
-  ])
-  expect(plan.required).toEqual([['b', 0]])
+test('forward paths and replay respect the selected root', () => {
+  expect(forward(graph, 0).pathTo(3)).toEqual([['a', 1]])
   expect(forward(graph, 1).pathTo(3)).toBeUndefined()
   expect(() => replay(graph, 0, [['b', 0]])).toThrow()
 })

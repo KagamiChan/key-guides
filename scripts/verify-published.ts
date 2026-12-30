@@ -85,16 +85,21 @@ function trace(path: PickStep[], hit: boolean) {
   if (state.hit !== hit || (!hit && monitor.plan(state))) throw Error('Incorrect event verdict')
   return states
 }
-const join = 'seen090+267412'
-const midway = planRun(kanon, { kind: 'inferred', root: 0, join, prior: [], picks: [] }, 'seen412+300626')
-const rows = midway.scope!.rows.toSorted((a, b) => a - b)
+function exitJoin(p: PlannerArtifact, id: string, join: string) {
+  const midway = planRun(p, { kind: 'inferred', root: 0, join, prior: [], picks: [] }, id)
+  const rows = midway.scope!.rows.toSorted((a, b) => a - b)
+  return {
+    id,
+    join,
+    rows,
+    feasibility: midway.feasibility,
+    statuses: p.graph.rows[rows[0]].children.map((_, i) => midway.status.get(join + ':' + i)),
+  }
+}
 const traces = {
   repair: [kept, save.suffix],
   hit: trace(repaired, true),
   miss: trace([...repaired.slice(0, -1), goal.exclude!], false),
-  rows,
-  feasibility: midway.feasibility,
-  statuses: kanon.graph.rows[rows[0]].children.map((_, i) => midway.status.get(join + ':' + i)),
 }
 
 // Preorder, one little-endian word per root or edge, including revisits.
@@ -127,16 +132,19 @@ function products(p: PlannerArtifact, game: string, dir: string) {
   return events
 }
 
-function joins(p: PlannerArtifact, id: string) {
-  const event = p.events.find((e) => e.id === id)!
-  const sites: [string, string, PickStep[]][] = [
-    p.graph.rows[p.graph.roots[0].row].site,
-    event.pick[0],
-    event.frontier[0],
-    'invalid',
-  ].map((site) => [id, site, []])
-  for (const j of [0, 1]) sites.push([id, event.pick[0], [[event.pick[0], j]]])
-  sites.push(p.handoff ? ['event:seen203+72536:1', 'seen190+180382', []] : [id, 'seen080+8574', []])
+function joins(p: PlannerArtifact, ids: readonly string[]) {
+  const sites: [string, string, PickStep[]][] = []
+  for (const id of ids) {
+    const event = p.events.find((e) => e.id === id)!
+    for (const site of [p.graph.rows[p.graph.roots[0].row].site, event.pick[0], event.frontier[0], 'invalid'])
+      sites.push([id, site, []])
+    for (const j of [0, 1]) sites.push([id, event.pick[0], [[event.pick[0], j]]])
+    if (!p.handoff) sites.push([id, 'seen080+8574', []])
+  }
+  if (p.handoff) {
+    sites.push(['event:seen203+72536:1', 'seen190+180382', []])
+    sites.push(['event:seen163+280266:1', 'seen190+102110', [['seen190+102110', 0]]])
+  }
   return sites.map(([goal, join, picks]) => {
     const run = planRun(p, { kind: 'inferred', root: 0, join, prior: [], picks }, goal)
     const rows = (run.scope?.rows ?? []).toSorted((a, b) => a - b)
@@ -172,16 +180,36 @@ function endingCase(p: PlannerArtifact, id: string, row: number) {
 }
 const dir = mkdtempSync(resolve(tmpdir(), 'key-guides-'))
 try {
-  for (const [game, p, id, ending] of [
-    ['AIR', air, 'event:seen190+183140:1', endingCase(air, 'seen241+289008', 531)],
-    ['Kanon', kanon, 'event:seen080+156652:1', endingCase(kanon, 'seen288+225194', 2844)],
+  for (const [game, p, ids, endings] of [
+    [
+      'AIR',
+      air,
+      ['event:seen190+183140:1', 'event:seen230+144368:1'],
+      [endingCase(air, 'seen241+289008', 531), endingCase(air, 'seen501+483426', 15)],
+    ],
+    [
+      'Kanon',
+      kanon,
+      ['event:seen080+156652:1', 'event:seen166+129488:0'],
+      [endingCase(kanon, 'seen288+225194', 2844), endingCase(kanon, 'seen401+340446', 9528)],
+    ],
   ] as const) {
-    const event = p.events.find((e) => e.id === id)!
-    const m = eventMonitor(p.graph, event, p.handoff)
-    const path = m.plan(m.start(0))!
-    const idx = path.findIndex(([s]) => s === event.pick[0])
-    const loss = repairCase(p, id, [...path.slice(0, idx), [event.pick[0], 1 - event.pick[1]]])
-    const cases = { events: products(p, game, dir), joins: joins(p, id), ending, loss }
+    const losses = ids.map((id) => {
+      const event = p.events.find((e) => e.id === id)!
+      const m = eventMonitor(p.graph, event, p.handoff)
+      const path = m.plan(m.start(0))!
+      const idx = path.findIndex(([s]) => s === event.pick[0])
+      return repairCase(p, id, [...path.slice(0, idx), [event.pick[0], 1 - event.pick[1]]])
+    })
+    const exitJoins = endings.map(({ id, loss }) => exitJoin(p, id, loss.menu))
+    if (game === 'Kanon') exitJoins.push(exitJoin(p, 'seen412+300626', 'seen090+267412'))
+    const cases = {
+      events: products(p, game, dir),
+      joins: joins(p, ids),
+      endings,
+      losses,
+      exitJoins,
+    }
     writeFileSync(resolve(dir, game + '.json'), JSON.stringify(cases))
   }
   execFileSync('lake', ['exe', 'key-guides-published', ...dirs, JSON.stringify({ ...traces, dir })], {

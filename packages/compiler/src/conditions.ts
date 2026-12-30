@@ -1,12 +1,4 @@
-import { isDeepStrictEqual } from 'node:util'
-import {
-  localize,
-  pathNodes,
-  type ConditionStep,
-  type GuideNode,
-  type GuideRef,
-  type ReferenceToken,
-} from '@key-guides/core'
+import { localize, pathNodes, type GuideNode, type GuideRef, type ReferenceToken } from '@key-guides/core'
 import type { Facts } from './source.ts'
 import type { Edge } from './layout.ts'
 
@@ -20,35 +12,6 @@ export function insertConditions(
   const stages = new Map(
     facts.conditions.flatMap((p) => p.steps.map((step) => [step.site, { step, partition: p.steps[0].site }] as const)),
   )
-  // Collapse a test only when both certified continuations first arrive
-  // at the same observable checkpoint. Keep the original steps in the certificate.
-  const next = new Map<string, string>()
-  const material = new Map<string, ConditionStep>()
-  function fold(id: string): string {
-    const raw = stages.get(id)?.step
-    if (!raw) return id
-    if (next.has(id)) return next.get(id)!
-    const yes = fold(raw.yes),
-      no = fold(raw.no)
-    const target = yes === no ? yes : id
-    if (yes !== no) material.set(id, { ...raw, yes, no })
-    next.set(id, target)
-    return target
-  }
-  const visible = new Set(facts.paths.flatMap((path) => path.via.map(([id]) => id)))
-  const boundaries = new Map(facts.plannerGraph.rows.map((r) => [r.site, r.children.length ? 'nextMenu' : 'ending']))
-  const pending = new Set(stages.keys())
-  for (const audit of facts.conditionAudit) {
-    const { site, shown, collapse } = audit
-    if (!pending.delete(site) || shown !== visible.has(site)) throw Error('Wrong display scope at ' + site)
-    const target = fold(site)
-    const expected = target === site ? null : { target, dimension: boundaries.get(target) ?? 'checkpoint' }
-    if ((shown && collapse) || !isDeepStrictEqual(collapse, expected))
-      throw Error('Invalid collapse dimension at ' + site)
-    const triggers = facts.events.filter((e) => e.trigger.site === site).map((e) => e.trigger.pass)
-    if (!isDeepStrictEqual(triggers, audit.eventArms)) throw Error('Missing arm event at ' + site)
-  }
-  if (pending.size) throw Error('Missing condition observations')
   const routes = Map.groupBy(facts.paths, (p) => p.pick.join(':'))
   const used = new Set<string>()
   const segments = new Map<string, string>()
@@ -98,10 +61,7 @@ export function insertConditions(
       }
     }
   }
-  const starts = new Map(facts.afterAnswers.map((a) => [a.menu + ':' + a.index, fold(a.at)]))
   const phases = new Map(facts.phaseArms.map((a) => [a.pick.join(':'), a]))
-  if (phases.size !== facts.phaseArms.length) throw Error('Duplicate phase')
-  const covered = new Set<string>()
   for (const { pick, cases, otherwise } of facts.splits) {
     const option = nodes.get(pick.join(':'))
     if (
@@ -115,23 +75,6 @@ export function insertConditions(
     for (const c of cases) {
       for (const ref of [...c.picks, ...(c.exclude ? [c.exclude] : [])])
         if (nodes.get(ref.join(':'))?.kind !== 'option') throw Error('Invalid decision reference')
-      if (c.minimum === null) continue
-      // The displayed score check must actually run on this guard, even when
-      // both arms reconverge before the next input.
-      const answer = facts.afterAnswers.find((a) => a.menu === pick[0] && a.index === pick[1])!
-      let gate = stages.get(answer.at)?.step
-      while (gate && gate.yes === gate.no) gate = stages.get(gate.yes)?.step
-      const threshold = gate && stages.get(gate.yes)?.step
-      if (
-        gate?.basis.kind !== 'picked' ||
-        c.picks.length !== 1 ||
-        gate.basis.menu !== c.picks[0][0] ||
-        gate.basis.index !== c.picks[0][1] ||
-        threshold?.basis.kind !== 'threshold' ||
-        threshold.basis.minimum !== c.minimum
-      )
-        throw Error('Invalid score guard at ' + option.id)
-      covered.add(threshold.site)
     }
     option.details.push({
       ownership: 'condition',
@@ -142,12 +85,8 @@ export function insertConditions(
       fact: { kind: 'checkpoint', priority: 'first', cases, otherwise },
     })
   }
-  for (const { step } of stages.values())
-    if (step.basis.kind === 'threshold' && !covered.has(step.site)) throw Error('Missing checkpoint ' + step.site)
   const original = edges.splice(0)
   for (const [from, group] of Map.groupBy(original, (e) => e.from)) {
-    const id = starts.get(from)
-    const step = id && material.get(id)
     if (routes.has(from)) {
       expand(
         from,
@@ -156,17 +95,8 @@ export function insertConditions(
     } else {
       // A repeated physical gate can lead back to an earlier menu. Explain
       // its phase on this occurrence without creating a chart cycle.
-      if (id && step && step.basis.kind === 'phase') {
-        const arm = phases.get(from)
-        if (
-          !arm ||
-          arm.stage !== id ||
-          arm.firstMenu !== step.no ||
-          arm.search !== (step.basis.phase === 'secondSearch') ||
-          group.some((e) => (e.to === arm.firstMenu) === arm.later)
-        )
-          throw Error('Invalid post-answer phase at ' + from)
-        phases.delete(from)
+      const arm = phases.get(from)
+      if (arm) {
         nodes.get(from)!.details.push({
           ownership: 'condition',
           source: 'derived',
@@ -179,6 +109,5 @@ export function insertConditions(
       edges.push(...group)
     }
   }
-  if (phases.size) throw Error('Unbound phase')
   return facts.conditions.filter((p) => used.has(p.steps[0].site))
 }

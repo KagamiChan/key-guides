@@ -16,15 +16,19 @@ def run (game : String) (dir : System.FilePath) (repair : Json) : IO Unit := do
     readJson (dir / "sections") (← IO.ofExcept (str s "id"))
   let (p,seen,g,paths,facts) ← verify true game
   let native ← readJson ("../data/evidence" / game : System.FilePath) "native"
-  let accept := fun p ss => check g paths facts guide menus manifest p inventory native ss
+  let accept := fun p ss => check g paths facts guide menus manifest p native ss
   IO.ofExcept (accept planner sections)
   let events ← IO.ofExcept (arr planner "events")
   let casesDir : System.FilePath := ← IO.ofExcept (str repair "dir")
   let cases ← readJson casesDir game
   let bytes ← IO.FS.readBinFile (casesDir / (game ++ ".bin"))
   let started ← IO.monoMsNow
-  let (states,edges,joins) ← IO.ofExcept (products g (game == "AIR") planner inventory cases bytes)
-  IO.println s!"{game}: {events.size} events, {states} states, {edges} edges, {joins} event joins, 2 recoveries ({(← IO.monoMsNow)-started} ms)"
+  let (states,edges,joins) ← IO.ofExcept (products p g (game == "AIR") planner inventory cases bytes)
+  IO.println s!"{game}: {events.size} events, {states} states, {edges} edges, {joins} event joins, 4 recoveries ({(← IO.monoMsNow)-started} ms)"
+  let exitJoins ← IO.ofExcept (arr cases "exitJoins")
+  unless exitJoins.size == (if game == "AIR" then 2 else 3) do throw (IO.userError "Missing exit joins")
+  for item in exitJoins do IO.ofExcept (joinControls g item)
+  IO.ofExcept (saveControls planner sections accept)
   let swapped := events.modify 0 (·.setObjVal! "identity" (field events[1]! "identity"))
   if (accept (planner.setObjVal! "events" (.arr swapped)) sections).isOk then
     throw (IO.userError "Accepted swapped event evidence")
@@ -39,7 +43,7 @@ def run (game : String) (dir : System.FilePath) (repair : Json) : IO Unit := do
   let lost := compounds.modify 0 (·.setObjVal! "steps" (.arr bad))
   if (accept (planner.setObjVal! "compounds" (.arr lost)) sections).isOk then
     throw (IO.userError "Accepted missing expression")
-  let acceptManifest := fun m => check g paths facts guide menus m planner inventory native
+  let acceptManifest := fun m => check g paths facts guide menus m planner native
   let requests ← IO.ofExcept (arr manifest "achievements")
   let wrong := requests.modify 0 (·.setObjVal! "status" (.str "unverified"))
   if (acceptManifest (manifest.setObjVal! "achievements" (.arr wrong)) sections).isOk then
@@ -53,7 +57,6 @@ def run (game : String) (dir : System.FilePath) (repair : Json) : IO Unit := do
   if (accept (planner.setObjVal! "events" (.arr changed)) sections).isOk then
     throw (IO.userError "Accepted reversed event arm")
   if game == "Kanon" then
-    IO.ofExcept (joinControls g repair)
     IO.ofExcept (controls planner sections accept)
     let calendar ← IO.ofExcept (arr manifest "calendar")
     let bad := calendar.modify 0 (·.setObjVal! "day" (.str "01-06"))
