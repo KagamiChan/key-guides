@@ -1,20 +1,34 @@
 import Lean.Util.CollectAxioms
 import Lean.Elab.Command
+import Lean.Compiler.CSimpAttr
+import Lean.Compiler.ExternAttr
+import Lean.Compiler.ImplementedByAttr
+import Lean.DeclarationRange
 import VerifyMain
 import KeyGuides.Published
 import Checks.Regression
 
 open Lean Elab Command
 
--- Audit the complete import closure by module, including private helpers.
+set_option autoImplicit false
+set_option warningAsError true
+
+-- Lean 4.16 emits unsafe specializations, lifted lambdas and compiler IR,
+-- plus partial workers for total recursion. Never exempt a source declaration.
+private def compilerArtifact (env : Environment) (info : ConstantInfo) : Bool := Id.run do
+  if declRangeExt.contains env info.name then return false
+  if info.isPartial then
+    let some parent := Compiler.isUnsafeRecName? info.name | return false
+    return (env.find? parent).any fun decl => (decl matches .defnInfo _) && !decl.isPartial && !decl.isUnsafe
+  let .str _ suffix := info.name | return false
+  return info.isUnsafe && (suffix == "_cstage1" || suffix == "_cstage2" ||
+    ["_spec_", "_elambda_"].any fun p => suffix.startsWith p && (suffix.drop p.length).toNat?.isSome)
+
 run_cmd do
-  let env ← getEnv
-  let modules := env.header.moduleNames
-  for dir in ["KeyGuides","Checks"] do
-    for file in ← System.FilePath.walkDir dir do
-      if file.extension == some "lean" then
-        let mod := (file.withExtension "").components.foldl Name.str .anonymous
-        unless modules.contains mod do throwError "Missing audited module {mod}"
+  -- Each executable defines 'main', so they cannot share an environment.
+  let tests ← importModules #[{ module := `VerifyTestsMain }] {}
+  let published ← importModules #[{ module := `PublishedMain }] {}
+  let envs := #[← getEnv, tests, published]
   let allowed := #[``propext,``Classical.choice,``Quot.sound]
   -- Require these slice proofs to remain theorem roots in the module audit.
   let mut required := [``KeyGuides.Erasure.bisimulation, ``KeyGuides.Erasure.exitFrame,
@@ -182,20 +196,34 @@ run_cmd do
     ``KeyGuides.Joint.Report.live_exact, ``KeyGuides.Joint.Report.co_exact,
     ``KeyGuides.Joint.physical, ``KeyGuides.Joint.pair_iff,
     ``KeyGuides.Recovery.quantify_iff, ``Checks.reject_stutter]
-  let mut state : CollectAxioms.State := {}
   let mut count := 0
-  for (name,info) in env.constants.toList do
-    let some idx := env.getModuleIdxFor? name | continue
-    let mod := modules[idx.toNat]!
-    unless [`KeyGuides,`Checks,`VerifyMain].any (·.isPrefixOf mod) do continue
-    if info.isUnsafe && !info.isTheorem then continue
-    if info.isTheorem then
-      count := count + 1
-      required := required.erase name
-    let (_,next) := ((CollectAxioms.collect name).run env).run state
-    unless next.axioms.all allowed.contains do
-      throwError "{name}: forbidden dependency in {← collectAxioms name}"
-    state := next
+  let mut dependencies : NameSet := {}
+  for file in ← System.FilePath.walkDir "." (fun dir => pure (dir.fileName != some ".lake")) do
+    if file.extension != some "lean" then continue
+    let mod := (file.withExtension "").components.tail.foldl Name.str .anonymous
+    if mod == `Axioms then continue
+    let some env := envs.find? (fun e => (e.getModuleIdx? mod).isSome) |
+      logError m!"Missing audited module {mod}"
+      continue
+    let idx := (env.getModuleIdx? mod).get!
+    let mut state : CollectAxioms.State := {}
+    for info in env.header.moduleData[idx.toNat]!.constants do
+      let name := info.name
+      if (Compiler.getImplementedBy? env name).isSome then logError m!"{mod}: implemented_by {name}"
+      if isExtern env name then logError m!"{mod}: extern {name}"
+      if Compiler.hasCSimpAttribute env name then logError m!"{mod}: csimp {name}"
+      if compilerArtifact env info then continue
+      if info.isUnsafe then logError m!"{mod}: unsafe {name}"
+      if info.isPartial then logError m!"{mod}: partial {name}"
+      if info matches .opaqueInfo _ then logError m!"{mod}: opaque {name}"
+      if info.isTheorem then
+        count := count + 1
+        required := required.erase name
+      let (_,next) := ((CollectAxioms.collect name).run env).run state
+      unless next.axioms.all allowed.contains do
+        throwError "{mod}: {name}: forbidden dependency in {next.axioms}"
+      state := next
+    for dep in state.axioms do dependencies := dependencies.insert dep
   unless count > 0 do throwError "Empty audit"
   unless required.isEmpty do throwError "Missing audited theorems {required}"
-  logInfo m!"Audited {count} theorems. Dependencies: {state.axioms}"
+  logInfo m!"Audited {count} theorems. Dependencies: {dependencies.toList}"

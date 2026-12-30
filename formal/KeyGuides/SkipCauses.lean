@@ -11,7 +11,24 @@ inductive Cause where
   | not (child : Cause)
   | any (children : List Cause)
   | all (children : List Cause)
-  deriving ToJson
+
+-- Deriving ToJson for nested recursion emits a partial definition in Lean 4.16.
+private def Cause.encode : Cause → Json
+  | .picked site index => Json.mkObj [("picked", Json.mkObj [("site", toJson site), ("index", toJson index)])]
+  | .observed site pass => Json.mkObj [("observed", Json.mkObj [("site", toJson site), ("pass", toJson pass)])]
+  | .not child => Json.mkObj [("not", Json.mkObj [("child", child.encode)])]
+  | .any children =>
+    let encoded := children.attach.map fun c =>
+      have := List.sizeOf_lt_of_mem c.property
+      c.val.encode
+    Json.mkObj [("any", Json.mkObj [("children", toJson encoded)])]
+  | .all children =>
+    let encoded := children.attach.map fun c =>
+      have := List.sizeOf_lt_of_mem c.property
+      c.val.encode
+    Json.mkObj [("all", Json.mkObj [("children", toJson encoded)])]
+
+instance : ToJson Cause := ⟨Cause.encode⟩
 
 /-- Truncating at every occurrence turns first entrance into a leaf query.
 The root scopes the necessity, even if several histories share this menu. -/

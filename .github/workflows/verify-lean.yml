@@ -25,14 +25,14 @@ jobs:
         run: |
           curl --fail --silent --show-error --location https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-      - run: lake build
-      - run: lake env lean Axioms.lean
-      - run: lake exe key-guides-verify-tests
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
-      - run: node scripts/certify.ts
+      - name: Build, audit, test and certify
+        run: node scripts/certify.ts
         working-directory: .
+      - name: Check audit rejections
+        run: lake env python ../scripts/test_axioms.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: certified-facts
