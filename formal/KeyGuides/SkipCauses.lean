@@ -375,7 +375,7 @@ theorem gate_sufficient {p : Compiled} {c line e dst pass fuel target name ks s}
 /-- A gate arm must dominate the destination and the opposite arm must
 disconnect it. Overapproximating returns can only remove candidates. -/
 def gates (p : Compiled) (g : Graph) (rows : Array Row) (missing : Array String)
-    (selection : Nat) (stages : Array (Bool × Condition.Stage)) (picks : Array Entrance) : Except String (Array Json) := do
+    (selection : Nat) (stages : Array Condition.ScopedStage) (picks : Array Entrance) : Except String (Array Json) := do
   let pcs := rows.map fun r => address rows p.scenes r.loc
   let ret := pcs.toList.filterMap fun c => do
     let ⟨_,.call _⟩ ← p.program.fetch c | none
