@@ -27,6 +27,13 @@ export const gallerySummary = z.strictObject({
   tracks: index,
   referenced: index,
 })
+export const externalGaps = z.tuple([
+  z.literal('nativeRefinement'),
+  z.literal('diskPersistence'),
+  z.literal('reloadPrecedence'),
+  z.literal('steamGrant'),
+])
+export const chapterUnlock = z.strictObject({ scene: id, flags: z.array(index).min(1) })
 export const publicationManifest = z.strictObject({
   game: id,
   build: index,
@@ -39,6 +46,12 @@ export const publicationManifest = z.strictObject({
       menus: z.array(z.strictObject({ id, label: localized })).min(1),
     }),
   ),
+  trustBoundary: z.strictObject({
+    gaps: externalGaps,
+    achievementCeiling: z.literal('native_request_checked'),
+    grants: z.tuple([]),
+  }),
+  chapterUnlocks: z.array(chapterUnlock.extend({ section: sectionId, sources: z.array(referenceToken).min(1) })),
   // Native request evidence never establishes a Steam grant.
   achievements: z.array(achievement.extend({ status: z.enum(['unverified', 'native_request_checked']) })),
   gallery: gallerySummary,

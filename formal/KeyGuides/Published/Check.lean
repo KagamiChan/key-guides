@@ -211,6 +211,10 @@ def checkRequests (native facts manifest : Json) : Except String Unit := do
 
 def check (g : Graph) (paths : Array Display.Path) (facts guide menus manifest planner inventory native : Json)
     (sections : Array Json) : Except String Unit := do
+  let gaps ← facts.getObjVal? "gaps"
+  unless gaps == toJson Persistence.gaps && field manifest "trustBoundary" == Json.mkObj [
+      ("gaps",gaps),("achievementCeiling",.str "native_request_checked"),("grants",.arr #[])] do
+    throw "Changed trust boundary"
   checkPlanner g paths facts planner
   checkRequests native facts manifest
   let game ← str guide "game"
@@ -294,6 +298,21 @@ def check (g : Graph) (paths : Array Display.Path) (facts guide menus manifest p
     unless field ref "kind" == .str kind && field token "section" == field owners id &&
         field token "label" == field dest "label" && field token "full" == field dest "full" do
       throw s!"Changed reference to {id}" : Except String Unit)
+  let rules ← arr facts "chapterUnlocks"
+  let published ← arr manifest "chapterUnlocks"
+  unless published.size == rules.size do throw "Changed chapter inventory"
+  for rule in rules, item in published do
+    let scene ← str rule "scene"
+    let some root := g.roots.find? (·.scene == scene) | throw "Unknown chapter start"
+    let chapter ← str owners g.rows[root.row]!.site
+    let flags ← arr rule "flags"
+    let sources ← arr item "sources"
+    unless item == (rule.setObjVal! "section" (.str chapter)).setObjVal! "sources" (.arr sources) &&
+        sources.size == flags.size do throw "Changed chapter prerequisites"
+    for flag in flags, token in sources do
+      let some terminal := ends.find? (field · "clear" == flag) | throw "Unknown chapter flag"
+      unless field (field token "ref") "id" == field terminal "site" do throw "Changed chapter clear"
+      checkToken token "exit"
   if air then
     checkToken (field entry "source") "exit"
     checkToken (field entry "menu") "menu"
@@ -470,6 +489,16 @@ def controls (planner : Json) (sections : Array Json)
 
 def airControls (manifest : Json) (sections : Array Json)
     (accepts : Json → Array Json → Except String Unit) : Except String Unit := do
+  let boundary := field manifest "trustBoundary"
+  let gaps ← arr boundary "gaps"
+  for bad in [boundary.setObjVal! "gaps" (.arr gaps.pop),boundary.setObjVal! "gaps" (.arr gaps.reverse),
+      boundary.setObjVal! "achievementCeiling" (.str "granted"),boundary.setObjVal! "grants" (toJson #[0])] do
+    if (accepts (manifest.setObjVal! "trustBoundary" bad) sections).isOk then throw "Accepted changed boundary"
+  let rules ← arr manifest "chapterUnlocks"
+  let flags ← arr rules[0]! "flags"
+  let bad := rules.modify 0 (·.setObjVal! "flags" (.arr (flags.set! 0 (toJson 12077))))
+  if (accepts (manifest.setObjVal! "chapterUnlocks" (.arr bad)) sections).isOk then
+    throw "Accepted changed chapter flag"
   let dream := sections[0]!
   let nodes ← arr dream "nodes"
   let find := fun id => (do

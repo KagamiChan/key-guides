@@ -318,6 +318,13 @@ export function project({ config, facts, nodes: physical, menus, handoff, trophi
     routes,
     calendar,
     achievements,
+    trustBoundary: { gaps: facts.gaps, achievementCeiling: 'native_request_checked', grants: [] },
+    chapterUnlocks: facts.chapterUnlocks.map(({ scene, flags }) => ({
+      scene,
+      flags,
+      section: owners.get(graph.rows[graph.roots.find((r) => r.scene === scene)!.row].site),
+      sources: flags.map((k) => resolve({ kind: 'exit', id: terminals.find((t) => t.clear === k)!.site })),
+    })),
     gallery: facts.gallery,
     markedExits: terminals.filter((t) => t.markerOnAllPaths !== null).length,
     entry: handoff

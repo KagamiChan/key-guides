@@ -277,6 +277,15 @@ export function entryNote(g: Guide, section?: string): Line {
       ...entry.sources.flatMap((ref, i) => (i ? [g.sep, g.token(ref)] : [g.token(ref)])),
     ]
   const note: Line = [m.ui_entry_scope({}, opts)]
+  for (const rule of g.manifest.chapterUnlocks) {
+    if (section && section !== rule.section) continue
+    note.push(
+      ' ',
+      m.ui_chapter_requires({ chapter: g.titles.get(rule.section)! }, opts),
+      ' ',
+      ...rule.sources.flatMap((ref, i) => (i ? [g.sep, g.token(ref)] : [g.token(ref)])),
+    )
+  }
   if (section === entry.section)
     note.push(
       ' ',
