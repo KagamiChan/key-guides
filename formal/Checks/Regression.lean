@@ -1,4 +1,5 @@
 import Checks.Core
+import Checks.Certificates
 import Checks.Persistence
 import Checks.Collections
 import Checks.Closure
@@ -15,6 +16,7 @@ def run : Except String Unit := do
   admissionChecks
   callbackChecks
   persistence
+  certificates
   coreChecks
 
 end Checks

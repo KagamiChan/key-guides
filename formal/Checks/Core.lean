@@ -186,7 +186,7 @@ private def conditions : Except String Unit := do
   let steps := [first,second]
   let entries := fun entry => do
     let parts ← Condition.partitions #[("seen700",first),(entry,second)]
-    return parts.map fun part => (part.getObjValD "scope").getObjValD "entry"
+    return parts.map fun part => (part.val.getObjValD "scope").getObjValD "entry"
   unless (← entries "seen700") == #[.str "seen700"] &&
       (← entries "seen800") == #[.str "seen700",.str "seen800"] do
     throw "Incorrect AIR partition scope"
@@ -508,7 +508,7 @@ private def branchChecks : Except String Unit := do
   let children := fun xs => (decode (rows.set! 0 ⟨"seen050+10",xs⟩)).isOk
   expect "planner graph domain" (g.roots.size == 4) [children #[1,1],children #[1,3]]
   let replay := fun graph => Replay.cover p graph src #["seen050+5:False"] 3
-  let seen ← replay g
+  let seen := (← replay g).val.seen
   let swapped := rows.set! 0 ⟨"seen050+10",#[2,1]⟩
   if (replay {g with rows := swapped}).isOk then throw "Replayed swapped exits"
   let claim := fun j => Condition.certify p g false "seen050+20" false ⟨.picked "seen050+10" j,true⟩
@@ -518,11 +518,11 @@ private def branchChecks : Except String Unit := do
   -- Resolution spends one step on the boundary as well as one on the gate.
   let other : Condition.Stage := ⟨"seen050+5",Json.mkObj [("kind",.str "outcomes")],true,"seen050+10","seen050+10"⟩
   let partition := fun s => Condition.partitions #[("seen050",other),("seen050",s)]
-  let conditions ← partition stage
+  let _ ← partition stage
   if (partition {stage with no := stage.site}).isOk then throw "Accepted cyclic partition"
-  let starts := (Array.range 2).map fun j =>
-    Json.mkObj [("menu",.str "seen050+10"),("index",toJson j),("at",.str stage.site)]
-  let paths ← Display.derive g conditions starts
+  let starts := (Array.range 2).map fun j => (("seen050+10",j),stage.site)
+  let conditions := #[("seen050",other),("seen050",stage)]
+  let ⟨paths,_⟩ ← Display.derive g conditions starts
   unless paths.size == 2 do throw "Missing display arms"
   if (Display.derive {g with rows := swapped} conditions starts).isOk then
     throw "Displayed reversed destinations"

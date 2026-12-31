@@ -38,7 +38,7 @@ private def collapseAudit (p : Compiled) (g : Graph) (air : Bool) (fuel : Nat)
             (Condition.candidates air seen id r a b).isEmpty then continue
       let some f := Condition.fork p c fuel | throw s!"Missing outcomes {id}"
       stages := stages.push ("",⟨id,.null,true,f.target true,f.target false⟩)
-  let dest ← Display.normalize stages
+  let ⟨dest,_⟩ ← Display.normalize stages
   let mut audit := #[]
   for (_,s) in stages do
     let shared := Display.collapse g (dest.getD s.yes s.yes) (dest.getD s.no s.no)
@@ -55,15 +55,16 @@ private def galleryControls (game : String) : IO Unit := do
   let rows ← IO.ofExcept (vm.getObjVal? "program" >>= Json.getArr? >>= (·.mapM decodeRow))
   let p ← IO.ofExcept (compile rows)
   let air := game == "AIR"
-  let g ← candidateGraph game p
+  let ⟨g,_⟩ ← candidateGraph game p
   if air then
     let secondary ← IO.FS.readFile "../data/evidence/AIR/secondary_flags.json"
     IO.ofExcept (Checks.secondaryChecks rows p g secondary)
   let closure := vm.getObjValD "with_carry"
   let idx := Replay.index rows
-  let seen ← IO.ofExcept do
-    Replay.cover p g rows (← fromJson? (closure.getObjValD "missing_guard_arms"))
-      (← (closure.getObjValD "guard_arms").getNat?) idx
+  let missing ← IO.ofExcept (fromJson? (closure.getObjValD "missing_guard_arms"))
+  let count ← IO.ofExcept (closure.getObjValD "guard_arms").getNat?
+  let trace ← IO.ofExcept (Replay.cover p g rows missing count idx)
+  let seen := trace.val.seen
   let persistence ← Published.readJson ("../data/evidence" / game : System.FilePath) "persistence"
   let tasks ← IO.FS.readFile s!"../data/evidence/{game}/tasks.json"
   let calls ← IO.ofExcept (fromJson? (evidence.getObjValD "taskCalls"))
@@ -76,7 +77,7 @@ private def galleryControls (game : String) : IO Unit := do
     unless air do
       -- Check the counter inventory and contributions without replaying every entry.
       let counters := fun rs => Condition.histories p {g with roots := #[]} false rs nodes seen
-      counters rows
+      let _ ← counters rows
       let some i := rows.findIdx? (fun r => match r.op with
         | .test (.bin _ (.read 6002) _) _ => true
         | _ => false) | throw "Missing counter test"
@@ -84,8 +85,8 @@ private def galleryControls (game : String) : IO Unit := do
         throw "Accepted missing counter test"
     let audit ← collapseAudit p g air rows.size seen nodes (← events.getArr?)
     Checks.variantChecks air p g audit assignments (← Json.parse tasks >>= fromJson?) variants
-  let check := fun e => Gallery.check air vm persistence e seen
-  let (_,cmds) ← IO.ofExcept (check evidence)
+  let check := fun e => Gallery.check air vm persistence e seen (Replay.cover_sound trace.val)
+  let ⟨(_,cmds),_⟩ ← IO.ofExcept (check evidence)
   IO.ofExcept (Checks.pipelineChecks air p g rows seen assignments)
   let direct ← IO.ofExcept (DirectCollections.read evidence)
   let eligibility ← IO.FS.readFile s!"../data/evidence/{game}/eligibility.json"
