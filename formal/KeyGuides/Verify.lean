@@ -1,3 +1,4 @@
+import KeyGuides.Saves
 import KeyGuides.AchievementProtocol
 import KeyGuides.ExitOperands
 import KeyGuides.Reset
@@ -131,7 +132,7 @@ def verify (strict : Bool) (game : String) : IO (Compiled × Replay.Seen × Grap
       unless evidence == toJson absent do throw (IO.userError "Independent AIR exclusion mismatch")
   let bindings ← IO.ofExcept (Json.parse (← IO.FS.readFile s!"../data/semantics/{game}/guide.json"))
   let groups ← IO.ofExcept (Commit.groups bindings exits)
-  let guide ← timed "guidance" fun _ => IO.ofExcept (Guidance.derive air groups g exits)
+  let (guide,futures) ← timed "guidance" fun _ => IO.ofExcept (Guidance.derive air groups g exits)
   let menus := rows.filterMap fun r => match r.op with
     | .menu .. => some r.loc.key
     | _ => none
@@ -168,7 +169,8 @@ def verify (strict : Bool) (game : String) : IO (Compiled × Replay.Seen × Grap
   let inventory ← IO.ofExcept (Json.parse (← IO.FS.readFile s!"../data/evidence/{game}/events.json"))
   let windows ← IO.ofExcept (Sibling.windows build vm (← load game "messages"))
   let extra : Array Sibling.Window ← IO.ofExcept (fromJson? ((evidence.getObjValD "raw").getObjValD "windows"))
-  let events ← timed "event monitors" fun _ => IO.ofExcept (Event.derive p g air seen windows extra rows cmds bindings inventory)
+  let (events,goals) ← timed "event monitors" fun _ => IO.ofExcept (Event.derive p g air seen windows extra rows cmds bindings inventory)
+  let saves ← IO.ofExcept (Saves.derive p g air groups futures goals (← IO.ofExcept (bindings.getObjVal? "saves")))
   timed "joint events" fun _ => Joint.Report.verify p g air inventory
   if air then
     let secondary ← IO.FS.readFile "../data/evidence/AIR/secondary_flags.json"
@@ -205,7 +207,7 @@ def verify (strict : Bool) (game : String) : IO (Compiled × Replay.Seen × Grap
       (Kanon.initial g.roots[i]!.history).read a.register == 1
     Json.mkObj [("id",toJson a.id),("register",toJson a.register),("bit",toJson a.bit),
       ("exit",toJson a.exit),("roots",toJson present)]
-  return (p,seen,g,paths,Json.mkObj [("build",build),("gallery",gallery),("events",.arr events),("plannerGraph",toJson g),("guidance",guide),
+  return (p,seen,g,paths,Json.mkObj [("build",build),("saves",.arr saves),("gallery",gallery),("events",.arr events),("plannerGraph",toJson g),("guidance",guide),
     ("chapterUnlocks",← IO.ofExcept (chapterUnlocks air)),("gaps",toJson Persistence.gaps),("handoff",handoff),("historyAxes",.arr historyAxes),("conditions",.arr conditions),
     ("conditionAudit",.arr audit),("paths",toJson paths),("phaseArms",toJson arms),("splits",toJson splits),
     ("afterAnswers",.arr starts),("counterTests",.arr counters),

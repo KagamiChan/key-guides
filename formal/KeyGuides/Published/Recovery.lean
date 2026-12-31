@@ -121,7 +121,7 @@ def joinCase (g : Graph) (goal : Event.Goal) (table : ProductTable) (item : Json
 
 /-- Index turns by step so distinct visits to one row can have different
 live answers. Check the entire returned suffix, including repeated picks. -/
-def checkRecovery (g : Graph) (planner item : Json) (event : Option (Event.Goal × ProductTable)) :
+def checkRecovery (p : Compiled) (g : Graph) (planner item : Json) (event : Option (Event.Goal × ProductTable)) :
     Except String Unit := do
   let id ← str item "id"
   let path : List Required.Pick ← fromJson? (field item "path")
@@ -144,7 +144,10 @@ def checkRecovery (g : Graph) (planner item : Json) (event : Option (Event.Goal 
             if field c "row" == toJson t.row then
               for outcomes in ← arr c "outcomes" do
                 if (← outcomes.getArr?).contains (.str id) then declared := true
-      else if field s "kind" == .str "compare" && ranks[t.row]! > 0 then declared := true
+      else if ranks[t.row]! > 0 then
+        if field s "kind" == .str "compare" then declared := true
+        if field s "kind" == .str "resume" then
+          if (← arr s "exits").contains (.str id) then declared := true
     eligible := eligible.push declared
     let (options,next) := match event with
       | some (goal,table) =>
@@ -166,10 +169,15 @@ def checkRecovery (g : Graph) (planner item : Json) (event : Option (Event.Goal 
        ("alternative",toJson alt),("suffix",toJson suffix)] do throw "Wrong first loss"
   let repaired := path.take lost.row ++ suffix
   let some dest := Recovery.replay g.rows start repaired | throw "Invalid repair path"
-  if let some (goal,_) := event then
-    unless Event.predict goal (repaired.foldl (Event.answer goal) {}) g.rows[dest]!.site do
-      throw "Repair misses event"
-  else unless Commit.target g.rows id dest do throw "Repair misses ending"
+  let accepts := fun xs => match event with
+    | some (goal,_) =>
+      let root := g.roots[0]!
+      let initial := if root.scene == "seen050" then Kanon.initial root.history else {}
+      (Recovery.toHit p goal g.rows[dest]!.site (state ⟨root.entry,0⟩ [] initial)
+        (Event.update goal {} (.enter root.entry)) xs 10000).isSome
+    | none => follows g.rows id start xs
+  unless accepts repaired && !accepts repaired.dropLast && !accepts path do
+    throw s!"Invalid repair or accepted a losing suffix for {id}"
   let save := field item "save"
   match Recovery.reload live (fun t => eligible[t.row]!) turns with
   | none => unless event.isSome && save == Json.null do throw "Missing reload witness"
@@ -180,13 +188,14 @@ def checkRecovery (g : Graph) (planner item : Json) (event : Option (Event.Goal 
     unless t.row < lost.row && accepts save && !accepts (save.setObjVal! "step" (toJson (t.row+1))) do
       throw "Wrong reload point"
 
-def products (g : Graph) (air : Bool) (planner inventory cases : Json) (bytes : ByteArray) :
+def products (p : Compiled) (g : Graph) (air : Bool) (planner inventory cases : Json) (bytes : ByteArray) :
     Except String (Nat × Nat × Nat) := do
   let candidates : Array Event.Candidate ← fromJson? inventory
   let events ← arr planner "events"
   let index ← arr cases "events"
   let joins ← arr cases "joins"
-  let loss := field cases "loss"
+  let losses ← arr cases "losses"
+  let endings ← arr cases "endings"
   let origins := if air then #[0] else #[0,1,2,3]
   unless index.size == events.size && events.size == (if air then 43 else 41) do throw "Event count"
   let mut cursor := 0
@@ -194,7 +203,7 @@ def products (g : Graph) (air : Bool) (planner inventory cases : Json) (bytes : 
   let mut merged := false
   let mut risk := false
   let mut checked := 0
-  let mut recovered := false
+  let mut recovered := 0
   for e in events, entry in index do
     let id ← str e "id"
     let some a := candidates.find? (fun c => "event:" ++ branch c.site c.polarity == id)
@@ -215,21 +224,27 @@ def products (g : Graph) (air : Bool) (planner inventory cases : Json) (bytes : 
             merged := merged || m
             risk := risk || r
             checked := checked+1
-        if field loss "id" == .str id then
-          checkRecovery g planner loss (some (goal,seen))
-          recovered := true
+        for loss in losses do
+          if field loss "id" == .str id then
+            checkRecovery p g planner loss (some (goal,seen))
+            recovered := recovered + 1
     unless field entry "end" == toJson cursor do throw "Incomplete event product"
     count := count + seen.size
-  unless checked == joins.size && checked == 7 && merged && risk && recovered &&
+  unless checked == joins.size && checked == 14 && merged && risk && recovered == losses.size &&
       cursor * 4 == bytes.size do throw "Incomplete planner coverage"
-  checkRecovery g planner (field cases "ending") none
+  for batch in [losses,endings] do
+    unless batch.size == 2 && field batch[0]! "id" != field batch[1]! "id" do throw "Missing distinct repairs"
+  for item in endings do checkRecovery p g planner item none
   return (count,cursor-events.size*origins.size,checked)
 
 def joinControls (g : Graph) (traces : Json) : Except String Unit := do
+  let id ← str traces "id"
+  let join ← str traces "join"
   let rows := g.rows
   let levels := Required.levels rows.size (fun i => rows[i]!.children) #[g.roots[0]!.row] rows.size
-  let origins := (Array.range rows.size).filter fun i => levels[i]! > 0 && rows[i]!.site == "seen090+267412"
-  let ranks ← Guidance.distances rows (Required.parents rows) (Commit.target rows "seen412+300626")
+  let origins := (Array.range rows.size).filter fun i => levels[i]! > 0 && rows[i]!.site == join
+  if origins.isEmpty then throw "Missing exit join"
+  let ranks ← Guidance.distances rows (Required.parents rows) (Commit.target rows id)
   let live := fun i => ranks[i]! > 0
   let classify := fun xs => Recovery.quantify xs (fun i => decide (live i))
   let result := classify origins.toList
@@ -239,11 +254,10 @@ def joinControls (g : Graph) (traces : Json) : Except String Unit := do
     | .possible => "risk"
     | _ => "trap"
   let accepts := fun t => field t "rows" == toJson origins && field t "statuses" == toJson statuses &&
-    field t "feasibility" == .str (match result with
-      | .possible => "possible" | .guaranteed => "guaranteed"
-      | .impossible => "impossible" | .invalid => "invalid")
-  unless result == .possible && accepts traces &&
-      !accepts (traces.setObjVal! "feasibility" (.str "guaranteed")) do throw "Invalid midway quantifier"
+    field t "feasibility" == verdict result
+  let wrong := if result == .possible then .guaranteed else Recovery.Feasibility.possible
+  unless accepts traces && !accepts (traces.setObjVal! "feasibility" (verdict wrong)) &&
+      !accepts (traces.setObjVal! "rows" (toJson origins.pop)) do throw s!"Invalid midway quantifier {join}"
 
 def repairControls (p : Compiled) (seen : Replay.Seen) (g : Graph) (inventory planner repair : Json) :
     Except String Unit := do

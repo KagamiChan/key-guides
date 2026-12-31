@@ -135,12 +135,12 @@ The third argument is a JSON object. `repair` holds the retained DREAM
 picks and the planner's replacement suffix. `hit` and `miss` record the
 answer and handoff states for the repair and its excluded alternative.
 Lean replays the repair through the VM to the first boundary after the
-trigger. `rows`, `feasibility` and `statuses` describe the Kanon ending
-join. `dir` names a temporary directory containing `AIR.json` and
-`Kanon.json` with event IDs, origins, stream offsets, inferred joins and
-confirmed event and ending recoveries. The matching `.bin` files carry
-one little-endian 32-bit word per start or transition in depth-first
-order, encoding row, progress, visit, link, hit and plan feasibility.
+trigger. `dir` names a temporary directory containing `AIR.json` and
+`Kanon.json` with event IDs, origins, stream offsets, inferred event and
+ending joins, and confirmed recoveries. Each ending join records its
+goal, menu, compatible rows, feasibility and option statuses.
+The matching `.bin` files carry one little-endian 32-bit word per start or
+transition in depth-first order, encoding row, progress, visit, link, hit and plan feasibility.
 The script removes these files after verification.
 The checker regenerates both VM certificates and compares the
 planner, manifest bindings, physical choices, ordered splits, phase rules,
@@ -333,7 +333,11 @@ SHA-256 digests of UTF-8 JSON.stringify output in producer key order.
 physical exit identities, save intentions, sparse menu captions and note
 references. The three files in `data/locales/<Game>/` supply matching
 labels. A route and its destination section share a label when their IDs
-match. The compiler checks every locale and save intent on each publication.
+match. Lean resolves save intents against the certified futures and event
+monitors. It replays positive event comparisons to the first hit and checks
+closure of the product states that cannot reach a hit. The compiler binds
+localized labels and copies the certified `saves` into the planner.
+Publication verification checks the complete array and each menu's row scope.
 Translation changes leave the verifier cache intact.
 
 `pnpm compile [output-directory]` prints the immutable directory for each

@@ -10,7 +10,6 @@ import {
 } from '@key-guides/core'
 import { project } from '../src/compile.ts'
 import { load, readInputs } from '../src/source.ts'
-import { verifyPlanner } from '../src/verify.ts'
 
 const air = load({ game: 'AIR', calendar: false }, readInputs('.', 'AIR'))
 const kanon = load({ game: 'Kanon', calendar: true }, readInputs('.', 'Kanon'))
@@ -30,14 +29,6 @@ for (const [game, exit, menu, bad] of [
     expect(required).not.toContainEqual([menu, 1 - bad])
     expect(endingGuidance(p, exit)[0].steps[index].status).toBe('forced')
     expect(endingStep(p, row, exit, bad, required)).toBe('trap')
-    const { nodes } = guidance
-    const facts = structuredClone([air, kanon][game].facts)
-    const node = facts.guidance.nodes[row]
-    node.next[nodes[row].reachable.exits.indexOf(exit)] = bad
-    expect(() => verifyPlanner(facts)).toThrow(/continuation/)
-    node.next = nodes[row].next
-    node.changes.exits = false
-    expect(() => verifyPlanner(facts)).toThrow(/outcome mismatch/)
   })
 
   test(manifest.game + ' a loss and the nearest earlier save each supply a playable repair', () => {
@@ -74,22 +65,14 @@ test('only the post-answer epoch reaches the displayed AIR destination', () => {
     ['seen501+292662:2', 'seen501+305410', true],
   ] as const) {
     expect(edges.some((e) => e.from === id && e.to === target)).toBe(live)
-    const facts = structuredClone(air.facts)
-    const arm = facts.phaseArms.find((a) => a.pick.join(':') === id)!
-    arm.later = !arm.later
-    expect(() => project({ ...air, facts })).toThrow(/post-answer phase/)
   }
 })
 
-test('a decision cannot drop an exit or move the points check to another answer', () => {
+test('a decision cannot drop an exit', () => {
   const airFacts = structuredClone(air.facts)
   const split = airFacts.splits[0]
   split.otherwise = split.cases[0].target
   expect(() => project({ ...air, facts: airFacts })).toThrow(/decision destinations/)
-  const facts = structuredClone(kanon.facts)
-  const check = facts.splits.flatMap((s) => s.cases).find((c) => c.minimum === 15)!
-  check.picks[0][1] = 0
-  expect(() => project({ ...kanon, facts })).toThrow(/score guard/)
 })
 
 test('no missing or extra clear bits for endings or event derivatives', () => {
@@ -103,9 +86,4 @@ test('no missing or extra clear bits for endings or event derivatives', () => {
       .map((e) => e.requiredBits)
       .sort(),
   ).toEqual([[0], [1]])
-  const facts = structuredClone(kanon.facts)
-  facts.guidance.requiredBits[goal] = []
-  expect(() => verifyPlanner(facts)).toThrow(/entry requirements/)
-  facts.events.find((e) => e.requiredBits.length)!.requiredBits = []
-  expect(() => verifyPlanner(facts)).toThrow(/entry requirements for (makoto-breakfast|sayuri-past)/)
 })

@@ -50,7 +50,7 @@ def edge (groups : Array Commit.Group) (a b : Future) : Json :=
     ("routes",toJson ((groups.filter fun g => Commit.locks a.exits b.exits g.exits).map (·.id))),
     ("commitsTo",toJson (if a.exits.size > 1 && b.exits.size == 1 then b.exits[0]? else none))]
 
-def derive (air : Bool) (groups : Array Commit.Group) (g : Graph) (exits : Array String) : Except String Json := do
+def derive (air : Bool) (groups : Array Commit.Group) (g : Graph) (exits : Array String) : Except String (Json × Array Future) := do
   let back := Required.parents g.rows
   let mut futures := Array.mkArray g.rows.size ({} : Future)
   let mut plans := #[]
@@ -95,7 +95,7 @@ def derive (air : Bool) (groups : Array Commit.Group) (g : Graph) (exits : Array
     let answers := kids.map (futures[·]!)
     nodes := nodes.push (Json.mkObj [("reachable",toJson f),("next",toJson nextPicks[i]!),("changes",toJson (changes answers)),
       ("choices",toJson (answers.map (edge groups f)))])
-  return Json.mkObj [("plans",.arr plans),("targets",.arr targets),("nodes",.arr nodes),
-    ("groups",toJson groups),("requiredBits",Json.mkObj (requirements.toList.map fun (k,v) => (k,toJson v)))]
+  return (Json.mkObj [("plans",.arr plans),("targets",.arr targets),("nodes",.arr nodes),
+    ("groups",toJson groups),("requiredBits",Json.mkObj (requirements.toList.map fun (k,v) => (k,toJson v)))],futures)
 
 end KeyGuides.Guidance

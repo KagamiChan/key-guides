@@ -1,14 +1,5 @@
 import { z } from 'zod'
-import {
-  achievement,
-  eventMonitor,
-  forward,
-  hash,
-  index,
-  localize,
-  type Handoff,
-  type Localized,
-} from '@key-guides/core'
+import { achievement, hash, index, localize, type Localized } from '@key-guides/core'
 import { digest } from './certificate.ts'
 import type { Facts } from './source.ts'
 
@@ -82,7 +73,6 @@ const provenanceSchema = z.strictObject({
   ),
   observations: empty,
 })
-type Guide = z.infer<typeof guideSchema>
 type Locale = z.infer<typeof localeSchema>
 function unique(values: string[], what: string) {
   if (new Set(values).size !== values.length) throw Error('Duplicate ' + what)
@@ -99,7 +89,6 @@ export function bindings(
   menus: Record<string, { date: unknown; prompt?: Localized }>,
   sourceHash: string,
   exportHash: string,
-  handoff?: Handoff,
 ) {
   const guide = guideSchema.parse(input.guide)
   const provenance = provenanceSchema.parse(input.provenance)
@@ -251,7 +240,6 @@ export function bindings(
   )
     throw Error('Reviewed event binding mismatch')
   const label = (get: (locale: Locale) => string) => localize((k) => get(locales[k]))
-  const saves = saveRows(guide, facts, handoff)
   function nodeRef(reference: z.infer<typeof ref>) {
     if (reference.kind !== 'event') return reference
     const event = facts.events.find((e) => e.id === reference.id)
@@ -278,7 +266,7 @@ export function bindings(
       visibility,
       template: { refs: selectRefs.map(nodeRef), text: label((l) => l.notes[id]) },
     })),
-    saves,
+    saves: facts.saves,
     achievements,
   }
 }
@@ -286,97 +274,4 @@ export function bindings(
 // Keep title-bearing editorial slugs out of public URLs and Markdown.
 function eventId(e: Facts['events'][number]) {
   return 'event:' + e.trigger.site + ':' + Number(e.trigger.pass)
-}
-
-function saveRows(guide: Guide, facts: Facts, handoff?: Handoff) {
-  const { plannerGraph: graph, guidance } = facts
-  const starts = graph.roots.map((r) => forward(graph, r.row))
-  const byMenu = Map.groupBy(graph.rows.keys(), (i) => graph.rows[i].site)
-  function exits(goal: z.infer<typeof target>) {
-    const result =
-      goal.kind === 'exit'
-        ? Object.hasOwn(guide.endings, goal.id)
-          ? [goal.id]
-          : []
-        : (guidance.groups.find((g) => g.id === goal.id)?.exits ?? [])
-    if (!result.length) throw Error('Unknown save target ' + goal.id)
-    return result
-  }
-  const intents = Object.values(guide.saves)
-  unique(
-    intents.map((s) => s.at),
-    'save',
-  )
-  return intents.map((s) => {
-    const { at: menu, scope } = s
-    if (scope.kind === 'linked' && (scope.entry !== handoff?.scene || scope.from !== handoff.source))
-      throw Error('Invalid save link')
-    const goals = s.kind === 'resume' ? [s.goal] : s.goals
-    unique(
-      goals.map((g) => g.id),
-      'save goal',
-    )
-
-    const live = (byMenu.get(menu) ?? []).filter(
-      (i) =>
-        graph.rows[i].children.length && starts.some((tree, j) => graph.roots[j].scene === scope.entry && tree.has(i)),
-    )
-    if (s.kind === 'compare' && s.dimension === 'events') {
-      const events = goals.length
-        ? goals.map((goal) => {
-            const e = facts.events.find((e) => e.id === goal.id)
-            if (goal.kind !== 'event' || !e) throw Error('Unknown event goal')
-            return e
-          })
-        : facts.events
-      if (scope.kind === 'episode' && scope.entry === handoff?.scene) throw Error('Unproved direct event save')
-      const comparisons = live.map((row) => ({ row, outcomes: graph.rows[row].children.map(() => [] as string[]) }))
-      for (const e of events) {
-        const monitor = eventMonitor(graph, e, handoff)
-        const starts = monitor.origins.map(monitor.start)
-        const positions = monitor.positions(starts, menu)
-        let useful = false
-        for (const { row, outcomes } of comparisons) {
-          const siblings = positions
-            .filter((pos) => pos.row === row)
-            .map((pos) => outcomes.map((_, j) => !pos.hit && !!monitor.plan(monitor.answer(pos, j))))
-          const [first] = siblings
-          if (!first) continue
-          if (siblings.some((set) => set.some((v, i) => v !== first[i])))
-            throw Error('Ambiguous event comparison ' + menu)
-          if (first.every((v) => v === first[0])) continue
-          useful = true
-          first.forEach((v, j) => {
-            if (v) outcomes[j].push(eventId(e))
-          })
-        }
-        if (!useful && goals.length) throw Error('No comparison for ' + e.id)
-      }
-      const useful = comparisons.filter((c) => c.outcomes.some((a) => a.length))
-      if (!useful.length) throw Error('No comparison at ' + menu)
-      return {
-        kind: 'events' as const,
-        menu,
-        rows: useful.map((c) => c.row),
-        comparisons: useful,
-        linked: events.some((e) => e.scope.kind === 'linked'),
-      }
-    }
-    const targets = (s.kind === 'resume' ? [s.goal] : s.goals).map(exits)
-    const possible = (i: number, ids: string[]) => guidance.nodes[i].reachable.exits.some((id) => ids.includes(id))
-    if (!live.length || targets.some((ids) => !live.some((i) => possible(i, ids))))
-      throw Error('Unreachable save ' + menu)
-    if (s.kind === 'resume')
-      return { kind: s.kind, menu, rows: live.filter((i) => possible(i, targets[0])), exits: targets[0] }
-    if (s.dimension === 'carry' && targets.length) throw Error('Carry classes are derived')
-    const dimension = s.dimension
-
-    const rows = live.filter((i) => {
-      if (!targets.length) return guidance.nodes[i].changes[dimension]
-      const sets = graph.rows[i].children.map((j) => targets.map((ids) => possible(j, ids)))
-      return new Set(sets.map((v) => JSON.stringify(v))).size > 1
-    })
-    if (!rows.length) throw Error('No comparison at ' + menu)
-    return { kind: s.kind, menu, rows, dimension: s.dimension }
-  })
 }
