@@ -93,6 +93,9 @@ private def plans : Except String Unit := do
     (plan path == some #[] && certifyPlanWith rows back 0 "s+30" path == some path)
     [(plan #[("s+10",1)]).isSome, (plan #[("s+10",1),("s+50",0)]).isSome]
   let d ← Guidance.distances rows back (· == 1)
+  let ranks := fun ds => Guidance.certified rows (· == 1) (Required.bits ds)
+  expect "reachable child requires descending rank" (ranks d)
+    [ranks (d.set! 0 0),ranks (d.set! 0 1)]
   expect "skip bypass" (SkipCauses.bypass rows d ("s+10",1))
     [SkipCauses.bypass rows d ("s+10",0), SkipCauses.bypass rows d ("s+10",2)]
   -- Revisit the same row after clearing duplicate bits across a machine word.
@@ -467,7 +470,84 @@ def siblingChecks : Except String Unit := do
     {span with start := 20,sibling := j,stop := 40}).isOk
   expect "Selectable sibling" (check [] 0) [check [] 2,check [] 1,check [("absent",0)] 0]
 
+open Lean in
+private def plannerChecks : Except String Unit := do
+  let roots := (Array.range 4).map fun h => Root.mk "s" h 0 0
+  let g : Graph := ⟨rows,roots,#[],#[]⟩
+  let bits := fun (hs : List Nat) => (Preconditions.derive false roots (fun r => hs.contains r.history)).isOk
+  expect "exact entry delta" (bits [2,3]) [bits [1,2,3],bits [2]]
+  let exits := #["s+30","s+40"]
+  let split := fun n => Condition.Split.mk ("s+10",0) [⟨[],some n,none,"s+30"⟩] "s+40"
+  let validSplit := fun n => Condition.valid {g with scores := #[5,5,5]} [] [split n]
+  expect "decision threshold at entry" (validSplit 5) [validSplit 6]
+  let route := Json.mkObj [("route",.str "a")]
+  let groups := fun a => Commit.groups (Json.mkObj [("routes",Json.mkObj [("a",a)]),
+    ("endings",Json.mkObj [("s+30",route),("s+40",route)])]) exits
+  let valid ← groups (Json.mkObj [])
+  if (groups (Json.mkObj [("parent",.str "a")])).isOk then throw "Accepted cyclic route"
+  let plans := fun goals => (Guidance.derive false valid g goals).isOk
+  expect "reachable guidance goals" (plans exits) [plans (exits.push "s+50"),plans exits.pop]
+  let move := fun (_ : Nat) (pick : Required.Pick) => pick.2
+  let t := Monitor.Table.build g 0 move
+  let closed := fun table => Monitor.Table.closed g 0 move table (fun _ _ _ => true)
+  expect "monitor successor closure" (closed t) [closed (t.set! 2 [0]),closed (t.set! 0 [])]
+
+open Lean in
+private def branchChecks : Except String Unit := do
+  let src : Array Row := #[
+    ⟨⟨"seen050",5⟩,.test (.lit 1) ⟨"seen050",10⟩,10⟩,
+    ⟨⟨"seen050",10⟩,.menu 7 2,15⟩,
+    ⟨⟨"seen050",20⟩,.test (.bin .eq (.read 7) (.lit 0)) ⟨"seen050",36⟩,25⟩,
+    ⟨⟨"seen050",30⟩,.returnmenu,35⟩,⟨⟨"seen050",40⟩,.returnmenu,45⟩]
+  let rows : Rows := #[⟨"seen050+10",#[1,2]⟩,⟨"seen050+30",#[]⟩,⟨"seen050+40",#[]⟩]
+  let p ← compile src
+  let roots := Json.mkObj ((List.range 4).map fun h => (s!"seen050/{h}",toJson 0))
+  let decode := fun (rs : Rows) => Graph.decode p false (Json.mkObj [("roots",roots),
+    ("rows",toJson rs),("scores",toJson #[0,0,0]),("heard",.arr #[])])
+  let g ← decode rows
+  let children := fun xs => (decode (rows.set! 0 ⟨"seen050+10",xs⟩)).isOk
+  expect "planner graph domain" (g.roots.size == 4) [children #[1,1],children #[1,3]]
+  let replay := fun graph => Replay.cover p graph src #["seen050+5:False"] 3
+  let seen ← replay g
+  let swapped := rows.set! 0 ⟨"seen050+10",#[2,1]⟩
+  if (replay {g with rows := swapped}).isOk then throw "Replayed swapped exits"
+  let claim := fun j => Condition.certify p g false "seen050+20" false ⟨.picked "seen050+10" j,true⟩
+  expect "guard answer" (claim 0) [claim 1]
+  let pick := Json.mkObj [("kind",.str "picked"),("menu",.str "seen050+10"),("index",toJson 0)]
+  let stage : Condition.Stage := ⟨"seen050+20",pick,true,"seen050+30","seen050+40"⟩
+  -- Resolution spends one step on the boundary as well as one on the gate.
+  let other : Condition.Stage := ⟨"seen050+5",Json.mkObj [("kind",.str "outcomes")],true,"seen050+10","seen050+10"⟩
+  let partition := fun s => Condition.partitions #[("seen050",other),("seen050",s)]
+  let conditions ← partition stage
+  if (partition {stage with no := stage.site}).isOk then throw "Accepted cyclic partition"
+  let starts := (Array.range 2).map fun j =>
+    Json.mkObj [("menu",.str "seen050+10"),("index",toJson j),("at",.str stage.site)]
+  let paths ← Display.derive g conditions starts
+  unless paths.size == 2 do throw "Missing display arms"
+  if (Display.derive {g with rows := swapped} conditions starts).isOk then
+    throw "Displayed reversed destinations"
+  let audit := fun s => (Display.audit p g seen false #[("seen050",s)] paths #[] src).isOk
+  expect "visible guard cannot collapse" (audit stage) [audit {stage with no := stage.yes}]
+  let gated := src.set! 3 ⟨⟨"seen050",30⟩,.menu 8 1,35⟩
+  let code ← compile gated
+  let graph := {g with rows := rows.set! 1 ⟨"seen050+30",#[2]⟩, roots := #[g.roots[0]!]}
+  let entrances ← SkipCauses.choices graph #["seen050+30"]
+  let #[rule] := entrances | throw "Missing entrance"
+  let merged := graph.rows.modify 0 fun r => {r with children := #[1,1]}
+  let alternatives ← SkipCauses.choices {graph with rows := merged} #["seen050+30"]
+  unless alternatives.isEmpty do throw "Required an answer when both enter"
+  unless rule.must == #[("seen050+10",0)] && rule.bypasses == #[("seen050+10",1)] && rule.enough do
+    throw "Wrong entrance policy"
+  let truncated := {graph with rows := SkipCauses.truncate graph.rows "seen050+30"}
+  let sufficient := fun j => SkipCauses.sufficient truncated "seen050+30" [("seen050+10",j)]
+  expect "entrance sufficiency" (← sufficient 0) [← sufficient 1]
+  let gates := fun stages => SkipCauses.gates code graph gated #[] 6004 stages entrances
+  let cuts ← gates #[("seen050",stage)]
+  unless cuts.size == 1 && !(gates #[]).isOk do throw "Missing static gate basis"
+
 def coreChecks : Except String Unit := do
+  plannerChecks
+  branchChecks
   stepRecovery
   events
   mechanisms

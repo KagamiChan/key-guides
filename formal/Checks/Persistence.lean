@@ -207,7 +207,8 @@ private def persistenceBoundary : Except String Unit := do
   expect "external persistence boundaries" (check audit required)
     (extra.map (fun tag => check audit (required ++ [tag])) ++
      required.map (fun tag => check audit (required.erase tag)) ++
-     [check audit required.reverse,check audit ("steamGrant" :: required),
+     [check (audit.setObjVal! "writes" (.arr #[])) required,
+      check audit required.reverse,check audit ("steamGrant" :: required),
       check (audit.setObjVal! "grants" (.arr #[toJson (1,"ACHIEVEMENT_001")])) required])
 
 open Lean in
@@ -242,8 +243,86 @@ private def savePoints : Except String Unit := do
   expect "resume scope" (check expected #[0])
     [check expected #[1],check (expected.setObjVal! "exits" (toJson #["s+40"])) #[0]]
 
+private def clearJourneys : Except String Unit := do
+  let roots := (Array.range 4).map fun h => Root.mk "seen050" h 0 0
+  let g : Graph := ⟨#[⟨"seen050+0",#[1,2,3]⟩,⟨Kanon.mai.exit,#[]⟩,
+    ⟨Kanon.nayuki.exit,#[]⟩,⟨Kanon.sayuri,#[]⟩],roots,#[0,0,0,0],#[]⟩
+  let program := fun value => Compiled.mk #[
+    #[⟨0,.menu 7 3⟩,⟨10,.test (.read 7) ⟨1,0⟩⟩,
+      ⟨20,.test (.bin .ne (.read 7) (.lit 1)) ⟨2,0⟩⟩,⟨30,.jump ⟨3,0⟩⟩],
+    #[⟨385812,.set 12002 (.lit value)⟩,⟨385918,.returnmenu⟩],
+    #[⟨340340,.set 12001 (.lit 1)⟩,⟨340446,.returnmenu⟩],
+    #[⟨235764,.returnmenu⟩]] #["seen050","seen288","seen401","seen248"]
+  let p := program 1
+  let lost := program 0
+  expect "exit write inventory" (Persistence.inventory p g false) [Persistence.inventory lost g false]
+  let journeys := fun code graph => (Unlock.checkJourneys code graph false).isOk
+  expect "cross-run clear and re-entry" (journeys p g)
+    [journeys lost g,journeys p {g with roots := roots.swapIfInBounds 1 2}]
+  -- MultiRun.check enumerates fixed clear slots. Its graph supplies only exit names.
+  Unlock.MultiRun.check false g
+  let rule := fun k => Unlock.MultiRun.clearRule false ⟨Kanon.mai.exit,false⟩ k 1
+  expect "only persistent slots can carry clears" (rule 12002) [rule 6002]
+
+open Lean in
+private def terminalChecks : Except String Unit := do
+  let exit := Json.mkObj [("exitId",toJson 2),("marker",.null)]
+  let nodes := Json.mkObj [("s+30",exit)]
+  let closure := Json.mkObj [("exits",Json.mkObj [("s+30",.null)]),("missing_exits",.arr #[]),
+    ("menus",toJson 0),("options",toJson 0),("missing_menus",.arr #[])]
+  let audit := Json.mkObj [("markers",.arr #[])]
+  let vm := Json.mkObj [("markers",.arr #[]),("opcodes",Json.mkObj [("0x17a",toJson 0)]),
+    ("program",.arr #[.arr #[.str "s",toJson 30,.str "exit",toJson 2]]),("with_carry",closure)]
+  let g : Graph := ⟨#[⟨"s+30",#[]⟩],#[⟨"s",0,0,0⟩],#[0],#[]⟩
+  let check := fun ns => (Terminals.verify false vm ns audit #[⟨⟨"s",30⟩,.returnmenu,35⟩] g).isOk
+  let change := fun key => check (nodes.setObjVal! "s+30" (exit.setObjVal! key (toJson 1)))
+  expect "EXIT operand and marker binding" (check nodes) [change "exitId",change "marker"]
+
+private def titleDispatch : Except String Unit := do
+  let p : Compiled := ⟨#[#[⟨0,.test (.read 12019) ⟨0,2⟩⟩,⟨10,.returnmenu⟩,
+    ⟨20,.returnmenu⟩]],#["seen163"]⟩
+  let leaves : Rows := #[⟨"seen163+20",#[]⟩,⟨"seen163+10",#[]⟩]
+  let roots := (Array.range 2).map fun h => Root.mk "seen163" h 0 h
+  let dispatch := fun rs => (Dispatch.certify p ⟨leaves,rs,#[],#[]⟩ true #[] .null #[]).isOk
+  expect "bird history dispatch" (dispatch roots)
+    [dispatch (roots.modify 1 fun r => {r with row := 0})]
+  let saved := [12015,12021,12041,12019].foldl (fun (s : Store) k => s.write k 1) {}
+  let chain := fun on => (Air.chain p leaves unrestricted 0 0 on #[0] 0 "seen241+415282").eval saved
+  expect "heard DREAM selects bird continuation" (chain 1) [chain 0]
+  let deny := fun pass => Air.bird p (Guard.index [arm "seen163+0" pass]) leaves 0 1 1
+  expect "bird guard exclusion" (deny false) [deny true]
+  let tests := (Array.range 6).map fun i =>
+    Instr.mk i (.test (.bin .ne (.read 6003) (.lit i)) ⟨0,7+2*i⟩)
+  let awards := (Array.range 6).flatMap fun i =>
+    #[Instr.mk (7+2*i) (.set 6003 (.lit (i+1))),⟨8+2*i,.ret⟩]
+  let routine := tests.push ⟨6,.ret⟩ ++ awards
+  let measured := fun code => (Kanon.measurements ⟨#[code],#["seen500"]⟩ #[] #[]).isOk
+  expect "counter reaches saturation" (measured routine)
+    [measured (routine.set! 17 ⟨17,.set 6003 (.lit 5)⟩)]
+  let q : Compiled := ⟨#[#[⟨235764,.returnmenu⟩]],#["seen248"]⟩
+  let sayuri := fun h score => Kanon.validate q unrestricted #[score] #[⟨Kanon.sayuri,#[]⟩] 0 0 h {}
+  expect "Sayuri entry and initial score" (sayuri 2 0) [sayuri 0 0,sayuri 2 1]
+
+private def copyChecks : Except String Unit := do
+  let slots := Array.range 69
+  let saves := slots.map fun i =>
+    let loc := (Dispatch.copySites i).1
+    Row.mk loc (.set (12001+i) (.read (1+i))) (loc.pc+14)
+  let loads := slots.map fun i =>
+    let loc := (Dispatch.copySites i).2
+    Row.mk loc (.set (1+i) (.read (12001+i))) (loc.pc+18)
+  let code := loads ++ saves
+  expect "DREAM copy correspondence" (Dispatch.copyBlocks code)
+    [Dispatch.copyBlocks code.pop,
+     -- Load index 18 expects .set 19 (.read 12019). Read the next slot instead.
+     Dispatch.copyBlocks (code.modify 18 fun r => {r with op := .set 19 (.read 12020)})]
+
 def persistence : Except String Unit := do
   savePoints
+  terminalChecks
+  titleDispatch
+  clearJourneys
+  copyChecks
   let bank : Persistence.SystemBank := ⟨2,1⟩
   expect "clear order on failed system read"
     ((bank.startupLoad false).live == 0 && bank.secondLoad false == bank)
